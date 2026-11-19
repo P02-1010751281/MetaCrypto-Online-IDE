@@ -3,7 +3,7 @@
   "sources": {
     "contract": {
       "path": "docs/blocks/BLOCK-IO-CONTRACT.json",
-      "contentFnv1a64": "4cc66eea8a22bdbb"
+      "contentFnv1a64": "e151e42f4f3f2511"
     },
     "signatures": {
       "path": "experiments/ai-helper-2026-11-14/out/code-signatures.json",
@@ -11,17 +11,17 @@
     }
   },
   "stats": {
-    "blockTypes": 224,
-    "localizedZh": 34,
+    "blockTypes": 225,
+    "localizedZh": 35,
     "creationErrors": [],
     "labelCoverage": {
       "en": {
-        "labeled": 224,
-        "total": 224
+        "labeled": 225,
+        "total": 225
       },
       "zh": {
-        "labeled": 224,
-        "total": 224
+        "labeled": 225,
+        "total": 225
       }
     },
     "unlabeled": {
@@ -2693,6 +2693,43 @@
       "tooltips": {
         "en": "Return the byte length of the input",
         "zh": "返回输入的字节长度"
+      }
+    },
+    {
+      "blockType": "data_bytes_to_int_list",
+      "inputs": [
+        {
+          "name": "BYTES",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "IntList"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "Bytes → Int List("
+        ],
+        "zh": [
+          "字节 → 整数列表("
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Converts a byte sequence to an integer list element by element (0..255, order preserved; an explicit conversion, not a bit operation)",
+        "zh": "把字节序列逐元素转成 0..255 的整数（顺序不变；这是显式转换，不是按位运算）"
       }
     },
     {

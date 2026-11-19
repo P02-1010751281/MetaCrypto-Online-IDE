@@ -133,6 +133,9 @@ export const MESSAGES_EN: Record<string, string> = {
   CRYPTO_CONVERT_BITS: 'Bit String',
   CRYPTO_CONVERT_BITS_TO_BYTES_TOOLTIP: 'Convert bit string to bytes',
   CRYPTO_CONVERT_BYTES_TO_BITS_TOOLTIP: 'Convert bytes to bit string',
+  CRYPTO_BYTES_TO_INT_LIST: 'Bytes → Int List(',
+  CRYPTO_BYTES_TO_INT_LIST_TOOLTIP:
+    'Converts a byte sequence to an integer list element by element (0..255, order preserved; an explicit conversion, not a bit operation)',
 
   CRYPTO_MEASURE_BIT_LENGTH: 'Bit Length(',
   CRYPTO_MEASURE_BIT_LENGTH_TOOLTIP: 'Return the bit length of the input',

@@ -2,18 +2,18 @@
   "schemaVersion": 1,
   "index": {
     "path": "experiments/ai-helper-2026-11-14/out/block-index.json",
-    "blockTypes": 222,
+    "blockTypes": 225,
     "labelCoverage": {
       "en": {
-        "labeled": 222,
-        "total": 222
+        "labeled": 225,
+        "total": 225
       },
       "zh": {
-        "labeled": 222,
-        "total": 222
+        "labeled": 225,
+        "total": 225
       }
     },
-    "localizedZh": 32
+    "localizedZh": 35
   },
   "target": 0.8,
   "pass": true,

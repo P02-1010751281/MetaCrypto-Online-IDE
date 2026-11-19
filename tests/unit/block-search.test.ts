@@ -48,12 +48,12 @@ describe('索引新鲜度', () => {
     expect(readFileSync(PRODUCT_INDEX)).toEqual(readFileSync(ARCHIVE_INDEX));
   });
 
-  it('规模与块清单一致（224 块、中英标签各 224、58 个块带下拉选项）', () => {
-    expect(index.stats.blockTypes).toBe(224);
-    expect(index.blocks).toHaveLength(224);
-    expect(index.stats.labelCoverage.en).toEqual({ labeled: 224, total: 224 });
-    expect(index.stats.labelCoverage.zh).toEqual({ labeled: 224, total: 224 });
-    expect(index.stats.localizedZh).toBe(34);
+  it('规模与块清单一致（225 块、中英标签各 225、58 个块带下拉选项）', () => {
+    expect(index.stats.blockTypes).toBe(225);
+    expect(index.blocks).toHaveLength(225);
+    expect(index.stats.labelCoverage.en).toEqual({ labeled: 225, total: 225 });
+    expect(index.stats.labelCoverage.zh).toEqual({ labeled: 225, total: 225 });
+    expect(index.stats.localizedZh).toBe(35);
     expect(index.blocks.filter((block) => block.options.length > 0)).toHaveLength(58);
     expect(index.stats.creationErrors).toHaveLength(0);
   });
@@ -91,7 +91,10 @@ describe('文本检索（术语层展开后仍能命中）', () => {
 describe('结构化过滤（输入/输出类型）', () => {
   it('Bytes → IntList 返回具备该端口组合的块，且纯结构查询不产生分数', () => {
     const hits = search(index, { inTypes: ['Bytes'], outTypes: ['IntList'], text: null, limit: 5 });
-    expect(hits[0].blockType).toBe('pq_byte_decode');
+    // 纯结构查询同分时按类型名逐字符排序，`data_bytes_to_int_list` 与 `pq_byte_decode`
+    // 都满足 Bytes→IntList；前者字典序在前，后者仍须在前五里（不能把它挤掉）。
+    expect(hits[0].blockType).toBe('data_bytes_to_int_list');
+    expect(hits.map((hit) => hit.blockType)).toContain('pq_byte_decode');
     for (const hit of hits) {
       expect(hit.score).toBe(0);
       expect(hit.inputs.some((input) => (input.check ?? []).includes('Bytes'))).toBe(true);

@@ -73,3 +73,29 @@ javascriptGenerator.forBlock['data_convert_bytes_to_bits'] = function(block: Blo
   ]);
   return `${bits} = ${convert}(${bytes});\n`;
 };
+
+function registerBytesToIntList(): string {
+  return javascriptGenerator.provideFunction_('cryptoBytesToIntList', [
+    'function ' + javascriptGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(value) {',
+    '  var bytes = value instanceof ArrayBuffer ? new Uint8Array(value) : value;',
+    '  if (!(bytes instanceof Uint8Array) && !Array.isArray(bytes)) throw new TypeError("value must be a byte sequence");',
+    '  return Array.from(bytes, function(byte) {',
+    '    if (!Number.isInteger(byte) || byte < 0 || byte > 255) throw new RangeError("byte must be an integer from 0 to 255");',
+    '    return byte;',
+    '  });',
+    '}',
+  ]);
+}
+
+/**
+ * `data_bytes_to_int_list`：显式 Bytes → IntList。
+ *
+ * 与 `data_convert_bytes_to_bits` 共用同一套入口校验（ArrayBuffer / Uint8Array / 数组，
+ * 逐元素 0..255），区别只在输出是整数列表而不是比特串。校验必须发生在生成代码里：
+ * 单测里能过、用户手里传个字符串就静默截断，是这条线反复否掉的形态。
+ */
+javascriptGenerator.forBlock['data_bytes_to_int_list'] = function(block: Block): [string, Order] {
+  const input = javascriptGenerator.valueToCode(block, 'BYTES', Order.ATOMIC) || '[]';
+  const convert = registerBytesToIntList();
+  return [`${convert}(${input})`, Order.FUNCTION_CALL];
+};

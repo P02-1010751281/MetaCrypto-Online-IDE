@@ -2035,6 +2035,28 @@
     "previousStatement": null,
     "nextStatement": null
   },
+  "data_bytes_to_int_list": {
+    "inputs": [
+      {
+        "name": "BYTES",
+        "type": 1,
+        "check": [
+          "Bytes"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "IntList"
+    ],
+    "previousStatement": null,
+    "nextStatement": null
+  },
   "data_convert_bits_to_bytes": {
     "inputs": [
       {

@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-11-17T12:52:36.869Z",
+  "generatedAt": "2026-11-19T13:44:28.258Z",
   "stats": {
-    "blocks": 224,
-    "withTemplate": 222,
+    "blocks": 225,
+    "withTemplate": 223,
     "blocksWithVisibleFields": 61,
     "blocksWithVariants": 55,
     "variantCount": 175,
@@ -1788,6 +1788,23 @@
       "constant": [],
       "unprobed": [],
       "fieldized": "(lambda value: len(value.encode('utf-8')) if isinstance(value, str) else len(value) if isinstance(value, (bytes, list)) else 4 if isinstance(value, (int, float)) and not isinstance(value, bool) else 0)(zzsigv_X)"
+    },
+    {
+      "type": "data_bytes_to_int_list",
+      "template": "crypto_bytes_to_int_list(zzsigv_BYTES)",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "crypto_bytes_to_int_list(zzsigv_BYTES)"
     },
     {
       "type": "data_convert_bits_to_bytes",

@@ -20,6 +20,7 @@
 | `data_convert_to_int` | 1 | stmt(→→) | null→— |
 | `data_convert_bits_to_bytes` | 1 | stmt(→→) | null&null→— |
 | `data_convert_bytes_to_bits` | 1 | stmt(→→) | null&null→— |
+| `data_bytes_to_int_list` | 1 | value(→) | Bytes→IntList |
 
 ## Arrays
 

@@ -2,18 +2,18 @@
   "schemaVersion": 1,
   "index": {
     "path": "experiments/ai-helper-2026-11-14/out/block-index.json",
-    "blockTypes": 222,
+    "blockTypes": 225,
     "labelCoverage": {
       "en": {
-        "labeled": 222,
-        "total": 222
+        "labeled": 225,
+        "total": 225
       },
       "zh": {
-        "labeled": 222,
-        "total": 222
+        "labeled": 225,
+        "total": 225
       }
     },
-    "localizedZh": 32
+    "localizedZh": 35
   },
   "target": 0.8,
   "pass": true,
@@ -5571,8 +5571,8 @@
           ]
         },
         {
-          "blockType": "ctrl_iterate",
-          "score": 7.48,
+          "blockType": "nt_mod_pow",
+          "score": 6.6800000000000015,
           "matched": [
             {
               "source": "label.zh",
@@ -5580,14 +5580,14 @@
               "evidence": "label.zh 含 \"32\""
             },
             {
-              "source": "label.zh",
-              "term": "循环",
-              "evidence": "label.zh 含 \"循环\""
-            },
-            {
               "source": "label.en",
               "term": "32",
               "evidence": "label.en 含 \"32\""
+            },
+            {
+              "source": "option",
+              "term": "32",
+              "evidence": "option 含 \"32\""
             },
             {
               "source": "python",

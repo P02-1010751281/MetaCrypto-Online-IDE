@@ -5375,3 +5375,53 @@ ticket 的口径（`evidenceHashInput` + sha256），维护者补齐 `expectedBl
 - 补录不改变判据：这 2 条本就在 V1 诊断输出里，`--check` 与 `--report` 的行为不变。
 - `expectedBlock` 来自维护者脚本的 `EXPECTED_BLOCKS` 表，不是浏览器导出的（浏览器报告里恒为 `null`）。
 - 这两个缺块构造将来若被块化，需人工把对应 ticket 置 `shipped`——脚本只做去重与状态保留。
+
+## 78. A 线 §6.1 的硬阻断解除：`Bytes → IntList` 显式转换块（2026-11-19 深夜，接 §77）
+
+### 78.1 问题
+
+§55.3 记下的那条：SP 800-38B 02-Subkeys 的「能搭」被画布类型门推翻——`L` 的产物是 `Bytes`，
+`cmac_double` 只收 `IntList`，画布拒绝这次连接。裁决提案把它列为唯一「一块解锁多处 A 线步骤」
+的候选（MISSING-BLOCK-RULING §3 候选 A）；owner 2026-11-19 裁「A+C」，本笔落地 A。
+
+### 78.2 做法
+
+| 层 | 落点 | 内容 |
+|---|---|---|
+| 块 | `src/blocks/data/convert.ts` | `data_bytes_to_int_list`：输入 `setCheck(Bytes)`、输出 `setOutput(IntList)`、表达式块；tooltip 写明「逐元素 0..255、顺序不变、不是按位运算」 |
+| JS 生成器 | `src/generators/javascript/data/convert.ts` | `cryptoBytesToIntList`：接受 `ArrayBuffer` / `Uint8Array` / 数组；元素非整数或越界抛 `TypeError`/`RangeError`，不截断 |
+| Python 生成器 | `src/generators/python/data/convert.ts` | `crypto_bytes_to_int_list`：接受 `bytes` / `bytearray` / `list`；拒绝 `bool` 与分数，越界抛 `ValueError` |
+| 接线 | `CONVERT_BLOCK_TYPES` → `DATA_BLOCK_TYPES` → `ALL_BLOCK_TYPES`；`toolbox-config` 的「数据处理与转换」；中英文案各 2 键 | 与既有 `data_convert_*` 同族但保持表达式语义（不写回变量） |
+| 派生产物 | 契约 / 字段模板 / 闭包名单 / 块检索索引 | 契约 **225** 条；字段模板 225 块（223 有模板）；闭包名单 **227** 名；块索引 225 块 |
+
+### 78.3 证据（本机实跑）
+
+| 项 | 读数 |
+|---|---|
+| 单测 `data-bytes-to-int-list.test.ts` | **7 例**：端口类型（`Bytes`→`IntList`）、JS 的 `Uint8Array`/`ArrayBuffer`、Python `bytes`、两侧字符串/越界/分数/布尔拒绝，以及 **A 线链路**：`AES-ECB(K, 0¹²⁸)` → 本块 → `cmac_double` ×1/×2，双语言输出 K1/K2 与 RFC 4493 §4 逐字节相同 |
+| 期望值来源 | 独立复算（`cryptography`，不是本仓库生成器）：L=`7df76b0c1ab899b33e42f047b91b546f`、K1=`fbeed618357133667c85e08f7236a8de`、K2=`f7ddac306ae266ccf90bc11ee46d513b` |
+| 契约 | `BLOCK-IO-CONTRACT.json` **225** 条；`verify:all` 逐字节比对通过 |
+| 字段模板 | `FIELD_CHECK ok blocks=225`，`with_template=223`（2 个已知例外不变） |
+| 闭包名单 | `CLOSURE_CHECK` 重算 227 名（新增 `crypto_bytes_to_int_list`）后通过 |
+| 块检索（D 线） | 索引 225 块、中英标签各 225（中英不同 35）；`eval` **30/30**、`eval-hard` **30/30** 与改动前相同；holdout 三套**不重跑**（理由见 78.5） |
+| 全量门禁 | 单测 **131 文件 / 1470 通过 1 跳过**（+1 文件 +7 例）；`verify:all` **rc=0**（模板 29/29、demo 60/60、`FIELD_CHECK ok blocks=225`）；`vue-tsc` 0；`eslint` 0/0 |
+
+### 78.4 结构数字（一改就要一起改的地方）
+
+- `CONFORMANCE-INVENTORY`：块表 DATA 行 +1、逐块证据行 +1、工具箱口径 `7 个 data_*`→8、
+  活动块 224→225、合并去重 250→251、「尚无 Demo」91→92、兼容身份段「不进入 225 项」。
+- `PRODUCT-CERTIFICATION-FEASIBILITY`（中英）、`blocks/INDEX`（中英）、`COVERAGE`（中英）、
+  `docs/README`（中英）、`blocks/data-encoding`（中英）。
+- 稿件仍是 **222**（tag v2.0.0 口径，owner 2026-11-17 裁决）：本笔把工作区推到 **225**，
+  **没有**改稿件；与 §599 记的差异口径一致，是否改稿由 owner 定。
+
+### 78.5 边界
+
+- 只做 `Bytes → IntList` 一个方向：反向（`IntList → Bytes`）没有已记录的阻断，按 YAGNI 不做；
+  真要做时同样逐元素校验，不走静默截断。
+- 通用数据构件，不是密码标准原语：它不定义字节序或字段编码，前者由父算法负责。
+- holdout 三套不重跑：它们是「写出后只跑一次」的留出集，索引变了也不回头调参；旧读数
+  （221 块索引时代）留在 track 文件里，引用时必须连索引版本一起说。
+- metacrypt 同步未做：对方仓当前 190 处未提交（MCLProver 线），整目录同步会把别人改动带走；
+  补块与跨仓镜像分开做。
+- 收件箱 9 条 ticket 未动：`pointer`/`preprocessor` 属 B2 语言层的第三种形态，与整函数块一起裁。

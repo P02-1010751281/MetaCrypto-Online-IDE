@@ -32,8 +32,8 @@ function synthetic(blocks: BlockFieldTemplate[]): FieldPayload {
 describe('原语调用索引：真载荷', () => {
   const index = buildPrimitiveIndex(payload);
 
-  it('索引规模与歧义：66 条、无撞名', () => {
-    expect(index.size).toBe(66);
+  it('索引规模与歧义：67 条、无撞名', () => {
+    expect(index.size).toBe(67);
     expect(index.ambiguous).toEqual([]);
   });
 

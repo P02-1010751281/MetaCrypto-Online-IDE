@@ -123,6 +123,9 @@ export const MESSAGES_ZH_HANS: Record<string, string> = {
   CRYPTO_CONVERT_BITS: '比特串',
   CRYPTO_CONVERT_BITS_TO_BYTES_TOOLTIP: '将比特串转换为字节类型',
   CRYPTO_CONVERT_BYTES_TO_BITS_TOOLTIP: '将字节转换为比特串类型',
+  CRYPTO_BYTES_TO_INT_LIST: '字节 → 整数列表(',
+  CRYPTO_BYTES_TO_INT_LIST_TOOLTIP:
+    '把字节序列逐元素转成 0..255 的整数（顺序不变；这是显式转换，不是按位运算）',
 
   CRYPTO_MEASURE_BIT_LENGTH: '位长度(',
   CRYPTO_MEASURE_BIT_LENGTH_TOOLTIP: '返回输入的位长度',
