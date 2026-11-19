@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "updated_at": "2026-10-09",
+  "updated_at": "2026-11-18",
   "status_values": [
     "current",
     "tracking",
@@ -138,13 +138,17 @@
       "version": "203 (2024-08-13)",
       "status": "current",
       "source_url": "https://csrc.nist.gov/pubs/fips/203/final",
-      "source_checked_at": "2026-09-12",
-      "errata_url": "https://csrc.nist.gov/pubs/fips/203/final",
-      "errata_status": "landing-page-only",
+      "source_checked_at": "2026-11-18",
+      "errata_url": "https://csrc.nist.gov/files/pubs/fips/203/final/docs/fips-203-potential-updates.xlsx",
+      "errata_status": "tracked",
       "artifacts": [
         {
           "path": "NIST.FIPS.203.pdf",
           "sha256": "fe1f12f32a7e44ec9fdebbf400cda843a40b506dee676725234dc6f7923b6cac"
+        },
+        {
+          "path": "fips-203-potential-updates.xlsx",
+          "sha256": "edf899c89762449f43d7713883caeefc2e4ae9ae98d5a76b339547db22cb3ac7"
         },
         {
           "path": "vectors/ACVP-ML-KEM-internalProjection.json",
@@ -161,13 +165,17 @@
       "version": "204 (2024-08-13)",
       "status": "current",
       "source_url": "https://csrc.nist.gov/pubs/fips/204/final",
-      "source_checked_at": "2026-09-12",
-      "errata_url": "https://csrc.nist.gov/pubs/fips/204/final",
-      "errata_status": "landing-page-only",
+      "source_checked_at": "2026-11-18",
+      "errata_url": "https://csrc.nist.gov/files/pubs/fips/204/final/docs/fips-204-potential-updates.xlsx",
+      "errata_status": "tracked",
       "artifacts": [
         {
           "path": "NIST.FIPS.204.pdf",
           "sha256": "57239b9f84c03227eda3ca0991204dc7764c79af9ce2e6824eda774918d46b6b"
+        },
+        {
+          "path": "fips-204-potential-updates.xlsx",
+          "sha256": "5bc93ce63bc647e6d1d456cb2d3a171426c15aca4a7a0e0edd40d08b7a34c793"
         },
         {
           "path": "vectors/ACVP-ML-DSA-internalProjection.json",
