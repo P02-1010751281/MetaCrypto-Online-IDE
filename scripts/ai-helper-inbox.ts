@@ -5,10 +5,13 @@
  * 每条诊断变成一条 ticket（缺什么、证据在哪一行、期望什么块签名、最小复现），按
  * `语义标签@来源哈希` 去重后落到 `experiments/ai-helper-2026-11-14/inbox/`。
  *
- * 三条子命令：
+ * 四条子命令：
  *   ingest  （默认）读 p3-summary.json → 生成 ticket → 合并进收件箱，只写新增项
  *   --dry-run         只打印将要新增的 id，不落盘
  *   --check           只读：校验现有收件箱每个文件都能解析、id 自洽，退出码 1 表示有坏文件
+ *   --report <file>   消费浏览器导出的证据报告（`MissingBlockReportBar` 下载的那份）：
+ *                     逐条重算 sha256 校验口径，与收件箱去重；`expectedBlock` 已补齐的
+ *                     条目直接入库，未补齐的只列出、不写盘（缺证据的 ticket 不入库）
  *
  * 去重键不是整文件哈希：同一文件里的两处同类缺失会合成一条，换个文件则是另一条
  * （见 src/services/ai-helper/missing-block-ticket.ts 的头部说明）。
@@ -24,12 +27,15 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { join, relative, resolve } from 'node:path';
 import {
   buildTicket,
+  evidenceHashInput,
   mergeTickets,
   normalizeEvidence,
   parseTicket,
   serializeTicket,
   summarizeInbox,
+  ticketId,
 } from '@/services/ai-helper/missing-block-ticket';
+import { parseMissingBlockReport } from '@/services/ai-helper/missing-block-signals';
 import type { ExpectedBlock, MissingBlockTicket, TicketDraft } from '@/services/ai-helper/missing-block-ticket';
 
 const SUMMARY = 'experiments/ai-helper-2026-11-14/p3/out/p3-summary.json';
@@ -80,8 +86,9 @@ function expectedBlockFor(code: string): ExpectedBlock {
   };
 }
 
-function hashOf(parts: string[]): string {
-  return createHash('sha256').update(parts.join('|'), 'utf8').digest('hex');
+/** sha256 十六进制：输入串由 `evidenceHashInput` 统一拼，浏览器侧用同一串算。 */
+function sha256Of(text: string): string {
+  return createHash('sha256').update(text, 'utf8').digest('hex');
 }
 
 const log = (line = ''): void => {
@@ -133,7 +140,7 @@ function draftsFromSummary(summaryPath: string): TicketDraft[] {
           file: samplePath,
           line: diagnostic.line,
           excerpt: diagnostic.snippet ?? diagnostic.message,
-          hash: hashOf(['code-ref', samplePath, excerpt]),
+          hash: sha256Of(evidenceHashInput('code-ref', samplePath, excerpt)),
         },
         expectedBlock: expectedBlockFor(diagnostic.code),
         reproduction: {
@@ -146,6 +153,95 @@ function draftsFromSummary(summaryPath: string): TicketDraft[] {
     }
   }
   return drafts;
+}
+
+/**
+ * 消费浏览器导出的证据报告。
+ *
+ * 报告里的 `expectedBlock` 是 null——浏览器只看得见「这一行翻不成块」，不知道缺的块
+ * 该长什么样。维护者补齐后重跑同一条命令就入库；未补齐的条目只列出、不写盘。
+ *
+ * 每条都要重算 sha256：浏览器用 `crypto.subtle`、这里用 `node:crypto`，两边对
+ * `evidenceHashInput` 的同一串做摘要。算出不同的 hash 就说明有一边改了口径，
+ * 宁可报错也不悄悄入库。
+ */
+function ingestReport(
+  reportPath: string,
+  inboxDir: string,
+  existing: { tickets: MissingBlockTicket[]; broken: string[] },
+  dryRun: boolean,
+): number {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(readFileSync(reportPath, 'utf8'));
+  } catch (error) {
+    log(`✗ 读不出报告 ${reportPath}（${error instanceof Error ? error.message : String(error)}）`);
+    return 1;
+  }
+  const parsed = parseMissingBlockReport(raw);
+  if (!parsed.ok) {
+    for (const problem of parsed.problems) log(`✗ ${problem.field}: ${problem.message}`);
+    log(`REPORT FAIL: ${parsed.problems.length} 处结构问题`);
+    return 1;
+  }
+
+  const known = new Set(existing.tickets.map((ticket) => ticket.id));
+  const drafts: TicketDraft[] = [];
+  const pending: string[] = [];
+  let mismatched = 0;
+  for (const item of parsed.report.items) {
+    const expected = sha256Of(evidenceHashInput('code-ref', item.source.file, item.source.excerpt));
+    if (expected !== item.source.hash) {
+      mismatched += 1;
+      log(`✗ ${item.semanticTag} 哈希不符：报告 ${item.source.hash.slice(0, 12)}… ≠ 重算 ${expected.slice(0, 12)}…`);
+      continue;
+    }
+    const id = ticketId(item.semanticTag, item.source.hash);
+    if (known.has(id)) {
+      log(`= ${id}（收件箱已有，保留原状态）`);
+      continue;
+    }
+    if (!item.expectedBlock) {
+      pending.push(`${id}  ${item.summary}`);
+      continue;
+    }
+    drafts.push({
+      semanticTag: item.semanticTag,
+      summary: item.summary,
+      source: {
+        kind: 'code-ref',
+        file: item.source.file,
+        ...(item.source.line !== undefined ? { line: item.source.line } : {}),
+        excerpt: item.source.excerpt,
+        hash: item.source.hash,
+      },
+      expectedBlock: item.expectedBlock,
+      reproduction: item.reproduction,
+    });
+  }
+
+  const incoming = drafts.map((draft) => buildTicket(draft));
+  const merged = mergeTickets(existing.tickets, incoming);
+  const fresh = merged.tickets.filter((ticket) => merged.added.includes(ticket.id));
+  log(
+    `报告 ${parsed.report.items.length} 条：可入库 ${incoming.length}，待补 expectedBlock ${pending.length}，哈希不符 ${mismatched}`,
+  );
+  for (const line of pending) log(`   ? ${line}`);
+  for (const ticket of fresh) log(`   + ${ticket.id}  ${ticket.summary}`);
+
+  if (dryRun) {
+    log('--dry-run：未写盘');
+  } else if (fresh.length) {
+    mkdirSync(inboxDir, { recursive: true });
+    for (const ticket of fresh) writeFileSync(join(inboxDir, `${ticket.id}.json`), serializeTicket(ticket), 'utf8');
+    log(`已写入 ${fresh.length} 个文件到 ${relative(process.cwd(), inboxDir)}`);
+  } else {
+    log('没有新增，收件箱未变（幂等）');
+  }
+  if (pending.length) {
+    log('待补的条目：在报告 JSON 里填 expectedBlock（name / inputs / outputs / codeShape）后重跑即可入库。');
+  }
+  return mismatched ? 1 : 0;
 }
 
 function main(): void {
@@ -173,6 +269,12 @@ function main(): void {
     log(`   语义标签 ${Object.entries(summary.byTag).map(([tag, count]) => `${tag}×${count}`).join(' ') || '(空)'}`);
     log(`CHECK ${failed ? 'FAIL' : 'PASS'}`);
     process.exit(failed ? 1 : 0);
+  }
+
+  const reportPath = valueOf('--report');
+  if (reportPath) {
+    const code = ingestReport(resolve(process.cwd(), reportPath), inboxDir, existing, dryRun);
+    process.exit(code || (failed ? 1 : 0));
   }
 
   if (!existsSync(summaryPath)) {

@@ -25,6 +25,10 @@
       <div class="ip-body">
         <p class="ip-intro">{{ ui('intakeIntro') }}</p>
 
+        <!-- 会话内的缺块信号：B 线检出「现有块表达不了」时才有内容，
+             徽标点进来就能在这里导出证据报告（纯前端 Blob 下载）。 -->
+        <MissingBlockReportBar />
+
         <div class="ip-source">
           <label class="ip-file">
             <input
@@ -108,6 +112,7 @@
  */
 import { computed, ref } from 'vue';
 
+import MissingBlockReportBar from '@/components/ai-helper/MissingBlockReportBar.vue';
 import { ui } from '@/composables/locale';
 import { detectIntake, isBinaryDoc, type IntakeKind } from '@/services/ai-helper/intake';
 

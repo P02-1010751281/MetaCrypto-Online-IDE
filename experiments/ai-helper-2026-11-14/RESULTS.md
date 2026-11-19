@@ -5287,3 +5287,91 @@ SP 800-38B CMAC（0 / 3 / 0，6 处缺口）；合计 2 份标准 / 8 个条款 
 - 门禁仍不重建 PDF：它只证明「索引与源文件同源」，**不证明抽取质量**。
 - `sourceHash` 只覆盖文件字节，不覆盖 `pdftotext` 版本变化；换抽取器后仍需手动重建一次。
 - 旧树（本次改动之前的提交）上的干净检出依旧会假红——修法只能是升到这笔改动。
+
+## 76. 缺块回流徽标：会话内计数 + 导出证据报告（2026-11-19 晚，接 §75）
+
+### 76.1 决策
+
+owner 2026-11-19 在三个形态（① 会话内计数 + 导出 ② 只读收件箱计数 ③ 不做）里选 ①，
+并把**纯 web** 定为硬约束：不做桌面 sidecar、不联网、不存 key、不写仓库。这条约束同时
+更正了 §P3-SCOPE 里推荐过的「(c) 分层：Web 静态 + 桌面差分」——产品里 B 线只有前端
+静态解析，编译差分永远留在开发期 Node harness。
+
+### 76.2 为什么导出的是「报告」不是 ticket
+
+ticket 契约（`missing-block-ticket.ts`）要求 `expectedBlock` 写明块名、端口类型与代码形态。
+浏览器只看得见「这一行翻不成块」，不知道缺的块该长什么样——替它编一个期望签名，等于让
+维护者拿着假证据开工。所以报告里 `expectedBlock` 恒为 `null`，来源哈希与去重键仍沿用
+ticket 的口径（`evidenceHashInput` + sha256），维护者补齐 `expectedBlock` 后跑
+`ai-helper-inbox.ts --report <file>` 才入库。
+
+### 76.3 实现
+
+| 位置 | 作用 |
+|---|---|
+| `src/services/ai-helper/missing-block-signals.ts` | 挑选缺块诊断（`unresolved` / `unsupported` / `foreign-code`，**`semantic-drift` 不算**）、拼报告、稳定序列化、结构校验、浏览器 sha256 |
+| `src/components/ai-helper/useMissingBlockSignals.ts` | 会话内单例：按来源覆盖（重解析同文件不累加），不落 localStorage / IndexedDB |
+| `src/components/ai-helper/MissingBlockReportBar.vue` | 一句话计数 + 「导出缺块报告」（Blob 下载，导出后给回执） |
+| `EditorSidebar.vue` + `editor-sidebar.css` | 活动条第 4 个入口的徽标（>99 显示 `99+`，`pointer-events: none`） |
+| `IntakePanel.vue` / `CodeToWorkspaceDialog.vue` | 两个互斥面板各挂一次导出条；解析成功后写入会话信号 |
+| `missing-block-ticket.ts` | 新增 `evidenceHashInput(kind, locator, excerpt)`：拼法只此一处，浏览器与脚本共用 |
+| `scripts/ai-helper-inbox.ts` | 新增 `--report <file>`：逐条重算 sha256、与收件箱去重、补齐的入库、未补齐的只列出 |
+| i18n | 中英各 7 键（计数、导出、导出中、回执、失败、徽标 aria、粘贴来源标签） |
+
+### 76.4 证据（本机实跑）
+
+| 项 | 结果 |
+|---|---|
+| 单测 `ai-helper-missing-block-report.test.ts` | **10 例**：drift 不计入 / 同源去重 / `evidenceHashInput` 拼法 / 浏览器与 `node:crypto` 摘要逐位相同 / 报告 `expectedBlock` 为 null / 序列化稳定 / 结构校验指名坏字段 / 补齐后放行 / 既有 7 条 ticket 哈希口径仍自洽 |
+| 真浏览器 `verify-ai-helper-missing-block.mjs` | **24/24**：干净页无徽标 → 粘贴 `return [i for i in xs]` → 判代码 → 解析 → 诊断 1 条 → 徽标 1 → 导出条与回执 → 真下载 → 报告 schema/条数/哈希/行号 → 维护者脚本 rc=0 且报「待补 expectedBlock 1」→ 0 异常 / 0 console error |
+| 截图 | `out/missing-block/missing-block-01-badge.png`、`missing-block-02-exported.png` |
+| 收件箱未被本笔改动 | `--check` **PASS**，7 条 open；默认 `--dry-run` 7 条全部「已在收件箱」（哈希口径未变） |
+| `--report` 负对照 | 报告里塞一条假哈希 → `rc=1`，逐条打印重算值，且不写该条 |
+| `--report` 正路径 | 临时收件箱：补齐 `expectedBlock` 的 1 条入库 → 重跑「没有新增（幂等）」→ `--check PASS` |
+| 门禁 | `vue-tsc` 0；`eslint` 0/0；全量单测 **130 文件 / 1463 通过 1 跳过**（+1 文件 +10 例）；`verify:all` **rc=0**（模板 29/29、demo 60/60、`FIELD_CHECK ok blocks=224`、`CLOSURE_CHECK ok names=226`） |
+
+### 76.5 边界
+
+- 只覆盖 **B 线**：A 线的「不能搭」是判据产物（`Bytes→IntList` 缺块是已知缺口），不是一次解析
+  报出来的节点，不并入这个计数。
+- `semantic-drift`（块出来了但语义有差）**不计入**：那是映射缺陷，混进缺口会让数字说谎。
+- 会话内、不持久化：刷新即清零；不做「攒到阈值自动上报」——纯 web 没有可以上报的地方。
+- 导出后方可交付：报告不含 `expectedBlock`，不自动入库；`--report` 也不会替维护者编签名。
+- 浏览器 sha256 依赖安全上下文（localhost / https）；`file://` 打开时导出会走失败分支并给出原因。
+- 本节落地时发现 p3-summary 比 2026-11-18 那次 ingest 多了 2 条 `kokke-keyexpansion` 诊断
+  （未入库）。那是历史漂移，不是本笔引入；补录见 §77。
+
+## 77. 收件箱补录 kokke-keyexpansion 漂移 2 条（2026-11-19 晚，接 §76）
+
+### 77.1 背景与范围
+
+§76.5 末尾那 2 条漂移：`p3-summary.json` 里 `kokke-keyexpansion` 样本的 `unsupported` 诊断，
+2026-11-18 首次 ingest 时不在，之后才出现（V1 在签名/声明阶段报出）。owner 2026-11-19 指示补录。
+本笔**只补数据面**：不改解析器、不改脚本口径、不动既有 7 条 ticket 的状态。
+
+### 77.2 做法
+
+`AIVERIFY_ENTRY=scripts/ai-helper-inbox.ts npx vite build --config vite.verify.config.ts`
+→ `node dist-verify/ai-helper-inbox.js`（非 dry-run）。两条都由脚本按 `EXPECTED_BLOCKS` 映射到
+既有期望块，没有手改 ticket 文件：
+
+| 新增 ticket | 证据行 | 期望块 |
+|---|---|---|
+| `unsupported-pointer@5974c551…` | `kokke-keyexpansion:63` `static void KeyExpansion(uint8_t* RoundKey, const uint8_t* Key)` | `pointer_param_ref` |
+| `unsupported-preprocessor@dc47be84…` | `kokke-keyexpansion:12` `#include <stdint.h>` | `cpp_directive` |
+
+### 77.3 证据（本机实跑）
+
+| 项 | 读数 |
+|---|---|
+| ingest 首次 | 扫描 9 条 → 新增 **2**、重复 7；`合计 9 条：open=9 accepted=0 rejected=0 shipped=0` |
+| 幂等复跑 | `--dry-run`：新增 **0**、重复 9 |
+| `--check` | **PASS**；语义标签 `unsupported-pointer×3 unsupported-preprocessor×6` |
+| 单测 `ai-helper-missing-block-report.test.ts` | **10 例全过**（收件箱 7 → 9 条后哈希口径仍自洽） |
+| 既有 7 条 | 文件与状态未变（仍 `open`），本轮无 `id` / `status` 变更 |
+
+### 77.4 边界
+
+- 补录不改变判据：这 2 条本就在 V1 诊断输出里，`--check` 与 `--report` 的行为不变。
+- `expectedBlock` 来自维护者脚本的 `EXPECTED_BLOCKS` 表，不是浏览器导出的（浏览器报告里恒为 `null`）。
+- 这两个缺块构造将来若被块化，需人工把对应 ticket 置 `shipped`——脚本只做去重与状态保留。

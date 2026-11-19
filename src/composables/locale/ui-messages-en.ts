@@ -370,6 +370,14 @@ export const UI_MESSAGES_EN: Record<string, string> = {
   // A/B single entry (P5): detection only pre-fills the switch; it never locks the choice.
   intakeTitle: 'Start from a file',
   intakeAction: 'Start from a file (document / code)',
+  // Missing-block loop (client-only): session count plus an evidence report export.
+  missingBlockCount: 'This session found {count} construct(s) no existing block can express',
+  missingBlockExport: 'Export missing-block report',
+  missingBlockExporting: 'Exporting…',
+  missingBlockExported: 'Exported {count} evidence item(s)',
+  missingBlockExportFailed: 'Export failed: {message}',
+  missingBlockBadge: 'Missing-block signals: {count}',
+  missingBlockSourcePasted: 'Pasted code',
   intakeIntro:
   'Pick a file or paste content: the extension and the text decide whether it belongs to line A (standards and papers) or line B (code). The result below is a pre-fill you can change.',
   intakePickFile: 'Choose a file',

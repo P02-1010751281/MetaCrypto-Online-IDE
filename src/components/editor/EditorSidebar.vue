@@ -71,6 +71,14 @@
           <rect x="14" y="3" width="7" height="6" rx="1" />
           <rect x="14" y="15" width="7" height="6" rx="1" />
         </svg>
+        <!-- 会话内缺块信号（纯前端，不持久化）：只有真的检出「现有块表达不了」时才有数字。 -->
+        <span
+          v-if="missingBlockSignalCount"
+          class="activity-badge"
+          data-testid="missing-block-badge"
+          :title="uiFormat('missingBlockBadge', { count: missingBlockSignalCount })"
+          :aria-label="uiFormat('missingBlockBadge', { count: missingBlockSignalCount })"
+        >{{ missingBlockSignalCount > 99 ? '99+' : missingBlockSignalCount }}</span>
       </button>
     </nav>
 
@@ -134,7 +142,8 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue';
 import type { ProjectFileRecord } from '@/services/projects/ProjectStore';
-import { ui } from '@/composables/locale';
+import { missingBlockSignalCount } from '@/components/ai-helper/useMissingBlockSignals';
+import { ui, uiFormat } from '@/composables/locale';
 import type { EditorPanel } from './useEditorPanels';
 
 const props = defineProps<{

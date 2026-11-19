@@ -376,6 +376,14 @@ export const UI_MESSAGES_ZH_HANS: Record<string, string> = {
   // A/B 单入口（P5）：判别只做预填、不锁定；两条线各自的界面不在这组键里描述。
   intakeTitle: '从文件开始',
   intakeAction: '从文件开始（文档 / 代码）',
+  // 缺块回流（纯前端）：会话内计数 + 导出证据报告，不联网、不写仓库。
+  missingBlockCount: '本次会话检出 {count} 处现有块表达不了',
+  missingBlockExport: '导出缺块报告',
+  missingBlockExporting: '正在导出…',
+  missingBlockExported: '已导出 {count} 条证据',
+  missingBlockExportFailed: '导出失败：{message}',
+  missingBlockBadge: '缺块信号 {count} 处',
+  missingBlockSourcePasted: '粘贴的代码',
   intakeIntro:
   '选一份文件或粘贴内容：先按扩展名与内容判断该走 A 线（标准/文档）还是 B 线（代码）。判断结果可以改，预填不等于锁定。',
   intakePickFile: '选择文件',

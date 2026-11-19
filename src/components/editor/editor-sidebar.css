@@ -68,6 +68,25 @@
   background: var(--color-primary);
 }
 
+/* 会话内缺块信号：只在真的检出「现有块表达不了」时出现（不持久化，刷新即清零）。
+   数字贴右上角，不遮挡图标；不做点击穿透（整块按钮仍是唯一命中区）。 */
+.activity-badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  border-radius: 7px;
+  background: var(--color-danger);
+  color: var(--color-bg-elevated);
+  font-size: 9px;
+  line-height: 14px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
 /* A/B 线入口（从代码生成工作区）曾经是「动作图标」：沉底 + 细线 + 无选中态。
    现在它是正常的第 5 个互斥面板，那套装扮（.activity-btn--action）随之下线——
    留着会让同一排里出现两种语义。 */

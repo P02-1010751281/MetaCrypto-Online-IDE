@@ -144,6 +144,17 @@ export function ticketId(semanticTag: string, sourceHash: string): string {
   return `${normalizeSemanticTag(semanticTag)}@${sourceHash}`;
 }
 
+/**
+ * 来源哈希的**输入串**：`kind|locator|规范化原文`。
+ *
+ * 这里只拼串、不算哈希——浏览器侧用 `crypto.subtle`、脚本侧用 `node:crypto`，
+ * 两边必须对同一串做 sha256 才是同一个去重键。拼法写在一处，两边都不许各拼一套
+ * （否则同一个证据在浏览器与脚本里会算出两个 id，幂等性就假了）。
+ */
+export function evidenceHashInput(kind: TicketSourceKind, locator: string, excerpt: string): string {
+  return [kind, locator, normalizeEvidence(excerpt)].join('|');
+}
+
 function validateTag(tag: string, problems: TicketProblem[]): void {
   if (!tag) {
     problems.push({ code: 'tag-empty', field: 'semanticTag', message: '语义标签不能为空' });

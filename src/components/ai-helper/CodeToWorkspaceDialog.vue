@@ -125,6 +125,8 @@
               </ul>
             </div>
 
+            <MissingBlockReportBar />
+
             <p v-if="!blockTotal" class="c2w-hint c2w-hint--warn">{{ ui('codeToWorkspaceNoBlocks') }}</p>
           </template>
 
@@ -168,6 +170,8 @@
 
 import { computed, ref, watch } from 'vue';
 
+import MissingBlockReportBar from '@/components/ai-helper/MissingBlockReportBar.vue';
+import { noteMissingBlockSignals } from '@/components/ai-helper/useMissingBlockSignals';
 import { ui, uiFormat } from '@/composables/locale';
 import { countStateBlocks, loadFieldPayload, reverseCodeAuto } from '@/services/ai-helper/reverse';
 import type { ReverseCodeResult, SerializedWorkspace } from '@/services/ai-helper/reverse';
@@ -298,6 +302,12 @@ async function parse(): Promise<void> {
     result.value = await reverseCodeAuto(source.value, payload, {
       astRunner: (script) => parsePythonAst(script),
     });
+    // 会话级缺块计数（活动条徽标）：只记「现有块表达不了」的那几类诊断，
+    // 语义漂移不算缺块。来源用文件名，粘贴的代码单独一个标签。
+    noteMissingBlockSignals(
+      fileName.value.trim() || ui('missingBlockSourcePasted'),
+      result.value.state.diagnostics,
+    );
   } catch (cause) {
     error.value = uiFormat('codeToWorkspaceParseFailed', {
       message: cause instanceof Error ? cause.message : String(cause),
