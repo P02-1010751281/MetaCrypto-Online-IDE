@@ -11,7 +11,7 @@ import hljs from 'highlight.js/lib/core';
 import javascript from 'highlight.js/lib/languages/javascript';
 import python from 'highlight.js/lib/languages/python';
 import { type CodeLanguage } from '@/constants/code-languages';
-import { generateCode as generateCodeFromWorkspace } from '@/composables/generator';
+import { generateCode as generateCodeFromWorkspace, withRunnablePrintOutput } from '@/composables/generator';
 import { generateProjectBundle } from '@/utils/projectCodegen';
 import type { ProjectFileRecord } from '@/services/projects/ProjectStore';
 import { ui } from '@/composables/locale';
@@ -58,6 +58,22 @@ const clearCode = (): void => {
   code.value = ui('workspaceCleared');
 };
 
+/**
+ * 生成「运行用」代码：与预览走同一套生成，但保留 text_print 的 `print(` 行，
+ * 且不写回预览区（预览展示的是给后端 exec 与导出用的库代码）。
+ */
+const generateRunnableCode = (): string => {
+  const files = props.files ?? [];
+  return withRunnablePrintOutput(props.language, () => {
+    if (files.length > 1) {
+      const bundle = generateProjectBundle(files, props.entryFileId || '', '');
+      return props.language === 'python' ? bundle.python : bundle.javascript;
+    }
+    if (!props.workspace) return '';
+    return generateCodeFromWorkspace(props.workspace, props.language);
+  });
+};
+
 watch(() => props.workspace, () => {
   generateCode();
 });
@@ -75,6 +91,7 @@ defineExpose({
   code,
   hasRunnableCode,
   generateCode,
+  generateRunnableCode,
   clearCode,
 });
 </script>

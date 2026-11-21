@@ -139,15 +139,17 @@ function clearCode(): void {
   codePreviewer.value?.clearCode();
 }
 
-/** 运行当前预览里的代码；预览为空时先按当前工作区生成一次，避免点了没反应。 */
+/**
+ * 运行当前工作区。取的是「运行用」代码：预览区展示的库代码里 print 行被过滤掉了，
+ * 直接跑预览代码只能看到函数定义、看不到任何输出。
+ */
 async function runCode(): Promise<void> {
   if (!codePreviewer.value?.hasRunnableCode) generateCode();
-  if (!codePreviewer.value?.hasRunnableCode) {
+  const code = codePreviewer.value?.generateRunnableCode();
+  if (!code) {
     runner.showHint(ui('runNoCode'));
     return;
   }
-  const code = codePreviewer.value?.code as string | undefined;
-  if (!code) return;
   await runner.run(code, props.language);
 }
 
