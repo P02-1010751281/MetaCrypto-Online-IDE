@@ -59,7 +59,10 @@ export function outputCheck(contract: Contract, blockType: string): string[] | n
 }
 
 /** 类型集合是否相容：任一侧为空视为未知；两侧有交集即相容。 */
-export function compatibility(expected: string[] | null, actual: string[] | null): 'ok' | 'mismatch' | 'unknown' {
+export function compatibility(
+  expected: readonly string[] | null,
+  actual: readonly string[] | null,
+): 'ok' | 'mismatch' | 'unknown' {
   if (!expected || !actual) return 'unknown';
   return expected.some((type) => actual.includes(type)) ? 'ok' : 'mismatch';
 }

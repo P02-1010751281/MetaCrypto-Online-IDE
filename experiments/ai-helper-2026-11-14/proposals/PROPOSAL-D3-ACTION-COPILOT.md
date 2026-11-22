@@ -1,6 +1,6 @@
 # D-3 提案：提案式工作区 Copilot（形态 B）与权限模型（2026-11-22）
 
-> 状态：提案（只读调查 + 设计）。owner 2026-11-22 裁定「先做到 B；能改工作区，注意权限」，本文是它的可执行切片。
+> 状态：**切片 1 已落地**（数据形状 + 校验 + 块目录 + 59 例单测，2026-11-22）；切片 2（`apply` / 快照撤销 / 审计表）与提案卡片 UI 尚未实现——模型目前仍没有任何直接改工作区的路径。owner 2026-11-22 裁定「先做到 B；能改工作区，注意权限」，本文是它的可执行切片。
 > 依据：`docs/guides/AI-HELPER.md`、`AI-HELPER-DIRECTION.md` §6（11 条裁定）、`src/services/ai-helper/**`、`src/components/editor/editor-handles.ts`、`src/utils/workspace/serialization.ts`、本机命令实测。
 > 一句话：**模型不直接改工作区，而是产出一份「动作提案」数据；人逐条确认后，由既有编辑器句柄落地，落地前留快照、落地后留审计。**
 
@@ -88,12 +88,23 @@
 
 ```text
 src/services/ai-helper/action/
-  schema.ts      # 动作类型 + 白名单 + 危险级
-  validate.ts    # schema / 范围 / 证据 / 注入防线（纯函数，零 DOM）
-  apply.ts       # 提案 → 编辑器句柄调用（依赖注入，测试用假句柄）
-  snapshot.ts    # 应用前快照与撤销
-  audit.ts       # 审计记录（IndexedDB 表）
+  schema.ts         # 动作类型 + 白名单 + 危险级 + 规范化串 + 摘要（已落地）
+  problems.ts       # 问题码与问题条目（稳定契约，UI/审计共用）（已落地）
+  guards.ts         # 形状/控制字符/UTF-8 长度判据（已落地）
+  action-state.ts   # 一次校验的局部账本（已落地）
+  catalog.ts        # 块契约 → 块类型目录（245 契约块 + 8 原生块）（已落地）
+  validate.ts       # 校验入口：列表/范围/类型/字段/内容（已落地）
+  validate-refs.ts  # 引用解析 + 证据校验（已落地）
+  validate-path.ts  # 写文件路径四条闸门（已落地）
+  validate-state.ts # 整份替换的结构校验，与 contract 门禁同源（已落地）
+  apply.ts          # 提案 → 编辑器句柄调用（依赖注入，测试用假句柄）（未做）
+  snapshot.ts       # 应用前快照与撤销（未做）
+  audit.ts          # 审计记录（IndexedDB 表）（未做）
 ```
+
+拆分不是为了好看：`validate.ts` 单文件写到 749 行时已经越过 R-FILE-01 的 500 行约定，
+按「问题码 / 判据 / 引用证据 / 路径 / 整份状态」切开后每个文件只负责一类判断，
+问题码表不随实现漂移。
 
 ## 7. 验收判据
 
@@ -138,3 +149,64 @@ BASE_URL=http://localhost:5240 node scripts/verify-ai-helper-model.mjs
 | 2 | 批量阈值 | 删除 ≥8 块算批量（需「全选应用」+ 危险项计数） |
 | 3 | 审计落点 | IndexedDB 新表，不写进用户项目文件 |
 | 4 | 是否允许整画布替换 | 允许，但必须二次确认并显示块数差（复用现有 `loadWorkspace` 回滚） |
+
+## 11. 切片 1 落地读数（2026-11-22）
+
+### 11.1 交付物
+
+| 文件 | 行数 | 职责 |
+|---|---|---|
+| `src/services/ai-helper/action/schema.ts` | 328 | 动作类型、白名单、危险级、规范化串、摘要 |
+| `src/services/ai-helper/action/problems.ts` | 82 | 43 个问题码 + 问题条目（稳定契约） |
+| `src/services/ai-helper/action/guards.ts` | 31 | 形状、控制字符、UTF-8 长度 |
+| `src/services/ai-helper/action/action-state.ts` | 25 | 一次校验的局部账本 |
+| `src/services/ai-helper/action/catalog.ts` | 117 | 契约 → 块类型目录（245 + 8 原生） |
+| `src/services/ai-helper/action/validate.ts` | 397 | 校验入口与逐动作分派 |
+| `src/services/ai-helper/action/validate-refs.ts` | 150 | 引用解析、证据校验 |
+| `src/services/ai-helper/action/validate-path.ts` | 55 | 写文件路径四条闸门 |
+| `src/services/ai-helper/action/validate-state.ts` | 117 | 整份替换的结构校验 |
+| `src/services/ai-helper/action/index.ts` | 68 | 公共入口（只导出数据 + 校验，不导出落地） |
+| `tests/unit/ai-helper-action-schema.test.ts` | 186 | 形状层 17 例 |
+| `tests/unit/ai-helper-action-validate.test.ts` | 392 | 校验层 42 例 |
+
+全部 ≤500 行（R-FILE-01）。`contract.ts` 的 `compatibility` 参数改为 `readonly string[]`，
+只是类型放宽，运行时行为不变。
+
+### 11.2 判据实测
+
+```
+npx vitest run tests/unit/ai-helper-action-schema.test.ts tests/unit/ai-helper-action-validate.test.ts
+ Test Files  2 passed (2)
+      Tests  59 passed (59)
+npx vue-tsc --noEmit        → 0 error
+npx eslint <新增文件>        → 0 problem
+```
+
+### 11.3 门禁真的会开火（变异验证）
+
+「测试通过」本身不证明判据有效，所以逐条把判据改坏，确认对应断言变红后再还原：
+
+| 变异 | 结果 | 还原后 |
+|---|---|---|
+| 去掉路径 `..` 判据 | `× 拒绝：.. 穿越`，42 例中 1 红 | 59 绿 |
+| 高危动作不再要求证据 | `× 运行不带证据`、`× 替换/写文件必须带证据`，2 红 | 59 绿 |
+| 删块降级为低危 | `× 危险级映射`、`× 摘要计数`，2 红 | 59 绿 |
+
+### 11.4 三条实测事实（决定了本切片的边界）
+
+| 事实 | 命令 | 读数 |
+|---|---|---|
+| 契约里 `previousStatement` / `nextStatement` 对 245 个块**全为 null** | 遍历 `docs/blocks/BLOCK-IO-CONTRACT.json` 统计取值分布 | `{ null: 245 }` / `{ null: 245 }` |
+| 无 `outputCheck`（语句型）的块 33 个，其中 24 个带语句输入 | 同上 | 33 / 24 |
+| 60 份 demo 工作区里只有 2 份用 `next` 语句链 | 遍历 `demos/**/*.json` | 2 / 60 |
+
+结论：语句链在契约层不可证，所以 `workspace.connect` 只支持 `link: 'value'`，语句链走
+`workspace.replace`（高危、二次确认、整份结构校验）。这不是「暂时不做」，是当前契约**没有**
+这个信息；要开放语句链连线，得先让 `block-io:write` 记录连接标志（另立切片）。
+
+### 11.5 仍未做
+
+- `apply.ts` / `snapshot.ts` / `audit.ts`：落地层与撤销、审计表；
+- 提案卡片 UI（逐条勾选、危险项计数、二次确认弹窗）；
+- 真浏览器验收脚本 `scripts/verify-ai-helper-copilot.mjs`（本文 §8 已给命令，脚本未写）；
+- 模型侧：提案 JSON 的生成与提示词，属于下一个切片，且必须先有落地层才有意义。
