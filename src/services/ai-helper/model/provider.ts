@@ -108,14 +108,37 @@ export function buildMessages(request: RewriteRequest): Array<{ role: 'system' |
 }
 
 /** OpenAI 兼容请求体。`temperature: 0` 与 `stream: false` 都是刻意的：选句要可复现，不要流式。 */
-export function buildRequestBody(config: ModelConfig, request: RewriteRequest): Record<string, unknown> {
+/** 一条对话消息：只允许 system/user，与 OpenAI 兼容接口的形状一致。 */
+export interface ChatMessage {
+  readonly role: 'system' | 'user';
+  readonly content: string;
+}
+
+/** 一次对话调用的结果：正文 + 原始载荷 + 用量 + 端到端耗时。 */
+export interface ChatOutcome {
+  readonly text: string;
+  readonly payload: unknown;
+  readonly usage: TokenUsage;
+  readonly elapsedMs: number;
+}
+
+/** OpenAI 兼容请求体。`temperature: 0` 与 `stream: false` 都是刻意的：回答要可复现，不要流式。 */
+export function buildChatRequestBody(
+  config: ModelConfig,
+  messages: readonly ChatMessage[],
+): Record<string, unknown> {
   return {
     model: config.modelId,
-    messages: buildMessages(request),
+    messages,
     temperature: 0,
     max_tokens: config.maxTokens,
     stream: false,
   };
+}
+
+/** 选句请求体：提示词与 messages 的组装只在这一处。 */
+export function buildRequestBody(config: ModelConfig, request: RewriteRequest): Record<string, unknown> {
+  return buildChatRequestBody(config, buildMessages(request));
 }
 
 /** 从一段文本里取出第一个完整的 JSON 对象（允许 ```json 围栏与前后客套话）。 */
@@ -253,16 +276,16 @@ function statusError(status: number, detail: string, apiKey: string): ModelCallE
 }
 
 /**
- * 发起一次调用（**不重试**）。
+ * 通用对话调用：**一次操作一次调用**（§3.4），不重试、不续跑、不流式。
  *
- * 超时用 `AbortController` 真取消请求，而不是「先返回、后台继续跑」——
- * 后者会让用户以为只发了一次，账单上却是另一回事。
+ * 提案生成（`copilot/generate.ts`）与选句（`callModel`）共用这一段：两条路径只有 messages
+ * 不同。超时、错误码、key 脱敏与用量解析必须只有一份实现，否则错误处理会在两条路径上分叉。
  */
-export async function callModel(
+export async function chatComplete(
   config: ModelConfig,
-  request: RewriteRequest,
+  messages: readonly ChatMessage[],
   deps: ProviderDeps = {},
-): Promise<ModelCallOutcome> {
+): Promise<ChatOutcome> {
   const endpoint = chatEndpoint(config.baseUrl);
   if (!endpoint || !config.modelId || !config.apiKey) {
     throw new ModelCallError('not-configured', '模型配置不完整（base URL / 模型 id / key）');
@@ -285,7 +308,7 @@ export async function callModel(
           'Content-Type': 'application/json',
           Authorization: `Bearer ${config.apiKey}`,
         },
-        body: JSON.stringify(buildRequestBody(config, request)),
+        body: JSON.stringify(buildChatRequestBody(config, messages)),
         signal: controller.signal,
       });
     } catch (error) {
@@ -313,17 +336,36 @@ export async function callModel(
       throw new ModelCallError('format', '模型响应不是合法 JSON');
     }
 
-    const result = parseModelReply(readReplyText(payload));
-    // 超上限的直接判失败，而不是悄悄截断：截断会让「谁被选」变成实现细节。
-    const limit = selectionLimit(DEFAULT_MAX_SELECTIONS, DEFAULT_MAX_SELECTIONS);
-    if (result.selections.length > limit) {
-      throw new ModelCallError('format', `模型选了 ${result.selections.length} 句，超过上限 ${limit}`);
-    }
-
-    return { result, usage: readUsage(payload), elapsedMs: Math.max(0, now() - startedAt) };
+    return {
+      text: readReplyText(payload),
+      payload,
+      usage: readUsage(payload),
+      elapsedMs: Math.max(0, now() - startedAt),
+    };
   } finally {
     clearTimeout(timer);
   }
+}
+
+/**
+ * 发起一次**选句**调用（不重试）：形状解析与选择上限在这里，网络与错误码在 `chatComplete`。
+ *
+ * 超时用 `AbortController` 真取消请求，而不是「先返回、后台继续跑」——
+ * 后者会让用户以为只发了一次，账单上却是另一回事。
+ */
+export async function callModel(
+  config: ModelConfig,
+  request: RewriteRequest,
+  deps: ProviderDeps = {},
+): Promise<ModelCallOutcome> {
+  const outcome = await chatComplete(config, buildMessages(request), deps);
+  const result = parseModelReply(outcome.text);
+  // 超上限的直接判失败，而不是悄悄截断：截断会让「谁被选」变成实现细节。
+  const limit = selectionLimit(DEFAULT_MAX_SELECTIONS, DEFAULT_MAX_SELECTIONS);
+  if (result.selections.length > limit) {
+    throw new ModelCallError('format', `模型选了 ${result.selections.length} 句，超过上限 ${limit}`);
+  }
+  return { result, usage: outcome.usage, elapsedMs: outcome.elapsedMs };
 }
 
 /** 把 `callModel` 包成通用 `ModelAdapter`（丢弃 usage：接口只承诺选择结果）。 */

@@ -2,10 +2,11 @@
 /**
  * D-3 提案卡片的真浏览器验收：导入 → 逐条勾选 → 高危二次确认 → 落地 → 撤销 → 审计。
  *
- * 为什么必须在浏览器里验：这一层只有三件事是真的服务在运行期才成立的——
+ * 为什么必须在浏览器里验：这一层只有这几件事是真的服务在运行期才成立的——
  *   · 文件导入走真实的 `File` + `DataTransfer` + `change`（单测里没有 input）；
  *   · 落地改的是真实 Blockly 画布（块数由状态栏读，不是假计数器）；
- *   · 审计写的是真实 IndexedDB（库名 `blockly-crypto-editor-ai-helper`）。
+ *   · 审计写的是真实 IndexedDB（库名 `blockly-crypto-editor-ai-helper`）；
+ *   · 模型生成走**真实的 `window.fetch`**（这里把它替换成固定回复，从而只验接线与计数）。
  * 落地语义本身（三态、整份回滚、字节级撤销）已由单测钉住，这里只验接线与界面。
  *
  * 用法：
@@ -228,6 +229,32 @@ const clickUndo = () => js(`(() => {
   return true;
 })()`);
 
+/** 生成条：填需求（v-model 要 input 事件，改 value 不够）与点生成。 */
+const setQuestion = (text) => js(`(() => {
+  const input = document.querySelector('[data-testid="proposal-generate-question"]');
+  if (!input) return false;
+  input.value = ${JSON.stringify(text)};
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  return true;
+})()`);
+
+const clickGenerate = () => js(`(() => {
+  const button = document.querySelector('[data-testid="proposal-generate"]');
+  if (!button || button.disabled) return false;
+  button.click();
+  return true;
+})()`);
+
+/** 卡片的「清除」：应用过之后 `appliedOnce` 会锁住生成与导入，换一份提案前要先清。 */
+const clickClear = () => js(`(() => {
+  const card = ${CARD};
+  if (!card) return false;
+  const button = [...card.querySelectorAll('button')].find((el) => (el.textContent ?? '').trim() === '清除');
+  if (!button || button.disabled) return false;
+  button.click();
+  return true;
+})()`);
+
 const CONFIRM = "Boolean(document.querySelector('[data-testid=\"proposal-confirm\"]'))";
 
 /** 二次确认层：确认按钮有固定钩子；取消按文案找（它的位置由面板自己排）。 */
@@ -405,6 +432,92 @@ try {
   check('审计不含提案正文（块类型）', !(last?.text ?? '').includes('aes_'), last?.text?.slice(0, 200));
   check('审计带 outcome 与时间', Boolean(last?.outcome) && Boolean(last?.at), last);
   await shoot('copilot-08-audit');
+
+  // 8. 模型生成：未配置 → 明确提示；配好之后 → 一次调用产出一份提案
+  check('清掉上一份提案', await clickClear());
+  check('生成条挂载', await waitFor("document.querySelector('[data-testid=\"proposal-generate\"]') !== null", 10000));
+  check('填需求', await setQuestion('把 AES 轮函数替换成一块'));
+
+  check('未配置时点生成', await clickGenerate());
+  check(
+    '未配置 → 明确提示去设置',
+    await waitFor("(document.querySelector('[data-testid=\"proposal-generate-failure\"]')?.textContent ?? '').includes('配置')", 10000),
+    await js("document.querySelector('[data-testid=\"proposal-generate-failure\"]')?.textContent ?? ''"),
+  );
+  check('未配置时一次调用都没发', (await js('window.__modelCalls ?? 0')) === 0);
+
+  // 把 fetch 换成固定回复：只验接线与「一次请求一次调用」，不依赖真实 provider。
+  await js(`(() => {
+    sessionStorage.setItem('ciphercat.ai-model.session', JSON.stringify({
+      baseUrl: 'https://api.example.com/v1',
+      modelId: 'test-model',
+      apiKey: 'sk-test-only',
+      timeoutMs: 20000,
+      maxTokens: 300,
+    }));
+    window.__modelCalls = 0;
+    window.__lastPrompt = '';
+    const realFetch = window.fetch.bind(window);
+    window.fetch = async (input, init) => {
+      const url = typeof input === 'string' ? input : (input && input.url) || '';
+      if (!url.includes('/chat/completions')) return realFetch(input, init);
+      window.__modelCalls += 1;
+      const body = JSON.parse((init && init.body) || '{}');
+      window.__lastPrompt = JSON.stringify(body.messages || []);
+      const user = (body.messages && body.messages[1] && body.messages[1].content) || '';
+      const at = user.indexOf('作用范围：');
+      const end = at >= 0 ? user.indexOf('}', at) : -1;
+      const scope = end > at ? JSON.parse(user.slice(at + '作用范围：'.length, end + 1)) : {};
+      const content = JSON.stringify({
+        version: 1,
+        scope,
+        actions: [{
+          kind: 'workspace.replace',
+          state: { blocks: { blocks: [{ type: 'aes_shift_rows', id: 'gen-1' }] } },
+          evidence: [{ kind: 'doc-anchor', locator: 'FIPS 197 §5.1.2' }],
+        }],
+      });
+      return new Response(JSON.stringify({
+        choices: [{ message: { content } }],
+        usage: { prompt_tokens: 120, completion_tokens: 60, total_tokens: 180 },
+      }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    };
+    return true;
+  })()`);
+
+  check('配好模型后点生成', await clickGenerate());
+  check(
+    '生成成功 → 卡片出现一条动作',
+    await waitFor(`${CARD} && ${CARD}.querySelectorAll('[data-testid="proposal-checkbox"]').length === 1`, 20000),
+  );
+  check('模型只被调用一次', (await js('window.__modelCalls')) === 1, await js('window.__modelCalls'));
+  check(
+    '界面显示调用次数',
+    ((await js("document.querySelector('[data-testid=\"proposal-generate-calls\"]')?.textContent ?? ''")) || '').includes('1'),
+    await js("document.querySelector('[data-testid=\"proposal-generate-calls\"]')?.textContent ?? ''"),
+  );
+  check('提示词不含 key', !((await js('window.__lastPrompt')) || '').includes('sk-test-only'));
+  await shoot('copilot-09-generated');
+
+  // 9. 生成的提案应用：确认 → 落地 → 审计列表出现新记录，且不再调用模型
+  await selectRows([0]);
+  check('勾选生成的替换', (await clickApply()) && (await waitFor(CONFIRM, 8000)));
+  check('确认生成提案', await clickConfirm(true));
+  check(
+    '生成提案落地',
+    await waitFor(`(${CARD}?.querySelector('[data-testid="proposal-result"]')?.textContent ?? '').includes('已应用')`, 15000),
+  );
+  check('落地后块数等于提案里的 1 块', (await blockCount()) === 1, await blockCount());
+  check('应用不重复调用模型', (await js('window.__modelCalls')) === 1, await js('window.__modelCalls'));
+  check(
+    '审计列表出现记录',
+    await waitFor("document.querySelectorAll('[data-testid=\"proposal-audit-item\"]').length >= 1", 10000),
+  );
+  const auditListText = await js("document.querySelector('[data-testid=\"proposal-audit\"]')?.textContent ?? ''");
+  check('审计列表写清结果', (auditListText || '').includes('已应用'), (auditListText || '').slice(0, 300));
+  await shoot('copilot-10-audit-list');
+  check('撤销生成的替换', (await clickUndo()) && (await waitFor(`${CARD} && ${CARD}.textContent.includes('已撤销')`, 10000)));
+  check('撤销后回到生成前块数', (await blockCount()) === before, { before, now: await blockCount() });
 
   check('页面无未捕获异常', pageErrors.length === 0, pageErrors.slice(0, 2));
   check('控制台无 error', consoleErrors.length === 0, consoleErrors.slice(0, 2));

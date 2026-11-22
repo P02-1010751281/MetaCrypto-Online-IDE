@@ -21,6 +21,7 @@ import * as Blockly from 'blockly/core';
 import { exportJson, loadJson } from '@/utils/workspace/serialization';
 import type { CanvasPort } from '../action/ports';
 import type { ExistingBlock } from '../action/validate';
+import type { CanvasBlockSummary, ProposalCanvasDigest } from './generate';
 
 /** 无坐标提案的落点：与块搜索、模板面板同一个 40px 起点，连插不会叠在原点。 */
 const INSERT_OFFSET = 40;
@@ -137,4 +138,46 @@ export function listExistingBlocks(workspace: Blockly.Workspace): ExistingBlock[
   return workspace
     .getAllBlocks(false)
     .map((block) => ({ id: block.id, blockType: block.type }));
+}
+
+/**
+ * 当前画布 → 生成提案用的块摘要（类型 / 字段值 / 值输入 / 语句输入 / 语句链后继）。
+ *
+ * 只收**真实块**：`isShadow()` 的默认块只是端口的占位，模型引用它既没有意义，
+ * 也会让「画布上有哪些类型」多出用户没放过的块。值输入与语句输入靠目标块的连接类型区分
+ * ——有输出连接的是值，有前驱/后继连接的是语句——而不是按 `input.type` 的枚举值硬编码，
+ * 那份枚举在 Blockly 大版本之间会漂。
+ */
+export function describeWorkspace(workspace: Blockly.Workspace): ProposalCanvasDigest {
+  const blocks = workspace
+    .getAllBlocks(false)
+    .filter((block) => !block.isShadow())
+    .map((block): CanvasBlockSummary => {
+      const fields: Record<string, string> = {};
+      for (const input of block.inputList) {
+        for (const field of input.fieldRow) {
+          if (!field.name) continue;
+          fields[field.name] = String(field.getValue());
+        }
+      }
+
+      const inputs: Record<string, string> = {};
+      const statements: Record<string, string> = {};
+      for (const input of block.inputList) {
+        const target = input.connection?.targetBlock() ?? null;
+        if (!target || target.isShadow()) continue;
+        if (target.outputConnection) inputs[input.name] = target.id;
+        else statements[input.name] = target.id;
+      }
+
+      return {
+        id: block.id,
+        type: block.type,
+        fields,
+        inputs,
+        statements,
+        next: block.nextConnection?.targetBlock()?.id ?? null,
+      };
+    });
+  return { blocks };
 }

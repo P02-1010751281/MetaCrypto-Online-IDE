@@ -26,6 +26,9 @@ export const PROPOSAL_PROBLEM_CODES = [
   'link-unsupported',
   'block-type-missing',
   'block-type-unknown',
+  // 模型侧独有：块类型在契约里存在，但不在**当前画布摘要**里。模型没拿到它的端口定义，
+  // 所以「能连上」无法证明；这条只由 `copilot/generate.ts` 产出，人工导入的提案不受限。
+  'block-type-not-on-canvas',
   'output-not-value',
   'input-unknown',
   'type-mismatch',

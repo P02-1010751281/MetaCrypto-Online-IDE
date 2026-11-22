@@ -1,6 +1,6 @@
 # D-3 提案：提案式工作区 Copilot（形态 B）与权限模型（2026-11-22）
 
-> 状态：**切片 1–3 已落地**（数据形状 + 校验 + 块目录；三态落地 + 整份回滚 + 审计记录；Blockly 真实画布适配；提案卡片 UI 与 46 项真浏览器验收，2026-11-22）。模型仍没有直接改工作区的路径：提案只能**人工导入 JSON**，模型生成不在本切片内。owner 2026-11-22 裁定「先做到 B；能改工作区，注意权限」，本文是它的可执行切片。
+> 状态：**切片 1–4 已落地**（数据形状 + 校验 + 块目录；三态落地 + 整份回滚 + 审计记录；Blockly 真实画布适配；提案卡片 UI；模型生成提案与审计列表，66 项真浏览器验收，2026-11-22）。模型仍没有直接改工作区的路径：它只产出提案 JSON，人在卡片上逐条勾选、确认后才落地。owner 2026-11-22 裁定「先做到 B；能改工作区，注意权限」，本文是它的可执行切片。
 > 依据：`docs/guides/AI-HELPER.md`、`AI-HELPER-DIRECTION.md` §6（11 条裁定）、`src/services/ai-helper/**`、`src/components/editor/editor-handles.ts`、`src/utils/workspace/serialization.ts`、本机命令实测。
 > 一句话：**模型不直接改工作区，而是产出一份「动作提案」数据；人逐条确认后，由既有编辑器句柄落地，落地前留快照、落地后留审计。**
 
@@ -102,10 +102,14 @@ src/services/ai-helper/action/
   audit.ts          # 审计记录与内存端口（IndexedDB 适配在 audit-indexeddb.ts）（已落地）
   ports.ts          # 画布/运行/文件/快照/审计端口（切口，不含 Blockly）（已落地）
 src/services/ai-helper/copilot/
-  canvas.ts         # Blockly 工作区 → CanvasPort + 校验要的块清单（已落地）
+  canvas.ts         # Blockly 工作区 → CanvasPort + 校验要的块清单 + 生成用的画布摘要（已落地）
   session.ts        # 读提案 / 能力清单 / 落地 + 审计 / 撤销（已落地）
+  generate.ts       # 模型生成：提示词、解析、校验装配与「一次请求一次调用」（已落地）
 src/components/ai-helper/
-  ProposalPanel.vue # 提案卡片：导入、逐条勾选、二次确认、结果与撤销（已落地）
+  ProposalPanel.vue      # 提案卡片：导入、逐条勾选、二次确认、结果与撤销（已落地）
+  ProposalGenerateBar.vue# 生成条：需求输入、生成、失败分类与调用计数（已落地）
+  ProposalAuditList.vue  # 审计记录只读列表（已落地）
+  proposal-text.ts       # 动作 / 危险级 / 目标列 / 确认层的文案映射（已落地）
 ```
 
 拆分不是为了好看：`validate.ts` 单文件写到 749 行时已经越过 R-FILE-01 的 500 行约定，
@@ -356,7 +360,7 @@ npx eslint src/services/ai-helper/copilot tests/unit/ai-helper-copilot-canvas.te
 | `src/services/ai-helper/copilot/session.ts` | 181 | 读提案 / 能力清单 / 落地 + 审计 / 撤销（无 Vue、无 Blockly） |
 | `tests/unit/ai-helper-copilot-session.test.ts` | 330 | 13 例：解析分流、能力清单、高危下标、拦截、审计失败、撤销、目标串 |
 | `scripts/verify-ai-helper-copilot.mjs` | 421 | 46 项真浏览器验收（含截图与 IndexedDB 断言） |
-| `src/composables/locale/ui-messages-{zh,en}-proposal.ts` | 58 / 58 | 49 个键；中英键集与占位符由 `locale-ui-messages.test.ts` 守 |
+| `src/composables/locale/ui-messages-{zh,en}-proposal.ts` | 58 / 58（§15 增到 74 / 74） | 49 个键，§15 增至 66；中英键集与占位符由 `locale-ui-messages.test.ts` 守 |
 | `src/app.css` | 118 | `App.vue` 的样式，从 SFC 里搬出（见下条行数返还） |
 
 接线只动三处加一个返回值，另加一次行数返还：
@@ -416,9 +420,55 @@ npx vitest run --maxWorkers=6（全量）
 **修法**：卡片在落地结束与撤销成功后显式调用宿主注入的 `workspaceChanged()`（App 传的是同一个
 `onWorkspaceChanged`）。修前该轮 4 项红，修后 46/46。
 
-### 14.5 仍未做
+### 14.5 当时仍未做（§15 已补前两条）
 
-- **模型生成提案**：入口只有人工导入 JSON。模型提示词、输出解析与「一次请求一次提案」的计数断言
-  都还没有——这一条不做，「Copilot」只是「可导入的动作脚本」。
+- **模型生成提案**：已在 §15 落地（提示词、解析、一次请求一次调用）。
+- **审计历史界面**：已在 §15 落地（只读列表，最近 20 条）。
 - **`file.write`**：产品没有项目内文本文件落点，卡片把该行禁用并说明原因；不声称可用。
-- **审计历史界面**：记录只写不显示（`AuditDbPort.list` 已有，卡片没做历史列表）。
+
+## 15. 切片 4：模型生成提案与审计历史（2026-11-22）
+
+### 15.1 交付物
+
+| 文件 | 行数 | 职责 |
+|---|---|---|
+| `src/services/ai-helper/copilot/generate.ts` | 298 | 提示词、JSON 解析、`validateProposal` 装配、画布外块类型拦截、调用计数 |
+| `src/services/ai-helper/copilot/canvas.ts` | 183 | 新增 `describeWorkspace`：画布 → 块摘要（类型 / 字段 / 值输入 / 语句输入 / 后继） |
+| `src/services/ai-helper/model/provider.ts` | 379 | 抽出通用 `chatComplete`（一次调用、不重试）；选句与提案生成共用错误码、超时与 key 脱敏 |
+| `src/components/ai-helper/ProposalGenerateBar.vue` | 282 | 需求输入、生成、失败分类（11 类码）与调用计数显示 |
+| `src/components/ai-helper/ProposalAuditList.vue` | 201 | 审计记录只读列表（最近 20 条，按时间倒序） |
+| `src/components/ai-helper/proposal-text.ts` | 56 | 动作 / 危险级 / 目标列 / 确认层的文案映射（从卡片搬出） |
+| `src/components/ai-helper/ProposalPanel.vue` | 495 | 接线两个子组件（搬出映射后从 499 行降到 495 行，R-FILE-01 仍通过） |
+| `tests/unit/ai-helper-copilot-generate.test.ts` | 319 | 13 例：成功、一次请求一次调用、空需求、画布超限、格式、越界、未知动作、画布外类型、网络、未配置、提示词注入 |
+| `scripts/verify-ai-helper-copilot.mjs` | 534 | 46 → 66 项真浏览器验收（新增生成与审计列表 20 项，含 fetch 替身与调用计数） |
+| `src/composables/locale/ui-messages-{zh,en}-proposal.ts` | 74 / 74 | 新增 17 个键（生成条 9、审计列表 8），中英键集与占位符一致 |
+
+### 15.2 三个决定
+
+| 决定 | 理由 |
+|---|---|
+| 模型只拿「当前画布摘要」，不拿 143 KB 块契约 | §4 的最小权限。由此 `workspace.insertBlock` 的块类型被收窄成**画布上已有的类型**：没见过的类型没有端口定义，「能连上」无法证明。这条在数据层以 `block-type-not-on-canvas` 拒绝，而不是靠提示词「请不要」 |
+| 生成与导入共用同一条装配路径 | 卡片只认 `ActionProposal`，不分辨来源；确认应用不经过生成层，所以模型调用计数不会 +2（单测与真浏览器各断言一次） |
+| 提示词里的字段值用 `JSON.stringify` 转义 | 第三方内容（参考实现的注释、标准原文）里的换行与指令不能撑开提示词的行结构；单测与浏览器各一条阴性对照 |
+
+### 15.3 判据实测
+
+```
+npx vitest run tests/unit/ai-helper-copilot-generate.test.ts   → 13 passed
+npx vitest run tests/unit/ai-helper-model-provider.test.ts tests/unit/ai-helper-model.test.ts → 28 passed（重构无损）
+node scripts/verify-ai-helper-copilot.mjs
+AI_HELPER_COPILOT_SUMMARY total=66 pass=66 fail=0
+
+npx vue-tsc --noEmit  → 0 error
+npx eslint <新增与改动文件> → 0 problem
+```
+
+浏览器侧新增覆盖：未配置时点生成给「配置不完整 + 去设置」提示且**一次调用都不发**、配好之后一次
+调用产出一条提案、界面显示调用次数、提示词不含 key、生成的提案可勾选并走二次确认落地、落地后
+块数等于提案里的块数、应用**不重复调用模型**、审计列表出现记录且写清结果、撤销回到生成前块数、
+页面无未捕获异常与控制台 error。截图 `copilot-09-generated.png`、`copilot-10-audit-list.png`。
+
+### 15.4 仍未做
+
+- **`file.write`**：仍然没有项目内文本文件落点；卡片禁用该行并说明原因，不声称可用。
+- **提案来源哈希去重**：审计记录里已有 `proposalDigest`，但还没有「同一份提案重复导入时提示」的界面。

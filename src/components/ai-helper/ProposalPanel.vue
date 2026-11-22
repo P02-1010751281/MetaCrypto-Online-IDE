@@ -16,6 +16,15 @@
       <div class="pp-body">
         <p v-if="!canImport" class="pp-hint pp-hint--warn" role="alert">{{ ui('proposalNoProject') }}</p>
 
+        <!-- 模型生成与人工导入是同一张卡片的两个入口：生成成功后走的是同一条装配路径。 -->
+        <ProposalGenerateBar
+          :scope="scope"
+          :workspace="workspace"
+          :disabled="busy || appliedOnce"
+          @generated="onGenerated"
+          @failed="onGenerateFailed"
+        />
+
         <div class="pp-import">
           <label class="pp-file" data-testid="proposal-import">
             <input
@@ -63,7 +72,7 @@
             <ul class="pp-unsupported-list">
               <li v-for="item in unsupported" :key="item.index" class="pp-unsupported-item">
                 <span>{{ unsupportedReason(item.index) }}</span>
-                <code v-if="targetOf(item.index)">{{ targetOf(item.index) }}</code>
+                <code v-if="targetOf(proposal, item.index)">{{ targetOf(proposal, item.index) }}</code>
               </li>
             </ul>
           </div>
@@ -82,7 +91,7 @@
                 />
                 <span class="pp-badge" :class="`pp-badge--${dangerOf(action)}`">{{ dangerLabel(action) }}</span>
                 <span class="pp-kind">{{ ui(ACTION_LABEL_KEYS[action.kind]) }}</span>
-                <span class="pp-target" :title="targetOf(index)">{{ targetOf(index) }}</span>
+                <span class="pp-target" :title="targetOf(proposal, index)">{{ targetOf(proposal, index) }}</span>
                 <span v-if="isUnsupported(index)" class="pp-row-note">{{ unsupportedReason(index) }}</span>
                 <span v-if="failDetail(index)" class="pp-fail">{{ failDetail(index) }}</span>
               </label>
@@ -120,6 +129,8 @@
             <button v-if="canUndo" type="button" class="pp-ghost pp-undo" data-testid="proposal-undo" :disabled="busy" @click="undo">{{ ui('proposalUndo') }}</button>
           </template>
         </div>
+
+        <ProposalAuditList :port="auditPort" :version="auditVersion" />
       </div>
     </div>
 
@@ -151,14 +162,18 @@ import type * as Blockly from 'blockly/core';
 import { ui, uiFormat } from '@/composables/locale';
 import {
   CONTRACT_CATALOG, createAuditDbPort, createSnapshotPort, dangerOf, formatProposalProblem,
-  type Action, type ActionKind, type ActionProposal, type Digest, type ProposalProblem,
-  type ProposalScope, type ProposalSummary,
+  type Action, type ActionProposal, type Digest, type ProposalProblem, type ProposalScope,
+  type ProposalSummary,
 } from '@/services/ai-helper/action';
 import { createBlocklyCanvas, listExistingBlocks } from '@/services/ai-helper/copilot/canvas';
+import type { GenerateFailure } from '@/services/ai-helper/copilot/generate';
 import {
-  actionTarget, applySelection, highRiskIndexes, readProposal, replaceBlockCount, undoApplied,
-  unsupportedActions, type ApplyDeps, type ApplyOutcome,
+  applySelection, highRiskIndexes, readProposal, undoApplied, unsupportedActions,
+  type ApplyDeps, type ApplyOutcome,
 } from '@/services/ai-helper/copilot/session';
+import ProposalAuditList from './ProposalAuditList.vue';
+import ProposalGenerateBar, { type GeneratedPayload } from './ProposalGenerateBar.vue';
+import { ACTION_LABEL_KEYS, confirmText, dangerLabel, targetOf } from './proposal-text';
 
 const props = defineProps<{
   visible: boolean;
@@ -180,20 +195,6 @@ const digest: Digest = async (text) => {
   return Array.from(new Uint8Array(buffer)).map((byte) => byte.toString(16).padStart(2, '0')).join('');
 };
 
-const ACTION_LABEL_KEYS: Record<ActionKind, string> = {
-  'workspace.insertBlock': 'actionInsertBlock',
-  'workspace.connect': 'actionConnect',
-  'workspace.setField': 'actionSetField',
-  'workspace.deleteBlock': 'actionDeleteBlock',
-  'workspace.replace': 'actionReplace',
-  'editor.run': 'actionRun',
-  'file.write': 'actionWriteFile',
-};
-const DANGER_LABEL_KEYS: Record<'low' | 'medium' | 'high', string> = {
-  low: 'dangerLow',
-  medium: 'dangerMedium',
-  high: 'dangerHigh',
-};
 const fileInput = ref<HTMLInputElement | null>(null);
 const fileName = ref('');
 const proposal = ref<ActionProposal | null>(null);
@@ -211,6 +212,8 @@ const undone = ref(false);
 const undoError = ref(false);
 const confirmOpen = ref(false);
 const pendingSelection = ref<number[]>([]);
+/** 每次应用成功 +1：审计写入是异步的，列表要显式重读才看得到新记录。 */
+const auditVersion = ref(0);
 /** 连续选文件时只认最后一次读取的结果（`file.text()` 是异步的）。 */
 let importSeq = 0;
 const nowIso = (): string => new Date().toISOString();
@@ -232,20 +235,6 @@ function unsupportedReason(index: number): string {
   const item = unsupported.value.find((entry) => entry.index === index);
   if (!item) return '';
   return item.kind === 'editor.run' ? ui('proposalUnsupportedRun') : ui('proposalUnsupportedWrite');
-}
-
-function dangerLabel(action: Action): string {
-  return ui(DANGER_LABEL_KEYS[dangerOf(action)]);
-}
-
-function targetOf(index: number): string {
-  const action = proposal.value?.actions[index];
-  if (!action) return '';
-  // 替换的目标是块数：`actionTarget` 给数据串（"1 blocks"），界面这列要单位随语言走。
-  if (action.kind === 'workspace.replace') {
-    return uiFormat('proposalBlockCount', { count: replaceBlockCount(action.state) });
-  }
-  return actionTarget(action);
 }
 
 function rowDisabled(index: number): boolean {
@@ -299,15 +288,6 @@ const confirmItems = computed(() => {
     .filter((index) => dangerOf(current.actions[index]) === 'high')
     .map((index) => ({ index, text: confirmText(current.actions[index]) }));
 });
-
-function confirmText(action: Action): string {
-  if (action.kind === 'workspace.replace') {
-    return uiFormat('proposalConfirmReplace', { count: replaceBlockCount(action.state) });
-  }
-  if (action.kind === 'editor.run') return ui('proposalConfirmRun');
-  if (action.kind === 'file.write') return uiFormat('proposalConfirmWrite', { path: action.path });
-  return actionTarget(action);
-}
 
 function notifyUser(text: string, tone: 'info' | 'error' = 'info'): void {
   props.notify?.(text, tone);
@@ -396,6 +376,7 @@ async function applyNow(selection: number[], doubleConfirmed: number[]): Promise
     if (status === 'applied') {
       selected.value = [];
       appliedOnce.value = true;
+      auditVersion.value += 1;
       notifyUser(uiFormat('proposalApplied', { applied: appliedCount.value, skipped: skippedCount.value }));
       return;
     }
@@ -447,6 +428,21 @@ function resetImported(): void {
   message.value = '';
   confirmOpen.value = false;
   pendingSelection.value = [];
+}
+
+/** 模型生成成功：与导入同一条装配路径，文件名清空（它不是文件）。 */
+function onGenerated(payload: GeneratedPayload): void {
+  resetImported();
+  fileName.value = '';
+  proposal.value = payload.proposal;
+  summary.value = payload.summary;
+  notifyUser(uiFormat('proposalGenerated', { actions: payload.summary.actions }));
+}
+
+/** 生成失败：卡片上不留上一份提案，避免「看着是这份、其实是上一份」。 */
+function onGenerateFailed(_failure: GenerateFailure): void {
+  resetImported();
+  fileName.value = '';
 }
 
 async function onFile(event: Event): Promise<void> {
