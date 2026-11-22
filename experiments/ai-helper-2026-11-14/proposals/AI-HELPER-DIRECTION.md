@@ -1,26 +1,27 @@
 # AI Helper 方向提案：四个挂起问题的可执行结论（2026-11-22）
 
-> 状态：提案（只读调查；不改 `src/`、`docs/`、`tests/`，不提交）
+> 状态：提案 + owner 裁定记录（2026-11-22 逐条裁定见 §6）；正文仍是只读调查，落地改动另立提交
 > 依据：`docs/guides/AI-HELPER.md` / `.en.md`、`experiments/ai-helper-2026-11-14/RESULTS.md`、同目录既有提案、`src/services/ai-helper/**`、本机命令实测
 > 写法沿用 `MISSING-BLOCK-RULING.md` / `P3-SCOPE.md` / `P4-SCOPE.md` / `C-ASSEMBLER-SLICE.md`：结论先行、选项对比、逐条裁定、可重跑向量
 
-## 0. 一句话结论与推荐
+## 0. 一句话结论与裁定
 
-三条线仍并列，不做合并；**产品化顺序上 D 线先走，A/B 降为材料线并行维护（冻结扩面）**。
+三条线仍并列，不做合并；**owner 2026-11-22 裁定：三线并行推进（第 1 条选 C），三条线都允许接用户自配的模型端点（第 2 条选 C，默认关闭）**。
 
-| 线 | 本轮定位 | 一句话理由 |
+| 线 | 裁定后定位 | 一句话理由 |
 |---|---|---|
-| **D** 独立检索 | **唯一主线，先产品化** | 语料全在仓库、构建期建索引、运行时纯客户端；核心检索与答案不需要模型，也不发出网络请求 |
-| **A** 标准/论文 → 工作区 | **材料线，冻结扩面** | 原文没有可执行语义，只能给「能搭 / 部分 / 不能」并交人签核；不生成工作区 |
-| **B** 参考代码 → 工作区 | **材料线，冻结扩面** | 唯一有确定性判据（可编译、可跑官方向量做差分），但 V3 只在维护者本机 Node harness，不是产品能力 |
+| **D** 独立检索 | 产品化主线之一，**验收形态 = 浏览器里能完成问答** | 语料全在仓库、构建期建索引、运行时纯客户端；核心检索与答案不需要模型，也不发出网络请求 |
+| **A** 标准/论文 → 工作区 | 并行材料线，冻结扩面 | 原文没有可执行语义，只能给「能搭 / 部分 / 不能」并交人签核；不生成工作区 |
+| **B** 参考代码 → 工作区 | 并行材料线，冻结扩面 | 唯一有确定性判据（可编译、可跑官方向量做差分），但 V3 只在维护者本机 Node harness，不是产品能力 |
 | **C** 导入工作区 | 既有功能，不属本线 | 与 B 不是同一条路径：C 导入既有工作区文件，B 从代码反解析出新工作区 |
 
-**建议裁定：1 选 A、2 选 B、3 选 B、4 选 B**（题号见 §5；Q1–Q4 对应 1–4）。
+**裁定：1 选 C、2 选 C、3 选 B、4 选 B；5 确认、6 维持现状、7 确认、8 确认（有时限）、9 验收口径改为「AI 助手形态完成」、10 本提案优先、11 不改稿**（逐条见 §6；Q1–Q4 对应 1–4）。
 
-先把两条容易写反的边界说清：
+先把两条容易写反的边界说清（按 1=C / 2=C 重写）：
 
-1. 「D 先做」不等于「A/B 停摆」。A/B 继续并行维护、继续跑既有判据，只是**不再扩面**；要新增语料、语法族或块类型，必须另立 owner 批准的切片。
-2. 「D 是唯一现在就能产品化的」不等于「D 是唯一有技术价值的」。B 的确定性判据、A 的标准可追溯性都保留，只是它们的交付物分别停在「带诊断的工作区」与「判据 + 人签核」，不能独立当产品承诺。
+1. 「三线并行」不等于「三线都扩面」。并行 = A/B 继续跑既有判据、继续维护；扩面仍须另立 owner 批准的切片（第 8 条的冻结就是这句话的约束形式）。
+2. 「三条线都能接模型」不等于「默认联网」。模型是用户自配的 BYOK：没有默认端点、没有内置 key、默认关闭；不填配置时三条线都退化为纯本地能力（D 纯检索、A/B 纯解析），不发出任何外部请求。
+3. 第 2 条与第 8 条不冲突：批准的是「允许接模型」这件事本身，不是「给 A/B 顺手加功能」；A/B 的模型调用要单独立切片。
 
 ## 1. 现状事实表
 
@@ -35,7 +36,7 @@
 | 7 | B 线是唯一有确定性判据的线（可编译、可跑官方向量做差分）；但 V3 只作为维护者本机 Node harness，不进产品运行路径 | `PLAN.md:11`；`P3-SCOPE.md:164` |
 | 8 | B 线 C 子集现状：`src/services/ai-helper/reverse/c/` 39 个 TS 文件、`tests/unit/ai-helper-reverse-c-*.test.ts` 54 个文件、`tests/fixtures/ai-helper-reverse-c/` 33 个目录 / 70 个文件；`KeyExpansion` 记录 279 块 / 3 条诊断 | 本机 `find`/`ls` 计数；`RESULTS.md:6096` |
 | 9 | D 线产品形态：4 个入口；构建期索引、运行时浏览器检索；**不联网、不需要模型** | `docs/guides/AI-HELPER.md:3`、`docs/guides/AI-HELPER.md:20-22`；`docs/guides/AI-HELPER.en.md:3` |
-| 10 | D 线当前规模：245 个块、447 篇 Markdown、4,115 节；`doc-index.json` 语料哈希 `03de16dd7a734596` | 本机 `node` 实读 `block-index.json` / `doc-index.json`；`RESULTS.md:7690` |
+| 10 | D 线当前规模：245 个块、447 篇 Markdown、4,115 节；`doc-index.json` 语料哈希 `b429fcb7663b5a14` | 本机 `node` 实读 `block-index.json` / `doc-index.json`；`RESULTS.md:7690` |
 | 11 | D 线记录读数：查块 30/30、困难集 30/30、查文档 30/30、留出集 18/20（90%）、文献 16/16；调参集 16 条敢回答 / 14 条出处正确 | `RESULTS.md:1182`；`RESULTS.md:7705`；`tests/unit/doc-answer.test.ts:13-18`、`tests/unit/doc-answer.test.ts:108` |
 | 12 | D 线模型：默认关闭；只发问题 + 最多 5 个候选句；key 默认 `sessionStorage`；真实 provider 未在仓库内验证；费用按用户填的单价估算 | `docs/guides/AI-HELPER.md:152`、`docs/guides/AI-HELPER.md:182`、`docs/guides/AI-HELPER.md:217`；`src/services/ai-helper/model/config.ts:8-11`；`RESULTS.md:5078` |
 | 13 | 缺块回流：channel 1 已有 ticket 结构 + 本地收件箱（9 条 open）；浏览器导出报告 `expectedBlock` 恒为 `null`；channel 2 未做 | `RESULTS.md:3610`、`RESULTS.md:5300`、`RESULTS.md:3672`；`src/services/ai-helper/missing-block-signals.ts:12`、`src/services/ai-helper/missing-block-signals.ts:147`；本机收件箱实读 |
@@ -157,7 +158,7 @@
 **验收判据**：
 
 1. 新留出集在跑之前落盘，题目不来自现有 `docsearch-eval.json` / `docsearch-holdout*.json`；跑完不因结果改阈值或权重。
-2. `npm run docs:index:check` 返回 0；`doc-index.json` 的 `corpus.files` / `corpus.sections` / `corpus.hash` 与报告一致（当前工作区为 447 / 4,115 / `03de16dd7a734596`；若语料变动，记录旧值 → 新值）。
+2. `npm run docs:index:check` 返回 0；`doc-index.json` 的 `corpus.files` / `corpus.sections` / `corpus.hash` 与报告一致（当前工作区为 447 / 4,115 / `b429fcb7663b5a14`；若语料变动，记录旧值 → 新值）。
 3. 报告给出 recall@5、答案可回链率、出处正确率；旧 eval / holdout 读数保持不变，或变化有逐条解释。
 4. 失败样本逐条登记，不为了变绿改判据。
 
@@ -240,7 +241,7 @@ npx vitest run tests/unit/ai-helper-reverse-c-*.test.ts
 
 ## 5. 待 owner 逐条裁定清单
 
-> 回复格式：`1 选 A；2 选 B；3 选 B；4 选 B；5 确认；6 确认；7 确认；8 确认；9 确认；10 选「本提案优先」`。不确认的条目请直接写「否决 + 理由」。
+> **已裁定（2026-11-22）：11 条逐条结论见 §6。** 下表保留选项与建议原文作为裁定依据，不再要求回复。
 
 | # | 裁定项 | 选项 | 建议 |
 |---|---|---|---|
@@ -257,3 +258,21 @@ npx vitest run tests/unit/ai-helper-reverse-c-*.test.ts
 | 11 | 稿件 222 口径 vs 工作区 245 块：本轮是否改稿？ | 不改（按 tag v2.0.0 口径）/ 改（另立切片） | 不改（`RESULTS.md:5415`） |
 
 **裁定后的执行顺序**：先落 Q1–Q4 四条（决定方向），再落 5–9（决定边界与责任人），最后处理 10–11（决定口径冲突）。在 Q1–Q4 未回复前，A/B 不扩面、D 不接真实 provider、缺块报告不自动入库。
+
+## 6. 裁定记录（owner，2026-11-22）
+
+> 本节是裁定的唯一记录处；正文 §0–§4 的建议与选项保留原样，冲突时以本节为准。
+
+| # | 裁定项 | 裁定 | 落地口径与现状 |
+|---|---|---|---|
+| 1 | Q1：三条线怎么排 | **C：三线并行**（沿用 `PLAN.md` §3.2 的 2026-11-18 裁决） | A/B 继续维护既有判据、D 继续产品化；任何扩面另立切片 |
+| 2 | Q2：A/B/D 是否接模型 | **C：三条线都可以接**，但只走用户自配的 BYOK，默认关闭 | 复用 `src/services/ai-helper/model/config.ts`：无默认端点、无环境变量、无内置 key，空配置即「没接模型」；key 默认 `sessionStorage`，勾「记住」才落 `localStorage`；http 仅允许 loopback 主机。A/B 的模型调用单列切片，当前产品路径不过模型 |
+| 3 | Q3：缺块信号怎么回流 | **B：导出报告 + 维护者门禁入库** | 已实现 channel 1：`src/services/ai-helper/missing-block-ticket.ts` 定义 ticket（去重键 = 语义标签 + 来源哈希）、`experiments/ai-helper-2026-11-14/inbox/*.json` 现有 9 条 open（unsupported-pointer 3 / unsupported-preprocessor 6）、面板只读计数、`scripts/verify-ai-helper-missing-block.mjs` 做真浏览器验收 |
+| 4 | Q4：B 的 C/C++ 样本来源 | **B：仓库夹具 + 外部白名单 + manifest 签核** | 现状 3 份自撰 + 3 份 `kokke/tiny-AES-c`（Unlicense，commit 钉死）；PQClean 只作外部 KAT 真值、不入库 |
+| 5 | D 的模型开关默认状态 | **确认**：默认关闭，不打开设置窗就不发请求 | `ModelSettingsDialog.vue` + `model/config.ts` 现状即此；「用户/管理员不填接入点」时连接不存在，退化为纯检索 |
+| 6 | 缺块报告谁响应、多久一次 | **维持现状**：落仓库收件箱（channel 1），不开远端 issue、不做后台工单面板；每次发布前扫一遍 inbox | 远端自动工单属 channel 2，需要服务与凭据，`missing-block-ticket.ts` 只定义结构、不实现上报；浏览器导出的 `expectedBlock` 目前恒为 `null` |
+| 7 | 外部样本合规责任人 | **确认**：owner 指定（建议维护者兼） | manifest 逐条记录来源、许可证、commit；责任人签字后才入库 |
+| 8 | A/B 冻结扩面 | **确认（有时限）**：现在冻结；语料 / 语法族 / 新块要变时另立切片，不顺手扩 | 复核点：每次发布前重看一次冻结边界（问题集本身会变，冻结是快照不是永久承诺） |
+| 9 | D 主线验收 | **改口径**：验收 = **AI 助手形态完成（能在浏览器里完成问答）** | D-1（新留出集 + 索引新鲜度）与 D-2（无模型答案卡 + 拒答 + 出处）是实现手段，不是终点；「答不出就明说 + 每句可回链」是形态的一部分 |
+| 10 | 与 `PLAN.md` §3.2 冲突以哪份为准 | **本提案优先** | 1=C 本就沿用 §3.2 的并行结论，两份文档在方向上一致；差异只在「是否接模型」的表述细化 |
+| 11 | 稿件 222 口径 vs 工作区 245 块 | **不改稿** | `tag v2.0.0` 已钉 222 活动块 / 248 合并去重（`git rev-parse 'v2.0.0^{commit}'` = `0d6ba14`）；245 是 main 上的新块（int16/32/64 那 20 个），下次发版重钉 tag 时再同步稿件四源 |
