@@ -24,6 +24,8 @@ const TYPE_KEYWORDS = new Set([
 const QUALIFIERS = new Set(['const', 'static', 'volatile', 'register', 'inline', 'extern']);
 const UNSUPPORTED_DECL_KEYWORDS = new Set(['struct', 'union', 'enum', 'typedef']);
 const NARROW_TYPES = new Set(['uint8_t', 'int8_t', 'char', 'unsigned char', 'uint16_t', 'int16_t', 'short']);
+// 会让窄类型发生隐式截断的二元运算（声明/赋值的右值、以及复合赋值本身）。
+const NARROWING_BIN_OPS = ['+', '-', '*', '/', '%', '^', '&', '|', '<<', '>>'];
 const CAST_TYPES = new Set([
   'uint8_t', 'uint16_t', 'uint32_t', 'uint64_t', 'int8_t', 'int16_t', 'int32_t', 'int64_t',
   'int', 'unsigned', 'char', 'short', 'long', 'size_t',
@@ -158,6 +160,8 @@ class Parser {
     this.typeAliases = new Map();
     // 整函数被块吸收的样本：函数体不做结构解析，只留签名与体行数（见 parseFunctionRest）。
     this.opaqueFunctions = options.opaqueFunctions || new Set();
+    // C3.9：当前函数的声明返回类型（窄返回口的截断判据）；顶层声明之间为 null。
+    this.returnType = null;
   }
 
   peek(offset = 0) { return this.tokens[this.pos + offset]; }
@@ -318,12 +322,15 @@ class Parser {
       };
     }
     this.scopes.push(new Map());
+    const outerReturnType = this.returnType;
+    this.returnType = spec.baseType;
     for (const p of params) {
       this.declare(p.name, { type: p.type, isArray: p.arraySize != null, arraySize: p.arraySize });
     }
     const body = this.parseStatementsUntil('}');
     this.expectPunct('}');
     this.scopes.pop();
+    this.returnType = outerReturnType;
     return {
       kind: 'function',
       fn: {
@@ -518,8 +525,25 @@ class Parser {
 
   checkNarrowing(line, declaredType, expr, why) {
     if (!NARROW_TYPES.has(declaredType)) return;
-    if (expr && expr.kind === 'bin' && ['+', '-', '*', '/', '%', '^', '&', '|', '<<', '>>'].includes(expr.op)) {
+    if (expr && expr.kind === 'bin' && NARROWING_BIN_OPS.includes(expr.op)) {
       this.diag.drift(line, 'implicit-narrowing', `${why}：${declaredType} 右侧是算术表达式，C 会按声明宽度截断，块模型按 32 位整数`);
+    }
+  }
+
+  // C3.9：`t op= x` 在 C 里等价于 `t = (T)(t op x)`，截断发生在运算结果上。
+  checkCompoundNarrowing(line, target, op) {
+    if (!target || (target.kind !== 'ident' && target.kind !== 'index')) return;
+    const declaredType = this.inferType(target);
+    if (!NARROW_TYPES.has(declaredType)) return;
+    if (!NARROWING_BIN_OPS.includes(op.slice(0, -1))) return;
+    this.diag.drift(line, 'implicit-narrowing', `复合赋值：${declaredType} 的运算结果在 C 里按声明宽度截断，块模型按 32 位整数`);
+  }
+
+  // C3.9：窄返回类型的 `return <算术表达式>` 按声明宽度截断返回值。
+  checkReturnNarrowing(line, expr) {
+    if (!NARROW_TYPES.has(this.returnType)) return;
+    if (expr && expr.kind === 'bin' && NARROWING_BIN_OPS.includes(expr.op)) {
+      this.diag.drift(line, 'implicit-narrowing', `返回：${this.returnType} 的返回值在 C 里按声明宽度截断，块模型按 32 位整数`);
     }
   }
 
@@ -670,7 +694,10 @@ class Parser {
   parseReturn() {
     const t = this.next();
     let expr = null;
-    if (!this.atPunct(';')) expr = this.parseExpression();
+    if (!this.atPunct(';')) {
+      expr = this.parseExpression();
+      this.checkReturnNarrowing(t.line, expr);
+    }
     this.expectPunct(';');
     return { kind: 'return', expr, line: t.line };
   }
@@ -685,6 +712,7 @@ class Parser {
       this.next();
       const right = this.parseAssignment();
       if (t.value === '=') this.checkNarrowing(t.line, this.inferType(left), right, '赋值');
+      else this.checkCompoundNarrowing(t.line, left, t.value);
       return { kind: 'assign', op: t.value, target: left, value: right, line: t.line };
     }
     return left;
@@ -694,7 +722,7 @@ class Parser {
     const cond = this.parseBinary(1);
     if (this.atPunct('?')) {
       const line = this.next().line;
-      this.diag.unsupported(line, 'ternary', '三元表达式按诊断记录（块有 logic_ternary，但本切片不落块）');
+      this.diag.unsupported(line, 'ternary', '三元表达式按诊断记录（块有 logic_ternary，默认口径不落块）');
       this.parseExpression();
       this.expectPunct(':');
       this.parseExpression();

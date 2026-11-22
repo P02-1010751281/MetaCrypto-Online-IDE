@@ -13,6 +13,7 @@ import { detectInputLanguage } from './language';
 import type { ReverseInputLanguage } from './language';
 import { reverseForeignCode } from './ast';
 import type { AstReverseStats, PyAstRunner } from './ast';
+import { cSourceToWorkspace } from './c/workspace';
 import { parsePythonBody, parseValue } from './core-syntax';
 import type { CoreContext } from './core-syntax';
 import {
@@ -27,6 +28,7 @@ import { buildMatchers } from './matchers';
 import { normalizePythonSource } from './normalize';
 import type { FieldPayload } from './matchers';
 import { buildPrimitiveIndex } from './primitive-calls';
+import { nonPythonSourceMessage } from './diagnostics';
 import { toWorkspaceState } from './serialize';
 import type { ProcedureNode, SerializedWorkspace, StatementNode } from './serialize';
 
@@ -37,10 +39,17 @@ export interface ReverseCodeOptions {
    */
   procedureNames?: Set<string>;
   /**
-   * 强制输入语言。不给就按 `detectInputLanguage` 判别；目前只有 Python 一条反解析
-   * 路径，判成 JavaScript 时直接返回「形态不支持」，不做逐行匹配。
+   * 强制输入语言。不给就按 `detectInputLanguage` 判别；Python 走模板/AST 两条路径，
+   * C/C++ 走 C 子集解析器（C 线），判成 JavaScript 时直接返回「形态不支持」。
    */
   language?: ReverseInputLanguage;
+  /**
+   * C 路径的附带源码（C 线 C3.11）：键是文件名（`a.c` 或 `src/a.c` 都按 `a.c` 找），
+   * 值是该文件正文。主文件里的 `#include "a.c"` 按它在解析前并进来。Python/JS 路径忽略。
+   */
+  cIncludes?: ReadonlyMap<string, string>;
+  /** C 路径的主文件名：诊断里用来区分「主文件」与「被包含文件」。 */
+  cFileName?: string;
   /**
    * 生成器内嵌闭包名单（`closure-names.json`）。不给就用载荷里的那份；两份都没有时
    * 退回「只认生成器题头」，与 B1b 的行为一致。
@@ -58,12 +67,16 @@ export interface ReverseCodeResult {
   matchers: Matcher[];
   /** 实际走（或被判别为）哪条路径；面板据此区分「形态不支持」与「语句认不出」。 */
   language: ReverseInputLanguage;
-  /** 这次结果由哪条路径产出：模板匹配、AST，或两条都没走通（外来代码未支持）。 */
-  path?: 'template' | 'ast' | 'unsupported';
+  /** 这次结果由哪条路径产出：模板匹配、Python AST、C 子集（C 线），或都没走通。 */
+  path?: 'template' | 'ast' | 'c' | 'unsupported';
   /** AST 路径的规模统计（只在 path === 'ast' 时有意义）。 */
   astStats?: AstReverseStats;
   /** AST 路径失败的原因（语法错误、宿主演进失败等），面板照原样显示。 */
   astError?: string;
+  /** C 路径失败的原因（超出子集导致的语法错误），面板照原样显示。 */
+  cError?: string;
+  /** C 路径实际并入的本地包含文件名（C3.11）：面板据此确认「附带文件确实被用上了」。 */
+  cIncludes?: string[];
   stats: {
     /** 块代码区起始行（0 基）；之前是生成器内嵌实现。 */
     blockStart: number;
@@ -87,13 +100,21 @@ export function reverseCode(
   const language = options.language ?? detectInputLanguage(code);
   // 形态不支持时**不要**硬跑 Python 匹配：JS 的 `function` / `}` / 分号会让定位层把大半
   // 内容当生成器前缀剥掉，最后只剩一条 `}` 诊断，用户看不出真正原因（RESULTS §34）。
-  // 这里明确短路：零块、一条 `unsupported` 诊断，由调用方换成可读的说明。
-  if (language === 'javascript') {
+  // C 同理（花括号 + 分号 + `#include` 全是定位层的噪音），但 C 有它自己的解析器：
+  // 面板走 `reverseCodeAuto`，那里在进模板路径之前就转交 C 线（见下方）。
+  // 这里明确短路：零块、一条 `unsupported` 诊断。诊断本身要可读——面板另有整句提示，
+  // 但脚本与导出只看 `state`，空 text 等于「什么也没说」（A2）。
+  if (language !== 'python') {
+    const firstLine = code.split(/\r?\n/).map((line) => line.trim()).find((line) => line !== '') ?? '';
     return {
       state: {
         blocks: { languageVersion: 0, blocks: [] },
         variables: [],
-        diagnostics: [{ text: '', reason: 'unsupported' }],
+        diagnostics: [{
+          text: firstLine.slice(0, 120),
+          reason: 'unsupported',
+          detail: nonPythonSourceMessage(language),
+        }],
       },
       matchers: [],
       language,
@@ -219,19 +240,23 @@ export function reverseCode(
 }
 
 /**
- * 先模板、后 AST 的两段式入口（面板调它，不直接调 `reverseCode`）。
+ * 先模板、后 AST 的两段式入口（面板调它，不直接调 `reverseCode`）。C/C++ 在进两段式
+ * 之前就分流到 C 子集解析器（C 线 C3）：那一段既不走模板表，也不走 Python 语法树。
  *
  * 为什么不是「一律走 AST」：模板路径能回填字段取值与模板变体（§36 的组合探测就是为它
  * 打的补丁），往返 60/60 靠的是它；AST 只在模板明确判成外来代码时才接管，两条路各管
  * 各的输入形态，避免把已经能还原的字段值换成结构推断。
  *
- * 没有注入 `astRunner` 时保持旧行为（返回外来代码的明确拒绝），服务层不依赖浏览器。
+ * 没有注入 `astRunner` 时保持旧行为（返回外来代码的明确拒绝），服务层不依赖浏览器；
+ * C 路径纯 TS，不需要宿主。
  */
 export async function reverseCodeAuto(
   code: string,
   payload: FieldPayload,
   options: ReverseCodeOptions = {},
 ): Promise<ReverseCodeResult> {
+  if ((options.language ?? detectInputLanguage(code)) === 'c') return reverseCSource(code, options);
+
   const template = reverseCode(code, payload, options);
   const foreignDefs = template.stats.foreignDefs ?? [];
   if (template.language !== 'python' || !foreignDefs.length) {
@@ -260,5 +285,31 @@ export async function reverseCodeAuto(
     ...template,
     path: 'unsupported',
     astError: ast.error ?? '语法树解析成功，但没有任何语句能翻成块',
+  };
+}
+
+/**
+ * C 线（C3）：C/C++ 源码 → 工作区状态。
+ *
+ * 面板文案只需要「几个函数、几条顶层语句、几条诊断」这三项读数，所以直接复用
+ * `stats.procedures` / `stats.topLevel`，不再给面板加一套并行的统计键。
+ * `cError` 只在「连 AST 都没拿到」时出现（语法超出子集），此时零块，面板照原样显示。
+ */
+function reverseCSource(code: string, options: ReverseCodeOptions): ReverseCodeResult {
+  const c = cSourceToWorkspace(code, { includes: options.cIncludes, fileName: options.cFileName });
+  return {
+    state: c.state,
+    matchers: [],
+    language: 'c',
+    path: 'c',
+    cError: c.error,
+    cIncludes: c.includes,
+    stats: {
+      blockStart: 0,
+      closureDefs: 0,
+      procedures: c.functions,
+      topLevel: c.topLevel,
+      diagnostics: c.state.diagnostics.length,
+    },
   };
 }

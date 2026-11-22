@@ -13,7 +13,7 @@
 
 import type { SerializedBlock, SerializedWorkspace } from '../serialize';
 import type { IrExpr, IrModule, IrStmt } from './ir';
-import { type Ctx, newId, variableId, varField, numBlock } from './block-ctx';
+import { type Ctx, callParams, newId, variableId, varField, numBlock } from './block-ctx';
 import { exprBlock } from './expr-blocks';
 
 /** 参数类型只能给块模型的默认值：AST 里没有任何类型标签（RESULTS §35.3）。 */
@@ -32,6 +32,19 @@ function stmtBlock(stmt: IrStmt, ctx: Ctx): SerializedBlock | null {
         inputs: { VALUE: { block: value } },
       };
     }
+    case 'setIndex': {
+      // 原生 lists_setIndex：MODE=SET / WHERE=FROM_START，生成 `list[at] = value`（本项目生成器已改 0-based）。
+      const list = exprBlock(stmt.list, ctx);
+      const at = list ? exprBlock(stmt.at, ctx) : null;
+      const value = at ? exprBlock(stmt.value, ctx) : null;
+      if (!list || !at || !value) return null;
+      return {
+        type: 'lists_setIndex',
+        id: newId(ctx),
+        fields: { MODE: 'SET', WHERE: 'FROM_START' },
+        inputs: { LIST: { block: list }, AT: { block: at }, TO: { block: value } },
+      };
+    }
     case 'augassign': {
       const target: IrExpr = { kind: 'name', name: stmt.target };
       const merged: IrExpr = { kind: 'binop', op: stmt.op, left: target, right: stmt.value };
@@ -44,8 +57,50 @@ function stmtBlock(stmt: IrStmt, ctx: Ctx): SerializedBlock | null {
         inputs: { VALUE: { block: value } },
       };
     }
+    case 'int32store': {
+      // C3.30：`u32_store` 是语句块，VALUE 是 Number（生成器先归一到 `[0, 2^32)`）。
+      const list = exprBlock(stmt.list, ctx);
+      const at = list ? exprBlock(stmt.offset, ctx) : null;
+      const value = at ? exprBlock(stmt.value, ctx) : null;
+      if (!list || !at || !value) return null;
+      return {
+        type: 'u32_store',
+        id: newId(ctx),
+        fields: { ORDER: stmt.order },
+        inputs: { BYTES: { block: list }, OFFSET: { block: at }, VALUE: { block: value } },
+      };
+    }
+    case 'int16store': {
+      // C3.33：`u16_store` 是语句块，VALUE 是 Number（生成器先归一到 `[0, 2^16)`）。
+      const list = exprBlock(stmt.list, ctx);
+      const at = list ? exprBlock(stmt.offset, ctx) : null;
+      const value = at ? exprBlock(stmt.value, ctx) : null;
+      if (!list || !at || !value) return null;
+      return {
+        type: 'u16_store',
+        id: newId(ctx),
+        fields: { ORDER: stmt.order },
+        inputs: { BYTES: { block: list }, OFFSET: { block: at }, VALUE: { block: value } },
+      };
+    }
+    case 'int64store': {
+      // C3.28：`u64_store` 是语句块（前驱/后继连接），VALUE 是 U64。
+      const list = exprBlock(stmt.list, ctx);
+      const at = list ? exprBlock(stmt.offset, ctx) : null;
+      const value = at ? exprBlock(stmt.value, ctx) : null;
+      if (!list || !at || !value) return null;
+      return {
+        type: 'u64_store',
+        id: newId(ctx),
+        fields: { ORDER: stmt.order },
+        inputs: { BYTES: { block: list }, OFFSET: { block: at }, VALUE: { block: value } },
+      };
+    }
     case 'call': {
-      const params = ctx.signatures.get(stmt.name) ?? [];
+      // 未定义过程（宏/外部函数）也要按实参个数补形参：ARGO 槽位缺一个，载入就会抛错。
+      // 已定义过程带上形参类型（C 路的指针 / 定长数组形参是 `int_list`），调用点与定义处的
+      // 「名字: 类型」标签才不会说成两种。
+      const params = callParams(ctx, stmt.name, stmt.args.length);
       const inputs: Record<string, { block: SerializedBlock }> = {};
       for (let index = 0; index < stmt.args.length; index += 1) {
         const block = exprBlock(stmt.args[index], ctx);
@@ -220,6 +275,12 @@ export function irToWorkspace(ir: IrModule): SerializedWorkspace {
   const ctx: Ctx = {
     variables: new Map<string, string>(),
     signatures: new Map(ir.procedures.map((procedure) => [procedure.name, procedure.params])),
+    // 只有 C 路会带 `paramTypes`；Python AST 路没有类型标签，这张表为空、call 块照旧写字符串。
+    signatureTypes: new Map(
+      ir.procedures.flatMap((procedure) =>
+        procedure.paramTypes ? [[procedure.name, procedure.paramTypes] as [string, string[]]] : [],
+      ),
+    ),
     diagnostics: ir.diagnostics.map((diag) => ({
       text: diag.text,
       reason: diag.reason ?? ('unsupported' as const),
@@ -242,10 +303,11 @@ export function irToWorkspace(ir: IrModule): SerializedWorkspace {
       id: newId(ctx),
       fields: { NAME: procedure.name },
       extraState: {
-        params: procedure.params.map((param) => ({
+        params: procedure.params.map((param, index) => ({
           name: param,
           id: variableId(ctx, param),
-          type: DEFAULT_PARAM_TYPE,
+          // C 路会带上 `paramTypes`（指针形参 → int_list）；Python AST 没有类型标签，走默认 bytes。
+          type: procedure.paramTypes?.[index] ?? DEFAULT_PARAM_TYPE,
         })),
         hasStatements: procedure.body.length > 0,
       },

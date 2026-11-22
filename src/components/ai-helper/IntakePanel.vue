@@ -40,6 +40,19 @@
             />
             <span class="ip-file-btn">{{ ui('intakePickFile') }}</span>
           </label>
+          <!-- 目录导入（C3.49）：整个参考实现一次选进来。只读 `.c` / `.h`，主文件进输入框，
+               其余作为项目文件随载荷带过去；浏览器给的 `webkitRelativePath` 就是文件身份，
+               所以 `src/a.c` 与 `test/a.c` 不会互相覆盖。 -->
+          <label class="ip-file">
+            <input
+              ref="dirInput"
+              type="file"
+              webkitdirectory
+              class="ip-file-input"
+              @change="onDirectory"
+            />
+            <span class="ip-file-btn">{{ ui('intakePickDir') }}</span>
+          </label>
           <span v-if="fileName" class="ip-file-name" :title="fileName">{{ fileName }}</span>
         </div>
 
@@ -51,6 +64,51 @@
           :aria-label="ui('intakePlaceholder')"
           @input="onText"
         />
+
+        <div v-if="directory" class="ip-source">
+          <span class="ip-file-name" :title="directory.names.join('、')">
+            {{ uiFormat('intakeDirPicked', { count: directory.count, main: fileName }) }}
+          </span>
+        </div>
+
+        <!-- 改指主文件（C3.50）：目录里有多份 `.c` 时，进输入框的那一份可以换。
+             只列源文件——头文件不产出 block 文件，点了也只会在 B 面报「没有源文件」。 -->
+        <div v-if="directory && directory.sources.length > 1" class="ip-dir-main">
+          <span class="ip-file-name">{{ ui('intakeDirMainHint') }}</span>
+          <div class="ip-dir-files" role="group" :aria-label="ui('intakeDirMainHint')">
+            <button
+              v-for="name in directory.sources"
+              :key="name"
+              type="button"
+              class="ip-dir-file"
+              :class="{ 'ip-dir-file--on': name === fileName }"
+              :aria-pressed="name === fileName"
+              :title="name"
+              @click="pickMain(name)"
+            >{{ name }}</button>
+          </div>
+        </div>
+
+        <!-- 本地包含（C 线 C3.11）：主文件里出现 `#include "x.c"` 时才露出。浏览器没有文件
+             系统，被包含文件的正文只能由用户一并选进来；在这里给比路由到 B 面再选少一次往返，
+             判据仍是同一条（`hasLocalInclude`），不存在「入口要了文件、合并却不认」。 -->
+        <div v-if="needsIncludes && !directory" class="ip-source">
+          <label class="ip-file">
+            <input
+              ref="includeInput"
+              type="file"
+              multiple
+              accept=".c,.h,.cc,.cpp,.cxx,.hpp,.hh"
+              class="ip-file-input"
+              @change="onIncludeFiles"
+            />
+            <span class="ip-file-btn">{{ ui('intakePickIncludes') }}</span>
+          </label>
+          <span v-if="includeNames.length" class="ip-file-name" :title="includeNames.join('、')">
+            {{ uiFormat('intakeIncludesPicked', { count: includeNames.length, names: includeNames.join('、') }) }}
+          </span>
+          <span v-else class="ip-file-name">{{ ui('intakeIncludesHint') }}</span>
+        </div>
 
         <p class="ip-verdict" role="status">
           <span class="ip-verdict-label">{{ ui('intakeVerdict') }}</span>
@@ -109,12 +167,19 @@
  *
  * 刻意不在这里做解析：B 线要等用户看过诊断才载入，A 线只处理已登记的标准。
  * 这一层只回答「这份东西该去哪条线」，越权做第二件事就会把两条线的判据搅在一起。
+ *
+ * 唯一多带的一样是**本地包含的附带文件**（C 线 C3.11/C3.12）：它是主文件的一部分，不是
+ * 第二份输入——路由时不带过去，B 面就只能把 `#include "x.c"` 停在「未展开」。读取、上限与
+ * 失败记录都走 `collectPickedFiles`，与 B 面那份是同一段代码；这部分状态与动作在
+ * `useIntakePickedFiles`，本文件只做判别与路由，守住单文件 500 行约定。
  */
 import { computed, ref } from 'vue';
 
 import MissingBlockReportBar from '@/components/ai-helper/MissingBlockReportBar.vue';
-import { ui } from '@/composables/locale';
+import { useIntakePickedFiles } from '@/components/ai-helper/useIntakePickedFiles';
+import { ui, uiFormat } from '@/composables/locale';
 import { detectIntake, isBinaryDoc, type IntakeKind } from '@/services/ai-helper/intake';
+import type { PickedCompanion } from '@/services/ai-helper/picked-files';
 
 defineProps<{
   visible: boolean;
@@ -124,7 +189,7 @@ defineProps<{
 
 const emit = defineEmits<{
   (e: 'close'): void;
-  (e: 'route-code', payload: { source: string; name: string }): void;
+  (e: 'route-code', payload: { source: string; name: string; companions: PickedCompanion[] }): void;
   (e: 'route-doc', payload: { name: string; text: string }): void;
 }>();
 
@@ -167,6 +232,25 @@ const canContinue = computed(() => {
   return true;
 });
 
+/**
+ * 附带文件与目录导入（C 线 C3.11/C3.12/C3.49/C3.50）。
+ *
+ * 状态与动作拆在组合函数里：面板只剩「收输入 → 判别 → 路由」，这段逻辑与判别无关，
+ * 留在模板文件里会把单文件推过 500 行约定。
+ */
+const {
+  includeNames,
+  includeInput,
+  dirInput,
+  directory,
+  needsIncludes,
+  companions,
+  clearIncludes,
+  onIncludeFiles,
+  onDirectory,
+  pickMain,
+} = useIntakePickedFiles({ source, fileName, chosen, kind, error });
+
 function onText(): void {
   chosen.value = null;
   error.value = '';
@@ -186,6 +270,7 @@ async function onFile(event: Event): Promise<void> {
   chosen.value = null;
   fileName.value = file.name;
   source.value = '';
+  clearIncludes();
   // 二进制文档不读正文：解出来是乱码，喂给内容判据只会误判（判别内核也只按扩展名）。
   if (isBinaryDoc(file.name)) return;
   if (file.size > MAX_FILE_BYTES) {
@@ -202,7 +287,11 @@ async function onFile(event: Event): Promise<void> {
 function confirm(): void {
   if (!canContinue.value) return;
   if (kind.value === 'code') {
-    emit('route-code', { source: source.value, name: fileName.value });
+    emit('route-code', {
+      source: source.value,
+      name: fileName.value,
+      companions: companions.value,
+    });
     return;
   }
   // 文档路由带上正文：A 线只用它按编号认条目，二进制（PDF/DOCX）本来就没读，这里自然是空串。
@@ -210,167 +299,4 @@ function confirm(): void {
 }
 </script>
 
-<style scoped>
-.ip-dock,
-.ip-overlay {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-.ip-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  background: rgb(0 0 0 / 35%);
-}
-.ip {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  width: 100%;
-  max-width: 520px;
-  max-height: 100%;
-  overflow: auto;
-  border: 1px solid var(--color-border, #d0d3d9);
-  border-radius: var(--radius-panel, 6px);
-  background: var(--color-surface, #fff);
-}
-.ip-body {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 10px var(--panel-pad-x, 12px) 12px;
-  min-height: 0;
-}
-.ip-intro {
-  margin: 0;
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--color-text-secondary);
-}
-.ip-source {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-.ip-file-input {
-  display: none;
-}
-.ip-file-btn {
-  display: inline-block;
-  padding: 4px 10px;
-  border: 1px solid var(--color-border, #d0d3d9);
-  border-radius: var(--radius-control, 4px);
-  font-size: 12px;
-  cursor: pointer;
-}
-.ip-file-name {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  font-size: 12px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--color-text-secondary);
-}
-.ip-text {
-  width: 100%;
-  min-height: 120px;
-  resize: vertical;
-  padding: 8px;
-  border: 1px solid var(--color-border, #d0d3d9);
-  border-radius: var(--radius-control, 4px);
-  background: var(--color-surface-alt, #f7f8fa);
-  color: inherit;
-  font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
-}
-.ip-verdict {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0;
-  font-size: 12px;
-  line-height: 1.5;
-}
-.ip-verdict-label {
-  color: var(--color-text-secondary);
-}
-.ip-verdict-kind {
-  font-weight: 600;
-}
-.ip-verdict-evidence {
-  color: var(--color-text-secondary);
-}
-.ip-verdict-note {
-  color: var(--color-accent, #3b6ef5);
-}
-.ip-switch {
-  display: flex;
-  gap: 6px;
-}
-.ip-choice {
-  flex: 1;
-  padding: 5px 10px;
-  border: 1px solid var(--color-border, #d0d3d9);
-  border-radius: var(--radius-control, 4px);
-  background: none;
-  color: var(--color-text-secondary);
-  font: inherit;
-  font-size: 12px;
-  cursor: pointer;
-}
-.ip-choice--on {
-  border-color: var(--color-accent, #3b6ef5);
-  color: var(--color-text, #1f2430);
-  background: var(--color-accent-soft, #eaf0ff);
-}
-.ip-hint {
-  margin: 0;
-  font-size: 11px;
-  line-height: 1.5;
-  color: var(--color-text-secondary);
-}
-.ip-hint--warn,
-.ip-error {
-  color: var(--color-danger, #d14343);
-}
-.ip-error {
-  margin: 0;
-  font-size: 12px;
-}
-.ip-foot {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding-top: 4px;
-}
-.ip-spacer {
-  flex: 1;
-}
-.ip-ghost,
-.ip-primary {
-  padding: 5px 12px;
-  border-radius: var(--radius-control, 4px);
-  font: inherit;
-  font-size: 12px;
-  cursor: pointer;
-}
-.ip-ghost {
-  border: 1px solid var(--color-border, #d0d3d9);
-  background: none;
-  color: var(--color-text-secondary);
-}
-.ip-primary {
-  border: 1px solid var(--color-accent, #3b6ef5);
-  background: var(--color-accent, #3b6ef5);
-  color: #fff;
-}
-.ip-primary:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-</style>
+<style scoped src="./intake-panel.css"></style>

@@ -30,8 +30,49 @@ export const MESSAGES_EN: Record<string, string> = {
     'Execute bitwise operation (logic/shift/rotate) on two inputs, can be chained',
   CRYPTO_BIT_NOT32: 'NOT32(',
   CRYPTO_BIT_NOT32_TOOLTIP: '32-bit bitwise NOT on input',
+  CRYPTO_U64_NUMBER_TOOLTIP:
+    'Unsigned 64-bit integer literal: decimal or 0x hex, kept as written',
+  CRYPTO_I64_NUMBER_TOOLTIP:
+    'Signed 64-bit integer literal: decimal or 0x hex, optional leading minus',
+  CRYPTO_U64_OPERATION_TOOLTIP:
+    'Arithmetic or bitwise op on two unsigned 64-bit values: shift count modulo 64, result modulo 2^64',
+  CRYPTO_I64_OPERATION_TOOLTIP:
+    'Arithmetic or bitwise op on two signed 64-bit values: arithmetic right shift, division truncates toward zero, result wraps in two\'s complement',
+  CRYPTO_U64_NOT_TOOLTIP:
+    '64-bit bitwise NOT: result modulo 2^64 (the bit pattern of ~ on uint64_t in C)',
+  CRYPTO_I64_NOT_TOOLTIP:
+    '64-bit bitwise NOT: inverts the two\'s complement bits and reads back as signed',
+  CRYPTO_U64_COMPARE_TOOLTIP:
+    'Compare two unsigned 64-bit values; signed and unsigned orders differ, do not mix',
+  CRYPTO_I64_COMPARE_TOOLTIP:
+    'Compare two signed 64-bit values by two\'s complement numeric order',
+  CRYPTO_U64_FROM_U32_TOOLTIP:
+    'uint32_t -> uint64_t zero extension: value unchanged, width becomes 64-bit',
+  CRYPTO_U32_FROM_U64_TOOLTIP:
+    'uint64_t -> uint32_t truncation: keep the low 32 bits, same as the C conversion',
+  CRYPTO_I64_FROM_I32_TOOLTIP:
+    'int32_t -> int64_t sign extension: value unchanged, width becomes 64-bit',
+  CRYPTO_I32_FROM_I64_TOOLTIP:
+    'int64_t -> int32_t truncation: keep the low 32 bits and read back as two\'s complement, same as the C conversion',
+  CRYPTO_U64_FROM_I64_TOOLTIP:
+    'int64_t -> uint64_t bit reinterpretation: bits unchanged, negatives become 2^64 minus their magnitude',
+  CRYPTO_I64_FROM_U64_TOOLTIP:
+    'uint64_t -> int64_t bit reinterpretation: bits unchanged, values above 2^63-1 become negative',
+  CRYPTO_U16_LOAD_TOOLTIP:
+    'Assemble bytes[offset..offset+1] into an unsigned 16-bit integer in the chosen byte order (BE: highest byte first, LE: lowest byte first)',
+  CRYPTO_U16_STORE_TOOLTIP:
+    'Split the 16-bit value into 2 bytes in the chosen byte order and write them back into bytes[offset..offset+1] in place',
+  CRYPTO_U32_LOAD_TOOLTIP:
+    'Assemble bytes[offset..offset+3] into an unsigned 32-bit integer in the chosen byte order (BE: highest byte first, LE: lowest byte first)',
+  CRYPTO_U32_STORE_TOOLTIP:
+    'Split the 32-bit value into 4 bytes in the chosen byte order and write them back into bytes[offset..offset+3] in place',
+  CRYPTO_U64_LOAD_TOOLTIP:
+    'Assemble bytes[offset..offset+7] into an unsigned 64-bit integer in the chosen byte order (BE: highest byte first, LE: lowest byte first)',
+  CRYPTO_U64_STORE_TOOLTIP:
+    'Split the 64-bit value into 8 bytes in the chosen byte order and write them back into bytes[offset..offset+7] in place',
   CRYPTO_ASSIGN_TOOLTIP: 'Assignment: left value equals right value',
-  CRYPTO_EXPR_INFIX_TOOLTIP: 'Expression block: supports XOR, AND, OR, =',
+  CRYPTO_EXPR_INFIX_TOOLTIP:
+    'Expression block: supports XOR, AND, OR, =; with = both inputs accept 64-bit values, and the Number side is zero-extended from the 32-bit unsigned domain (use a U64 literal block for constants above 32 bits)',
 
   CRYPTO_ROTATE_LEFT: '32-bit Rotate Left Input',
   CRYPTO_ROTATE_LEFT_BIT: 'Bits',

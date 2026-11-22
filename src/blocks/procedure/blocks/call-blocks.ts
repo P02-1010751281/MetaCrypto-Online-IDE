@@ -49,7 +49,21 @@ function makeCallBlock(hasReturn: boolean): AnyBlock {
     getProcedureCall: function (this: AnyBlock): string {
       return this.getFieldValue('NAME') as string;
     },
-    renameProcedure: function (this: AnyBlock, name: string, args: string[]) {
+    renameProcedure: function (this: AnyBlock, name: string, args: string[] | string) {
+      // 两种调用约定必须分开：本块自己的参数同步传的是形参数组；Blockly 的 name 字段校验器
+      // （`Procedures.rename`）走的是 `renameProcedure(旧名, 新名)`——第二个参数是**字符串**，
+      // 而且它把这个调用**广播给工作区里所有**带 `renameProcedure` 的块。
+      // 不分开的后果（实测）：函数定义块的名字从默认值载入时，已经载好的调用块会被写成
+      // `arguments_ = '定义块的名字'`，画布上把一个实参画成每个字符一行，还附带
+      // 「dropdown 取不到 unnamed」告警。字符串形式只在**旧名等于本块的调用目标**时处理，
+      // 别的时候原样不动（否则会拿别人的形参覆盖自己的）。
+      if (typeof args === 'string') {
+        if (name && (this.getFieldValue('NAME') as string) === name) {
+          this.setFieldValue(args, 'NAME');
+          syncCallParams(this, args);
+        }
+        return;
+      }
       this.setFieldValue(name, 'NAME');
       this.arguments_ = args || [];
       this.updateShape_();

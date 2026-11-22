@@ -1,0 +1,200 @@
+/* A/B 单入口面板的样式（C 线 C3.49/C3.50 起单拉一份）。
+ *
+ * 与 `code-to-workspace-dialog.css` 同一个理由：模板与脚本留在 .vue 里，样式表放在
+ * 旁边，`<style scoped src="...">` 引用，守住单文件 500 行约定。 */
+.ip-dock,
+.ip-overlay {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.ip-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgb(0 0 0 / 35%);
+}
+.ip {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  width: 100%;
+  max-width: 520px;
+  max-height: 100%;
+  overflow: auto;
+  border: 1px solid var(--color-border, #d0d3d9);
+  border-radius: var(--radius-panel, 6px);
+  background: var(--color-surface, #fff);
+}
+.ip-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px var(--panel-pad-x, 12px) 12px;
+  min-height: 0;
+}
+.ip-intro {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+.ip-source {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.ip-file-input {
+  display: none;
+}
+.ip-file-btn {
+  display: inline-block;
+  padding: 4px 10px;
+  border: 1px solid var(--color-border, #d0d3d9);
+  border-radius: var(--radius-control, 4px);
+  font-size: 12px;
+  cursor: pointer;
+}
+.ip-file-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text-secondary);
+}
+/* 目录清单里的主文件圆片（C3.50）：当前那一份加边框与底色，其余保持一致的高度。 */
+.ip-dir-main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+.ip-dir-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.ip-dir-file {
+  max-width: 100%;
+  overflow: hidden;
+  padding: 2px 8px;
+  border: 1px solid var(--color-border, #d0d3d9);
+  border-radius: var(--radius-control, 4px);
+  background: none;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ip-dir-file--on {
+  border-color: var(--color-accent, #3b6ef5);
+  background: var(--color-bg-active, #e6f0fb);
+  color: var(--color-text);
+  font-weight: 600;
+}
+.ip-text {
+  width: 100%;
+  min-height: 120px;
+  resize: vertical;
+  padding: 8px;
+  border: 1px solid var(--color-border, #d0d3d9);
+  border-radius: var(--radius-control, 4px);
+  background: var(--color-surface-alt, #f7f8fa);
+  color: inherit;
+  font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.ip-verdict {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.ip-verdict-label {
+  color: var(--color-text-secondary);
+}
+.ip-verdict-kind {
+  font-weight: 600;
+}
+.ip-verdict-evidence {
+  color: var(--color-text-secondary);
+}
+.ip-verdict-note {
+  color: var(--color-accent, #3b6ef5);
+}
+.ip-switch {
+  display: flex;
+  gap: 6px;
+}
+.ip-choice {
+  flex: 1;
+  padding: 5px 10px;
+  border: 1px solid var(--color-border, #d0d3d9);
+  border-radius: var(--radius-control, 4px);
+  background: none;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.ip-choice--on {
+  border-color: var(--color-accent, #3b6ef5);
+  color: var(--color-text, #1f2430);
+  background: var(--color-accent-soft, #eaf0ff);
+}
+.ip-hint {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+.ip-hint--warn,
+.ip-error {
+  color: var(--color-danger, #d14343);
+}
+.ip-error {
+  margin: 0;
+  font-size: 12px;
+}
+.ip-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 4px;
+}
+.ip-spacer {
+  flex: 1;
+}
+.ip-ghost,
+.ip-primary {
+  padding: 5px 12px;
+  border-radius: var(--radius-control, 4px);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.ip-ghost {
+  border: 1px solid var(--color-border, #d0d3d9);
+  background: none;
+  color: var(--color-text-secondary);
+}
+.ip-primary {
+  border: 1px solid var(--color-accent, #3b6ef5);
+  background: var(--color-accent, #3b6ef5);
+  color: #fff;
+}
+.ip-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

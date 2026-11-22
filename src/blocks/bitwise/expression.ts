@@ -1,6 +1,6 @@
 import * as Blockly from 'blockly/core';
 
-import { TYPE_BOOLEAN, TYPE_NUMBER } from '@cc/constants/block-types';
+import { TYPE_BOOLEAN, TYPE_NUMBER, TYPE_U64 } from '@cc/constants/block-types';
 
 export const EXPRESSION_BLOCK_TYPES = [
   'bit_expr_infix'
@@ -16,8 +16,16 @@ Blockly.Blocks['bit_expr_infix'] = {
       [Blockly.Msg.CRYPTO_LOGIC_OR || 'OR', 'OR'],
       ['=', 'EQ']
     ]);
+    // 结果恒为布尔的 `=` 分支才接受 64 位值；XOR/AND/OR 是 32 位值通道，逐字节保持原口径。
+    // 检查随 OP 切换：载入时 Blockly 先应用字段、再连子块，所以 U64 子块不会因检查未就位被丢。
     dropdown.setValidator((operation) => {
-      this.setOutput(true, operation === 'EQ' ? TYPE_BOOLEAN : TYPE_NUMBER);
+      const isEquality = operation === 'EQ';
+      this.setOutput(true, isEquality ? TYPE_BOOLEAN : TYPE_NUMBER);
+      const checks = isEquality ? [TYPE_NUMBER, TYPE_U64] : TYPE_NUMBER;
+      const inputA = this.getInput('A');
+      const inputB = this.getInput('B');
+      inputA?.setCheck(checks);
+      inputB?.setCheck(checks);
       return operation;
     });
     this.appendValueInput('A')

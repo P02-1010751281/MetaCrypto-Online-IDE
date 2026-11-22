@@ -80,7 +80,14 @@ describe('JS 形态：明确短路，不做逐行匹配', () => {
     expect(result.language).toBe('javascript');
     expect(result.state.blocks.blocks).toEqual([]);
     expect(result.state.variables).toEqual([]);
-    expect(result.state.diagnostics).toEqual([{ text: '', reason: 'unsupported' }]);
+    const [diagnostic] = result.state.diagnostics;
+    expect(diagnostic.reason).toBe('unsupported');
+    // A2：诊断本体可读——首行源码做 text（生成器的变量前导行也算），整句解释做 detail，
+    // 面板外也能看懂为什么零块。
+    expect(diagnostic.text.length).toBeGreaterThan(0);
+    expect(diagnostic.text).not.toContain('\n');
+    expect(diagnostic.detail).toContain('JavaScript 形态');
+    expect(diagnostic.detail).toContain('不会载入任何块');
     expect(result.stats).toMatchObject({ procedures: 0, topLevel: 0, diagnostics: 1 });
   });
 

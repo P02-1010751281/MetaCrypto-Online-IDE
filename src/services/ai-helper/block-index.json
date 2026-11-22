@@ -3,7 +3,7 @@
   "sources": {
     "contract": {
       "path": "docs/blocks/BLOCK-IO-CONTRACT.json",
-      "contentFnv1a64": "e151e42f4f3f2511"
+      "contentFnv1a64": "5f161478a8587b6e"
     },
     "signatures": {
       "path": "experiments/ai-helper-2026-11-14/out/code-signatures.json",
@@ -11,17 +11,17 @@
     }
   },
   "stats": {
-    "blockTypes": 225,
+    "blockTypes": 245,
     "localizedZh": 35,
     "creationErrors": [],
     "labelCoverage": {
       "en": {
-        "labeled": 225,
-        "total": 225
+        "labeled": 245,
+        "total": 245
       },
       "zh": {
-        "labeled": 225,
-        "total": 225
+        "labeled": 245,
+        "total": 245
       }
     },
     "unlabeled": {
@@ -1099,8 +1099,8 @@
         "或"
       ],
       "tooltips": {
-        "en": "Expression block: supports XOR, AND, OR, =",
-        "zh": "可插入表达式块：支持XOR、AND、OR="
+        "en": "Expression block: supports XOR, AND, OR, =; with = both inputs accept 64-bit values, and the Number side is zero-extended from the 32-bit unsigned domain (use a U64 literal block for constants above 32 bits)",
+        "zh": "可插入表达式块：支持XOR、AND、OR、=；选择 = 时两侧可接 64 位值，Number 侧按 32 位无符号域零扩展（超过 32 位的常量请用 U64 字面量块）"
       }
     },
     {
@@ -5832,6 +5832,294 @@
       "tooltips": {
         "en": "HKDF-Extract(salt, IKM) (RFC 5869 §2.2)：PRK = HMAC-SHA256(salt, IKM)；salt 为空时按 32 字节零兜底。输出 32 字节伪随机密钥 PRK。",
         "zh": "HKDF-Extract(salt, IKM) (RFC 5869 §2.2)：PRK = HMAC-SHA256(salt, IKM)；salt 为空时按 32 字节零兜底。输出 32 字节伪随机密钥 PRK。"
+      }
+    },
+    {
+      "blockType": "i32_from_i64",
+      "inputs": [
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        },
+        {
+          "name": "A",
+          "type": 1,
+          "check": [
+            "I64"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "Number"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "i32_from_i64("
+        ],
+        "zh": [
+          "i32_from_i64("
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "int64_t -> int32_t truncation: keep the low 32 bits and read back as two's complement, same as the C conversion",
+        "zh": "int64_t → int32_t 截断：取低 32 位后按二补数回读，与 C 的转换结果一致"
+      }
+    },
+    {
+      "blockType": "i64_compare",
+      "inputs": [
+        {
+          "name": "A",
+          "type": 1,
+          "check": [
+            "I64"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        },
+        {
+          "name": "B",
+          "type": 1,
+          "check": [
+            "I64"
+          ]
+        }
+      ],
+      "outputCheck": [
+        "Boolean"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "I64"
+        ],
+        "zh": [
+          "I64"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Compare two signed 64-bit values by two's complement numeric order",
+        "zh": "两个有符号 64 位值比较；按二补数数值序"
+      }
+    },
+    {
+      "blockType": "i64_from_i32",
+      "inputs": [
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        },
+        {
+          "name": "A",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "I64"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "i64_from_i32("
+        ],
+        "zh": [
+          "i64_from_i32("
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "int32_t -> int64_t sign extension: value unchanged, width becomes 64-bit",
+        "zh": "int32_t → int64_t 符号扩展：值不变，位宽变为 64 位"
+      }
+    },
+    {
+      "blockType": "i64_from_u64",
+      "inputs": [
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        },
+        {
+          "name": "A",
+          "type": 1,
+          "check": [
+            "U64"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "I64"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "i64_from_u64("
+        ],
+        "zh": [
+          "i64_from_u64("
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "uint64_t -> int64_t bit reinterpretation: bits unchanged, values above 2^63-1 become negative",
+        "zh": "uint64_t → int64_t 位型重解释：位不变，大于 2^63−1 的值变成负值"
+      }
+    },
+    {
+      "blockType": "i64_not",
+      "inputs": [
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        },
+        {
+          "name": "A",
+          "type": 1,
+          "check": [
+            "I64"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "I64"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "~I64("
+        ],
+        "zh": [
+          "~I64("
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "64-bit bitwise NOT: inverts the two's complement bits and reads back as signed",
+        "zh": "64 位按位取反：按二补数位型取反后回读为有符号值"
+      }
+    },
+    {
+      "blockType": "i64_number",
+      "inputs": [
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "I64"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "I64",
+          "0"
+        ],
+        "zh": [
+          "I64",
+          "0"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Signed 64-bit integer literal: decimal or 0x hex, optional leading minus",
+        "zh": "有符号 64 位整数字面量：十进制或 0x 十六进制，可带负号"
+      }
+    },
+    {
+      "blockType": "i64_operation",
+      "inputs": [
+        {
+          "name": "A",
+          "type": 1,
+          "check": [
+            "I64"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        },
+        {
+          "name": "B",
+          "type": 1,
+          "check": [
+            "I64"
+          ]
+        }
+      ],
+      "outputCheck": [
+        "I64"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "I64"
+        ],
+        "zh": [
+          "I64"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Arithmetic or bitwise op on two signed 64-bit values: arithmetic right shift, division truncates toward zero, result wraps in two's complement",
+        "zh": "两个有符号 64 位值做算术或位运算：右移是算术右移，除法向零截断，结果按二补数 64 位回绕"
       }
     },
     {
@@ -10836,6 +11124,633 @@
       "tooltips": {
         "en": "线性码 syndrome s = H·y (mod 2)：校验矩阵 H（m×n 展平）× 接收向量 y（n）→ m 维。s=0 ⟺ y 是合法码字（无错误）；非零 syndrome 用于纠错译码",
         "zh": "线性码 syndrome s = H·y (mod 2)：校验矩阵 H（m×n 展平）× 接收向量 y（n）→ m 维。s=0 ⟺ y 是合法码字（无错误）；非零 syndrome 用于纠错译码"
+      }
+    },
+    {
+      "blockType": "u16_load",
+      "inputs": [
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        },
+        {
+          "name": "BYTES",
+          "type": 1,
+          "check": [
+            "IntList"
+          ]
+        },
+        {
+          "name": "OFFSET",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        }
+      ],
+      "outputCheck": [
+        "Number"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "U16 load",
+          "BE",
+          "bytes",
+          "offset"
+        ],
+        "zh": [
+          "U16 load",
+          "BE",
+          "bytes",
+          "offset"
+        ]
+      },
+      "options": [
+        "BE",
+        "LE"
+      ],
+      "tooltips": {
+        "en": "Assemble bytes[offset..offset+1] into an unsigned 16-bit integer in the chosen byte order (BE: highest byte first, LE: lowest byte first)",
+        "zh": "把 bytes[offset..offset+1] 按字节序组成 16 位无符号整数（BE 高位在前、LE 低位在前）"
+      }
+    },
+    {
+      "blockType": "u16_store",
+      "inputs": [
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        },
+        {
+          "name": "BYTES",
+          "type": 1,
+          "check": [
+            "IntList"
+          ]
+        },
+        {
+          "name": "OFFSET",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
+          "name": "VALUE",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        }
+      ],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "U16 store",
+          "BE",
+          "bytes",
+          "offset",
+          "value"
+        ],
+        "zh": [
+          "U16 store",
+          "BE",
+          "bytes",
+          "offset",
+          "value"
+        ]
+      },
+      "options": [
+        "BE",
+        "LE"
+      ],
+      "tooltips": {
+        "en": "Split the 16-bit value into 2 bytes in the chosen byte order and write them back into bytes[offset..offset+1] in place",
+        "zh": "把 16 位值按字节序拆成 2 字节写回 bytes[offset..offset+1]（原位修改列表）"
+      }
+    },
+    {
+      "blockType": "u32_from_u64",
+      "inputs": [
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        },
+        {
+          "name": "A",
+          "type": 1,
+          "check": [
+            "U64"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "Number"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "u32_from_u64("
+        ],
+        "zh": [
+          "u32_from_u64("
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "uint64_t -> uint32_t truncation: keep the low 32 bits, same as the C conversion",
+        "zh": "uint64_t → uint32_t 截断：取低 32 位，与 C 的转换结果一致"
+      }
+    },
+    {
+      "blockType": "u32_load",
+      "inputs": [
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        },
+        {
+          "name": "BYTES",
+          "type": 1,
+          "check": [
+            "IntList"
+          ]
+        },
+        {
+          "name": "OFFSET",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        }
+      ],
+      "outputCheck": [
+        "Number"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "U32 load",
+          "BE",
+          "bytes",
+          "offset"
+        ],
+        "zh": [
+          "U32 load",
+          "BE",
+          "bytes",
+          "offset"
+        ]
+      },
+      "options": [
+        "BE",
+        "LE"
+      ],
+      "tooltips": {
+        "en": "Assemble bytes[offset..offset+3] into an unsigned 32-bit integer in the chosen byte order (BE: highest byte first, LE: lowest byte first)",
+        "zh": "把 bytes[offset..offset+3] 按字节序组成 32 位无符号整数（BE 高位在前、LE 低位在前）"
+      }
+    },
+    {
+      "blockType": "u32_store",
+      "inputs": [
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        },
+        {
+          "name": "BYTES",
+          "type": 1,
+          "check": [
+            "IntList"
+          ]
+        },
+        {
+          "name": "OFFSET",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
+          "name": "VALUE",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        }
+      ],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "U32 store",
+          "BE",
+          "bytes",
+          "offset",
+          "value"
+        ],
+        "zh": [
+          "U32 store",
+          "BE",
+          "bytes",
+          "offset",
+          "value"
+        ]
+      },
+      "options": [
+        "BE",
+        "LE"
+      ],
+      "tooltips": {
+        "en": "Split the 32-bit value into 4 bytes in the chosen byte order and write them back into bytes[offset..offset+3] in place",
+        "zh": "把 32 位值按字节序拆成 4 字节写回 bytes[offset..offset+3]（原位修改列表）"
+      }
+    },
+    {
+      "blockType": "u64_compare",
+      "inputs": [
+        {
+          "name": "A",
+          "type": 1,
+          "check": [
+            "U64"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        },
+        {
+          "name": "B",
+          "type": 1,
+          "check": [
+            "U64"
+          ]
+        }
+      ],
+      "outputCheck": [
+        "Boolean"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "U64"
+        ],
+        "zh": [
+          "U64"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Compare two unsigned 64-bit values; signed and unsigned orders differ, do not mix",
+        "zh": "两个无符号 64 位值比较；有符号与无符号的序不同，不能混用"
+      }
+    },
+    {
+      "blockType": "u64_from_i64",
+      "inputs": [
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        },
+        {
+          "name": "A",
+          "type": 1,
+          "check": [
+            "I64"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "U64"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "u64_from_i64("
+        ],
+        "zh": [
+          "u64_from_i64("
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "int64_t -> uint64_t bit reinterpretation: bits unchanged, negatives become 2^64 minus their magnitude",
+        "zh": "int64_t → uint64_t 位型重解释：位不变，负值变成 2^64 减其绝对值"
+      }
+    },
+    {
+      "blockType": "u64_from_u32",
+      "inputs": [
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        },
+        {
+          "name": "A",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "U64"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "u64_from_u32("
+        ],
+        "zh": [
+          "u64_from_u32("
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "uint32_t -> uint64_t zero extension: value unchanged, width becomes 64-bit",
+        "zh": "uint32_t → uint64_t 零扩展：值不变，位宽变为 64 位"
+      }
+    },
+    {
+      "blockType": "u64_load",
+      "inputs": [
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        },
+        {
+          "name": "BYTES",
+          "type": 1,
+          "check": [
+            "IntList"
+          ]
+        },
+        {
+          "name": "OFFSET",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        }
+      ],
+      "outputCheck": [
+        "U64"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "U64 load",
+          "BE",
+          "bytes",
+          "offset"
+        ],
+        "zh": [
+          "U64 load",
+          "BE",
+          "bytes",
+          "offset"
+        ]
+      },
+      "options": [
+        "BE",
+        "LE"
+      ],
+      "tooltips": {
+        "en": "Assemble bytes[offset..offset+7] into an unsigned 64-bit integer in the chosen byte order (BE: highest byte first, LE: lowest byte first)",
+        "zh": "把 bytes[offset..offset+7] 按字节序组成 64 位无符号整数（BE 高位在前、LE 低位在前）"
+      }
+    },
+    {
+      "blockType": "u64_not",
+      "inputs": [
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        },
+        {
+          "name": "A",
+          "type": 1,
+          "check": [
+            "U64"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "U64"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "~U64("
+        ],
+        "zh": [
+          "~U64("
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "64-bit bitwise NOT: result modulo 2^64 (the bit pattern of ~ on uint64_t in C)",
+        "zh": "64 位按位取反：结果按 2^64 取模（C 里 uint64_t 的 ~ 就是这个位型）"
+      }
+    },
+    {
+      "blockType": "u64_number",
+      "inputs": [
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "U64"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "U64",
+          "0"
+        ],
+        "zh": [
+          "U64",
+          "0"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Unsigned 64-bit integer literal: decimal or 0x hex, kept as written",
+        "zh": "无符号 64 位整数字面量：十进制或 0x 十六进制，按原文保留"
+      }
+    },
+    {
+      "blockType": "u64_operation",
+      "inputs": [
+        {
+          "name": "A",
+          "type": 1,
+          "check": [
+            "U64"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        },
+        {
+          "name": "B",
+          "type": 1,
+          "check": [
+            "U64"
+          ]
+        }
+      ],
+      "outputCheck": [
+        "U64"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "U64"
+        ],
+        "zh": [
+          "U64"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Arithmetic or bitwise op on two unsigned 64-bit values: shift count modulo 64, result modulo 2^64",
+        "zh": "两个无符号 64 位值做算术或位运算：移位计数按 64 取模，结果按 2^64 取模"
+      }
+    },
+    {
+      "blockType": "u64_store",
+      "inputs": [
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        },
+        {
+          "name": "BYTES",
+          "type": 1,
+          "check": [
+            "IntList"
+          ]
+        },
+        {
+          "name": "OFFSET",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
+          "name": "VALUE",
+          "type": 1,
+          "check": [
+            "U64"
+          ]
+        }
+      ],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "U64 store",
+          "BE",
+          "bytes",
+          "offset",
+          "value"
+        ],
+        "zh": [
+          "U64 store",
+          "BE",
+          "bytes",
+          "offset",
+          "value"
+        ]
+      },
+      "options": [
+        "BE",
+        "LE"
+      ],
+      "tooltips": {
+        "en": "Split the 64-bit value into 8 bytes in the chosen byte order and write them back into bytes[offset..offset+7] in place",
+        "zh": "把 64 位值按字节序拆成 8 字节写回 bytes[offset..offset+7]（原位修改列表）"
       }
     },
     {

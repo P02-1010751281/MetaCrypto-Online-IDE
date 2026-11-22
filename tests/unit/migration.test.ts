@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import * as Blockly from 'blockly/core';
 import 'blockly/blocks';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { migrateJsonState, migrateXmlText } from '@/utils/migration';
 import '@/blocks/sbox/sbox';
@@ -233,6 +233,19 @@ describe('workspace migration', () => {
     );
     expect(xml).not.toContain('<field name="TIMES">');
     expect(migrateXmlText(xml)).toBe(xml);
+  });
+
+  it('迁移抛错时按原状态返回并留下警告（A1：不静默吞）', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const cyclic: Record<string, unknown> = { blocks: { blocks: [] } };
+      cyclic.self = cyclic;
+      expect(migrateJsonState(cyclic)).toBe(cyclic);
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(String(warn.mock.calls[0]?.[0])).toContain('json-migrate');
+    } finally {
+      warn.mockRestore();
+    }
   });
 
   it('迁移后的旧工作区照旧生成 `range(10)`', () => {

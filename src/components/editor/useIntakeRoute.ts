@@ -11,15 +11,24 @@
 import { ref } from 'vue';
 
 import { ui } from '@/composables/locale';
+import type { PickedCompanion } from '@/services/ai-helper/picked-files';
 
 /**
  * 单入口路由的两种载荷。
  *
  * 代码带正文（B 线预填）；文档带文件名 + **可读正文**——A 线只用它按标准编号认条目，
  * 二进制（PDF/DOCX）在单入口里就没读正文，这里自然是空串，也就认不出条目。
+ *
+ * 代码还带**本地包含的附带文件**（C 线 C3.12）：`#include "x.c"` 的正文只在单入口里选过，
+ * 不随载荷带过去，B 面就又要人再选一遍（或者停在「未展开」）。文档没有这一项。
  */
 export type IntakeRoutePayload =
-  | { readonly kind: 'code'; readonly source: string; readonly name: string }
+  | {
+    readonly kind: 'code';
+    readonly source: string;
+    readonly name: string;
+    readonly companions?: readonly PickedCompanion[];
+  }
   | { readonly kind: 'doc'; readonly name: string; readonly text: string };
 
 interface Options {
@@ -35,7 +44,11 @@ export function useIntakeRoute(options: Options) {
    * 路由过来的代码正文，只保留到 B 线面板挂载为止。
    * 不缓存到全局：留一份会让「上次导入的代码」在下次打开面板时阴魂不散。
    */
-  const codeIntake = ref<{ source: string; name: string } | null>(null);
+  const codeIntake = ref<{
+    source: string;
+    name: string;
+    companions: readonly PickedCompanion[];
+  } | null>(null);
 
   /**
    * 路由过来的文档：同样只留到 A 线面板消费为止。
@@ -46,7 +59,12 @@ export function useIntakeRoute(options: Options) {
   function onIntakeRoute(payload: IntakeRoutePayload): void {
     options.showSidebar();
     if (payload.kind === 'code') {
-      codeIntake.value = { source: payload.source, name: payload.name };
+      codeIntake.value = {
+        source: payload.source,
+        name: payload.name,
+        // 没有附带文件也给空数组：面板据此回到「没有附带文件」的原口径，不必再判 undefined。
+        companions: payload.companions ?? [],
+      };
       docIntake.value = null;
       options.openPanel('code');
       return;

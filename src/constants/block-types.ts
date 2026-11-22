@@ -25,6 +25,17 @@ export const TYPE_BITS = 'Bits';
 /** Blockly 原生数字类型（用于标量常数） */
 export const TYPE_NUMBER = 'Number';
 
+/**
+ * 无符号 64 位整数 — 生成 Python 侧是 0..2^64−1 的 int、JavaScript 侧是 BigInt。
+ *
+ * 独立标签而不是复用 `Number`：位宽要参与连接检查，32 位值只能经显式转换块进入 64 位槽位，
+ * 否则同一张工作区会在两种位宽之间静默漂移。
+ */
+export const TYPE_U64 = 'U64';
+
+/** 有符号 64 位整数 — Python 侧 −2^63..2^63−1、JavaScript 侧 BigInt。 */
+export const TYPE_I64 = 'I64';
+
 
 /** Blockly 原生字符串类型 */
 export const TYPE_STRING = 'String';
@@ -99,6 +110,24 @@ export const TYPE_MAP: Record<string, TypeMapping> = {
     mcl: 'NUMBER',
     pythonCoerce: 'int(_v)' as const,
     jsCoerce: 'Number(_v)' as const,
+  },
+  [TYPE_U64]: {
+    blockly: TYPE_U64,
+    python: 'int',
+    pythonHint: 'int',
+    javascript: 'bigint',
+    mcl: 'U64',
+    pythonCoerce: '(_v) & 0xFFFFFFFFFFFFFFFF' as const,
+    jsCoerce: 'BigInt.asUintN(64, BigInt(_v))' as const,
+  },
+  [TYPE_I64]: {
+    blockly: TYPE_I64,
+    python: 'int',
+    pythonHint: 'int',
+    javascript: 'bigint',
+    mcl: 'I64',
+    pythonCoerce: '(((_v) & 0xFFFFFFFFFFFFFFFF) ^ 0x8000000000000000) - 0x8000000000000000' as const,
+    jsCoerce: 'BigInt.asIntN(64, BigInt(_v))' as const,
   },
   [TYPE_SBOX]: {
     blockly: TYPE_SBOX,

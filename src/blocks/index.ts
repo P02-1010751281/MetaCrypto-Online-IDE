@@ -4,6 +4,9 @@ export * from './array';
 export * from './list-bridge';
 export * from './logic';
 export * from './bitwise';
+export * from './int16';
+export * from './int32';
+export * from './int64';
 export * from './sbox';
 export * from './hash';
 export * from './sha512';
@@ -39,6 +42,9 @@ import { DATA_BLOCK_TYPES, type DataBlockType } from './data';
 import { ARRAY_BLOCK_TYPES, type ArrayBlockType } from './array';
 import { LOGIC_BLOCK_TYPES, type LogicBlockType } from './logic';
 import { BIT_BLOCK_TYPES, type BitBlockType } from './bitwise';
+import { INT16_BLOCK_TYPES, type Int16BlockType } from './int16';
+import { INT32_BLOCK_TYPES, type Int32BlockType } from './int32';
+import { INT64_BLOCK_TYPES, type Int64BlockType } from './int64';
 import { ALL_SBOX_BLOCK_TYPES, type AllSBoxBlockType } from './sbox';
 import {
   ALL_BLOCK_TYPES as HASH_BLOCK_TYPES,
@@ -87,6 +93,9 @@ export const ALL_BLOCK_TYPES = [
   ...ARRAY_BLOCK_TYPES,
   ...LOGIC_BLOCK_TYPES,
   ...BIT_BLOCK_TYPES,
+  ...INT16_BLOCK_TYPES,
+  ...INT32_BLOCK_TYPES,
+  ...INT64_BLOCK_TYPES,
   ...ALL_SBOX_BLOCK_TYPES,
   ...HASH_BLOCK_TYPES,
   ...SHA512_BLOCK_TYPES,
@@ -125,6 +134,9 @@ export type AllBlockType =
   | ArrayBlockType
   | LogicBlockType
   | BitBlockType
+  | Int16BlockType
+  | Int32BlockType
+  | Int64BlockType
   | AllSBoxBlockType
   | HashBlockType
   | Sha512BlockType

@@ -11,6 +11,12 @@
  *
  * 基线数字是 2026-11-16 在真实索引与文档树上实测的（RESULTS §25 / §27）：
  *   - 调参集 30 题：16 条敢回答，15 条出处落在评测期望的文档上；7 条负例全部拒答；
+ *     2026-11-21 语料 443 → 445（新增 16 位整数块参考页中英两页）后改为 15 条敢回答、
+ *     14 条出处落在期望文档上——「SHA-256 消息填充怎么补位」按词统计跌到覆盖度阈值下，
+ *     阈值不动（RESULTS §114）；
+ *     2026-11-22 语料 445 → 447（新增两仓工作区审查报告中英两页）后改为 16 条敢回答、
+ *     14 条出处落在期望文档上——「环境搭建与验收怎么做」按词统计回到阈值上，出处落到
+ *     `docs/guides/DEVELOPMENT.md`（不在期望集，逐条登记；RESULTS §114.4）；
  *   - 留出集 12 题（未参与调参）：top1 8/12，作答 7 条、答对 5 条（出处正确率 71%；
  *     2026-11-18 语料增至 439 篇后多答一条，见下方该用例的注释）。
  * 留出集的数字明显低于调参集，这是真实泛化差距，不许为了让调参集变绿去调它的阈值。
@@ -99,7 +105,7 @@ describe('句子切分', () => {
 });
 
 describe('答案层（真实索引与文档树）', () => {
-  it('调参集 30 题：16 条敢回答，其中 15 条出处落在期望文档', async () => {
+  it('调参集 30 题：16 条敢回答，其中 14 条出处落在期望文档', async () => {
     let answered = 0;
     let inExpected = 0;
     const wrong: string[] = [];
@@ -112,9 +118,10 @@ describe('答案层（真实索引与文档树）', () => {
       if (ok) inExpected += 1;
       else wrong.push(`${testCase.q} → ${result.best.evidence.path}`);
     }
-    expect({ answered, inExpected }).toEqual({ answered: 16, inExpected: 15 });
+    expect({ answered, inExpected }).toEqual({ answered: 16, inExpected: 14 });
     // 「答了但出处不在期望集」的题必须逐条登记，不能悄悄多出来。
     expect(wrong).toEqual([
+      '环境搭建与验收怎么做 → docs/guides/DEVELOPMENT.md',
       '积木之间的类型检查与转换规则 → docs/guides/USER-GUIDE.md',
     ]);
   });

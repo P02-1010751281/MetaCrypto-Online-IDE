@@ -161,6 +161,7 @@ function mapChildren(expr: IrExpr, map: (expr: IrExpr) => IrExpr): IrExpr {
       return { ...expr, left: map(expr.left), right: map(expr.right) };
     case 'neg':
     case 'not':
+    case 'bitnot':
       return { ...expr, operand: map(expr.operand) };
     case 'length':
       return { ...expr, value: map(expr.value) };

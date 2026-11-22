@@ -11,8 +11,17 @@
  * 因此不需要再维护一份 `visible`——两份状态迟早会不同步（浮层关掉、面板还亮着）。
  */
 
-import { ui } from '@/composables/locale';
+import { useRouter } from 'vue-router';
+
+import { ui, uiFormat } from '@/composables/locale';
 import type { SerializedWorkspace } from '@/services/ai-helper/reverse';
+import {
+  isReversedProjectPayload,
+  reversedProjectEntryName,
+  reversedProjectToRecord,
+  type ReversedProjectPayload,
+} from '@/services/ai-helper/reverse/c/project-record';
+import { projectStore } from '@/services/projects';
 
 interface Options {
   /** 切到「从代码生成工作区」面板。 */
@@ -29,13 +38,46 @@ interface Options {
 }
 
 export function useCodeToWorkspaceImport(options: Options) {
+  const router = useRouter();
+
   function openCodeToWorkspace(): void {
     options.beforeOpen?.();
     options.openPanel();
   }
 
-  function onApplyReversedWorkspace(state: SerializedWorkspace): void {
-    if (!options.loadWorkspace(state)) {
+  /**
+   * 项目口径：写一条本机项目记录，再导航过去打开。
+   *
+   * 不覆盖当前画布：多文件项目的东西比画布多（文件清单、入口、项目符号），塞进当前项目的
+   * 一个文件里就退化成单文件口径。写库在**收起面板之前**——写失败时面板还在，用户能重试，
+   * 而不是关掉面板才发现项目没了。
+   */
+  async function applyReversedProject(payload: ReversedProjectPayload): Promise<void> {
+    const entryName = reversedProjectEntryName(payload.project);
+    try {
+      const record = reversedProjectToRecord(payload.project, {
+        name: uiFormat('codeToWorkspaceProjectName', { name: entryName }),
+      });
+      const id = Number(await projectStore.save(record));
+      options.closePanel();
+      const failure = await router.push(`/editor/${id}`);
+      options.notify(uiFormat(
+        failure ? 'codeToWorkspaceProjectSavedOnly' : 'codeToWorkspaceProjectOpened',
+        { files: record.files?.length ?? 0 },
+      ), failure ? 6000 : undefined);
+    } catch (error) {
+      options.notify(uiFormat('codeToWorkspaceProjectFailed', {
+        message: error instanceof Error ? error.message : String(error),
+      }), 6000);
+    }
+  }
+
+  function onApplyReversedWorkspace(payload: SerializedWorkspace | ReversedProjectPayload): void {
+    if (isReversedProjectPayload(payload)) {
+      void applyReversedProject(payload);
+      return;
+    }
+    if (!options.loadWorkspace(payload)) {
       options.notify(ui('codeToWorkspaceLoadFailed'), 6000);
       return;
     }

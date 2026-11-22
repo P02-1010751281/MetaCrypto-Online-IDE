@@ -58,7 +58,12 @@ describe('派生规则', () => {
     // 455 → 454：ctrl_iterate 的次数从数字字段改成值输入后，块面文字只剩
     // 「Var / i / Loop / Do」，原来的 times 标签随字段一起消失（词表少一个 token）。
     // 454 → 457：新增 arr_append / ctrl_range 两块带入 append / range / ctrl 三个新 token。
-    expect(blockVocabulary(blockIndex).size).toBe(457);
+    // 457 → 463（2026-11-20，C3.20）：64 位整数块族带入 U64 / I64 / u32 / i32 等六个新 token。
+    // 463 → 466（2026-11-20，C3.22）：u64_load / u64_store 带入 bytes / offset / load 三个新 token
+    // （U64 与 BE/LE 已在词表里）。
+    // 466 → 467（2026-11-21，C3.33）：16 位那一对带入 u16 一个 token（bytes / offset / load /
+    // BE / LE 都已在词表里）。
+    expect(blockVocabulary(blockIndex).size).toBe(467);
     expect(vocabulary.has('sm4')).toBe(true);
     expect(vocabulary.has('addroundkey')).toBe(true);
 
@@ -95,10 +100,14 @@ describe('派生规则', () => {
 });
 
 describe('文档 → 积木（真实索引）', () => {
-  it('词表派生的文档不留空点：385 篇每一篇都查到 ≥1 个块', () => {
+  it('词表派生的文档不留空点：386 篇每一篇都查到 ≥1 个块', () => {
     const linked = docIndex.docs.filter(([path, title]) => docToBlockLink({ path, title }, vocabulary).linked);
     // 383 → 385（2026-11-18）：语料新增《AI 助手》中英两页，两页都能派生出块词。
-    expect(linked.length).toBe(385);
+    // 385 → 386（2026-11-20，C3.20）：新增 64 位整数块参考页，中文页可派生出块词。
+    // 386 → 388（2026-11-21，C3.30）：新增 32 位整数块参考页（中英两页）。
+    // 388 → 390（2026-11-21，C3.33）：新增 16 位整数块参考页（中英两页）。
+    // 390 → 392（2026-11-22）：新增两仓工作区审查报告（中英两页）。
+    expect(linked.length).toBe(392);
     const empty = linked.filter(([path, title]) => blockHitOf(docToBlockQuery({ path, title }, vocabulary)).length === 0);
     expect(empty.map(([path]) => path)).toEqual([]);
   });

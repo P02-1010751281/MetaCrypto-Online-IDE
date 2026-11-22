@@ -67,7 +67,9 @@ const StandardsToWorkspacePanel = defineAsyncComponent(
 import CryptoFunctionPanel from '@/components/CryptoFunctionPanel.vue';
 import ProjectPanel from '@/components/editor/ProjectPanel.vue';
 import type { DocHit } from '@/services/ai-helper/doc-search';
+import type { PickedCompanion } from '@/services/ai-helper/picked-files';
 import type { SerializedWorkspace } from '@/services/ai-helper/reverse';
+import type { ReversedProjectPayload } from '@/services/ai-helper/reverse/c/project-record';
 import type { IntakeRoutePayload } from './useIntakeRoute';
 import type { EditorPanel } from './useEditorPanels';
 
@@ -77,8 +79,8 @@ defineProps<{
   currentProjectId: number | null;
   workspace: Blockly.WorkspaceSvg | null;
   blockCount: number;
-  /** 单入口路由过来的代码正文：非空时 B 线面板预填它。 */
-  intake: { source: string; name: string } | null;
+  /** 单入口路由过来的代码正文：非空时 B 线面板预填它（`companions` 是本地包含的附带文件）。 */
+  intake: { source: string; name: string; companions?: readonly PickedCompanion[] } | null;
   /** 单入口路由过来的文档：A 线面板只用它按编号认条目，并给出「匹配≠核对」的说明。 */
   docIntake: { name: string; text: string } | null;
 }>();
@@ -88,7 +90,8 @@ const emit = defineEmits<{
   (e: 'project-renamed', id: number, name: string): void;
   (e: 'open-doc-hit', hit: DocHit): void;
   (e: 'browse-all-docs', query: string): void;
-  (e: 'apply-workspace', state: SerializedWorkspace): void;
+  /** 单文件载入给工作区状态；C 线的多文件项目给带 `kind` 的载荷（壳层写库 + 导航）。 */
+  (e: 'apply-workspace', payload: SerializedWorkspace | ReversedProjectPayload): void;
   (e: 'open-source', payload: { doc: string; line: number }): void;
   (e: 'intake-route', payload: IntakeRoutePayload): void;
 }>();

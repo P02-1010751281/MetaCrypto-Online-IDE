@@ -52,7 +52,15 @@
     "crypto_bytes_to_int_list",
     "crypto_cipher_key_from_seed",
     "crypto_convert_to_int",
+    "crypto_idiv64",
+    "crypto_load_u16_be",
+    "crypto_load_u32_be",
+    "crypto_load_u64_be",
     "crypto_partition_array",
+    "crypto_store_u16_be",
+    "crypto_store_u32_be",
+    "crypto_store_u64_be",
+    "crypto_to_int",
     "crypto_to_uint32",
     "decodeHexBytes",
     "decompress_d1",
@@ -230,9 +238,9 @@
     "zuc_s32"
   ],
   "stats": {
-    "blockTypes": 225,
-    "fromBlocks": 182,
-    "fromRaw": 178,
+    "blockTypes": 245,
+    "fromBlocks": 190,
+    "fromRaw": 186,
     "fromDemos": 183,
     "procedures": 124
   }

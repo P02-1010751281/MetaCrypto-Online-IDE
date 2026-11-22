@@ -1,6 +1,6 @@
 <template>
-  <!-- A/B 线入口（当前只开 B1：本平台生成的 Python 代码）。与检索助手是两个面板：
-       检索助手是 D 线，A/B 是另一条线，合成一个面板会让两条线共用一份外壳状态。
+  <!-- A/B 线入口（B 线：本平台生成的 Python 代码、外部 Python 参考实现、C 子集）。与检索助手
+       是两个面板：检索助手是 D 线，A/B 是另一条线，合成一个面板会让两条线共用一份外壳状态。
        同一份内容支持两种形态：`docked`（缺省）停靠在左栏，否则是中心浮层。 -->
   <div
     v-if="visible"
@@ -59,13 +59,86 @@
               @click="parse"
             >{{ parsing ? ui('codeToWorkspaceParsing') : ui('codeToWorkspaceParse') }}</button>
           </div>
+          <!-- 本地包含（C 线 C3.11）：源码里有 `#include "x.c"` 时才出现——浏览器里没有文件系统，
+               被包含文件的正文只能由用户一并选进来，否则那一行只能停在「未展开」。 -->
+          <div v-if="needsIncludes" class="c2w-source-actions">
+            <label class="c2w-file">
+              <input
+                ref="includeInput"
+                type="file"
+                multiple
+                accept=".c,.h,.cc,.cpp,.cxx,.hpp,.hh"
+                class="c2w-file-input"
+                @change="onIncludeFiles"
+              />
+              <span class="c2w-file-btn">{{ ui('codeToWorkspacePickIncludes') }}</span>
+            </label>
+            <span v-if="includeNames.length" class="c2w-file-name">
+              {{ uiFormat('codeToWorkspaceIncludesPicked', { count: includeNames.length, names: includeNames.join('、') }) }}
+            </span>
+            <span v-else class="c2w-hint">{{ ui('codeToWorkspaceIncludesHint') }}</span>
+          </div>
+          <!-- 项目口径（C3.47）：参考实现常常是多个文件。这里选的是**同一项目的其它源文件**，
+               与上面的「附带 .c 文件」不是一件事：那条只为 `#include "x.c"` 提供正文，
+               这里按项目解析——每个 `.c` 生成一个 block 文件，`.h` 只作上下文。
+               目录导入（C3.48）：`webkitdirectory` 带相对路径，`src/a.c` 与 `test/a.c`
+               因此是两份文件；只读 `.c` / `.h`，其它后缀连正文都不读。 -->
+          <div class="c2w-source-actions">
+            <label class="c2w-file">
+              <input
+                ref="projectInput"
+                type="file"
+                multiple
+                accept=".c,.h,.cc,.cpp,.cxx,.hpp,.hh"
+                class="c2w-file-input"
+                @change="onProjectFiles"
+              />
+              <span class="c2w-file-btn">{{ ui('codeToWorkspaceProjectPick') }}</span>
+            </label>
+            <label class="c2w-file">
+              <input
+                type="file"
+                multiple
+                webkitdirectory
+                class="c2w-file-input"
+                @change="onProjectFiles"
+              />
+              <span class="c2w-file-btn">{{ ui('codeToWorkspaceProjectPickDir') }}</span>
+            </label>
+            <span v-if="projectNames.length" class="c2w-file-name" :title="projectNames.join('、')">
+              {{ uiFormat('codeToWorkspaceProjectPicked', { count: projectNames.length, names: projectNames.join('、') }) }}
+            </span>
+            <span v-else class="c2w-hint">{{ ui('codeToWorkspaceProjectHint') }}</span>
+            <span class="c2w-spacer" />
+            <button
+              type="button"
+              class="c2w-ghost"
+              :disabled="!canRunProject"
+              @click="runAsProject"
+            >{{ projectBusy ? ui('codeToWorkspaceParsing') : ui('codeToWorkspaceProjectParse') }}</button>
+          </div>
         </div>
 
-        <p v-if="error" class="c2w-error" role="alert">{{ error }}</p>
+        <p v-if="error || projectError" class="c2w-error" role="alert">{{ error || projectError }}</p>
         <p v-else-if="parsing" class="c2w-hint">{{ ui('codeToWorkspaceAstLoading') }}</p>
-        <p v-else-if="!source.trim()" class="c2w-hint">{{ ui('codeToWorkspaceEmpty') }}</p>
+        <p v-else-if="!source.trim() && !projectNames.length" class="c2w-hint">{{ ui('codeToWorkspaceEmpty') }}</p>
 
-        <template v-if="result">
+        <template v-if="project">
+          <ReversedProjectSummary :project="project" />
+          <div class="c2w-foot">
+            <span class="c2w-note">{{ ui('codeToWorkspaceProjectNote') }}</span>
+            <span class="c2w-spacer" />
+            <button type="button" class="c2w-ghost" @click="emit('close')">{{ ui('cancel') }}</button>
+            <button
+              type="button"
+              class="c2w-primary"
+              :disabled="!projectBlocks"
+              @click="applyProject"
+            >{{ uiFormat('codeToWorkspaceProjectApply', { count: project.files.length }) }}</button>
+          </div>
+        </template>
+
+        <template v-else-if="result">
           <!-- 形态不支持是一句话能说清的事，不该伪装成一屏「未识别」：JS 的每条语句都不在
                Python 模板表里，逐条列只会让用户以为代码写错了。 -->
           <p v-if="unsupportedLanguage" class="c2w-hint c2w-hint--warn" role="alert">
@@ -85,7 +158,11 @@
           </template>
 
           <template v-else>
-            <p v-if="astPath && astStats" class="c2w-summary">
+            <!-- C 路径连 AST 都没拿到时说清原因：这一段是语法超子集，不是「没识别出块」。 -->
+            <p v-if="cError" class="c2w-error" role="alert">
+              {{ uiFormat('codeToWorkspaceCError', { message: cError }) }}
+            </p>
+            <p v-else-if="astPath && astStats" class="c2w-summary">
               {{ uiFormat('codeToWorkspaceAstSummary', {
                 blocks: blockTotal,
                 functions: astStats.functions,
@@ -100,10 +177,17 @@
                 diagnostics: result.state.diagnostics.length,
               }) }}
             </p>
+            <p v-if="mergedIncludes.length" class="c2w-hint">
+              {{ uiFormat('codeToWorkspaceIncludesMerged', { names: mergedIncludes.join('、') }) }}
+            </p>
 
             <!-- 语法树路径必然是有损的：翻不出来的节点必须单独警告，不然用户会以为整段都还原了。 -->
             <p v-if="astIncomplete" class="c2w-hint c2w-hint--warn" role="alert">
               {{ uiFormat('codeToWorkspaceAstIncomplete', { count: astIncomplete }) }}
+            </p>
+            <!-- C 子集同样有损：指针、结构体、未展开的宏都只给诊断，不给块。 -->
+            <p v-else-if="cIncomplete" class="c2w-hint c2w-hint--warn" role="alert">
+              {{ uiFormat('codeToWorkspaceCIncomplete', { count: cIncomplete }) }}
             </p>
 
             <div v-if="shownDiagnostics.length" class="c2w-diagnostics">
@@ -134,6 +218,7 @@
             <!-- AST 路径的说明必须与「会替换几块」并列：它描述的是这次识别**有损**，
                  不能因为按钮区已有提示就被 v-else-if 吞掉。 -->
             <span v-if="astPath" class="c2w-note">{{ ui('codeToWorkspaceAstNote') }}</span>
+            <span v-if="cPath" class="c2w-note">{{ ui('codeToWorkspaceCNote') }}</span>
             <span v-if="blockTotal" class="c2w-note">
               {{ currentBlockCount
                 ? uiFormat('codeToWorkspaceReplaceWarn', { count: currentBlockCount })
@@ -171,10 +256,22 @@
 import { computed, ref, watch } from 'vue';
 
 import MissingBlockReportBar from '@/components/ai-helper/MissingBlockReportBar.vue';
+import ReversedProjectSummary from '@/components/ai-helper/ReversedProjectSummary.vue';
+import { useCodeToWorkspaceView } from '@/components/ai-helper/useCodeToWorkspaceView';
+import { useReversedProjectIntake } from '@/components/ai-helper/useReversedProjectIntake';
 import { noteMissingBlockSignals } from '@/components/ai-helper/useMissingBlockSignals';
 import { ui, uiFormat } from '@/composables/locale';
-import { countStateBlocks, loadFieldPayload, reverseCodeAuto } from '@/services/ai-helper/reverse';
+import {
+  collectPickedFiles,
+  MAX_PICKED_BYTES,
+  MAX_PICKED_FILES,
+  seedCompanionTexts,
+  type PickedCompanion,
+} from '@/services/ai-helper/picked-files';
+import { loadFieldPayload, reverseCodeAuto } from '@/services/ai-helper/reverse';
 import type { ReverseCodeResult, SerializedWorkspace } from '@/services/ai-helper/reverse';
+import { hasLocalInclude } from '@/services/ai-helper/reverse/c/includes';
+import type { ReversedProjectPayload } from '@/services/ai-helper/reverse/c/project-record';
 import { parsePythonAst } from '@/runtime/python-parse';
 
 const props = defineProps<{
@@ -184,21 +281,20 @@ const props = defineProps<{
   /** 停靠在左栏面板里（缺省入口）；false 时是中心浮层，窄屏与其它调用点仍可复用。 */
   docked?: boolean;
   /**
-   * A/B 单入口路由过来的正文（非空时预填）。
+   * A/B 单入口路由过来的正文（非空时预填），`companions` 是本地包含的附带文件（C 线 C3.12）。
    *
    * 用 prop 而不是 shared state：预填是一次性的输入，面板关掉就该消失；
    * 留一份全局状态会让「上次导入的代码」在下次打开时阴魂不散。
    */
-  intake?: { source: string; name: string } | null;
+  intake?: { source: string; name: string; companions?: readonly PickedCompanion[] } | null;
 }>();
 
 const emit = defineEmits<{
   (e: 'close'): void;
-  (e: 'apply', state: SerializedWorkspace): void;
+  /** 单文件载入给 `SerializedWorkspace`；项目口径给带 `kind` 的载荷，由壳层分流。 */
+  (e: 'apply', payload: SerializedWorkspace | ReversedProjectPayload): void;
 }>();
 
-/** 一次最多列多少条诊断：再多也不适合在浮层里读，总数在标题里给。 */
-const MAX_DIAGNOSTICS = 20;
 /** 选文件的读取上限：参考实现通常几十 KB，超过 2 MB 多半是选错了文件。 */
 const MAX_FILE_BYTES = 2 * 1024 * 1024;
 
@@ -208,47 +304,54 @@ const parsing = ref(false);
 const error = ref('');
 const result = ref<ReverseCodeResult | null>(null);
 const fileInput = ref<HTMLInputElement | null>(null);
+/** 附带文件（C 线 C3.11）：键是文件名，值是正文；本地 `#include "x.c"` 按它取正文。 */
+const includeTexts = ref<ReadonlyMap<string, string>>(new Map());
+const includeNames = ref<string[]>([]);
+const includeInput = ref<HTMLInputElement | null>(null);
+const projectInput = ref<HTMLInputElement | null>(null);
+/**
+ * 项目口径（C3.47）：状态与动作单列在 `useReversedProjectIntake`，面板只读它给的读数。
+ * `.c` 进项目源文件、`.h` 进上下文；`.h` 不产出 block 文件。
+ */
+const {
+  project,
+  projectBusy,
+  projectError,
+  projectNames,
+  canRunProject,
+  projectBlocks,
+  onProjectFiles,
+  seedProjectCompanions,
+  runAsProject,
+  resetProject,
+  projectPayload,
+} = useReversedProjectIntake({ source, fileName, includeTexts });
+/** 只有源码里出现双引号形式的 `#include` 时才需要附带文件（尖括号是系统头，没有正文可给）。 */
+const needsIncludes = computed(() => hasLocalInclude(source.value));
+const mergedIncludes = computed(() => result.value?.cIncludes ?? []);
 
-/** 要报的是「载入后画布上有多少块」，所以数嵌套，不数根节点（与状态栏口径一致）。 */
-const blockTotal = computed(() => (result.value ? countStateBlocks(result.value.state) : 0));
-const shownDiagnostics = computed(() => result.value?.state.diagnostics.slice(0, MAX_DIAGNOSTICS) ?? []);
-/**
- * 判成 JavaScript 时，`reverseCode` 会短路成「零块 + 一条 unsupported 诊断」。
- * 面板必须换成一句可读说明：那条诊断的 text 是空的，列出来只会是一行空白。
- */
-const unsupportedLanguage = computed(() => result.value?.language === 'javascript');
-/**
- * 外来代码：`reverseCode` 识别到函数却拼不出块时给 `foreignDefs`（而不是逐行诊断）。
- * 只列前 8 个名字——清单是「让你确认我们看到了哪些函数」，不是逐行报告。
- */
-const foreignDefs = computed(() => result.value?.stats.foreignDefs ?? []);
-/**
- * 这次结果由语法树（AST）路径产出：模板路径认的是生成器写出来的形态，AST 路径认的是
- * Python 语法结构。两条路的面板说明不同——AST 只能还原结构，类型标签与字段取值都可能缺。
- */
-const astPath = computed(() => result.value?.path === 'ast');
-const astStats = computed(() => result.value?.astStats ?? null);
-/** 语法树也没走通时的原因（语法错误、运行时没加载起来）：照原样显示，不吞。 */
-const astError = computed(() => result.value?.astError ?? '');
-/** 有没有翻不出来的节点：有就必须在面板上明说「语义没还原」，不能只列在诊断里。 */
-const astIncomplete = computed(() =>
-  astPath.value ? result.value?.state.diagnostics.length ?? 0 : 0,
-);
-/**
- * 标签分两档：`semantic-drift` 是「块已经出来了、只是语义与原文不同」，与「未识别」
- * 不是一回事——混成同一句会让用户去找一块根本没搭出来的语句。
- */
-function diagnosticLabel(diagnostic: { reason?: string }): string {
-  return ui(diagnostic.reason === 'semantic-drift' ? 'codeToWorkspaceDrift' : 'codeToWorkspaceUnresolved');
-}
-const foreignNames = computed(() => {
-  const names = foreignDefs.value;
-  return `${names.slice(0, 8).join('、')}${names.length > 8 ? ' …' : ''}`;
-});
+// 派生视图（路径判别、诊断标签、扩展名提示）单列在组合函数里，面板模板与样式已近 500 行上限。
+const {
+  blockTotal,
+  shownDiagnostics,
+  unsupportedLanguage,
+  foreignDefs,
+  astPath,
+  astStats,
+  astError,
+  cPath,
+  cError,
+  cIncomplete,
+  astIncomplete,
+  diagnosticLabel,
+  foreignNames,
+  languageFromFileName,
+} = useCodeToWorkspaceView(result, fileName);
 
 function resetResult(): void {
   result.value = null;
   error.value = '';
+  resetProject();
 }
 
 /**
@@ -263,6 +366,13 @@ watch(
     if (!value) return;
     source.value = value.source;
     fileName.value = value.name;
+    // 单入口里选过的附带文件一并接过来（C 线 C3.12）：不接，B 面就又要人再选一遍，
+    // 或者那一行 `#include` 只能停在「未展开」。
+    const seeded = seedCompanionTexts(value.companions);
+    includeTexts.value = seeded.texts;
+    includeNames.value = seeded.names;
+    // 单入口里选过的 `.c` 同时是项目源文件（C3.47）：项目口径下不必再选一遍。
+    seedProjectCompanions(value.companions);
     resetResult();
   },
   { immediate: true },
@@ -292,15 +402,54 @@ async function onFile(event: Event): Promise<void> {
   }
 }
 
+/**
+ * 附带文件：一次可以选多个，按文件名建表（浏览器里没有目录语义）。
+ *
+ * 只读正文、不解析：能不能用上由源码里的 `#include` 决定，面板不替它猜。超限、读失败与
+ * 超出数量按**文件名**报一句——只说「文件过大」而不说是哪个，用户没法决定该换哪一个文件。
+ * 读取本身走 `collectPickedFiles`（与单入口同一段代码，上限与失败口径不会两样）：上限是
+ * 附带文件的 8 个，超出部分必须有提示，不能静默丢掉。
+ */
+async function onIncludeFiles(event: Event): Promise<void> {
+  const input = event.target as HTMLInputElement;
+  const files = Array.from(input.files ?? []);
+  input.value = '';
+  if (!files.length) return;
+  resetResult();
+  const picked = await collectPickedFiles(files, { maxFiles: MAX_PICKED_FILES });
+  includeTexts.value = picked.texts;
+  includeNames.value = [...picked.names];
+  if (picked.ignored.length) {
+    error.value = uiFormat('includesTooMany', {
+      max: MAX_PICKED_FILES,
+      count: picked.ignored.length,
+      names: picked.ignored.slice(0, 5).join('、'),
+    });
+  } else if (picked.tooLarge.length) {
+    error.value = uiFormat('includesTooLarge', {
+      kb: Math.round(MAX_PICKED_BYTES / 1024),
+      names: picked.tooLarge.join('、'),
+    });
+  } else if (picked.failed.length) {
+    error.value = uiFormat('includesReadFailed', {
+      names: picked.failed.map((item) => item.name).join('、'),
+    });
+  }
+}
+
 async function parse(): Promise<void> {
   if (parsing.value || !source.value.trim()) return;
   parsing.value = true;
   resetResult();
   try {
     const payload = await loadFieldPayload();
-    // 模板优先、AST 兜底：见 reverseCodeAuto 的注释（模板能回填字段取值，AST 只还原结构）。
+    // 模板优先、AST 兜底、C 单独一路：见 reverseCodeAuto 的注释（模板能回填字段取值，
+    // AST 只还原结构，C 走子集解析器）。
     result.value = await reverseCodeAuto(source.value, payload, {
       astRunner: (script) => parsePythonAst(script),
+      language: languageFromFileName(),
+      cIncludes: includeTexts.value,
+      cFileName: fileName.value.trim(),
     });
     // 会话级缺块计数（活动条徽标）：只记「现有块表达不了」的那几类诊断，
     // 语义漂移不算缺块。来源用文件名，粘贴的代码单独一个标签。
@@ -321,170 +470,12 @@ function apply(): void {
   if (!result.value || !blockTotal.value) return;
   emit('apply', result.value.state);
 }
+
+/** 项目载入：载荷带 `kind`，壳层据此写库 + 导航，不覆盖当前画布。 */
+function applyProject(): void {
+  const payload = projectPayload();
+  if (payload) emit('apply', payload);
+}
 </script>
 
-<style scoped>
-.c2w-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding-top: 8vh;
-  background: rgba(0, 0, 0, 0.18);
-}
-.c2w {
-  display: flex;
-  flex-direction: column;
-  width: min(720px, 94vw);
-  max-height: 78vh;
-  overflow: hidden;
-  border: 1px solid var(--color-border, #d0d3d9);
-  border-radius: 8px;
-  background: var(--color-bg-elevated);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
-  font-size: 13px;
-}
-/* 停靠形态：左栏面板里没有遮罩也没有居中，宽高跟随栏，边线/圆角/阴影交给栏本身，
-   否则浮层那套 720px 宽与 78vh 高会把栏撑出横向滚动条。 */
-.c2w-dock {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-height: 0;
-}
-.c2w-dock > .c2w {
-  width: 100%;
-  max-height: none;
-  height: 100%;
-  flex: 1;
-  min-height: 0;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-}
-.c2w-body {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 10px;
-  min-height: 0;
-  padding: 12px var(--panel-pad-x, 12px);
-  overflow: auto;
-}.c2w-intro,
-.c2w-hint,
-.c2w-note {
-  margin: 0;
-  color: var(--color-text-secondary);
-  line-height: 1.5;
-}
-.c2w-hint--warn {
-  color: #f56c6c;
-}
-.c2w-source {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.c2w-text {
-  width: 100%;
-  min-height: 180px;
-  padding: 8px;
-  border: 1px solid var(--color-border, #d0d3d9);
-  border-radius: 6px;
-  background: var(--color-bg-card);
-  color: var(--color-text);
-  font-family: var(--font-mono, monospace);
-  font-size: 12px;
-  line-height: 1.45;
-  resize: vertical;
-}
-.c2w-source-actions,
-.c2w-foot {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.c2w-file-input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-}
-.c2w-file {
-  position: relative;
-  cursor: pointer;
-}
-.c2w-file-btn,
-.c2w-ghost,
-.c2w-primary {
-  padding: 5px 12px;
-  border: 1px solid var(--color-border, #d0d3d9);
-  border-radius: 6px;
-  background: var(--color-bg-card);
-  color: var(--color-text);
-  font: inherit;
-  cursor: pointer;
-}
-.c2w-primary {
-  border-color: var(--color-primary, #409eff);
-  background: var(--color-primary, #409eff);
-  color: #fff;
-}
-.c2w-primary:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-.c2w-file-name {
-  overflow: hidden;
-  color: var(--color-text-secondary);
-  font-size: 12px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.c2w-spacer {
-  flex: 1;
-}
-.c2w-error {
-  margin: 0;
-  color: #f56c6c;
-}
-.c2w-summary {
-  margin: 0;
-  font-weight: 600;
-}
-.c2w-diagnostics-head {
-  margin: 0 0 4px;
-  color: var(--color-text-secondary);
-}
-.c2w-diagnostics-list {
-  margin: 0;
-  padding-left: 16px;
-  max-height: 160px;
-  overflow: auto;
-}
-.c2w-diagnostics-list li {
-  margin-bottom: 4px;
-  line-height: 1.4;
-}
-.c2w-reason {
-  margin-right: 6px;
-  color: #e6a23c;
-}
-.c2w-code {
-  word-break: break-all;
-  color: var(--color-text);
-}
-.c2w-line {
-  margin-right: 6px;
-  color: var(--color-text-secondary);
-  font-variant-numeric: tabular-nums;
-}
-.c2w-detail {
-  display: block;
-  color: var(--color-text-secondary);
-  font-size: 12px;
-}
-</style>
+<style scoped src="./code-to-workspace-dialog.css"></style>

@@ -23,6 +23,18 @@ export const COMP_ASSIGN_ONLY =
 export const COMP_NESTED =
   '多生成器嵌套展开未实现：生成器多于一个且不全是「字面量 range、无 if」时，需要展开成嵌套循环（含 if 时还要在每层循环体里加条件），本轮只支持单生成器推导式';
 
+/**
+ * 非 Python 形态（B 线 B1b）：整份文件短路成零块时的那一条诊断。
+ *
+ * 面板另有一句提示（`codeToWorkspaceUnsupportedJs`），但服务层的诊断本身不能留空：
+ * 脚本、导出与其它调用方只看 `state.diagnostics`，空文本等于「什么也没说」。
+ * 首行源码作为 `text`（与解析期诊断的 snippet 口径一致），这句话作为 `detail`。
+ */
+export function nonPythonSourceMessage(language: string): string {
+  const label = language === 'javascript' ? 'JavaScript' : language;
+  return `这段代码是 ${label} 形态：反解析只承接本平台生成的 Python 与 C 子集，不会载入任何块`;
+}
+
 /** 生成器分句本身认不出：只支持「单个变量 in range(...) 或 列表表达式」这一种形态。 */
 export const COMP_GENERATOR =
   '推导式的生成器只支持「变量 in range(...)」或「变量 in 列表表达式」，且只支持单个循环变量';

@@ -107,6 +107,22 @@ describe('useEditorFileActions', () => {
     expect(actions.files.value).toHaveLength(2);
   });
 
+  it('入口记录失效时提示一次修复结果，入口停在真正生效的文件（C3.55）', () => {
+    const { notify } = setup({
+      ...TWO_FILE_PROJECT,
+      entryFileId: 'file-gone',
+    });
+    expect(notify).toHaveBeenCalledTimes(1);
+    const message = String(notify.mock.calls[0][0]);
+    expect(message).toContain('file-gone');
+    expect(message).toContain('main.block.json');
+  });
+
+  it('打开自洽项目不多一条修复提示（C3.55 回归）', () => {
+    const { notify } = setup();
+    expect(notify).not.toHaveBeenCalled();
+  });
+
   it('切换文件前先回写画布，再装载目标文件', () => {
     const { actions, calls, afterWorkspaceSwitch } = setup();
     calls.length = 0;

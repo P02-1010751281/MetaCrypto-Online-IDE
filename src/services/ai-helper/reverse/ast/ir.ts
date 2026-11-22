@@ -27,6 +27,12 @@ export type { IrBinOp, IrCompareOp, IrDiag, IrExpr, IrStmt } from './ir-shared';
 export interface IrProcedure {
   name: string;
   params: string[];
+  /**
+   * 与 `params` 同序的块模型参数类型（`CRYPTO_PARAM_TYPES` 的键）；缺省时按 `bytes`。
+   * 只有 C 路会填：`uint8_t* p` 按「一维可写列表」落 `int_list`（C3.5），Python AST 里
+   * 没有类型标签，维持 `bytes` 默认值不变。
+   */
+  paramTypes?: string[];
   body: IrStmt[];
   /** 唯一的返回值（块模型只有 `procedures_defreturn` 的 RETURN 口）。 */
   returns: IrExpr | null;

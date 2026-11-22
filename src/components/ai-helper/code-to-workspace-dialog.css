@@ -1,0 +1,180 @@
+.c2w-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 8vh;
+  background: rgba(0, 0, 0, 0.18);
+}
+.c2w {
+  display: flex;
+  flex-direction: column;
+  width: min(720px, 94vw);
+  max-height: 78vh;
+  overflow: hidden;
+  border: 1px solid var(--color-border, #d0d3d9);
+  border-radius: 8px;
+  background: var(--color-bg-elevated);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+  font-size: 13px;
+}
+/* 停靠形态：左栏面板里没有遮罩也没有居中，宽高跟随栏，边线/圆角/阴影交给栏本身，
+   否则浮层那套 720px 宽与 78vh 高会把栏撑出横向滚动条。 */
+.c2w-dock {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.c2w-dock > .c2w {
+  width: 100%;
+  max-height: none;
+  height: 100%;
+  flex: 1;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.c2w-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  padding: 12px var(--panel-pad-x, 12px);
+  overflow: auto;
+}.c2w-intro,
+.c2w-hint,
+.c2w-note {
+  margin: 0;
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+.c2w-hint--warn {
+  color: #f56c6c;
+}
+.c2w-source {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.c2w-text {
+  width: 100%;
+  min-height: 180px;
+  padding: 8px;
+  border: 1px solid var(--color-border, #d0d3d9);
+  border-radius: 6px;
+  background: var(--color-bg-card);
+  color: var(--color-text);
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  line-height: 1.45;
+  resize: vertical;
+}
+.c2w-source-actions,
+.c2w-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* 项目口径有「选文件 / 选目录」两个入口：460px 面板里一行放不下，按钮文字会被压成两行
+   （实测「项目文 件」「按项目解 析」）。整行允许换行，按钮自己保持一行。 */
+.c2w-source-actions {
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+.c2w-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+.c2w-file {
+  position: relative;
+  cursor: pointer;
+}
+.c2w-file-btn,
+.c2w-ghost,
+.c2w-primary {
+  white-space: nowrap;
+  padding: 5px 12px;
+  border: 1px solid var(--color-border, #d0d3d9);
+  border-radius: 6px;
+  background: var(--color-bg-card);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+.c2w-primary {
+  border-color: var(--color-primary, #409eff);
+  background: var(--color-primary, #409eff);
+  color: #fff;
+}
+.c2w-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.c2w-file-name {
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.c2w-spacer {
+  flex: 1;
+}
+/* 脚注里的按钮不参与收缩：项目口径那句说明比单文件长，一缩就把「取消 / 载入为项目」
+   压成两行（460px 面板里实测）。说明自己换行，按钮保持一行。 */
+.c2w-foot > button {
+  flex: none;
+  white-space: nowrap;
+}
+.c2w-foot > .c2w-note {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.c2w-error {
+  margin: 0;
+  color: #f56c6c;
+}
+.c2w-summary {
+  margin: 0;
+  font-weight: 600;
+}
+.c2w-diagnostics-head {
+  margin: 0 0 4px;
+  color: var(--color-text-secondary);
+}
+.c2w-diagnostics-list {
+  margin: 0;
+  padding-left: 16px;
+  max-height: 160px;
+  overflow: auto;
+}
+.c2w-diagnostics-list li {
+  margin-bottom: 4px;
+  line-height: 1.4;
+}
+.c2w-reason {
+  margin-right: 6px;
+  color: #e6a23c;
+}
+.c2w-code {
+  word-break: break-all;
+  color: var(--color-text);
+}
+.c2w-line {
+  margin-right: 6px;
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.c2w-detail {
+  display: block;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}

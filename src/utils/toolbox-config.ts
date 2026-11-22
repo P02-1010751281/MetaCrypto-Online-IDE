@@ -6,6 +6,9 @@ import { type DataBlockType } from '@/blocks/data';
 import { type ArrayBlockType } from '@/blocks/array';
 import { type LogicBlockType } from '@/blocks/logic';
 import { BIT_BLOCK_TYPES } from '@/blocks/bitwise';
+import { INT16_BLOCK_TYPES } from '@/blocks/int16';
+import { INT32_BLOCK_TYPES } from '@/blocks/int32';
+import { INT64_BLOCK_TYPES } from '@/blocks/int64';
 import { ALL_BLOCK_TYPES as HASH_BLOCK_TYPES } from '@/blocks/hash';
 import { SHA512_BLOCK_TYPES } from '@/blocks/sha512';
 import { NT_BLOCK_TYPES } from '@/blocks/numtheory';
@@ -150,7 +153,10 @@ export function createToolboxConfig() {
     kind: 'category',
     name: msg.CRYPTO_CATEGORY_BIT || 'Bitwise',
     colour: '#5CA65C',
-    contents: BIT_BLOCK_TYPES.map((type) => ({ kind: 'block' as const, type })),
+    contents: [...BIT_BLOCK_TYPES, ...INT16_BLOCK_TYPES, ...INT32_BLOCK_TYPES, ...INT64_BLOCK_TYPES].map((type) => ({
+      kind: 'block' as const,
+      type,
+    })),
   };
 
   const logicUnit = {

@@ -29,8 +29,37 @@ export const MESSAGES_ZH_HANS: Record<string, string> = {
     '对输入执行按位运算（逻辑/移位/循环），可前后拼接',
   CRYPTO_BIT_NOT32: 'NOT32(',
   CRYPTO_BIT_NOT32_TOOLTIP: '对输入值进行32位按位取反',
+  CRYPTO_U64_NUMBER_TOOLTIP: '无符号 64 位整数字面量：十进制或 0x 十六进制，按原文保留',
+  CRYPTO_I64_NUMBER_TOOLTIP: '有符号 64 位整数字面量：十进制或 0x 十六进制，可带负号',
+  CRYPTO_U64_OPERATION_TOOLTIP:
+    '两个无符号 64 位值做算术或位运算：移位计数按 64 取模，结果按 2^64 取模',
+  CRYPTO_I64_OPERATION_TOOLTIP:
+    '两个有符号 64 位值做算术或位运算：右移是算术右移，除法向零截断，结果按二补数 64 位回绕',
+  CRYPTO_U64_NOT_TOOLTIP: '64 位按位取反：结果按 2^64 取模（C 里 uint64_t 的 ~ 就是这个位型）',
+  CRYPTO_I64_NOT_TOOLTIP: '64 位按位取反：按二补数位型取反后回读为有符号值',
+  CRYPTO_U64_COMPARE_TOOLTIP: '两个无符号 64 位值比较；有符号与无符号的序不同，不能混用',
+  CRYPTO_I64_COMPARE_TOOLTIP: '两个有符号 64 位值比较；按二补数数值序',
+  CRYPTO_U64_FROM_U32_TOOLTIP: 'uint32_t → uint64_t 零扩展：值不变，位宽变为 64 位',
+  CRYPTO_U32_FROM_U64_TOOLTIP: 'uint64_t → uint32_t 截断：取低 32 位，与 C 的转换结果一致',
+  CRYPTO_I64_FROM_I32_TOOLTIP: 'int32_t → int64_t 符号扩展：值不变，位宽变为 64 位',
+  CRYPTO_I32_FROM_I64_TOOLTIP: 'int64_t → int32_t 截断：取低 32 位后按二补数回读，与 C 的转换结果一致',
+  CRYPTO_U64_FROM_I64_TOOLTIP: 'int64_t → uint64_t 位型重解释：位不变，负值变成 2^64 减其绝对值',
+  CRYPTO_I64_FROM_U64_TOOLTIP: 'uint64_t → int64_t 位型重解释：位不变，大于 2^63−1 的值变成负值',
+  CRYPTO_U16_LOAD_TOOLTIP:
+    '把 bytes[offset..offset+1] 按字节序组成 16 位无符号整数（BE 高位在前、LE 低位在前）',
+  CRYPTO_U16_STORE_TOOLTIP:
+    '把 16 位值按字节序拆成 2 字节写回 bytes[offset..offset+1]（原位修改列表）',
+  CRYPTO_U32_LOAD_TOOLTIP:
+    '把 bytes[offset..offset+3] 按字节序组成 32 位无符号整数（BE 高位在前、LE 低位在前）',
+  CRYPTO_U32_STORE_TOOLTIP:
+    '把 32 位值按字节序拆成 4 字节写回 bytes[offset..offset+3]（原位修改列表）',
+  CRYPTO_U64_LOAD_TOOLTIP:
+    '把 bytes[offset..offset+7] 按字节序组成 64 位无符号整数（BE 高位在前、LE 低位在前）',
+  CRYPTO_U64_STORE_TOOLTIP:
+    '把 64 位值按字节序拆成 8 字节写回 bytes[offset..offset+7]（原位修改列表）',
   CRYPTO_ASSIGN_TOOLTIP: '赋值模块：左值等于右值',
-  CRYPTO_EXPR_INFIX_TOOLTIP: '可插入表达式块：支持XOR、AND、OR=',
+  CRYPTO_EXPR_INFIX_TOOLTIP:
+    '可插入表达式块：支持XOR、AND、OR、=；选择 = 时两侧可接 64 位值，Number 侧按 32 位无符号域零扩展（超过 32 位的常量请用 U64 字面量块）',
 
   CRYPTO_ROTATE_LEFT: '32位循环左移 输入',
   CRYPTO_ROTATE_LEFT_BIT: '位数',

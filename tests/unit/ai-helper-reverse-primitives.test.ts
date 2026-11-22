@@ -32,8 +32,10 @@ function synthetic(blocks: BlockFieldTemplate[]): FieldPayload {
 describe('原语调用索引：真载荷', () => {
   const index = buildPrimitiveIndex(payload);
 
-  it('索引规模与歧义：67 条、无撞名', () => {
-    expect(index.size).toBe(67);
+  // 67 → 68（2026-11-20，C3.20）：u64_from_u32 的模板就是单行 crypto_to_uint32(x)，
+  // 进原语索引；其余 64 位块的模板带运算符，不构成单行调用签名。
+  it('索引规模与歧义：68 条、无撞名', () => {
+    expect(index.size).toBe(68);
     expect(index.ambiguous).toEqual([]);
   });
 

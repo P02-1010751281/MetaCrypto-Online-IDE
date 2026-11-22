@@ -20,8 +20,20 @@ export type ProjectId = number | string;
  */
 export interface ProjectFileRecord {
   fileId: string;
-  /** 展示名，同时作为代码注释里的 file 标签，如 main.block.json */
+  /**
+   * 展示名，同时作为代码注释里的 file 标签，如 main.block.json。
+   *
+   * 目录导入的项目保留目录层级（`src/main.c.block.json`）：一个参考实现里 `src/a.c` 与
+   * `test/a.c` 是两份文件，扁平化会撞名。
+   */
   name: string;
+  /**
+   * 项目内相对路径（`src/main.c`），目录导入时的**文件身份**；单文件项目可缺省。
+   *
+   * 与 `name` 分开的理由：`name` 是给人看的（带 `.block.json` 后缀，改名只影响展示），
+   * 路径是重选目录、核对来源时用的稳定标识。
+   */
+  path?: string;
   /** 工作区负载（JSON/XML 文本），与 ProjectRecord.workspace 同格式 */
   workspace: string;
   format?: 'json' | 'xml';

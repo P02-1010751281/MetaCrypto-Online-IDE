@@ -1,19 +1,19 @@
 {
-  "generatedAt": "2026-11-19T13:44:28.258Z",
+  "generatedAt": "2026-11-21T04:07:52.622Z",
   "stats": {
-    "blocks": 225,
-    "withTemplate": 223,
-    "blocksWithVisibleFields": 61,
-    "blocksWithVariants": 55,
-    "variantCount": 175,
+    "blocks": 245,
+    "withTemplate": 243,
+    "blocksWithVisibleFields": 73,
+    "blocksWithVariants": 65,
+    "variantCount": 209,
     "blocksWithCombos": 4,
     "comboCount": 11,
-    "blocksWithWildcardFields": 11,
+    "blocksWithWildcardFields": 13,
     "blocksWithInvisibleFields": 5,
     "invisibleFieldCount": 9,
     "unprobedFieldCount": 0,
     "constantFieldCount": 6,
-    "collisionsAfterVariants": 3,
+    "collisionsAfterVariants": 4,
     "errors": 2
   },
   "collisions": [
@@ -36,6 +36,14 @@
       "types": [
         "bit_expr_infix",
         "bit_operation"
+      ]
+    },
+    {
+      "template": "0",
+      "types": [
+        "data_value",
+        "i64_number",
+        "u64_number"
       ]
     }
   ],
@@ -3194,6 +3202,255 @@
       "fieldized": "bytes(hkdf_extract(zzsigv_SALT, zzsigv_IKM))"
     },
     {
+      "type": "i32_from_i64",
+      "template": "((((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) & 0xFFFFFFFF) ^ 0x80000000) - 0x80000000)",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "((((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) & 0xFFFFFFFF) ^ 0x80000000) - 0x80000000)"
+    },
+    {
+      "type": "i64_compare",
+      "template": "((((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) ^ 0x8000000000000000) - 0x8000000000000000) == (((crypto_to_int(zzsigv_B) & 0xFFFFFFFFFFFFFFFF) ^ 0x8000000000000000) - 0x8000000000000000))",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [
+        {
+          "name": "OP",
+          "kind": "dropdown",
+          "defaultValue": "EQ",
+          "options": [
+            "EQ",
+            "NEQ",
+            "LT",
+            "GT",
+            "LTE",
+            "GTE"
+          ]
+        }
+      ],
+      "probes": [
+        {
+          "name": "OP",
+          "kind": "dropdown",
+          "visible": true,
+          "constant": false,
+          "emittedDefault": null,
+          "variants": [
+            {
+              "value": "NEQ",
+              "template": "((((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) ^ 0x8000000000000000) - 0x8000000000000000) != (((crypto_to_int(zzsigv_B) & 0xFFFFFFFFFFFFFFFF) ^ 0x8000000000000000) - 0x8000000000000000))"
+            },
+            {
+              "value": "LT",
+              "template": "((((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) ^ 0x8000000000000000) - 0x8000000000000000) < (((crypto_to_int(zzsigv_B) & 0xFFFFFFFFFFFFFFFF) ^ 0x8000000000000000) - 0x8000000000000000))"
+            },
+            {
+              "value": "GT",
+              "template": "((((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) ^ 0x8000000000000000) - 0x8000000000000000) > (((crypto_to_int(zzsigv_B) & 0xFFFFFFFFFFFFFFFF) ^ 0x8000000000000000) - 0x8000000000000000))"
+            },
+            {
+              "value": "LTE",
+              "template": "((((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) ^ 0x8000000000000000) - 0x8000000000000000) <= (((crypto_to_int(zzsigv_B) & 0xFFFFFFFFFFFFFFFF) ^ 0x8000000000000000) - 0x8000000000000000))"
+            },
+            {
+              "value": "GTE",
+              "template": "((((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) ^ 0x8000000000000000) - 0x8000000000000000) >= (((crypto_to_int(zzsigv_B) & 0xFFFFFFFFFFFFFFFF) ^ 0x8000000000000000) - 0x8000000000000000))"
+            }
+          ],
+          "wildcard": null,
+          "valueShape": null
+        }
+      ],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "((((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) ^ 0x8000000000000000) - 0x8000000000000000) == (((crypto_to_int(zzsigv_B) & 0xFFFFFFFFFFFFFFFF) ^ 0x8000000000000000) - 0x8000000000000000))"
+    },
+    {
+      "type": "i64_from_i32",
+      "template": "((crypto_to_uint32(zzsigv_A) ^ 0x80000000) - 0x80000000)",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "((crypto_to_uint32(zzsigv_A) ^ 0x80000000) - 0x80000000)"
+    },
+    {
+      "type": "i64_from_u64",
+      "template": "((((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) ^ 0x8000000000000000) - 0x8000000000000000))",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "((((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) ^ 0x8000000000000000) - 0x8000000000000000))"
+    },
+    {
+      "type": "i64_not",
+      "template": "((((~(crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF)) & 0xFFFFFFFFFFFFFFFF ^ 0x8000000000000000) - 0x8000000000000000))",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "((((~(crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF)) & 0xFFFFFFFFFFFFFFFF ^ 0x8000000000000000) - 0x8000000000000000))"
+    },
+    {
+      "type": "i64_number",
+      "template": "0",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [
+        {
+          "name": "NUM",
+          "kind": "text",
+          "defaultValue": "0",
+          "options": null
+        }
+      ],
+      "probes": [
+        {
+          "name": "NUM",
+          "kind": "text",
+          "visible": true,
+          "constant": false,
+          "emittedDefault": "0",
+          "variants": [],
+          "wildcard": "-?\\d+",
+          "valueShape": "number"
+        }
+      ],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "zzfield_NUM"
+    },
+    {
+      "type": "i64_operation",
+      "template": "(((((((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) ^ 0x8000000000000000) - 0x8000000000000000) + (((crypto_to_int(zzsigv_B) & 0xFFFFFFFFFFFFFFFF) ^ 0x8000000000000000) - 0x8000000000000000)) & 0xFFFFFFFFFFFFFFFF ^ 0x8000000000000000) - 0x8000000000000000))",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [
+        {
+          "name": "OP",
+          "kind": "dropdown",
+          "defaultValue": "ADD",
+          "options": [
+            "ADD",
+            "SUB",
+            "MUL",
+            "DIV",
+            "MOD",
+            "AND",
+            "OR",
+            "XOR",
+            "SHL",
+            "SHR"
+          ]
+        }
+      ],
+      "probes": [
+        {
+          "name": "OP",
+          "kind": "dropdown",
+          "visible": true,
+          "constant": false,
+          "emittedDefault": null,
+          "variants": [
+            {
+              "value": "SUB",
+              "template": "(((((((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) ^ 0x8000000000000000) - 0x8000000000000000) - (((crypto_to_int(zzsigv_B) & 0xFFFFFFFFFFFFFFFF) ^ 0x8000000000000000) - 0x8000000000000000)) & 0xFFFFFFFFFFFFFFFF ^ 0x8000000000000000) - 0x8000000000000000))"
+            },
+            {
+              "value": "MUL",
+              "template": "(((((((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) ^ 0x8000000000000000) - 0x8000000000000000) * (((crypto_to_int(zzsigv_B) & 0xFFFFFFFFFFFFFFFF) ^ 0x8000000000000000) - 0x8000000000000000)) & 0xFFFFFFFFFFFFFFFF ^ 0x8000000000000000) - 0x8000000000000000))"
+            },
+            {
+              "value": "DIV",
+              "template": "(crypto_idiv64((((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) ^ 0x8000000000000000) - 0x8000000000000000), (((crypto_to_int(zzsigv_B) & 0xFFFFFFFFFFFFFFFF) ^ 0x8000000000000000) - 0x8000000000000000)))"
+            },
+            {
+              "value": "MOD",
+              "template": "(((((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) ^ 0x8000000000000000) - 0x8000000000000000) - crypto_idiv64((((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) ^ 0x8000000000000000) - 0x8000000000000000), (((crypto_to_int(zzsigv_B) & 0xFFFFFFFFFFFFFFFF) ^ 0x8000000000000000) - 0x8000000000000000)) * (((crypto_to_int(zzsigv_B) & 0xFFFFFFFFFFFFFFFF) ^ 0x8000000000000000) - 0x8000000000000000)))"
+            },
+            {
+              "value": "AND",
+              "template": "((((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) & (crypto_to_int(zzsigv_B) & 0xFFFFFFFFFFFFFFFF) ^ 0x8000000000000000) - 0x8000000000000000))"
+            },
+            {
+              "value": "OR",
+              "template": "((((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) | (crypto_to_int(zzsigv_B) & 0xFFFFFFFFFFFFFFFF) ^ 0x8000000000000000) - 0x8000000000000000))"
+            },
+            {
+              "value": "XOR",
+              "template": "((((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) ^ (crypto_to_int(zzsigv_B) & 0xFFFFFFFFFFFFFFFF) ^ 0x8000000000000000) - 0x8000000000000000))"
+            },
+            {
+              "value": "SHL",
+              "template": "(((((((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) ^ 0x8000000000000000) - 0x8000000000000000) << ((crypto_to_int(zzsigv_B) & 0xFFFFFFFFFFFFFFFF) & 63)) & 0xFFFFFFFFFFFFFFFF ^ 0x8000000000000000) - 0x8000000000000000))"
+            },
+            {
+              "value": "SHR",
+              "template": "(((((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) ^ 0x8000000000000000) - 0x8000000000000000) >> ((crypto_to_int(zzsigv_B) & 0xFFFFFFFFFFFFFFFF) & 63)))"
+            }
+          ],
+          "wildcard": null,
+          "valueShape": null
+        }
+      ],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "(((((((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) ^ 0x8000000000000000) - 0x8000000000000000) + (((crypto_to_int(zzsigv_B) & 0xFFFFFFFFFFFFFFFF) ^ 0x8000000000000000) - 0x8000000000000000)) & 0xFFFFFFFFFFFFFFFF ^ 0x8000000000000000) - 0x8000000000000000))"
+    },
+    {
       "type": "keccak_f",
       "template": "keccak_f(zzsigv_STATE, 200)",
       "error": null,
@@ -6302,6 +6559,513 @@
       "constant": [],
       "unprobed": [],
       "fieldized": "code_based()[\"syndrome_calc\"](zzsigv_H, zzsigv_Y, zzsigv_ROWS, zzsigv_COLS)"
+    },
+    {
+      "type": "u16_load",
+      "template": "crypto_load_u16_be(zzsigv_BYTES, crypto_to_uint32(zzsigv_OFFSET))",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [
+        {
+          "name": "ORDER",
+          "kind": "dropdown",
+          "defaultValue": "BE",
+          "options": [
+            "BE",
+            "LE"
+          ]
+        }
+      ],
+      "probes": [
+        {
+          "name": "ORDER",
+          "kind": "dropdown",
+          "visible": true,
+          "constant": false,
+          "emittedDefault": null,
+          "variants": [
+            {
+              "value": "LE",
+              "template": "crypto_load_u16_le(zzsigv_BYTES, crypto_to_uint32(zzsigv_OFFSET))"
+            }
+          ],
+          "wildcard": null,
+          "valueShape": null
+        }
+      ],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "crypto_load_u16_be(zzsigv_BYTES, crypto_to_uint32(zzsigv_OFFSET))"
+    },
+    {
+      "type": "u16_store",
+      "template": "crypto_store_u16_be(crypto_to_uint32(zzsigv_VALUE), zzsigv_BYTES, crypto_to_uint32(zzsigv_OFFSET))\n",
+      "error": null,
+      "io": {
+        "output": false,
+        "previous": true,
+        "next": true
+      },
+      "fields": [
+        {
+          "name": "ORDER",
+          "kind": "dropdown",
+          "defaultValue": "BE",
+          "options": [
+            "BE",
+            "LE"
+          ]
+        }
+      ],
+      "probes": [
+        {
+          "name": "ORDER",
+          "kind": "dropdown",
+          "visible": true,
+          "constant": false,
+          "emittedDefault": null,
+          "variants": [
+            {
+              "value": "LE",
+              "template": "crypto_store_u16_le(crypto_to_uint32(zzsigv_VALUE), zzsigv_BYTES, crypto_to_uint32(zzsigv_OFFSET))\n"
+            }
+          ],
+          "wildcard": null,
+          "valueShape": null
+        }
+      ],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "crypto_store_u16_be(crypto_to_uint32(zzsigv_VALUE), zzsigv_BYTES, crypto_to_uint32(zzsigv_OFFSET))\n"
+    },
+    {
+      "type": "u32_from_u64",
+      "template": "((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) & 0xFFFFFFFF)",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) & 0xFFFFFFFF)"
+    },
+    {
+      "type": "u32_load",
+      "template": "crypto_load_u32_be(zzsigv_BYTES, crypto_to_uint32(zzsigv_OFFSET))",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [
+        {
+          "name": "ORDER",
+          "kind": "dropdown",
+          "defaultValue": "BE",
+          "options": [
+            "BE",
+            "LE"
+          ]
+        }
+      ],
+      "probes": [
+        {
+          "name": "ORDER",
+          "kind": "dropdown",
+          "visible": true,
+          "constant": false,
+          "emittedDefault": null,
+          "variants": [
+            {
+              "value": "LE",
+              "template": "crypto_load_u32_le(zzsigv_BYTES, crypto_to_uint32(zzsigv_OFFSET))"
+            }
+          ],
+          "wildcard": null,
+          "valueShape": null
+        }
+      ],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "crypto_load_u32_be(zzsigv_BYTES, crypto_to_uint32(zzsigv_OFFSET))"
+    },
+    {
+      "type": "u32_store",
+      "template": "crypto_store_u32_be(crypto_to_uint32(zzsigv_VALUE), zzsigv_BYTES, crypto_to_uint32(zzsigv_OFFSET))\n",
+      "error": null,
+      "io": {
+        "output": false,
+        "previous": true,
+        "next": true
+      },
+      "fields": [
+        {
+          "name": "ORDER",
+          "kind": "dropdown",
+          "defaultValue": "BE",
+          "options": [
+            "BE",
+            "LE"
+          ]
+        }
+      ],
+      "probes": [
+        {
+          "name": "ORDER",
+          "kind": "dropdown",
+          "visible": true,
+          "constant": false,
+          "emittedDefault": null,
+          "variants": [
+            {
+              "value": "LE",
+              "template": "crypto_store_u32_le(crypto_to_uint32(zzsigv_VALUE), zzsigv_BYTES, crypto_to_uint32(zzsigv_OFFSET))\n"
+            }
+          ],
+          "wildcard": null,
+          "valueShape": null
+        }
+      ],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "crypto_store_u32_be(crypto_to_uint32(zzsigv_VALUE), zzsigv_BYTES, crypto_to_uint32(zzsigv_OFFSET))\n"
+    },
+    {
+      "type": "u64_compare",
+      "template": "((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) == (crypto_to_int(zzsigv_B) & 0xFFFFFFFFFFFFFFFF))",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [
+        {
+          "name": "OP",
+          "kind": "dropdown",
+          "defaultValue": "EQ",
+          "options": [
+            "EQ",
+            "NEQ",
+            "LT",
+            "GT",
+            "LTE",
+            "GTE"
+          ]
+        }
+      ],
+      "probes": [
+        {
+          "name": "OP",
+          "kind": "dropdown",
+          "visible": true,
+          "constant": false,
+          "emittedDefault": null,
+          "variants": [
+            {
+              "value": "NEQ",
+              "template": "((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) != (crypto_to_int(zzsigv_B) & 0xFFFFFFFFFFFFFFFF))"
+            },
+            {
+              "value": "LT",
+              "template": "((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) < (crypto_to_int(zzsigv_B) & 0xFFFFFFFFFFFFFFFF))"
+            },
+            {
+              "value": "GT",
+              "template": "((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) > (crypto_to_int(zzsigv_B) & 0xFFFFFFFFFFFFFFFF))"
+            },
+            {
+              "value": "LTE",
+              "template": "((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) <= (crypto_to_int(zzsigv_B) & 0xFFFFFFFFFFFFFFFF))"
+            },
+            {
+              "value": "GTE",
+              "template": "((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) >= (crypto_to_int(zzsigv_B) & 0xFFFFFFFFFFFFFFFF))"
+            }
+          ],
+          "wildcard": null,
+          "valueShape": null
+        }
+      ],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) == (crypto_to_int(zzsigv_B) & 0xFFFFFFFFFFFFFFFF))"
+    },
+    {
+      "type": "u64_from_i64",
+      "template": "((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF))",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF))"
+    },
+    {
+      "type": "u64_from_u32",
+      "template": "crypto_to_uint32(zzsigv_A)",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "crypto_to_uint32(zzsigv_A)"
+    },
+    {
+      "type": "u64_load",
+      "template": "(crypto_load_u64_be(zzsigv_BYTES, crypto_to_int(zzsigv_OFFSET)))",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [
+        {
+          "name": "ORDER",
+          "kind": "dropdown",
+          "defaultValue": "BE",
+          "options": [
+            "BE",
+            "LE"
+          ]
+        }
+      ],
+      "probes": [
+        {
+          "name": "ORDER",
+          "kind": "dropdown",
+          "visible": true,
+          "constant": false,
+          "emittedDefault": null,
+          "variants": [
+            {
+              "value": "LE",
+              "template": "(crypto_load_u64_le(zzsigv_BYTES, crypto_to_int(zzsigv_OFFSET)))"
+            }
+          ],
+          "wildcard": null,
+          "valueShape": null
+        }
+      ],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "(crypto_load_u64_be(zzsigv_BYTES, crypto_to_int(zzsigv_OFFSET)))"
+    },
+    {
+      "type": "u64_not",
+      "template": "((~(crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF)) & 0xFFFFFFFFFFFFFFFF)",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "((~(crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF)) & 0xFFFFFFFFFFFFFFFF)"
+    },
+    {
+      "type": "u64_number",
+      "template": "0",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [
+        {
+          "name": "NUM",
+          "kind": "text",
+          "defaultValue": "0",
+          "options": null
+        }
+      ],
+      "probes": [
+        {
+          "name": "NUM",
+          "kind": "text",
+          "visible": true,
+          "constant": false,
+          "emittedDefault": "0",
+          "variants": [],
+          "wildcard": "-?\\d+",
+          "valueShape": "number"
+        }
+      ],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "zzfield_NUM"
+    },
+    {
+      "type": "u64_operation",
+      "template": "(((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) + (crypto_to_int(zzsigv_B) & 0xFFFFFFFFFFFFFFFF)) & 0xFFFFFFFFFFFFFFFF)",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [
+        {
+          "name": "OP",
+          "kind": "dropdown",
+          "defaultValue": "ADD",
+          "options": [
+            "ADD",
+            "SUB",
+            "MUL",
+            "DIV",
+            "MOD",
+            "AND",
+            "OR",
+            "XOR",
+            "SHL",
+            "SHR"
+          ]
+        }
+      ],
+      "probes": [
+        {
+          "name": "OP",
+          "kind": "dropdown",
+          "visible": true,
+          "constant": false,
+          "emittedDefault": null,
+          "variants": [
+            {
+              "value": "SUB",
+              "template": "(((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) - (crypto_to_int(zzsigv_B) & 0xFFFFFFFFFFFFFFFF)) & 0xFFFFFFFFFFFFFFFF)"
+            },
+            {
+              "value": "MUL",
+              "template": "(((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) * (crypto_to_int(zzsigv_B) & 0xFFFFFFFFFFFFFFFF)) & 0xFFFFFFFFFFFFFFFF)"
+            },
+            {
+              "value": "DIV",
+              "template": "((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) // (crypto_to_int(zzsigv_B) & 0xFFFFFFFFFFFFFFFF))"
+            },
+            {
+              "value": "MOD",
+              "template": "((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) % (crypto_to_int(zzsigv_B) & 0xFFFFFFFFFFFFFFFF))"
+            },
+            {
+              "value": "AND",
+              "template": "((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) & (crypto_to_int(zzsigv_B) & 0xFFFFFFFFFFFFFFFF))"
+            },
+            {
+              "value": "OR",
+              "template": "((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) | (crypto_to_int(zzsigv_B) & 0xFFFFFFFFFFFFFFFF))"
+            },
+            {
+              "value": "XOR",
+              "template": "((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) ^ (crypto_to_int(zzsigv_B) & 0xFFFFFFFFFFFFFFFF))"
+            },
+            {
+              "value": "SHL",
+              "template": "(((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) << ((crypto_to_int(zzsigv_B) & 0xFFFFFFFFFFFFFFFF) & 63)) & 0xFFFFFFFFFFFFFFFF)"
+            },
+            {
+              "value": "SHR",
+              "template": "((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) >> ((crypto_to_int(zzsigv_B) & 0xFFFFFFFFFFFFFFFF) & 63))"
+            }
+          ],
+          "wildcard": null,
+          "valueShape": null
+        }
+      ],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "(((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) + (crypto_to_int(zzsigv_B) & 0xFFFFFFFFFFFFFFFF)) & 0xFFFFFFFFFFFFFFFF)"
+    },
+    {
+      "type": "u64_store",
+      "template": "crypto_store_u64_be((crypto_to_int(zzsigv_VALUE) & 0xFFFFFFFFFFFFFFFF), zzsigv_BYTES, crypto_to_int(zzsigv_OFFSET))\n",
+      "error": null,
+      "io": {
+        "output": false,
+        "previous": true,
+        "next": true
+      },
+      "fields": [
+        {
+          "name": "ORDER",
+          "kind": "dropdown",
+          "defaultValue": "BE",
+          "options": [
+            "BE",
+            "LE"
+          ]
+        }
+      ],
+      "probes": [
+        {
+          "name": "ORDER",
+          "kind": "dropdown",
+          "visible": true,
+          "constant": false,
+          "emittedDefault": null,
+          "variants": [
+            {
+              "value": "LE",
+              "template": "crypto_store_u64_le((crypto_to_int(zzsigv_VALUE) & 0xFFFFFFFFFFFFFFFF), zzsigv_BYTES, crypto_to_int(zzsigv_OFFSET))\n"
+            }
+          ],
+          "wildcard": null,
+          "valueShape": null
+        }
+      ],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "crypto_store_u64_be((crypto_to_int(zzsigv_VALUE) & 0xFFFFFFFFFFFFFFFF), zzsigv_BYTES, crypto_to_int(zzsigv_OFFSET))\n"
     },
     {
       "type": "vec_dot",

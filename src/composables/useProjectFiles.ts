@@ -12,12 +12,13 @@ import type { ProjectFileRecord, ProjectRecord } from '@/services/projects/Proje
 import {
   createProjectFile,
   markEntryFile,
-  normalizeProjectFiles,
+  normalizeProject,
   pickEntryFileId,
   removeProjectFile,
   renameProjectFile,
   updateFileWorkspace,
 } from '@/utils/projectFiles';
+import type { EntryRepair } from '@/utils/projectFiles';
 
 export function useProjectFiles() {
   const files = ref<ProjectFileRecord[]>([]);
@@ -28,13 +29,20 @@ export function useProjectFiles() {
     () => files.value.find((file) => file.fileId === activeFileId.value),
   );
 
-  /** 用一条项目记录初始化（老项目在这里完成单文件 → 多文件迁移）。 */
-  function applyProject(record: Pick<ProjectRecord, 'workspace' | 'files' | 'entryFileId' | 'format'>): void {
-    const next = normalizeProjectFiles(record);
-    files.value = next;
-    entryFileId.value = pickEntryFileId(next, record.entryFileId);
-    const entry = next.find((file) => file.fileId === entryFileId.value) ?? next[0];
+  /**
+   * 用一条项目记录初始化（老项目在这里完成单文件 → 多文件迁移）。
+   *
+   * 返回读取时修掉的入口问题（C3.55）：记录里的入口 id 失效、多个文件都带入口标记、
+   * 标记与入口 id 不一致、fileId 重复，都会在这一步被修成自洽的一份，调用方据此提示一次；
+   * 修完的 `entryFileId` 已是清单里的真实文件，不再依赖 `pickEntryFileId` 静默兜底。
+   */
+  function applyProject(record: Pick<ProjectRecord, 'workspace' | 'files' | 'entryFileId' | 'format'>): EntryRepair[] {
+    const normalized = normalizeProject(record);
+    files.value = normalized.files;
+    entryFileId.value = normalized.entryFileId;
+    const entry = normalized.files.find((file) => file.fileId === entryFileId.value) ?? normalized.files[0];
     activeFileId.value = entry?.fileId ?? '';
+    return normalized.repairs;
   }
 
   /** 供 useEditorProject 落库：先把当前工作区内容写回活动文件。 */

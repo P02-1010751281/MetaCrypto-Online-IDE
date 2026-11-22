@@ -1,9 +1,34 @@
-export function migrateSboxFieldNamesJson(json: string): string {
-  return json.replace(/"S([0-9A-F])([0-9A-F])"/gi, (_, rowHex, colHex) => {
-    const row = parseInt(rowHex, 16);
-    const col = parseInt(colHex, 16);
-    return `"SBox_${row}_${col}"`;
-  });
+/** 旧 S 盒字段名：`S` + 两位十六进制（行、列），如 `S1a`。 */
+const LEGACY_SBOX_FIELD = /^S([0-9A-Fa-f]{2})$/;
+
+/**
+ * 旧 S 盒**字段名** → `SBox_<行>_<列>`。
+ *
+ * 只在 `fields` 这一层的键上改：早先的实现是对整份 JSON 文本做 `"Sxx"` 正则替换，任何
+ * 恰好形如 `"s16"` 的字符串都会被改写——实测把函数名 `s16` 改成了 `SBox_1_6`（浏览器
+ * 载入工作区时整条 procedure 改名）。字段名之外的值（函数名、变量名、标签）一律不动。
+ */
+export function migrateSboxFieldKeys(value: unknown): void {
+  if (Array.isArray(value)) {
+    for (const item of value) migrateSboxFieldKeys(item);
+    return;
+  }
+  if (typeof value !== 'object' || value === null) return;
+  const record = value as Record<string, unknown>;
+  const fields = record.fields;
+  if (fields && typeof fields === 'object' && !Array.isArray(fields)) {
+    const source = fields as Record<string, unknown>;
+    const renamed: Record<string, unknown> = {};
+    for (const [key, item] of Object.entries(source)) {
+      const match = LEGACY_SBOX_FIELD.exec(key);
+      renamed[match ? `SBox_${parseInt(match[1][0], 16)}_${parseInt(match[1][1], 16)}` : key] = item;
+    }
+    record.fields = renamed;
+  }
+  for (const key of Object.keys(record)) {
+    if (key === 'fields') continue;
+    migrateSboxFieldKeys(record[key]);
+  }
 }
 
 const SBOX_ALIASES = new Set([

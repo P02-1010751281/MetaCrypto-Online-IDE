@@ -199,7 +199,7 @@ const badgeCount = () => js(`(() => {
   return /^\\d+$/.test(text) ? Number(text) : text;
 })()`);
 
-await waitFor(`document.querySelectorAll('.activity-btn').length > 2`);
+await waitFor("document.querySelectorAll('.activity-btn').length > 2");
 
 // 1) 干净页面：没有徽标（不持久化）
 check('初始没有缺块徽标（会话内计数，不持久化）', (await badgeCount()) === 0);
@@ -207,22 +207,22 @@ check('初始没有缺块徽标（会话内计数，不持久化）', (await bad
 // 2) 走单入口：粘贴 → 判为代码 → 进入 B 面板
 check('打开「从文件开始」', await openIntake());
 check('粘贴样本', await setText(SAMPLE));
-check('判为代码', await waitFor(`document.body.textContent.includes('代码')`));
+check('判为代码', await waitFor("document.body.textContent.includes('代码')"));
 check('选择代码', await chooseCode());
 check('继续进入 B 面板', await continueToPanel());
 
 // 3) 解析 → 诊断 → 徽标
-check('B 面板出现解析按钮', await waitFor(`!!document.querySelector('.c2w-primary')`));
+check('B 面板出现解析按钮', await waitFor("!!document.querySelector('.c2w-primary')"));
 check('点击解析', await clickParse());
-check('出现诊断', await waitFor(`!!document.querySelector('.c2w-diagnostics li')`));
-const diagnostics = await js(`document.querySelectorAll('.c2w-diagnostics li').length`);
+check('出现诊断', await waitFor("!!document.querySelector('.c2w-diagnostics li')"));
+const diagnostics = await js("document.querySelectorAll('.c2w-diagnostics li').length");
 check('诊断条数与徽标一致', (await badgeCount()) === diagnostics, { diagnostics, badge: await badgeCount() });
 
 // 4) 面板 / 入口都能看到导出条与计数文案
 check('活动条入口出现徽标数字', (await badgeCount()) === 1, await badgeCount());
 check(
   '入口面板出现「导出缺块报告」条',
-  await waitFor(`!!document.querySelector('[data-testid="missing-block-bar"]')`),
+  await waitFor('!!document.querySelector(\'[data-testid="missing-block-bar"]\')'),
 );
 await shoot('missing-block-01-badge');
 
@@ -233,7 +233,7 @@ check('点击导出', await js(`(() => {
   button.click();
   return true;
 })()`));
-check('出现导出回执', await waitFor(`!!document.querySelector('[data-testid="missing-block-notice"]')`));
+check('出现导出回执', await waitFor('!!document.querySelector(\'[data-testid="missing-block-notice"]\')'));
 
 let downloaded = null;
 for (let i = 0; i < 60; i += 1) {
@@ -258,7 +258,7 @@ if (downloaded) {
   // 6) 维护者侧：脚本消费浏览器导出的报告（临时收件箱，不碰真收件箱）
   const tempInbox = join(process.cwd(), '.tmp-build', 'verify-report-inbox');
   rmSync(tempInbox, { recursive: true, force: true });
-  let consumed = '';
+  let consumed;
   let consumeCode = 0;
   try {
     consumed = execFileSync(

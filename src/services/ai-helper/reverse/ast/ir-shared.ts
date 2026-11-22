@@ -13,6 +13,8 @@ export interface IrDiag {
   text: string;
   line?: number;
   detail: string;
+  /** 机器可读的诊断码（C 路用它钉 V4 清单；Python 路可留空）。 */
+  code?: string;
   /**
    * `semantic-drift`：块已经出来了，但块模型的语义与原文不同（按位运算被强制 uint32、
    * range 的空区间会倒序执行）。与 `unsupported` 分开，面板才不会把它显示成「未识别」。
@@ -44,13 +46,72 @@ export type IrExpr =
   | { kind: 'binop'; op: IrBinOp; left: IrExpr; right: IrExpr; line?: number }
   | { kind: 'neg'; operand: IrExpr; line?: number }
   | { kind: 'not'; operand: IrExpr; line?: number }
+  /**
+   * 32 位按位取反（C 线 C3.15）：`bit_not32` 块。取值口径是「32 位无符号位型」——
+   * C 的 `~` 对 int 给出负值，位型相同；只有把结果当有符号数用（与负数比较、有符号
+   * 右移 / 除法 / 取模、打印）时不同，映射层逐处记 `semantic-drift`。Python 路不产出。
+   */
+  | { kind: 'bitnot'; operand: IrExpr; line?: number }
   | { kind: 'compare'; op: IrCompareOp; left: IrExpr; right: IrExpr; line?: number }
   | { kind: 'boolop'; op: 'AND' | 'OR'; left: IrExpr; right: IrExpr; line?: number }
   | { kind: 'call'; name: string; args: IrExpr[]; line?: number }
   /** 已知原语调用：块类型与输入槽在 IR 里就固定下来，`blocks.ts` 直接按槽接线。 */
   | { kind: 'primitive'; primitive: PrimitiveCall; args: IrExpr[]; line?: number }
   | { kind: 'list'; items: IrExpr[]; line?: number }
+  /**
+   * `[item] * count`：原生 `lists_repeat` 块（Python 生成就是 `[0] * 176`）。
+   *
+   * C 路用它给「超过列表字面量上限的定长数组」合成零初值（C3.11）：`uint8_t rk[176]` 在 C 里
+   * 是一段连续内存，写成 176 项字面量既超 `MAX_LIST_ITEMS` 也让画布没法看，而 `[0] * 176`
+   * 一个块就够，逐值等价。Python 路不产出这个节点。
+   */
+  | { kind: 'listRepeat'; item: IrExpr; count: number; line?: number }
+  /**
+   * 与已登记标准表**逐字节相同**的 256 项字节表（C 线 C3.4）：直接落一个 `sbox` 块，
+   * 不走 `lists_create_with`。判据是字节相等而不是「看起来像 S 盒」，所以表名可追溯；
+   * 不一致的 256 项表仍按列表上限留诊断，不猜。
+   */
+  | { kind: 'sboxTable'; preset: string; line?: number }
+  /**
+   * 超过列表字面量上限、元素全是整数字面量的表（C3.19）：落既有 `data_int_list` 块，数据以
+   * **十进制文本**进 `extraState`，不经过 `Number`——>2^53 的 `uint64_t` 表也不丢精度。
+   * `shape` 只是展示与自洽校验用的元数据，生成代码始终是扁平列表。
+   */
+  | { kind: 'intList'; data: string; shape: string; line?: number }
   | { kind: 'index'; value: IrExpr; at: IrExpr; line?: number }
+  /**
+   * 64 位整数字面量（C 线 C3.21）：`value` 是规范十进制原文，落 `u64_number` / `i64_number`
+   * 的 `NUM` 字段。不经过 `Number`——`0xFFFFFFFFFFFFFFFF` 逐字保留为
+   * `18446744073709551615`。Python AST 路不产出这个节点。
+   */
+  | { kind: 'int64'; value: string; signed: boolean; line?: number }
+  /** 64 位算术/位运算：`op` 是块字段值（`ADD` / `SUB` / `MUL` / `DIV` / `MOD` / `AND` / `OR` / `XOR` / `SHL` / `SHR`）。 */
+  | { kind: 'int64op'; op: string; signed: boolean; left: IrExpr; right: IrExpr; line?: number }
+  /** 64 位按位取反（`~`）：`u64_not` / `i64_not`。 */
+  | { kind: 'int64not'; signed: boolean; value: IrExpr; line?: number }
+  /** 64 位比较：`u64_compare` / `i64_compare`；`op` 与 `logic_compare` 的字段值同名。 */
+  | { kind: 'int64compare'; op: IrCompareOp; signed: boolean; left: IrExpr; right: IrExpr; line?: number }
+  /**
+   * 显式宽度转换（C3.21）：32 位 `number` ↔ `u64` / `i64`，以及有无符号位型重解释。
+   * 转换只走这一种节点，生成器侧对应 `u64_from_u32` / `u32_from_u64` / `i64_from_i32` /
+   * `i32_from_i64` / `u64_from_i64` / `i64_from_u64` 六个块。
+   */
+  | { kind: 'int64conv'; from: 'number' | 'u64' | 'i64'; to: 'number' | 'u64' | 'i64'; value: IrExpr; line?: number }
+  /**
+   * 64 位字节序加载（C 线 C3.28）：手写的 `for (i = 0; i < 8; i++) v = (v << 8) | p[i]`
+   * 这类循环整段认出来，落 `u64_load` 一块。只由 C 路产出，Python AST 路不产出。
+   */
+  | { kind: 'int64load'; order: 'BE' | 'LE'; list: IrExpr; offset: IrExpr; line?: number }
+  /**
+   * 32 位字节序加载（C 线 C3.30）：`for (i = 0; i < 4; i++) v = (v << 8) | p[i]` 或摊平的
+   * 4 条赋值整段认出来，落 `u32_load` 一块（值域 `[0, 2^32)`，在块模型里是 `Number`）。
+   */
+  | { kind: 'int32load'; order: 'BE' | 'LE'; list: IrExpr; offset: IrExpr; line?: number }
+  /**
+   * 16 位字节序加载（C 线 C3.33）：`for (i = 0; i < 2; i++) v = (v << 8) | p[i]` 或摊平的
+   * 2 条赋值整段认出来，落 `u16_load` 一块（值域 `[0, 2^16)`，在块模型里是 `Number`）。
+   */
+  | { kind: 'int16load'; order: 'BE' | 'LE'; list: IrExpr; offset: IrExpr; line?: number }
   /** `len(x)`：原生列表长度块（`blocks.ts` 落 `lists_length`，Python 生成就是 `len(...)`）。 */
   | { kind: 'length'; value: IrExpr; line?: number }
   /**
@@ -59,12 +120,30 @@ export type IrExpr =
    * `a[i:j]` 两端异号的残余漂移另报 `SLICE_DYNAMIC_SIGN`。
    */
   | { kind: 'constrain'; value: IrExpr; low: IrExpr; high: IrExpr; line?: number }
-  | { kind: 'ifexp'; test: IrExpr; then: IrExpr; otherwise: IrExpr; line?: number };
+  | { kind: 'ifexp'; test: IrExpr; then: IrExpr; otherwise: IrExpr; line?: number }
+  /**
+   * `floor(x)`：原生 `math_round` 的 ROUNDDOWN（Python 生成 `math.floor(...)`）。C 路用它把
+   * 整数除法 `a / b` 落成 `floor(a / b)`——块模型只有真除法，`Rcon[i / Nk]` 这类下标会算出
+   * 浮点。C 的整数除法是向零截断，与向下取整只在「有负数且不整除」时不同，映射期另报
+   * `int-division` 诊断；Python 路不产出这个节点。
+   */
+  | { kind: 'floor'; value: IrExpr; line?: number };
 
 export type IrStmt =
   | { kind: 'assign'; target: string; value: IrExpr; line?: number }
+  /**
+   * `list[at] = value`：C 的下标赋值。落到原生 `lists_setIndex`（0-based，本项目生成器已覆盖），
+   * Python 路不产出这种语句（它的下标赋值在 AST 层就不支持），因此是纯增量。
+   */
+  | { kind: 'setIndex'; list: IrExpr; at: IrExpr; value: IrExpr; line?: number }
   | { kind: 'augassign'; target: string; op: IrBinOp; value: IrExpr; line?: number }
   | { kind: 'call'; name: string; args: IrExpr[]; line?: number }
+  /** 64 位字节序存储（C3.28）：`for (i = 0; i < 8; i++) p[i] = (uint8_t)(v >> …)` → `u64_store`。 */
+  | { kind: 'int64store'; order: 'BE' | 'LE'; list: IrExpr; offset: IrExpr; value: IrExpr; line?: number }
+  /** 32 位字节序存储（C3.30）：4 字节写回 → `u32_store`（值先归一到 `[0, 2^32)`）。 */
+  | { kind: 'int32store'; order: 'BE' | 'LE'; list: IrExpr; offset: IrExpr; value: IrExpr; line?: number }
+  /** 16 位字节序存储（C3.33）：2 字节写回 → `u16_store`（值先归一到 `[0, 2^16)`）。 */
+  | { kind: 'int16store'; order: 'BE' | 'LE'; list: IrExpr; offset: IrExpr; value: IrExpr; line?: number }
   /** 语句位置的已知原语调用（块需要有前驱/后继连接才能进语句链）。 */
   | { kind: 'primitive'; primitive: PrimitiveCall; args: IrExpr[]; line?: number }
   | { kind: 'return'; value: IrExpr | null; line?: number }

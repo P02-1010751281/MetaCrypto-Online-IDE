@@ -252,6 +252,7 @@ const {
   onDeleteProjectFile,
   onSetEntryFile,
   applyProject: applyProjectFiles,
+  loadProjectWorkspace,
   getFiles,
   getEntryFileId,
   getEntryWorkspace,
@@ -279,8 +280,7 @@ const {
 } = useEditorProject({
   getWorkspaceXml: () => blocklyEditor.value?.exportWorkspace('xml') || '',
   language: selectedLanguage,
-  loadWorkspace: (payload: string, format?: 'json' | 'xml') =>
-    blocklyEditor.value?.loadWorkspace(payload, format ?? 'xml') || false,
+  loadWorkspace: loadProjectWorkspace,
   onWorkspaceChange: (handler: () => void) => {
     cleanupWorkspaceHandler = handler;
     return () => {

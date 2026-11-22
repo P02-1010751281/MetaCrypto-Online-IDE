@@ -264,8 +264,8 @@ node dist-verify/ai-helper-roundtrip.js reverse demos/procedures/CCM-Encrypt.jso
 node dist-verify/ai-helper-roundtrip.js negate
 ```
 
-代码已拆成两层：[ai-helper-reverse.ts](scripts/ai-helper-reverse.ts)（无 Blockly 依赖的
-匹配与规范化，390 行）与 [ai-helper-roundtrip.ts](scripts/ai-helper-roundtrip.ts)（驱动，372 行）。
+代码已拆成两层：[ai-helper-reverse.ts](../../scripts/ai-helper-reverse.ts)（无 Blockly 依赖的
+匹配与规范化，390 行）与 [ai-helper-roundtrip.ts](../../scripts/ai-helper-roundtrip.ts)（驱动，372 行）。
 
 ## 8. 类型检查器首版（判据 A–F）
 
@@ -5425,3 +5425,3937 @@ ticket 的口径（`evidenceHashInput` + sha256），维护者补齐 `expectedBl
 - metacrypt 同步未做：对方仓当前 190 处未提交（MCLProver 线），整目录同步会把别人改动带走；
   补块与跨仓镜像分开做。
 - 收件箱 9 条 ticket 未动：`pointer`/`preprocessor` 属 B2 语言层的第三种形态，与整函数块一起裁。
+
+## 79. C 线 C1 落地：C 子集解析器进产品（2026-11-19 深夜，接 §78）
+
+### 79.1 问题
+
+C-ASSEMBLER-SLICE 的 C1：C 子集解析器只存在于 `p3/lib/c-parse.mjs`（1217 行、零依赖的原型），
+产品构建里没有 C 解析器；C2（C AST → IR）与 C3（接面板）都等它。阻断记录的原文是
+「no whole-function block for KeyExpansion + V2 has no statement-level workspace builder」——
+缺的不是块，而是「解析器进产品」这一层。
+
+### 79.2 做法（纯移植，不新增块、不改判据）
+
+| 文件（`src/services/ai-helper/reverse/c/`） | 行数 | 内容 |
+|---|---:|---|
+| `types.ts` | 323 | AST 与读数类型，节点 `kind` 与原型逐字段同名 |
+| `syntax.ts` | 60 | 关键字 / 限定符 / 窄类型 / 标点 / 优先级表 |
+| `diagnostics.ts` | 47 | 诊断袋（`unsupported` 与 `semantic-drift` 分开） |
+| `lexer.ts` | 97 | 词法：预处理行整行一个 token，行号逐 token 保留 |
+| `preprocess.ts` | 265 | 条件编译按行裁剪（裁掉的行留空行保行号）+ 宏表 |
+| `parser-base.ts` | 77 | 词法游标、作用域表、typedef 别名表与两个抽象钩子 |
+| `parser-decl.ts` | 392 | 翻译单元、typedef、函数签名、声明符、声明说明符 |
+| `parser-stmt.ts` | 168 | 复合块 / for / while / if / return / break / continue / 局部声明 / 表达式语句，以及不支持构造的记录与跳过 |
+| `parser.ts` | 196 | 表达式：赋值 → 三元（仅诊断）→ 优先级爬升 → 一元 → 后缀 → 基本项 |
+| `counts.ts` | 171 | V1 构造计数与调用点收集 |
+| `index.ts` | 54 | `parseC` 入口与重导出 |
+
+拆成四层继承链（base → decl → stmt → expr）只为守住单文件 ≤500 行；判据与原型一致。
+
+### 79.3 证据（本机实跑）
+
+| 项 | 读数 |
+|---|---|
+| 单测 `tests/unit/ai-helper-reverse-c-parity.test.ts` | **8 例全过**：6 份样本的 `parseC` 输出与 `.mjs` 原型 `toEqual`（AST / V1 计数 / 调用点 / 诊断 / 预处理读数逐字段）；样本 SHA-256 对齐 `manifest.json`；KeyExpansion 的 V1 读数对齐 `p3/out/blocked-kokke-keyexpansion.json` |
+| 选项口径 | 与 P3 的 V1 调用一致：按 manifest 的 `opaqueFunctions` 传参（shiftrows / mixcolumns 的入口函数体属整函数吸收，只解析签名） |
+| KeyExpansion 读数 | `functions=1 params=2 for=2 if=1 compound=6 assignments=28 declarations=7 arrayInitializers=2 indexR=47 indexW=21 calls=4 binaryOps=45`；诊断 7 条同序（preprocessor×1、pointer×1、implicit-narrowing×5） |
+| `vue-tsc --noEmit` | **0** |
+| `eslint`（新目录 + 新测试） | **0 / 0** |
+| 全量单测 | **132 文件 / 1478 通过 1 跳过**（较 §78 的 131 / 1470 多 1 文件 8 例） |
+| `verify:all` | **rc=0**（契约 225、模板 29/29、demo 60/60；`FIELD_SUMMARY errors=2` 是既存读数，与 §78 相同） |
+
+### 79.4 边界
+
+- 本笔只到 C1（解析并给出读数）：没有接 IR、没有落块、没有面板入口，C2/C3 未开始。
+- V3（gcc 差分）不在产品路径：owner 2026-11-19 裁纯 web，V3 仍是维护者本机 `run-p3.mjs`
+  的一次性取证，本笔未跑。
+- 子集边界没变：指针 / struct / switch / do-while / 三元等仍逐条 `unsupported`；窄类型隐式截断
+  仍 `semantic-drift`，不假装等价。
+- 原型 `.mjs` 保留：产品侧与实验侧暂时双份实现，对照基线就是这份原型；退役需先有等价的新基线。
+- `samples/SHA256SUMS` 只登记了先到的 4 份（shiftrows / mixcolumns 未列）；`manifest.json` 才是
+  V0 唯一真值表。测试以 manifest 为准并核对两者不冲突，SHA256SUMS 未改。
+
+## 80. C 线 C2 落地：C AST → IR（2026-11-19 深夜，接 §79）
+
+### 80.1 问题
+
+C1 只把解析器搬进产品（给读数、不落块）。C2 要做的是把 C AST 映射到产品里已有的 IR
+（`reverse/ast/ir`），复用 `irToWorkspace` 出工作区——不新增块类型，映射规则与判据要能
+逐项说清。
+
+### 80.2 做法
+
+| 文件（`src/services/ai-helper/reverse/c/`） | 行数 | 内容 |
+|---|---:|---|
+| `ir-ctx.ts` | 60 | 映射上下文：宏名、已定义过程名、数组长度、合成计数 |
+| `ir-expr.ts` | 158 | 表达式：算术/位/比较/逻辑/取负/取反/调用/下标/强制转换 |
+| `ir.ts` | 431 | 语句与模块：函数、声明、for/while/if/return、下标赋值、顶层全局 |
+| `parity.ts` | 216 | V1 判据：工作区块计数 ↔ C AST 构造计数（逐项归一并给出公式） |
+
+共享层只加一个**增量**语句 `setIndex`（`reverse/ast/ir-shared.ts`）→ 原生 `lists_setIndex`
+（`reverse/ast/blocks.ts`）；Python 路不产出这种语句，roundtrip 测试仍全过。
+
+映射约定（`parity.ts` 逐行按同一份约定归一）：
+
+| C 构造 | 落点 | 归一说明 |
+|---|---|---|
+| 规范 for `for (i=A; i<B; i++)` | `ctrl_range(A, B)` | 初始化、步进、比较被块吸收：赋值 +2（声明式初始化 +1）、比较 +1、二元运算 +1 |
+| 非规范 for | `while` + 显式初始化/步进 | 记 `semantic-drift`（body 有 `continue` 时 while 会跳过步进） |
+| `a[i] = v` / `a[i] op= v` | `lists_setIndex`（0-based） | `op=` 合成一次读与一次二元运算，V1 按 `synthBinops` / `indexAugmented` 反向扣除 |
+| 局部数组声明 | `name = [0, …]` | C 里未初始化、块模型没有「未定义」：记 `semantic-drift`，合成条数 `synthesized` 在 V1 里减掉 |
+| 全局常量表 ≤64 项 | 列表字面量（如 Rcon[11]） | 超过 64 项不落块（与 Python 路列表上限一致），逐表一条诊断 |
+| 强制转换 | 透明（值照常上块） | 截断语义由解析层已报 `semantic-drift` |
+| 宏调用 / 未定义过程 | **不落块** + `unsupported` | 见 80.3 的实测教训 |
+
+### 80.3 一个真问题：未定义过程名不能落 call 块
+
+最初把 `getSBoxValue(...)`（函数式宏）照 C 结构落成 `procedures_callreturn`，V2 一跑就炸：
+载入报 `missing ARG0`（未定义过程没有签名）。给调用块按实参个数补形参后能载入了，但生成的
+Python 里出现了 **`tempa[0] = (KeyExpansion(tempa[0]))`**——Blockly 在载入时把不可用的过程名
+回落到画布上第一个已定义过程。这等于静默调用另一个函数，比「没搭出来」严重得多。
+
+处理：宏调用与本翻译单元里没有定义的调用一律记 `unsupported` 并**丢弃整条语句**；被丢语句的
+AST 足迹（`countStatement`）并入 V1 归一，所以「丢掉」不会把读数也一起丢掉（漏记一条足迹，
+对应行立刻红）。测试同时钉住：生成代码里既没有 `getSBoxValue`，也没有 `KeyExpansion(tempa`。
+
+### 80.4 证据（本机实跑）
+
+| 项 | 读数 |
+|---|---|
+| 单测 `tests/unit/ai-helper-reverse-c-ir.test.ts` | **6 例全过** |
+| V2（KeyExpansion） | 工作区可载入；再生成 Python 可被 CPython 编译；无回落调用 |
+| V1（KeyExpansion） | 六项与 C 侧相等：`for=2`、`branches=1`、`assignments=28`、`indexReads=47`、`indexWrites=21`、`binaryOps=45`；全部行 `ok` |
+| V1（jia-aes-round / bing-sm4-sbox） | 两个自撰样本逐项相等，且生成代码可编译 |
+| V4（KeyExpansion） | 诊断逐条带行号：`uninit-array`（66，drift）、`macro-call`×4（108–111，unsupported）、`global-table`（30，unsupported） |
+| V5 阴性对照 | 把产物里一个 `bit_operation` 的 `XOR` 改成 `OR`，`binop ^` 那行立刻红、整体 `ok=false` |
+| C1 回归 | `ai-helper-reverse-c-parity.test.ts` **8 例仍全过**（counts 重构为可复用计数器后，`countConstructs` 输出逐字段不变） |
+| AST 路径回归 | `ai-helper-reverse-ast*.test.ts` 全过（共享 IR 增量没影响 Python 路） |
+| `vue-tsc --noEmit` | 0 |
+| `eslint`（新目录 + 共享改动 + 新测试） | 0 / 0 |
+| 全量单测 | **133 文件 / 1484 通过 1 跳过**（较 §79 多 1 文件 6 例） |
+| `verify:all` | **rc=0**（契约 225、模板 29/29、demo 60/60） |
+
+### 80.5 边界
+
+- 宏没有展开：KeyExpansion 里 4 条 `tempa[k] = getSBoxValue(...)` 不落块（有诊断）。要让它们
+  上画布，得先做函数式宏展开，那是独立的一步；`#define` 常量（Nk/Nb/Nr）同理以变量名出现在
+  生成代码里——所以 V2 只证「可载入 + 可编译」，**不证可运行**。
+- V3（gcc 差分）仍未测：owner 2026-11-19 裁纯 web，V3 只留维护者本机。
+- C3（接进面板）未开始：现在 C 路还没有从 `reverseCodeAuto` 分流，浏览器里用不到。
+- 分算子归一假设 V1 的 `<` 只来自被吸收的 for 判据；若以后把 `for` 映射改成 `while`，这条
+  归一要同步改，否则 V1 会给出假红/假绿。
+
+## 81. C 线 C3 落地：接进 B 面板（2026-11-19 深夜，接 §80）
+
+### 81.1 问题
+
+C2 之后 C 路只在测试里存在：面板的 `reverseCodeAuto` 只认 Python（模板 + AST），C 源码会被
+判成 Python 形态、落进模板路径，得到一堆「未识别」。C3 要做的是三件互相关联的事：
+
+1. 判别层认出 C/C++（否则连入口都进不去）；
+2. `reverseCodeAuto` 在进模板路径之前把 C 分流给 C 子集解析器，产物仍是同一份
+   `SerializedWorkspace`（面板只认这一种状态）；
+3. 面板把 C 路径的读数、逐条诊断与失败原因如实显示，不伪装成「未识别」。
+
+### 81.2 做法
+
+| 层 | 落点 | 内容 |
+|---|---|---|
+| 判别 | `reverse/language.ts` | `ReverseInputLanguage` 加 `'c'`。顺序固定：`def` → JS `function` → C 硬痕迹（预处理行 / 具名类型函数定义 / 具名类型声明）→ JS 声明+分号 → 默认 Python |
+| 通路 | `reverse/c/workspace.ts`（新增 66 行） | `parseC` → `cToIr` → `irToWorkspace`；解析期诊断与映射期诊断合成一份清单；语法异常转成 `error` 字段，不抛给面板 |
+| 分流 | `reverse/code-to-workspace.ts` | `reverseCodeAuto` 一进来先判语言，`'c'` 直接进 C 路（`path: 'c'`，带 `cError`）；`reverseCode` 对非 Python 一律短路，不硬跑模板匹配 |
+| 面板派生 | `components/ai-helper/useCodeToWorkspaceView.ts`（新增 109 行） | `blockTotal`、诊断标签、三路路径的派生量与扩展名提示（`.c/.h/...` → C 路）。单拉出来是守「单文件 ≤500 行」：面板改动前 490 行，直接加会到 525 |
+| 面板 | `CodeToWorkspaceDialog.vue`（481 行） | 引用上面的派生量，补 `cPath`/`cError`/`cIncomplete` 三处显示：失败原因、有损警告、C 路径说明 |
+| 文案 | `ui-messages-zh/en.ts` | 新增 `codeToWorkspaceCIncomplete` / `CError` / `CNote`；改写三处已变假的旧文案（intro、仅生成器提示、A/B 入口的 B 线说明——原文写「C/C++ 尚未支持」） |
+
+判别为什么只认两个具名形态：`{}`、`;`、`//` 都是 C 与 JS 共有的，拿它们当证据会把 JS 判成 C。
+`function name(` 也满足「标识符 标识符(」的形状，所以 JS 强痕迹必须排在 C 之前；C 的函数形态
+收紧到具名类型（`void`/`int`/`uint8_t`/`size_t`/`*_t` 等）后再匹配。
+
+### 81.3 证据（本机实跑）
+
+| 项 | 读数 |
+|---|---|
+| 新单测 `tests/unit/ai-helper-reverse-c-panel.test.ts` | **7 例全过**（判别 4 例 + KeyExpansion 通路 2 例 + 失败可读 1 例） |
+| KeyExpansion（服务层） | `path=c`、2 个根块 / **234** 个块、1 函数、1 顶层语句、**13** 条诊断（7 `unsupported` + 6 `semantic-drift`），行号 12/30/63/66/108–111/114/129–132 |
+| KeyExpansion（**真浏览器**） | 面板显示 `Recognised: 234 blocks, 1 functions, 1 top-level statements, 13 diagnostics`；13 条诊断逐条带行号与「Unrecognised / semantics may differ」标签；`Load workspace` 后状态栏 `Blocks 234`、无报错横幅；`Generate` 产出含 `for i in range(...)` 的 Python，且**不含** `getSBoxValue`（截图 `.gate-logs/c3-browser-canvas.png`） |
+| jia-aes-round / bing-sm4-sbox | 6 函数 / 185 块 / 7 诊断；1 函数 / 4 块 / 2 诊断（均为 `#include` 未展开 + 全局表超上限） |
+| 失败可读（单测 + **真浏览器**） | `kokke-shiftrows.c`（`(*state)[0][1]` 解引用）→ `cError = 语法错误：第 16 行期望 punct )，实际 ident "state"`；面板显示「C subset parsing did not go through: …」与「No block was recognised」，零块，不抛异常 |
+| 入口体积 | `npm run build` + `build:check-bundle`：`index-C5laP4yd.js` **34,011** 字节 / 预算 65,536（改动前 33,600）：C 解析器落在懒加载块里，入口只涨 411 字节（是文案，不是解析器） |
+| `vue-tsc --noEmit` | 0 |
+| `eslint`（新目录 + 面板 + 文案 + 新测试） | 0 / 0 |
+| 全量单测 | **134 文件 / 1491 通过 1 跳过**（较 §80 多 1 文件 7 例） |
+| `verify:all` | **rc=0**（契约 225、模板 29/29、demo 60/60） |
+
+把派生量抽到 `useCodeToWorkspaceView.ts`（面板 490 → 525 → 481 行）之后，真浏览器流程与全量
+门禁各重跑一遍：面板仍显示 234 块 / 13 条诊断、载入后 `Blocks 234`、生成代码含 `range(`
+且不含 `getSBoxValue`；单测 134 文件 / 1491 通过（rc=0）、`verify:all` rc=0、入口体积
+34,011 字节未变。
+
+### 81.4 边界
+
+- **指针解引用会整份失败**：解析器在 `(*state)[i][j]` 处抛语法错误，C3 只是把它转成一句可读
+  的 `cError`（带行号），不会退化成「按函数跳过函数体重试」。所以 kokke 的 ShiftRows /
+  MixColumns 这类用 `state_t*` 的样本今天在面板里是零块。要么给解析器做逐函数错误恢复，
+  要么先按 `opaqueFunctions` 预扫描函数名再读签名——那是独立的一步，没放进 C3。
+- **C++ 没有独立通路**：`#include` / `class` / `template<` 也会被判成 `c`，随后在第一个超出
+  子集的构造上给出语法错误。面板文案写的是「C/C++ … (subset)」，不承诺 C++ 能翻。
+- **宏仍未展开**：KeyExpansion 里 4 条 `tempa[k] = getSBoxValue(...)` 不落块（有诊断），
+  `Nk/Nb/Nr` 仍以变量名出现——所以生成代码可编译，但不等于可运行，V2 的口径不变。
+- **V3（gcc 差分）仍未测**：owner 2026-11-19 裁纯 web，V3 只留维护者本机。
+- 判别是保守的：Python 注释里若出现 `#include` 一行会被判成 C（C 的预处理行是硬痕迹，
+  这条取舍写在 `language.ts` 的注释里）；短到没有类型行的 C 片段需要用户选 `.c` 文件、
+  由扩展名提示兜底。
+
+## 82. C 线 C3.1 落地：解析器三级错误恢复（2026-11-19 深夜，接 §81）
+
+### 82.1 问题
+
+§81.4 留了一个缺口：`kokke-shiftrows.c` 在 `(*state)[0][1]` 处抛
+`语法错误：第 16 行期望 punct )，实际 ident "state"`，整份翻译单元零块。拆开看是两件事：
+
+1. **一元 `*`/`&` 不消费操作数**：`parser.ts` 的解引用分支记完诊断就返回，操作数 `state`
+   留在原地，外层括号的 `expectPunct(')')` 失败——一条指针语句被升级成整份文件的语法错误。
+2. **解析器没有恢复边界**：任何一处抛出都会穿出 `parseTranslationUnit`，`workspace.ts`
+   只能接住给一句 `cError`。用户粘的是别人的参考实现，一个陌生类型名、一段截断的函数
+   都会让整个文件作废。
+
+### 82.2 做法
+
+| 层 | 落点 | 内容 |
+|---|---|---|
+| 表达式 | `c/parser.ts` | `*` / `&` 分支消费操作数后再返回 `unsupported-expr`；诊断仍逐条记 |
+| 语句 | `c/parser-stmt.ts` | `parseStatementsUntil` 逐条 try/catch；失败语句记 `parse-error` 后跳到本条边界，同函数后续语句继续解析 |
+| 函数体 | `c/parser-decl.ts` | 语句级恢复后仍逃出的异常（读到 EOF、括号不配对）→ 保留签名返回 `bodySkipped + bodyError`；作用域长度回退到进入函数前 |
+| 顶层 | `c/parser-decl.ts` | 声明 / 签名 / `typedef` 抛错 → `parse-error` + 跳过整段；函数名尽力从 token 区间猜出用于诊断 |
+| 边界工具 | `c/recover.ts`（新增 115 行） | `skipStatementFrom` / `skipFunctionFrom` / `skipDeclarationFrom` / `guessFunctionName`；抽出来同时把 `parser-decl.ts` 从 501 行压回 455 行（≤500 契约） |
+| 类型与映射 | `c/types.ts`、`c/ir.ts` | `CFunction.bodyError?`；映射层据此不再把「解析中断」写成「整函数被块吸收」 |
+
+恢复边界（`recover.ts` 里逐条注释）：
+
+| 失败位置 | 停在 | 诊断 |
+|---|---|---|
+| 语句 | `;` 之后（圆括号/花括号内不计）；以块结束的语句停在配对 `}` 之后；`else` / `while` 续接不算结束 | `parse-error`，行号取失败语句起始行 |
+| 函数体 | 从签名后的 `{` 起数到配对 `}` | `parse-error`，行号取函数行，保留签名 |
+| 顶层声明 | `;` 或函数体配对 `}` 之后 | `parse-error`，行号取出错行；函数名能猜就带上 |
+
+### 82.3 证据（本机实跑）
+
+| 项 | 读数 |
+|---|---|
+| 新单测 `ai-helper-reverse-c-recovery.test.ts` | **8 例全过**：坏语句只丢一条（行号 3、前后语句与后续函数都在）、EOF 保留签名、陌生类型不吞后续函数、坏 `typedef` 同级跳过、全局初始化里的调用不误报函数名、shiftrows / mixcolumns 不再报语法错误 |
+| C 线四份单测 | **29 例全过**（`tests/unit/ai-helper-reverse-c-*.test.ts`） |
+| `kokke-shiftrows.c`（服务层） | 不再抛异常：1 函数、函数体 17 条语句进入 AST、1 个过程、工作区 **1 块**（只有签名）、**18 条诊断**（`#include` 1 + 指针 17）、`cError` 为空 |
+| `kokke-mixcolumns.c`（服务层） | 2 函数；`xtime` 完整落块，`MixColumns` 的指针语句逐条丢弃；工作区 **28 块**、13 条诊断 |
+| shiftrows（**真浏览器**） | 面板 `Recognised: 1 blocks, 1 functions, 0 top-level statements, 18 diagnostics.`；**没有**「C subset parsing did not go through」错误条；18 条诊断逐条带行号与 `Unrecognised`；`Load workspace` 后状态栏 `Blocks 1`、无报错；`Generate` 产出 `def ShiftRows(state: bytes) -> None:` + TODO，不抛（截图 `.gate-logs/c4-shiftrows-panel.png`） |
+| mixcolumns（**真浏览器**） | 面板 `Recognised: 28 blocks, 2 functions, 0 top-level statements, 13 diagnostics.`；`Load workspace` 后 `Blocks 28`；`Generate` 产出 `xtime`（含 `range(` 与 `return`）与 `MixColumns` 签名 |
+| 全量单测 | **135 文件 / 1499 通过 1 跳过**，rc=0（较 §81 多 1 文件 8 例） |
+| `verify:all` | **rc=0**（契约 `blocks=2151 checked=1641`、模板 29/29、demo 60/60） |
+| `vue-tsc --noEmit` / `eslint` | 0 / 0（C 目录、面板、新测试） |
+| 入口体积 | `npm run build` + `build:check-bundle`：`index-UyfHHtT7.js` **34,011** 字节 / 65,536（与 C3 持平；恢复逻辑在懒加载块里） |
+
+### 82.4 边界
+
+- **指针与多维数组仍不落块**：shiftrows 的 1 块只是过程签名，不是「已还原」。诊断逐行点名
+  `不支持指针运算 *`，生成代码是带 TODO 的空函数。
+- **丢语句后外层结构保留**：mixcolumns 的 `MixColumns` 留下 `for i in range(0, 4)` 与 4 条
+  `Tm = xtime(Tm)`（指针读写的赋值与下标写被丢弃），生成代码可编译但不是原文语义。
+  V2 口径不变（可载入 / 可编译，不证可运行）。
+- **括号不配对（截断输入）**时恢复以第一个能配对的 `}` 为准，可能吞掉后续文本；这类输入
+  本身已损坏，面板会给出 `parse-error`。
+- **顶层恢复不造占位过程**：签名里中断时拿不到形参，留下无形参的同名过程会让调用块参数
+  对不上（§80.3 的教训）；调用点按未定义过程记诊断、不落块。
+- **函数式宏仍未展开**：KeyExpansion 的 `getSBoxValue` 4 条语句照旧丢弃。下一步候选。
+- 6 份样本与 `.mjs` 原型的逐字段对比不回退（parity 8 例全过）。
+
+## 83. C 线 C3.2 落地：函数式宏展开（2026-11-20 凌晨，接 §82）
+
+### 83.1 问题
+
+§82.4 留的缺口：KeyExpansion 用 `#define getSBoxValue(num) (sbox[(num)])` 读 S 盒，
+4 条 SubWord 赋值 `tempa[k] = getSBoxValue(tempa[k])` 在 `ir-expr.ts` 里按「函数式宏未展开」
+整条丢弃——13 条诊断里有 4 条是它。块模型没有「宏」这个概念；硬造一个过程调用块会踩 §81
+的坑：Blockly 载入时把不存在的过程名回落到画布上第一个已定义过程（实测 `getSBoxValue`
+变 `KeyExpansion`），那是静默调用另一个函数。
+
+### 83.2 做法
+
+| 层 | 落点 | 内容 |
+|---|---|---|
+| 展开器 | `c/macros.ts`（新增 278 行） | 文本级扫描：跳过注释与字符串/字符字面量；只认函数式宏且宏名后紧跟 `(`；实参按括号深度切分（含嵌套调用与逗号）；形参按**原文**替换（不擅自加括号，与 C 一致）；嵌套展开深度上限 16，递归自引用按 C 的蓝漆规则保留原文 |
+| 行号对齐 | 同上 | 展开不新增/不删除换行：多行调用被替掉的换行数原数补回；`#define` 指令行整行跳过（定义行里的 `ADD(a, b)` 是定义不是调用） |
+| 入口开关 | `c/types.ts`、`c/index.ts` | `ParseOptions.expandMacros`（默认关闭）。C1 的 parity 判据拿 `parseC` 原始读数与 `.mjs` 原型逐字段比对，原型不做替换，所以默认关闭；诊断袋仍用展开前的文本，面板片段显示用户原文 |
+| 产品入口 | `c/workspace.ts` | `cSourceToWorkspace` 用 `parseC(source, { expandMacros: true })` |
+| 不猜的边界 | `c/macros.ts` | 变参、宏体含 `#`/`##`、宏体跨行（含续行符）、实参个数不符、括号不配对、递归自引用：**各记一条 `macro-expand` 诊断并保留原调用文本**，交回解析器按未定义调用处理 |
+
+实现期踩到两个坑，都写进了单测：
+
+1. **不能消费标识符后的空白**：第一版把「非宏标识符」连同其后的空格一起跳过，
+   `static void KeyExpansion` 连成 `staticvoidKeyExpansion`，词法器认不出类型，整份文件变成
+   `parse-error`。宏名与 `(` 之间的空白只能「探测」不能消费。
+2. **`#define` 行必须整行跳过**：`preprocessConditionals` 会裁条件编译行、但保留 `#define` 行
+   （解析器靠 `isDefineDirective` 识别），若不跳过，定义行里的 `ADD(a, b)` 会被当成一次调用
+   展开成 `#define (a + b) (a + b)`。
+
+### 83.3 证据（本机实跑）
+
+| 项 | 读数 |
+|---|---|
+| 新单测 `ai-helper-reverse-c-macros.test.ts` | **13 例全过**：单/多形参替换、实参里的嵌套调用与逗号、字面量与注释不动、宏名后无 `(`、对象式宏不展开、多行调用换行数不变（后续行号 4 仍在 4）、非活动分支不展开；实参不符 / 递归 / 变参 / `#` / 跨行五种「不猜」各一条诊断 |
+| V5 阴性对照（在单测里） | 形参替换按原文：`F(a + b)` 配 `#define F(x) (x * 2)` 得 `(a + b * 2)` 而**不是** `((a + b) * 2)`；加了括号的实现会红 |
+| C 线五份单测 | **42 例全过**（`tests/unit/ai-helper-reverse-c-*.test.ts`，含 parity 8 例未回退） |
+| KeyExpansion（服务层） | `cSourceToWorkspace`：工作区块 **234 → 266**（+32 = 4 条下标写 + 8 条下标读 + 8 个下标常量 + 12 个变量引用），诊断 **13 → 9**（4 条宏未展开消失），`getSBoxValue` 不再出现在诊断里 |
+| KeyExpansion（真浏览器） | 面板 `Recognised: 266 blocks, 1 functions, 1 top-level statements, 9 diagnostics.`；`Load workspace` 后状态栏 `Blocks 266`；`Generate` 产出 2,950 字符 / 79 行，含 4 条 `tempa[k] = (sbox[(tempa[k])])`，`python3` 编译通过（截图 `.gate-logs/c4-c32-keyexp-panel.png`，代码 `.gate-logs/c4-generated-keyexpansion.py`） |
+| `parseC` 默认口径 | 同一份样本：默认 `calls=4`（宏调用按 call 计数），`expandMacros: true` 时 `calls=0`、下标读 +4 |
+| 全量单测 | **136 文件 / 1512 通过 1 跳过**，rc=0（较 §82 多 1 文件 13 例） |
+| `verify:all` | **rc=0**（契约、模板 29/29、demo 60/60） |
+| `vue-tsc --noEmit` / `eslint` | 0 / 0 |
+| 入口体积 | `index-CxlQa3DQ.js` **34,011** 字节 / 65,536（与 C3.1 持平；展开器在懒加载块里） |
+
+### 83.4 边界
+
+- **只展开函数式宏**：对象式宏（`Nk`/`Nr`/`Nb`）仍以变量名进结构，这是 §80 的既有口径；
+  换成字面量会改动 V1 读数与 `range` 边界，需要先定口径再动。
+- **不是完整预处理器**：不展开 `#include`、不做 `#`/`##`、宏体必须单行（带续行符的体只诊断）。
+  实参不做预展开（`F(G(1))` 里 `G` 只有在 `F` 用到该形参时才继续展开）——与 C 的常见行为
+  一致，但不是逐条对齐的完整语义。
+- **`sbox` 表本身仍不落块**：256 项超过 `MAX_LIST_ITEMS=64`，按 §80 口径逐表一条诊断；
+  展开后的 `sbox[(tempa[0])]` 引用的是一个没有初值的变量，生成代码可编译（V2 口径）但
+  运行时会 `NameError`。这不是新问题，是「全局表超上限」的既定边界。
+- **窄类型截断诊断不变**：114/129–132 五条 `semantic-drift` 与宏无关，仍在。
+- **展开失败不阻塞其它语句**：五种不猜的情形各留一条带行号诊断，原调用文本保留，
+  解析器按未定义调用处理（不落块、不静默）。 
+
+## 84. C 线 C3.3：对象式宏取值（2026-11-20 上午，接 §83）
+
+### 84.1 问题
+
+§83.4 把对象式宏留给口径。KeyExpansion 的 `Nk` / `Nb` / `Nr` 以变量名进块，生成代码顶部是
+`Nk = None`、循环是 `for i in range(0, Nk)`——语法可编译，一跑就 `TypeError`；而这三个宏
+恰好都是 `#define Nk 4` 这种单个整数字面量，取值是确定的。
+
+### 84.2 口径与做法
+
+- **只替换「单个整数字面量」的对象式宏**：十进制 / 十六进制、可带正负号（`4`、`0x10`、`-1`）。
+  表达式（`(1 + 2)`）、标识符（`SBOX`）、浮点宏体一律保留原名——文本替换进表达式会改变
+  结合性，宁可不换。
+- 与函数式宏共用同一套扫描与同一个 `expandMacros` 开关：跳过注释、字符串/字符字面量与
+  `#define` 行；不新增诊断（替换是预处理语义，不是有损映射）。
+- `parseC` 默认仍关闭：C1 parity 拿原始读数与 `.mjs` 原型逐字段比对，原型不做替换。
+- 落点：`c/macros.ts`（`LITERAL_BODY_RE` + 标识符分支），无新文件。
+
+### 84.3 证据（本机实跑）
+
+| 项 | 读数 |
+|---|---|
+| 单测（13 例不变） | 新增口径：`#define N 4` → `int a = 4;`；`#define M (1 + 2)` 保留 `M`；`#define K N` 与字符串 `"N"` 不动 |
+| KeyExpansion（服务层） | 工作区 **266 块 / 9 条诊断**（与 §83 持平，字面量替换是一块换一块）；变量表 9 个：`RoundKey Key tempa i k u8tmp sbox Rcon j`，**Nk/Nb/Nr 消失** |
+| 生成代码（服务层） | `for i in range(0, 4):`、`for i in range(4, 4 * (10 + 1)):`；2,914 字符（§83 为 2,950，少了三个无初值变量声明） |
+| KeyExpansion（**真浏览器**） | 面板 `Recognised: 266 blocks, 1 functions, 1 top-level statements, 9 diagnostics.`；`Load workspace` 后 `Blocks 266`；`Generate` 出同样的字面量边界与 4 条 `sbox[(tempa[0])]`，`python3` 编译通过（截图 `.gate-logs/c4-c33-keyexp-panel.png`、代码 `.gate-logs/c4-generated-keyexpansion-c33.py`） |
+| `parseC` 默认口径 | 同一样本 `calls=4`（宏调用仍按 call 计数）；`expandMacros` 开启时 `calls=0`、`Nk` 等按字面量进 AST |
+| 全量单测 | **136 文件 / 1512 通过 1 跳过**，rc=0（与 §83 持平） |
+| `verify:all` | **rc=0** |
+| `vue-tsc --noEmit` / `eslint` | 0 / 0 |
+| 入口体积 | `index-8qrZWwtu.js` **34,011** 字节 / 65,536（与 C3.2 持平） |
+
+### 84.4 边界
+
+- **表达式宏体不替换**：`#define M (1 + 2)`、`#define MASK (1 << 4)` 仍以变量名出现；块模型
+  里它们没有初值。要替换就得先定「括号/优先级由谁负责」的口径。
+- **生成代码仍不可运行**：`sbox` 是 256 项常量表，超过 `MAX_LIST_ITEMS=64` 被整表丢弃
+  （§80 口径，逐表一条诊断），4 条 `sbox[...]` 读的是没有初值的变量；`RoundKey`/`Key` 仍是指针
+  形参。V2 口径不变：可载入 / 可编译，不证可运行。
+- 替换只看宏表（同一翻译单元内的 `#define`），不读 `#include` 进来的宏；先定义后使用的顺序
+  由预处理扫描顺序天然保证（`#define` 行必须先出现）。
+- 114/129–132 五条窄类型截断 `semantic-drift` 不受影响，仍在。
+- 下一步候选：全局常量表上限（`sbox` 256 项）的取舍——块模型列表上限是产品口径，先定再改。
+
+## 85. C 线 C3.4：标准 S 盒表复用 `sbox` 预设块（2026-11-20 上午，接 §84）
+
+### 85.1 问题
+
+§84 留的口子：`sbox[256]` 因为超过 `MAX_LIST_ITEMS=64` 被整表丢弃，4 条
+`tempa[k] = (sbox[(tempa[k])])` 读的是没有初值的变量，生成代码能编译但不可能跑。
+上一轮把这条写成「口径问题，先定再改」：要么放宽列表上限（256 个输入槽的列表块会被拉成
+一条很高的竖条，每槽一行），要么动块模型。
+
+复查现有块时发现第三条路：产品里已经有 `sbox` 块（16×16 网格、1D 输出、五个已登记预设，
+含 `aes` / `sm4` / `zuc_s0` / `zuc_s1`），生成器直接产出 `[0x63, 0x7c, …]` 这样的列表字面量。
+它本来就是「字节查表」的表示，不需要新块、不需要改生成器、也不需要动列表上限。
+
+### 85.2 做法
+
+| 层 | 落点 | 内容 |
+|---|---|---|
+| 判据 | `reverse/c/ir.ts` | `matchedSboxPreset`：256 项、每项都是 0..255 的整数字面量、拼成字节串后与 `SBOX_PRESETS` 中某张表**逐字节相同**才认；差一个字节 / 非整数 / 长度不是 256 一律 `null` |
+| IR | `reverse/ast/ir-shared.ts` | 纯增量节点 `{ kind: 'sboxTable'; preset }`（Python 路不产出，不影响既有口径） |
+| 落块 | `reverse/ast/expr-blocks.ts` | 只给 `extraState`（`row=16, col=16, output_format='1d', preset`）：`loadExtraState` 从预设填网格，**不复制一份表数据**，与用户手选同名预设逐字节一致 |
+| 两条入口 | `reverse/c/ir.ts` | 全局常量表与函数内静态表共用同一判据；不匹配时仍按原口径（超过 64 项 → 一条带行号诊断） |
+
+为什么不是「放宽 MAX_LIST_ITEMS」：64 是 Python 路列表字面量与推导式共用的产品口径（RESULTS
+§2505/§2932），单为 C 放开会造成两条路不一致；而 `sbox` 块是现成的、有弹窗编辑器的字节表表示，
+语义上正是这张表。
+
+### 85.3 证据（本机实跑）
+
+| 项 | 读数 |
+|---|---|
+| 新单测 `ai-helper-reverse-c-sbox.test.ts` | **5 例全过**：AES 表 → 1 个 `sbox` 块（`preset=aes`）、生成 256 项、`python3` 编译通过；SM4 样本 → `preset=sm4`；**改一个字节就不认**（仍留「全局表超上限」诊断）；函数内静态表同判据；长度不足 / 非整数字面量不落块 |
+| KeyExpansion（服务层） | 块 **266 → 268**（+1 赋值 +1 表块），诊断 **9 → 8**；`sbox` 从「无初值变量」变成 `sbox = [0x63, …]`；生成代码 2,914 → 4,459 字符，`python3` 编译通过 |
+| 样本面 | 6 份样本里 3 份命中：`kokke-keyexpansion`（aes）、`bing-sm4-sbox`（sm4，诊断 2 → 1）、`jia-aes-round`（aes，诊断 7 → 6）；`yi-aes-ecb` / `kokke-mixcolumns` / `kokke-shiftrows` 不命中（前者的表在 `#include` 的文件里，后两者没有 256 项表），读数不变 |
+| C 线六份单测 | 全过（新增 `sbox` 5 例；`macros` 按新读数改 268 块 / 8 诊断；`ir` 的 V4 诊断清单去掉第 30 行那条） |
+| 全量单测 | **137 文件 / 1517 通过 1 跳过（共 1518 例）**，rc=0（新增 1 文件 5 例；宏测试按新读数改 268/8） |
+| `vue-tsc --noEmit` / `eslint` | 0 / 0 |
+| 真浏览器 | dev 实例粘贴 KeyExpansion：`Recognised: 268 blocks, 1 functions, 2 top-level statements, 8 diagnostics.`；Load 后状态栏 `Blocks 268`（画布 DOM 里也是 268 个 `g.blocklyDraggable`）；画布上是 1 个 S-box 块（`S-box Size 16 x 16`、`1D Array`、`Preset AES S-box (FIPS 197)`；画布上是一个紧凑的值块，不是 256 输入槽的列表）；Generate 出 4,459 字符、`sbox = [0x63, …]` 共 256 项，`python3` 编译通过（截图 `.gate-logs/c4-c34-keyexp-panel.png`、`.gate-logs/c4-c34-sbox-block.png`、`.gate-logs/c4-c34-keyexp-sbox-code.png`；代码 `.gate-logs/c4-generated-keyexpansion-c34.py`） |
+
+### 85.4 边界
+
+- **只认「与预设逐字节相同」**：任意 256 项字节表不会被强行塞进 `sbox` 块（那会把不是 S 盒的
+  表标成 S 盒）；不命中就维持原口径，逐表一条诊断。
+- **表是可变列表**：块模型没有 `static const`，生成的是普通列表赋值（与 §80 起对 ≤64 项表的做法一致）。
+- **`RoundKey` / `Key` 仍是指针形参**：生成代码里它们是 `None`，`KeyExpansion` 直接调用仍会失败。
+  V2 口径不变：可载入 / 可编译，不证可运行。
+- **`sbox` 表的编辑语义变了**：在画布上改这张表会改生成代码；它现在是一个可编辑资产，不再是
+  「源文件里的 256 行字面量」。
+- 114/129–132 五条窄类型截断 `semantic-drift` 不受影响；`#include` 与指针诊断仍在。
+- 下一步候选：`RoundKey` / `Key` 的指针形参怎么表达（块模型没有指针；可选「一维列表 + 索引」
+  的形状约定），这是比常量表更大的口径问题，仍建议先定再改。
+
+## 86. C 线 C3.5：指针形参 → 一维列表 + 整数除法按整除落块（2026-11-20 上午，接 §85）
+
+§84/§85 都留了同一句边界：`RoundKey` / `Key` 是指针形参，生成代码里它们是 `None`，
+`KeyExpansion` 调用必失败，V2 口径只能停在「可载入 / 可编译」。这一片把这条边界推掉，
+并且第一次让 C 线样本**真的跑出官方向量**。
+
+排查时发现真正拦住运行的有两处，不是一处：
+
+1. **指针形参没有形状**：`uint8_t* RoundKey` 在 C 里是「可写缓冲区」，解析层记一条
+   `unsupported / 不支持指针参数`，形参落块时一律按 `bytes`。而 `bytes` 在 Python 里不可写，
+   `RoundKey[i] = …` 必然抛异常。
+2. **C 的整数除法被翻成真除法**：`Rcon[i / Nk]` 生成 `Rcon[(i / 4)]`，Python 的 `/` 给浮点，
+   列表下标直接 `TypeError`。即使形参是列表，这一行也会让函数跑不起来。
+
+### 86.1 判据
+
+| 处 | 判据 |
+|---|---|
+| 指针形参 | 只承接**单级**指针（`T*` / `const T*`）：块模型里等价于一维可写列表（`int_list`），体内只以 `p[i]` 出现时逐值等价；解引用 `*p`、取址 `&x`、多级指针 `**` 仍不落块并各自留诊断 |
+| 整数除法 | 只对 `/` 改落法：`floor(a / b)`；`%` 保持 `math_modulo`（负数语义差异并入同一条诊断说明），每处除法逐条记 `semantic-drift`，不静默换语义 |
+| 解析层 | **不动 `parseC`**：C1 的 parity 是 TS 解析器与 `.mjs` 原型逐字段相等，P3 落盘基线也按「解析器不理解指针」钉死。指针形参那条诊断在入口层（`cSourceToWorkspace`）按消息精确过滤，C1 判据与 P3 基线都不回退 |
+
+### 86.2 做法
+
+| 层 | 落点 | 内容 |
+|---|---|---|
+| 解析 | `reverse/c/parser-decl.ts` | 形参前的 `*` 计数：单级仍照原样记 `不支持指针参数`（parity 需求），多级另记 `不支持多级指针参数`；`isPointer` 标志照旧 |
+| 入口 | `reverse/c/workspace.ts` | 拼面板诊断时过滤掉「单级指针形参」那一条：映射后它已不成立；多级 / 指针局部变量 / 指针返回类型仍保留 |
+| IR | `reverse/ast/ir.ts` | `IrProcedure` 新增可选 `paramTypes`（与 `params` 同序）；缺省按 `bytes` |
+| 映射 | `reverse/c/ir.ts` | `isPointer ? 'int_list' : 'bytes'` 逐参填 `paramTypes` |
+| 落块 | `reverse/ast/blocks.ts` | `extraState.params[i].type` 取 `paramTypes?.[i] ?? 'bytes'`，Python AST 路没有该字段，行为不变 |
+| 表达式 | `reverse/ast/ir-shared.ts` + `expr-blocks.ts` | 纯增量 `{ kind: 'floor' }` → 原生 `math_round` 的 ROUNDDOWN（Python `math.floor`，JS `Math.floor`） |
+| 除法 | `reverse/c/ir-expr.ts` | `op === 'DIVIDE'` 时返回 `floor(div)` 并记 `int-division` 的 `semantic-drift` |
+
+### 86.3 证据（本机实跑）
+
+| 项 | 读数 |
+|---|---|
+| 新单测 `ai-helper-reverse-c-pointer.test.ts` | **4 例全过**：形参 `[RoundKey:int_list, Key:int_list]`、签名 `list[int]`、无「不支持指针参数」诊断；端到端跑出的 176 字节轮密钥与 FIPS 197 A.1 逐字节相等；多级指针仍诊断；无 `paramTypes` 的 IR 回落 `bytes` |
+| 官方向量来源 | **三重一致**：上游 C 源 `gcc` 实编实跑 → 176 字节；独立 Python 实现（同一密钥）→ 同一串；生成代码 `python3` 跑一遍 → 同一串。密钥 `2b7e151628aed2a6abf7158809cf4f3c`，轮密钥首尾 `a0fafe17…` / `…b6630ca6` |
+| KeyExpansion（服务层） | 块 **268 → 269**（`Rcon[i / Nk]` 多一层 `math_round`），诊断 **8 条不变**（指针参数那条去掉，换一条 `int-division`）；生成代码 4,459 → **4,492** 字符 |
+| 样本面 | `kokke-keyexpansion` 269/8；`jia-aes-round` 187 → **188** 块、6 → **7** 诊断（同一处除法）；`yi-aes-ecb` 167/15 不变；`bing-sm4-sbox` 6/1 不变；`kokke-mixcolumns` 28/12 与 `kokke-shiftrows` 1/17 不变，但两者形参 `state` 已是 `int_list`（体内 `*state` 仍逐条诊断） |
+| C 线七份单测 | **7 文件 / 51 例全过**（原 47 + 新 4） |
+| 全量单测 | **138 文件 / 1521 通过 1 跳过（共 1522 例）**，rc=0 |
+| `vue-tsc --noEmit` / `eslint` | 0 / 0 |
+| 入口体积 | `index-C4r6xbSx.js` **34,011 / 65,536** 字节（持平） |
+| 真浏览器 | 面板 `Recognised: 269 blocks, 1 functions, 2 top-level statements, 8 diagnostics.`；Load 后 `Blocks 269`（画布 DOM 269 个 `g.blocklyDraggable`）；函数块头 `to KeyExpansion with: RoundKey: int_list_ Key: int_list_`；Generate 出 4,492 字符，`def KeyExpansion(RoundKey: list[int], Key: list[int]) -> None:`、`Rcon[(math.floor(i / 4))]`；把这段代码丢给 `python3` 加上 44 字节缓冲区后跑出 352 hex，与 FIPS 197 A.1 相等（截图 `.gate-logs/c4-c35-keyexp-canvas.png`、`.gate-logs/c4-c35-keyexp-floor.png`；代码 `.gate-logs/c4-generated-keyexpansion-c36.py`） |
+
+### 86.4 边界
+
+- **单级指针 ≠ 指针**：`T*` 只按「一维可写列表」承接，长度、越界、别名都不建模；`**`、
+  `*p`、`&x`、函数指针仍逐条诊断。
+- **整数除法只对齐非负情形**：`floor` 与 C 的向零截断在被除数/除数有负数且不整除时差一格，
+  所以逐处记 `semantic-drift` 而不是静默换；`%` 的负数语义同理，未单独改落法。
+- **生成代码仍需调用方给缓冲区**：函数签名是 `list[int]`，工作区里没有「按 C 的 buf 长度
+  预分配」的表示；本次证据是手工给 44/176 字节初值后跑通，不是「点了 Generate 就能跑」。
+- **V2 口径升级范围**：仅这条样本从「可载入 / 可编译」升为「可载入 / 可编译 / 可跑官方向量」，
+  其余样本读数见上表，不外推。
+- 下一步候选：`uint8_t x[16]` 这类**定长数组形参**（现按 `bytes` + 长度记录，体内 `x[i]` 可读不可写），
+  与指针形参的形状约定应当统一成同一套「缓冲区 = 列表」说法。
+
+## 87. C 线 C3.6：定长数组形参 → 一维可写列表（2026-11-20 上午，接 §86）
+
+§86 的边界第 4 条留了这条：`uint8_t s[16]` 这类**定长一维数组形参**当时落 `bytes`——可读
+不可写，与指针形参（`uint8_t* p` → `int_list`）的形状约定不一致。这一片把两者统一成同一句
+「缓冲区 = 一维可写列表」，并用 `jia-aes-round.c`（AES 轮函数四步）把生成代码推到**逐字节
+对上官方向量的中间态**。
+
+### 87.1 判据
+
+| 处 | 判据 |
+|---|---|
+| 定长一维数组形参 | `T x[N]` / `const T x[N]`（`N` 为整数字面量）→ `int_list`，生成签名 `list[int]`。C 里数组形参就是指向首元素的指针，`x[i] = …` 写回调用方缓冲区，Python 的可变列表逐值等价 |
+| 标量形参 | 仍然是 `bytes`（`uint8_t x` 这类按值传参不改） |
+| 多维 / 不定长 | 仍回落 `bytes` 并保留解析层各自那条 `unsupported`：`b[2][2]` 落一维列表会让 `b[i]` 变成整数，`a[]` 则根本没有长度可依 |
+| `parseC` | **一个字不动**：C1 的 parity 是 TS 解析器与 `.mjs` 原型逐字段相等；`CParam` 不加维度字段，多维识别放在映射层 |
+
+### 87.2 做法
+
+| 层 | 落点 | 内容 |
+|---|---|---|
+| 判据 | `reverse/c/ir.ts`（`functionToIr`） | `isPointer` → `int_list`；`arraySize != null` 且该形参行没有「不支持多维数组」诊断 → `int_list`；其余 `bytes` |
+| 上下文 | `reverse/c/ir-ctx.ts` | `MappingCtx` 新增 `multiDimParamLines`（诊断行号集合）。**为什么按行号**：`CParam` 只留第一维长度、没有维度个数，补字段会破坏 C1 的逐字段 parity，而解析层已经把多维形态记成带行号的诊断——映射层读它即可，两边基线都不动 |
+| 落块 | `reverse/ast/blocks.ts`、`expr-blocks.ts` | `extraState.params[i].type` 取 `paramTypes?.[i] ?? 'bytes'`，所以形参形状的改动只经过映射层 |
+| 调用点 | `reverse/ast/block-ctx.ts`（新增 `signatureTypes` + `callParams`）、`blocks.ts`/`expr-blocks.ts` | call 块的 `extraState.params` 带上被调函数的形参类型（`{name, type}`）；没有类型时仍写字符串，Python AST 路的序列化逐字节不变 |
+| 既有缺陷 | `src/blocks/procedure/blocks/call-blocks.ts`（`renameProcedure`） | 见 87.5：Blockly 的改名广播会把函数名写进已载好调用块的 `arguments_`，与本次的调用点类型同一条检查路径，顺手修掉 |
+
+### 87.3 证据（本机实跑）
+
+| 项 | 读数 |
+|---|---|
+| 新单测 `ai-helper-reverse-c-array-param.test.ts` | **7 例全过**：`jia` 六个函数的形参形状（`xtime` 仍是 `bytes`，其余 `int_list`）、生成签名 `list[int]`、端到端三步中间态、调用点与定义处同类型、载入后调用块参数不被改名广播污染（87.5 的回归）、不定长 + 多维阴性对照（类型与诊断行号一起核）、`char s[8]` 同样按缓冲区承接 |
+| 官方向量（三步） | `jia-aes-round.c` 的生成代码在 `python3` 里就地执行：`sub_bytes` → `63cab7040953d051cd60e0e7ba70e18c`、`shift_rows` → `6353e08c0963e104cd70b751bacad0e7`（FIPS 197 附录 B/C.1 第 1 轮 SubBytes / ShiftRows 中间态）、`add_round_key`（喂官方 MixColumns 输出 `5f726415…`）→ `89d810e8855ace682d1843d8cb128fe4` |
+| C 侧对照 | 同一条链在上游 C 源 `gcc 16.2.1` 下 `aes_round` 整轮给出 `89d810e8…`（附录 B 第 1 轮），与独立 Python 实现、与上面三步拼起来的生成代码结果一致 |
+| 输入口径 | 第 1 轮的状态是**明文 ⊕ 密钥**（`00112233… ⊕ 00010203… = 0010203040…`），不是明文本身：附录里的 SubBytes 中间态 `63cab704…` 对应的是异或后的状态。第一遍直接拿明文喂进去会得到 `638293c3…`，与本切片无关，但记在这里免得下一轮再踩 |
+| 样本面 | 块数与诊断数**全部不变**：`jia-aes-round` 188/7、`yi-aes-ecb` 167/15、`bing-sm4-sbox` 6/1、`kokke-shiftrows` 1/17、`kokke-mixcolumns` 28/12、`kokke-keyexpansion` 269/8；变的是形参类型（`jia` 7 个、`yi` 3 个形参由 `bytes` 变 `int_list`） |
+| C 线单测 | **8 文件 / 58 例全过**（原 51 + 新 7） |
+| 全量单测 | **139 文件 / 1528 通过 1 跳过（共 1529 例）**，rc=0 |
+| `verify:all` | **rc=0**（死链 0、doc-index 一致、模板 29/29、demo 60/60、contract errors 0） |
+| `vue-tsc --noEmit` / `eslint` | 0 / 0 |
+| 生成代码长度 | `jia` 4,984 → **5,012** 字符（+28 = 7 个形参 × `bytes`→`list[int]` 的 4 字符） |
+| 入口体积 | `index-AXKNnIUL.js` **34,011 / 65,536** 字节（与 §86 持平；call 块修复也没进主入口） |
+| 真浏览器 | `Recognised: 188 blocks, 6 functions, 1 top-level statements, 7 diagnostics.`；Load 后 `Blocks 188`（画布 DOM 188）；函数块头 `to sub_bytes with: s: int_list`、`to add_round_key with: s: int_list, rk: int_list`，调用块 `call sub_bytes with: s: int_list`（与定义处一致）；Generate 出 5,012 字符，签名 `def sub_bytes(s: list[int]) -> None:`，把这段代码在 `python3` 里跑三步，输出与 §87.3 上面那三个中间态逐字节相同（截图 `.gate-logs/c37-panel.png`、`.gate-logs/c37-canvas2.png`；代码 `.gate-logs/c37-generated-jia.py`） |
+
+### 87.4 边界
+
+- **长度、越界、别名都不建模**：`s[16]` 的 16 只记进 `arraySizes`，不进块模型；传长度不符的
+  列表不会被拦，越界在 Python 侧是 `IndexError`、在 C 侧是未定义行为，两边不对齐这点不假装对齐。
+- **多维仍不支持**：`uint8_t b[2][2]` 回落 `bytes` 并保留「不支持多维数组」；`state_t` 这类
+  别名多维同理（诊断在解析层）。按行号识别多维有一个已知的粗粒度：同一行上两个形参里只有
+  一个是多维时，两个都会被判成 `bytes`——只影响类型标签，诊断仍逐条精确，且这种写法在样本里没有。
+- **本片不等于「AES 轮函数能跑」**：`mix_columns` 体内 `xtime` 用 `(uint8_t)` 把结果截回 8 位，
+  块模型按 32 位整数算，`(x << 1) ^ …` 会超过 255（实测 `aes_round` 出来后 8 个分量在 256–511）。
+  这条漂移解析层早就记了 `semantic-drift`，本片不替它猜——`aes_round` 整轮因此仍对不上官方向量，
+  能对上的只有不涉及窄化的三步。
+- **形参类型只是标签**：生成器不读参数类型做检查，`list[int]` 是签名标注，不保证调用方传的是列表。
+
+下一步候选：**显式窄化转换**（`(uint8_t)expr` → `expr & 0xFF` 的位与块）。它是 `mix_columns`
+唯一的拦路项，做完这条 `jia-aes-round` 的 `aes_round` 就能整轮对上 FIPS 197 第 1 轮；难点在
+口径而不是落块：`(int8_t)` / `(int16_t)` 这类有符号窄化不能照搬掩码，且解析层已有的
+「显式转换」诊断要在入口层按目标类型精确过滤（同 C3.5 的指针那条）。
+
+### 87.5 顺带修掉的既有缺陷：函数块改名广播写坏 call 块
+
+这一片要求「定义处与调用处说同一种类型」，把 `jia-aes-round` 载进画布时才发现：调用块并不都是
+自己载进来的那个样子。
+
+- **现象（本片之前的代码就有）**：`mix_columns` 体内 4 个 `xtime(...)` 调用块，载入后
+  `arguments_` 变成一个字符串 `"aes_round"`（这个样本最后一个函数名），`paramTypes_` 只剩
+  `["bytes"]`；画布上把一次调用画成 9 个实参（`a: bytes e: bytes s: bytes _: bytes …`，正是
+  `aes_round` 的每个字符），控制台同时刷「Cannot set the dropdown's value to an unavailable
+  option … Value: unnamed」。生成的代码没受影响（生成器只取 NAME 与 ARG0），所以此前一直没红。
+- **根因**：Blockly 的 name 字段校验器（`Procedures.rename`）把改名**广播**给工作区里所有带
+  `renameProcedure` 的块，参数是 `(旧名, 新名)`——两个字符串；而本仓库的 call 块把
+  `renameProcedure(name, args)` 的第二参当形参数组。函数定义块的 NAME 从默认值 `unnamed` 载入
+  成真实名字时就会触发这条广播，于是**已经载好的**调用块被写成 `arguments_ = '定义块的名字'`。
+  本样本里 `mix_columns` 先载入、后面还有 `add_round_key` / `aes_round` 两个定义块，于是最终
+  落成最后一个函数名 `aes_round`。
+- **修法**：`renameProcedure` 按第二参类型分流。字符串形式是 Blockly 的改名约定，只在
+  **旧名等于本块当前调用目标**时处理（改名并 `syncCallParams` 重新同步形参），其余情况原样不动
+  ——别人的改名广播不该覆盖自己的形参。数组形式（本块自己的参数同步）行为不变。
+- **证据**：新单测第 5 例把 `jia-aes-round` 载进 Blockly 工作区，断言 4 个 `xtime` 调用块的
+  `arguments_ = ['x']`、`paramTypes_ = ['bytes']`，`add_round_key` 为 `['s','rk']` /
+  `['int_list','int_list']`；真浏览器里调用块显示 `call xtime with: x: bytes`、
+  `call sub_bytes with: s: int_list`，「dropdown 取不到 unnamed」告警不再出现。
+- **影响面**：只发生在「定义块 NAME 从默认值载入」这条路径上；用户手工改名时旧行为本来就该
+  重同步，改完两边都正确。生成代码在修改前后逐字符相同（`jia` 5,012 字符）。
+
+## 88. C 线 C3.7：显式窄化转换 `(uint8_t)` / `(uint16_t)` → 按位与掩码（2026-11-20 上午，接 §87）
+
+§87.4 留的下一格就是这条：`mix_columns` 体内的 `xtime` 用 `(uint8_t)` 把结果截回 8 位，块模型按
+32 位算，`aes_round` 出来后 8 个分量落在 256–511。现在这条转换落成「按位与掩码」块，
+`jia-aes-round` 的 MixColumns 与整轮输出都对上了 FIPS 197 附录 B 第 1 轮。
+
+### 88.1 判据
+
+| 处 | 判据 |
+|---|---|
+| `(uint8_t)x` | 值语义就是「取低 8 位」：`x & 0xFF`。块模型的按位与在 Python / JS 两支生成器里都是 32 位二补数（Python 侧先用 `& 0xFFFFFFFF` 归一），负值也与 C 的截断一致——`(uint8_t)(-1)` 是 255，`-1 & 0xFF` 也是 255 |
+| `(uint16_t)x` | 同上，`x & 0xFFFF` |
+| 有符号窄化 | `int8_t` / `int16_t` / `char` 需要**符号扩展**，不是掩码能表达的：`(int8_t)0xFF` 在 C 里按实现定义回绕成 -1，掩码只能给出 255。仍保留解析层那条 `semantic-drift`，不落块 |
+| 32 位类型 | `uint32_t` / `int` / `unsigned` / `size_t` 不改变位宽（块模型本来按 32 位算），也不在这片判据内，原样保留漂移：块模型不截断，`(int32_t)` 一个超界值仍会不同 |
+| 解析层 | **一个字不动**。`parseC` 的读数（含 `narrow-cast` 诊断与 `casts` 计数）是 C1 parity 的逐字段基线；「已承接」的过滤只发生在入口层 |
+
+### 88.2 做法
+
+| 层 | 落点 | 内容 |
+|---|---|---|
+| 判据表 | `reverse/c/syntax.ts` | 新增 `NARROW_CAST_MASKS`（`uint8_t → 255`、`uint16_t → 65535`）与 `narrowCastMessage(type)`。解析层写诊断、入口层过滤都调用同一个文案函数，避免两处字符串各自漂移 |
+| 映射 | `reverse/c/ir-expr.ts` | `cast` → `binop BIT_AND`（右操作数是掩码常量）；命中掩码时 `ctx.maskCasts += 1`。没有新 IR 节点：`x & 0xFF` 本来就是既有二元运算块 |
+| V1 归一 | `reverse/c/ir.ts` + `ir-ctx.ts` | 掩码计数并入 `synthBinops['&']`——C 的构造计数里没有这条二元运算（转换不是运算符），与复合赋值 / 自增自减同一口径。这样 V1 判据不用为掩码单开一行，parity 公式仍逐项相等 |
+| 入口过滤 | `reverse/c/workspace.ts` | 按 `code === 'narrow-cast'` + **精确文案**过滤这两类转换的漂移；有符号窄化与 32 位类型的同类诊断原样保留（同 C3.5 指针那条的做法） |
+| 解析层 | `reverse/c/parser.ts` | 只把内联文案抽成 `narrowCastMessage()` 调用；诊断码、行号、文案逐字不变 |
+| parity | `reverse/c/parity.ts` | 只改公式文案（把「复合赋值」改成「复合赋值 / 自增自减 / 显式窄化转换」），公式本身复用 `synthBinops` |
+
+### 88.3 顺带修掉的既有缺陷：Python 侧位运算块把父块的乘法吞进移位
+
+掩码落块后 `mix_columns` 仍对不上，追下去发现是**生成器优先级**的旧账，与本片无关但挡住验收。
+
+- **现象**：`xtime` 的 `(x >> 7) * 0x1b` 生成成 `crypto_to_uint32(x) >> (crypto_to_uint32(7) & 31) * 27`。
+  Python 里 `*` 比 `>>` 紧，等价于 `x >> 189`，值恒为 0——于是 `xtime(0xb3)` 得 0x66（= `0xb3 << 1`
+  的低 8 位）而不是 0x7d，`mix_columns` 输出成 `5f69640e57eea792eca520321db9f91a`。
+- **根因**：`src/generators/python/bit/{operation,expression,not}.ts` 三个生成器一律返回
+  `Order.ATOMIC`，而它们返回的代码最外层是 `&` / `^` / `>>`——父块（`math_arithmetic` 的乘法）
+  按 ATOMIC 判断「不用加括号」，拼出来就改了结合顺序。父块取子块时用的是 `Order.ATOMIC`，
+  本身没问题；错在**返回值自称原子**。
+- **修法**：按返回码里最外层算符给真实优先级（`AND → BITWISE_AND`、`OR → BITWISE_OR`、
+  `XOR → BITWISE_XOR`、`RIGHT_SHIFT → BITWISE_SHIFT`、左移与两个循环移位最外层是 `& 0xFFFFFFFF`
+  故报 `BITWISE_AND`；`bit_not32` 同样报 `BITWISE_AND`）。JS 侧本来就整体加括号，不需要动。
+- **影响面**：只会**多**加括号，不会少；所有既有断言（`generator-contracts.test.ts` 那批按数值
+  断言）全部仍是绿的。回归例在 §88.4 的单测第 8 条（四种块各乘一个父块乘法，值逐一对上）。
+
+### 88.4 证据（本机实跑）
+
+| 项 | 读数 |
+|---|---|
+| 新单测 `ai-helper-reverse-c-cast-narrow.test.ts` | **8 例全过**：`uint8_t` / `uint16_t` 落 AND 255 / 65535 且不再留漂移、`xtime` 生成式带 `& 255` 且在 CPython 里与 C 逐值相同、`mix_columns` 对上官方向量、`aes_round` 整轮对上、解析层仍出 `narrow-cast`（`constructCounts.casts === 1`）、五种不受支持的类型仍保留漂移且不落掩码、隐式截断不因本片而静默加掩码、三个生成器的优先级回归 |
+| C 线单测 | **9 文件 / 66 例全过**（原 8 文件 58 例 + 新 1 文件 8 例） |
+| 样本面 | 五份不变、`jia` 变：**188/7 → 190/6**（+2 = 按位与块 + 它的 255 常量块；−1 = 已承接的那条转换漂移）。其余 `167/15`、`6/1`、`1/17`、`28/12`、`269/8` 逐份相同 |
+| 官方向量（三步 + 整轮） | 生成代码在 `python3` 里：`sub_bytes` → `63cab704…e18c`、`shift_rows` → `6353e08c…d0e7`、`mix_columns` → `5f726415…f91a`、`aes_round`（喂 `00102030…e0f0` 与轮密钥 1）→ `89d810e8855ace682d1843d8cb128fe4`；同一链 `gcc 16.2.1` 实编实跑逐字节同值 |
+| 生成代码 | `jia` 5,012 → **5,082** 字符（+70 = 掩码表达式 + 优先级括号） |
+| 全量单测 | **140 文件 / 1536 通过 1 跳过（1537 例）**，rc=0（较 §87 多 1 文件 8 例） |
+| `verify:all` | rc=0：死链 0 / 445 文件、doc-index 一致、模板 29/29、demo 60/60、contract errors=0 |
+| `vue-tsc` / `lint:check` | 0 / 0（全仓，不是只看改动路径） |
+| `build` / 入口体积 | rc=0；`index-QORcpa7t.js` **34,011 / 65,536** 字节（与 §87 持平，掩码与优先级修复都没进主入口） |
+| 真浏览器 | 面板 `Recognised: 190 blocks, 6 functions, 1 top-level statements, 6 diagnostics.`，诊断里已无「显式转换」那条；`Load workspace` 后状态栏 `Blocks 190`（画布 DOM 190 个 `g.blocklyDraggable`）；`xtime` 的 return 行画出 `… Bitwise XOR(^) ▾ 255 Bitwise AND(&)`；`Generate` 5,082 字符，`python3` 跑出与上面四个读数逐字节相同（[面板](../../.gate-logs/c38/panel-after.png)、[画布](../../.gate-logs/c38/canvas-wide.png)、[生成代码](../../.gate-logs/c38/generated-jia.py)） |
+
+### 88.5 边界
+
+1. **隐式截断仍未建模**：`uint8_t t = a0 ^ a1 ^ …` 与 `s[i] = …` 这两类「赋回窄类型」的截断
+   仍只在诊断里提示（`jia` 剩的 6 条诊断里 4 条是它）。本样本里这些值天然 ≤ 255 所以结果不受
+   影响，但一般情形下块模型会把超界值留在 32 位里。
+2. **有符号窄化不做**：`(int8_t)` / `(int16_t)` / `(char)` 需要符号扩展，落成
+   `((x & 0xFF) ^ 0x80) - 0x80` 这类三块组合才能逐值等价，本片不猜。
+3. **过滤按文案精确匹配**：`(uint8_t)` 的转换若整条语句被丢弃（映射失败），入口层仍会滤掉那句
+   漂移——此时面板给的是语句被丢的原因，不是转换本身。这是「已承接」这个判断的已知代价。
+4. **长度 / 越界 / 别名不建模**（同 §86/§87）；掩码只解决位宽，不解决缓冲区边界。
+
+下一步候选：**隐式窄化截断**（`uint8_t x = <算术表达式>` 与 `s[i] = <算术表达式>` 两类，按声明类型
+在映射层补掩码，并让入口层过滤 `implicit-narrowing`）。做完后 `mix_columns` 的 4 条剩余诊断也能
+收掉，且 `kokke-keyexpansion` 那批样本的诊断数会显著下降；难点在类型传播（`int` 与 `uint8_t`
+混算的提升规则），不能按变量名猜。
+
+## 89. C 线 C3.8：隐式窄化截断 → 按位与掩码（2026-11-20 上午，接 §88）
+
+§88.5 的边界 1 与「下一步候选」讲的就是这条：`uint8_t t = a0 ^ a1 ^ …` 与 `s[i] = …` 两类
+「赋回窄类型」的截断只提示不建模。现在这两类都落成按位与掩码块——`jia-aes-round` 剩的 3 条
+诊断里不再有它，`kokke-keyexpansion` 的诊断由 8 条降到 3 条。
+
+### 89.1 判据
+
+| 处 | 判据 |
+|---|---|
+| `uint8_t t = <算术表达式>`（声明初始化） | C 的转换就是模 256，落 `t = … & 255`；块模型的按位与在 Python / JS 两支生成器里都是 32 位二补数，负值也与 C 一致（`-10 & 255 = 246` = `(uint8_t)(-10)`） |
+| `t = <算术表达式>` / `s[i] = <算术表达式>`（赋值） | 同上，按**目标**的声明类型取掩码：`t` 查变量表、`s[i]` 查 `s` 的类型 |
+| `uint16_t` | `& 65535`，同上 |
+| 有符号窄化（`int8_t` / `int16_t` / `char` / `short`） | 需要符号扩展，不是掩码能表达的：`(int8_t)0xFF` 按实现定义回绕成 -1，掩码只能给 255。仍记那条 `semantic-drift`，不落块 |
+| 右值不是算术表达式（调用 / 下标 / 字面量 / 变量） | 维持原口径：不报诊断、不加掩码。`uint8_t x = 300` 这类越界字面量同样不建模（值同样是未知的，不猜） |
+| 复合赋值（`t ^= x` / `s[i] |= v`） | 不在本片判据内：原样不落掩码、也不报诊断（样本里这类值天然 ≤ 255，一般情形不保证） |
+| 解析层 | **默认一个字不动**：`parseC` 默认不合成节点、`casts` 计数与诊断照旧（C1 parity 与 P3 落盘基线不动）。合成只在工作区入口打开的 `maskNarrowing` 上发生 |
+
+### 89.2 做法
+
+| 层 | 落点 | 内容 |
+|---|---|---|
+| 判据文案 | `reverse/c/syntax.ts` | 新增 `ImplicitNarrowSite`（`'decl'` / `'assign'`）与 `implicitNarrowingMessage(site, type)`。解析层写诊断、入口层过滤都调同一个函数——文案即判据，两边不许各自漂移（同 §88 的 `narrowCastMessage`） |
+| 判据 | `reverse/c/parser-decl.ts` `checkNarrowing` | 命中时照旧记一条 `implicit-narrowing`；入口开启 `maskNarrowing` 时把右值包一层**合成 `cast` 节点**（`{ kind: 'cast', type, expr }`）。显式与隐式转换因此在映射层走同一条路径，没有第二套判据 |
+| 选项 | `reverse/c/types.ts` `ParseOptions.maskNarrowing` | 默认关，语义与 `expandMacros` 同类：开启后 AST 与 `constructCounts` 是「转换后结构」的口径，默认口径与 `.mjs` 原型逐字段相等 |
+| 映射 | `reverse/c/ir-expr.ts` | 复用 §88 的 `cast → binop BIT_AND` 分支，一行未改；只新增 `ctx.maskedLines.add(expr.line)`（见 89.3） |
+| V1 归一 | `reverse/c/ir.ts` + `ir-ctx.ts` | 隐式掩码与显式掩码同一口径计入 `synthBinops['&']`（C 的构造计数里没有这条二元运算），parity 公式不用为它单开一行 |
+| 入口过滤 | `reverse/c/workspace.ts` | 打开 `maskNarrowing`；`implicit-narrowing` 只在**该行真的落了掩码块**时认领，行号来自 `maskedLines` |
+| 既有断言 | `ai-helper-reverse-c-cast-narrow.test.ts` | 原第 8 条阴性对照「不做隐式截断的猜测」在本片之后不成立，改写为「有符号窄化与 32 位类型不因隐式截断落掩码」——C3.7 的阴性对照仍在，只是换成它真正不覆盖的那一类 |
+| 样本读数 | `ai-helper-reverse-c-macros.test.ts` / `-sbox.test.ts` | KeyExpansion 的 `269 块 / 8 诊断` 同步为 `279 / 3`（+10 块 = 5 处掩码各 2 块；−5 = 已承接的 5 条漂移） |
+
+### 89.3 为什么过滤要带证据：一次差点把「没落块」读成「已承接」
+
+第一版按文案一刀切过滤，`kokke-mixcolumns` 的诊断从 12 条掉到 7 条——看着像进展，实际是假的：
+那 5 条 `implicit-narrowing` 挂在 `Tm = (*state)[i][0] ^ …` 上，整条语句因**指针运算**被丢弃，
+掩码块根本没到画布，诊断却跟着消失了。用户看到的是「少 5 条问题」，画布上并没有任何新块。
+
+改成两段式：映射层每真落出一个掩码块就把行号记进 `maskedLines`，入口层只有**行号命中**才认领
+那条漂移。改回后 `kokke-mixcolumns` 仍是 12 条（掩码遮不了指针），`jia` / `yi` /
+`kokke-keyexpansion` 的下降都对应画布上真实存在的掩码块。这条纪律也顺带把 §88.5 边界 3
+（「转换所在语句被整条丢弃时仍会滤掉那句漂移」）的代价收窄成「同一行里多一处落块、另一处没落」。
+
+### 89.4 证据（本机实跑）
+
+| 项 | 读数 |
+|---|---|
+| 新单测 `ai-helper-reverse-c-implicit-narrow.test.ts` | **9 例全过**：`uint8_t` / `uint16_t` 落 AND 255 / 65535 且不再留漂移、普通赋值与下标赋值两种入口、值语义三组（`add8(200,100)=44`、`neg8(-5)=246`、`wide16(300,300)=24464`，均按 gcc 同值写死）、解析层默认 `casts=0` 且诊断不随选项漂移、有符号 / 32 位 / 非算术右值的阴性对照、按行证据过滤（mixcolumns 仍 12 条）、V1 归一逐项相等（`synthBinops['&']=6`）、`jia` 整轮与 KeyExpansion 176 字节两条端到端 |
+| C 线单测 | **10 文件 / 75 例全过**（原 9 文件 66 例 + 新 1 文件 9 例） |
+| 样本面 | `jia` **190/6 → 200/3**（+10 块 = 5 处掩码各 2 块；−3 = 已承接的三条漂移），KeyExpansion **269/8 → 279/3**（+10、−5），`yi-aes-ecb` **167/15 → 173/12**（+6、−3）；`bing-sm4-sbox` 6/1、`kokke-shiftrows` 1/17、`kokke-mixcolumns` 28/12 **逐份不变**（后者那 5 条漂移的语句仍被指针运算整条丢弃） |
+| 官方向量 | `jia` 生成代码在 `python3` 里：`sub_bytes` → `63cab704…e18c`、`shift_rows` → `6353e08c…d0e7`、`mix_columns` → `5f726415…f91a`、`aes_round` 整轮 → `89d810e8855ace682d1843d8cb128fe4`；KeyExpansion → 176 字节轮密钥 = FIPS 197 A.1（四条串与 gcc 16.2.1 实编实跑逐字节同值） |
+| 生成代码 | `jia` 5,082 → **5,302** 字符（+220 = 5 处 `& crypto_to_uint32(255)` 及其括号）；`crypto_to_uint32(255)` 出现 6 次 = 1 处显式（`xtime`）+ 5 处隐式 |
+| 全量单测 | **141 文件 / 1545 通过 1 跳过（1546 例）**，rc=0（较 §88 多 1 文件 9 例） |
+| `verify:all` | rc=0：死链 0 / 445 文件、doc-index 一致（语料摘要 `37615ee4c837f976`，439 文件 / 4054 节）、模板 29/29、demo 60/60、contract errors=0、字段探针 errors=2（既有） |
+| `vue-tsc` / `lint:check` | 0 / 0（全仓）。lint 这一轮先红过：`.tmp-build/inbox-bundle/ai-helper-inbox.js`（缺块回流验收脚本现场 vite build 出的产物）被扫进来，报 21,070 条；已在 `eslint.config.js` 的 ignores 里补 `**/.tmp-build/**`（与 `dist-verify/` 同类：产物不是源码，未改任何规则、未加 eslint-disable），复跑 0 |
+| `build` / 入口体积 | rc=0；`index-C_3E-_WB.js` **34,011 / 65,536** 字节（与 §87/§88 持平——C 路映射在懒加载块里） |
+| 真浏览器 | 粘贴 `jia-aes-round.c` 走「从文件开始」→ B 面板：`识别结果：200 个块，6 个函数，1 条顶层语句，3 处诊断。`，诊断只剩 #include / 局部数组未初始化 / 整除三条；`Load workspace` 后画布 DOM `g.blocklyDraggable` 200 个；`Generate` 5,302 字符，落盘后 `python3` 跑出与上表四个向量逐字节相同（[面板](../../.gate-logs/c39/panel.png)、[画布](../../.gate-logs/c39/canvas.png)、[生成代码](../../.gate-logs/c39/generated-jia.py)） |
+
+
+### 89.5 边界
+
+1. **右值形态**：只有 `bin`（`+ - * / % ^ & | << >>`）触发判据；`uint8_t x = f(y)`、
+   `uint8_t x = 300`、`uint8_t x = y` 不加掩码——C 里照样截断，块模型不猜。
+2. **复合赋值与返回口不建模**：`t ^= x`、`s[i] |= v` 与 `uint8_t f() { return a + b; }` 的返回式
+   仍有截断；样本里这些值天然 ≤ 255，一般情形不保证。
+3. **有符号窄化不做**（同 §88：要符号扩展）。
+4. **行粒度**：同一行上多个窄化赋值里只有一处落块时，那条漂移会被认领——诊断本身也是按行去重
+   的，这是既有粒度，不是本片新增的近似。
+5. **长度 / 越界 / 别名不建模**（同 §86/§87）；掩码只解决位宽。
+
+下一步候选：**窄类型的返回口与复合赋值**（`uint8_t f()` 的 `return`、`t ^= x`），或把窄化判据
+从「逐语句看右值」扩到「窄变量的每次读写」——后者要先给映射层补一张带作用域的变量类型表，
+难点在 `int` 与 `uint8_t` 混算的提升规则，不能按变量名猜。
+
+## 90. C 线 C3.9：复合赋值与窄返回口 → 按位与掩码（2026-11-20 上午，接 §89）
+
+§89.5 的边界 2 讲的就是这两处：`t ^= x` / `s[i] |= v` 的复合赋值与 `uint8_t f()` 的返回式都有
+截断，但都没建模。现在两处都落成按位与掩码块。这一片与前几片不同：它第一次改掉了一处**真实的
+值错误**——`kokke-mixcolumns.c` 的 `xtime(0xff)` 此前返回 485（0x1e5），C 是 229（0xe5）。
+
+### 90.1 判据
+
+| 处 | 判据 |
+|---|---|
+| 复合赋值 `t op= x`（`t` 是 `uint8_t` / `uint16_t` 标量或这类数组的元素） | C 里等价于 `t = (T)(t op x)`：先按 32 位算，再按声明宽度截断。落成 `t = (t op x) & 255` / `& 65535`。判据看**目标类型**，不看右值形状——`t op= x` 本身就是一个二元运算，右值是常量还是调用都一样要截断 |
+| 窄返回口 `uint8_t f() { return <算术表达式>; }` | 返回值按声明宽度截断：`return (a + b) & 255`。调用方拿到的是 C 里已经截断过的值，块模型不能把这步省掉 |
+| 有符号窄化（`int8_t` / `int16_t` / `char` / `short`） | 需要符号扩展，不是掩码能表达的（同 §88/§89）。仍记那条 `semantic-drift`——包括新增的「复合赋值」「返回」两句文案——不落块 |
+| 32 位类型 | `uint32_t` / `int` / `unsigned` 不改变位宽，不在判据内，也不报诊断 |
+| 返回式不是算术表达式（`return t;` / `return f(x);` / `return 300;`） | 维持原口径：不报诊断、不加掩码（与 §89 的声明/赋值同一取舍：值域未知时不猜） |
+| 解析层 | **默认口径不动**：`parseC` 不脱糖、不合成 cast，AST 形状与 `casts` / `assignments` / `binaryOps` 计数都与 C1 基线逐字段相等；脱糖与合成只发生在工作区入口打开的 `maskNarrowing` 上 |
+
+### 90.2 做法
+
+| 层 | 落点 | 内容 |
+|---|---|---|
+| 判据文案 | `reverse/c/syntax.ts` | `ImplicitNarrowSite` 由 `'decl' \| 'assign'` 扩到四点（加 `'compound'` / `'return'`），`implicitNarrowingMessage` 按点给句式（前者「右侧是算术表达式」，后者「运算结果 / 返回值在 C 里按声明宽度截断」） |
+| 返回类型上下文 | `reverse/c/parser-base.ts` + `parser-decl.ts` | 新增 `returnType` 字段：进入函数体前设为 `spec.baseType`（限定符已剥）、`finally` 里复原。顶层声明之间保持 null，文件级 `return` 不会被误判 |
+| 返回口 | `reverse/c/parser-stmt.ts` `parseReturn` | 复用 §89 的 `checkNarrowing(line, returnType, expr, 'return')`：命中即记漂移，`maskNarrowing` 开启时包一层合成 `cast` |
+| 复合赋值 | `reverse/c/parser.ts` `narrowCompoundAssign` | 目标必须是 `ident` / `index` 且类型在作用域表里可查；命中即记漂移，「先读目标再写回」脱糖成 `t = (T)(t op x)`（右值是**目标节点的一份副本**）。不脱糖时原样返回，AST 形状不动 |
+| 映射 | `reverse/c/ir-expr.ts` | **一行未改**：脱糖后的 `cast` 走 §88 的 `cast → binop BIT_AND`，合成目标读取走既有 `index` / `name`。没有第二套判据 |
+| V1 归一 | `reverse/c/ir.ts` | 脱糖后 `^=` 变成 AST 里真实的 `bin`，C 侧 `binaryByOp['^']` 自然计上；`synthBinops` 只需记掩码那一个 `&`。实测 `jia`：`synthBinops['^']` 由 1 变**无**、`'&'` 由 6 变 **7**，parity 仍逐项相等 |
+| 入口过滤 | `reverse/c/workspace.ts` | `SUPPORTED_IMPLICIT_MESSAGES` 从两种点扩到四种点；认领仍按 `maskedLines` 取证（§89.3 的纪律原样适用） |
+| 双实现 | `experiments/.../p3/lib/c-parse.mjs` | C1 parity 是**活的双实现比对**，新增判据必须同改原型：`checkCompoundNarrowing` / `checkReturnNarrowing` 与 TS 侧同一判断顺序、同一句文案；原型的 `returnType` 同样在 `parseFunctionRest` 里设/复原。漏改就会红（本轮实测过一次） |
+| 既有断言 | `ai-helper-reverse-c-implicit-narrow.test.ts` | 三处按新口径更新：阴性对照样本里 `t ^= 1` 现在也落掩码（`['255','255']`）、`mixcolumns` 的「有证据才过滤」改为「返回口那条被认领、5 条 `Tm = …` 仍保留」、`synthBinops['&']` 6 → 7 |
+
+### 90.3 一片修正真实值错误的切片
+
+前几片（C3.4–C3.8）都是「让画布上多出正确的块」，数值上要么不变、要么本来就是对的。这一片不同：
+`kokke-mixcolumns.c` 的 `xtime` 没有 `(uint8_t)` 转换，`(x << 1) ^ (((x >> 7) & 1) * 0x1b)` 在
+`x = 0xff` 时算出 `0x1FE ^ 0x1B = 0x1E5 = 485`，超出字节范围；C 的返回口截断成 `0xE5 = 229`。
+生成代码现在带 `& 255`，CPython 实跑 `xtime(0x80) xtime(0x57) xtime(0x00) xtime(0xff)` =
+`27 174 0 229`，与 gcc 16.2.1 逐值相同。同一份 `jia-aes-round.c` 因为 `xtime` 自带显式转换，
+MixColumns 与整轮向量保持不变——两处对照正好说明「显式转换」与「返回口截断」是同一条值语义。
+
+### 90.4 证据（本机实跑）
+
+| 项 | 读数 |
+|---|---|
+| 新单测 `ai-helper-reverse-c-compound-return.test.ts` | **10 例全过**：返回口 8 / 16 位两档值语义（`f8(3)=88`、`f8(1000)=64`、`f16(300,300)=24464`、`f16(1000,1000)=16960`）、复合赋值三档（`addc(200,100)=44`、`xorc(0xF0,0xFF)=15`、`shc(0x21)=8`，均按 gcc 实跑值写死）、下标复合赋值 + `jia` MixColumns 端到端、`mixcolumns` 的 `xtime` 端到端、解析层默认不脱糖（`assignments=1` / `binaryOps=0` / `casts=0`，开 `maskNarrowing` 后 `casts=1`）、两组阴性对照（有符号窄化与 32 位 / 非算术右值）、右值为常量的正例、按行证据（`p[0] ^= *q` 被指针整条丢弃时漂移仍在）、V1 归一（`synthBinops['^']` 无、`'&'=7`） |
+| C 线单测 | **11 文件 / 85 例全过**（§89 是 10 文件 75 例） |
+| 样本面 | `jia` **200/3 → 202/3**（+2 = 第 37 行 `s[i] ^= rk[i]` 的 AND 块与 `255` 常量），`kokke-mixcolumns` **28/12 → 30/12**（+2 = `xtime` 返回口的 AND 与常量）；`yi-aes-ecb` 173/12、`kokke-keyexpansion` 279/3、`bing-sm4-sbox` 6/1、`kokke-shiftrows` 1/17 **逐份不变**（后两者的函数体仍被整函数吸收 / 多维数组、指针构造丢弃） |
+| 双实现 parity | `ai-helper-reverse-c-parity.test.ts` **8/8 通过**：6 份样本的 AST / 构造计数 / 调用点 / 诊断 / 预处理读数与 `.mjs` 原型仍逐字段相等（原型同步补了同两条判据）；KeyExpansion 的 V1 读数仍等于 P3 落盘基线 |
+| 生成代码 | `jia` 5,302 → **5,346** 字符（+44 = 一枚 `& crypto_to_uint32(255)` 及其括号）；`crypto_to_uint32(255)` 出现 **7** 次 = 1 显式 + 5 隐式 + 1 复合赋值。`mixcolumns` 1,863 字符 |
+| 值语义 | `jia` 生成代码在 `python3` 里：`mix_columns` → `5f72641557f5bc92f7be3b291db9f91a`（FIPS 197 附录 B）；`mixcolumns` 生成代码 → `xtime` 四个点 `27 174 0 229`（gcc 同值；掩码前 `xtime(0xff)` 是 485） |
+| 全量单测 | **142 文件 / 1555 通过 1 跳过（1556 例）**，rc=0（§89 是 141 / 1545 通过 1 跳过） |
+| `vue-tsc` / `lint:check` | 0 / 0（全仓）。lint 这一轮先红过：上一片留下的 `.gate-logs/c39-browser.mjs`（真浏览器验收脚本）被扫进来报 13 条；已在 `eslint.config.js` 的 ignores 里补 `**/.gate-logs/**`（与既有的 `dist-verify/`、`.tmp-build/` 同类：门禁日志与一次性验收脚本是运行期产物，不是产品源码；**未改任何规则、未加 eslint-disable**），复跑 0/0 |
+| `verify:all` | rc=0：死链 0 / 445 文件、doc-index 一致（语料摘要 `ebb4d4a804aa6e05`，439 文件 / 4054 节 / 963,414 tokens）、模板 29/29、demo 60/60、contract errors=0、字段探针 errors=2（既有） |
+| `build` / 入口体积 | rc=0；`index-MDv11faZ.js` **34,011 / 65,536** 字节（与 §87–§89 持平，C 路映射仍在懒加载块里） |
+| 真浏览器 | `jia-aes-round.c`：`识别结果：202 个块，6 个函数，1 条顶层语句，3 处诊断。`，`Load workspace` 后画布 DOM `g.blocklyDraggable` **202** 个，`Generate` **5,346** 字符、`& crypto_to_uint32(255)` 7 处，落盘后 `python3` 跑出 MixColumns 向量；`kokke-mixcolumns.c`：`识别结果：30 个块，2 个函数，0 条顶层语句，12 处诊断。`（返回口那条已认领、5 条 `Tm = …` 仍在），画布 **30** 块，生成代码 1 处掩码、`xtime` 四值同 gcc（[jia 面板](../../.gate-logs/c39b/jia-panel.png)、[jia 画布](../../.gate-logs/c39b/jia-canvas.png)、[jia 生成代码](../../.gate-logs/c39b/jia-generated.py)、[mixcolumns 面板](../../.gate-logs/c39b/mixcolumns-panel.png)、[mixcolumns 生成代码](../../.gate-logs/c39b/mixcolumns-generated.py)） |
+
+### 90.5 边界
+
+1. **复合赋值看目标类型**：目标必须在作用域表里能查到 `uint8_t` / `uint16_t`。形参表里存的是原始
+   `typeText`（`const uint8_t rk[16]` 这种带限定符的查不到掩码类型），所以写 `const` 缓冲区的复合
+   赋值不落掩码——那本身就是非法 C，不替它定义语义。
+2. **返回口只覆盖 `bin` 右值**（`+ - * / % ^ & | << >>`）：`return t;`、`return f(x);`、
+   `return 300;` 不掩码。C 里照样截断，值域未知时不猜。
+3. **有符号窄化不做**（要符号扩展，同 §88/§89）。
+4. **脱糖只覆盖 `ident` / `index` 目标**：`(*p)[i] ^= v` 这类仍走「不支持指针运算」的既有诊断。
+5. **行粒度**：同 §89 边界 4——同一行多处窄化里只有一处落块时，那条漂移会被认领。
+6. **长度 / 越界 / 别名不建模**（同 §86–§89）；掩码只解决位宽。
+
+下一步候选：一是把窄化判据从「逐语句看右值 / 目标」扩到「窄变量的每次读写」——需要给映射层补一张
+带作用域的变量类型表，难点在 `int` 与 `uint8_t` 混算的提升规则（按变量名猜一定出错）；二是形参
+类型目前只有 `int_list` / `bytes` 两档，`uint8_t x` 标成什么要连带生成签名与调用约定一起定，
+属于契约层改动，得先拿两侧生成器与既有 demo 做对照；三是 `bing-sm4-sbox`（6 块）与
+`kokke-shiftrows`（1 块）仍靠「整函数吸收 / 多维数组」过关，是覆盖面而不是判据的缺口。
+
+## 91. C 线 C3.10：二维数组按行主序摊平（2026-11-20 中午，接 §90）
+
+§90.5 的「下一步候选」第三条讲的就是这条：`kokke-shiftrows` 只有 1 个签名块、17 条指针诊断，
+`kokke-mixcolumns` 的 5 条 `Tm = …` 因 `(*state)[i][j]` 整条丢弃。两份样本的阻断都是**二维数组**：
+`typedef uint8_t state_t[4][4]` + `state_t* state` + `(*state)[r][c]`（tiny-AES-c 的 state 就是
+`[列][行]` 的 16 字节连续内存）。本片把二维按 C 的**行主序**摊平成一维列表：`kokke-shiftrows`
+1 → 81 块、17 → 1 条诊断，`kokke-mixcolumns` 30 → 208 块、12 → 1 条诊断，两份都能生成、能执行、
+与 gcc 16.2.1 和 FIPS 197 附录 B 第 1 轮逐值相同。
+
+### 91.1 判据
+
+| 处 | 判据 |
+|---|---|
+| 二维声明 `T a[H][W]`（局部 / 全局 / 数组形参） | C 里就是 `H*W` 个连续元素；摊平成一维列表，`arraySize` 记摊平总长，`arrayDims` 记 `[H,W]` |
+| `typedef T A[H][W]` + `A* p` 形参 | 指向整块二维缓冲区；`(*p)[r][c]` 与 `a[r][c]` 是同一条行主序语义 |
+| 双下标 `a[r][c]` / `(*p)[r][c]` | → `a[r*W + c]`；两个下标都是字面量时直接折成一个数（`a[0][1]` → `a[1]`）；`r` 为 0 或 `c` 为 0 时省掉多余一步 |
+| 单下标 `a[r]`（取一整行） | 没有对应块：块模型没有「行视图」，记一条 `multi-dim-partial`，不落块 |
+| 三维及以上 `T a[H][W][D]` | **不摊平**：仍是 `multi-dim-array` 诊断；嵌套下标在映射层再记一条 `nested-index` 并丢块（一维列表的元素是整数，`a[i][j]` 在 Python 里必抛） |
+| 任一维不是字面量（`a[n][2]`） | 不摊平，维持 `nonliteral-array-size` / `unsized-array` 原诊断 |
+| 取用方式 | 非指针数组只认 `a[r][c]`，指针缓冲区只认 `(*p)[r][c]`；写反（`p[r][c]` / `a`）在 C 里就是类型错误，这里也不替它猜 |
+| 解析层默认口径 | **一个字不动**：不摊平、不记 `arrayDims`，AST 形状 / 诊断条数与 `.mjs` 原型逐字段相等；摊平只在工作区入口打开 `flattenMultiDim` 时发生 |
+
+### 91.2 做法
+
+| 层 | 落点 | 内容 |
+|---|---|---|
+| 判据 | `reverse/c/parser-spec.ts` `canFlattenDims` | 只有「摊平开启 + 恰好两维 + 两维都是正整数字面量」才承接；`parseParam` / `parseDeclarators` 各按同一判据收维度，`*` 形参走 typedef 的 `aliasDims` |
+| 变量表 | `reverse/c/types.ts` `VarInfo` | 新增 `isPointer` / `dims`（纯内部字段，不进 AST 输出）；形参在进入函数体时一并声明 |
+| 摊平 | `reverse/c/parser.ts` `parsePostfix` + `flatIndex` | `a[r][c]` / `(*p)[r][c]` → `index(a, r*W + c)`；`*p` 只在「指向二维缓冲区的形参」上落成 `un('*')` 而不记「不支持指针运算」，其余 `*` / `&` 原样诊断 |
+| 映射 | `reverse/c/ir-expr.ts` | 二维已由解析层摊平，映射层只加两道兜底：`un('*')`（裸 `*p`）→ `pointer-deref` 诊断；`index(index(…))`（三维）→ `nested-index` 诊断并丢块 |
+| 入口 | `reverse/c/workspace.ts` | 打开 `flattenMultiDim`；诊断过滤一行未改（指针形参那条仍按 C3.5 口径认领） |
+| 文件拆分 | `reverse/c/parser-spec.ts`（新增 129 行） | 这一片把 `parseTypedef` / `parseDeclSpec` / `skipToStatementEnd` / `canFlattenDims` 从 `parser-decl.ts` 拆到新的中间层（`ParserBase → SpecParser → DeclParser`）：加完判据后那个文件 549 行，超过单文件 500 行的约定；拆完 433 / 129，行为不变（tsc 与 92 例单测复跑） |
+| 双实现 | `experiments/.../p3/lib/c-parse.mjs` | **未改**：摊平是入口口径，默认解析两侧逐字段相等（C1 parity 8/8 通过） |
+
+### 91.3 证据（本机实跑）
+
+| 项 | 读数 |
+|---|---|
+| 新单测 `ai-helper-reverse-c-multidim.test.ts` | **7 例全过**：两份样本的端到端（`ShiftRows` / `MixColumns` 跑出 gcc 16.2.1 同值且等于 FIPS 197 附录 B 第 1 轮）、二维局部数组的常量折叠（`m[0][2]` → `m[2]`，`probe()` = 16）、三组阴性对照（三维 / 非字面量 / 单下标，裸 `*p` 与标量指针）、默认口径不动（AST 仍是「不支持指针 + 两层下标」）、V1 归一 |
+| 样本面 | `kokke-shiftrows` **1 块 / 17 诊断 → 81 / 1**（剩 `#include`）；`kokke-mixcolumns` **30 / 12 → 208 / 1**（剩 `#include`，5 条 `Tm = …` 与 `xtime` 返回口的漂移都已被认领）；`jia` 202/3、`yi` 173/12、`bing-sm4-sbox` 6/1、`kokke-keyexpansion` 279/3 **逐份不变** |
+| 值语义 | gcc 16.2.1 实编（`gcc -std=c99 -O2`，输入是 FIPS 197 附录 B 第 1 轮 SubBytes 后的 16 字节）：`ShiftRows` → `d4bf5d302798e51e11f1b841aee0b452`、`MixColumns` → `046681e506264c28d37a48f89ae0cb19`；生成代码在 CPython 里逐字节相同（浏览器端生成的同一份代码亦相同） |
+| 真浏览器 | `kokke-shiftrows.c`：`识别结果：81 个块，1 个函数，0 条顶层语句，1 处诊断。`、画布 DOM `g.blocklyDraggable` **81**、`Generate` **494** 字符、`python3` 跑出同一串；`kokke-mixcolumns.c`：`208 个块，2 个函数，0 条顶层语句，1 处诊断。`、画布 **208** 块、生成 **3,436** 字符、10 处 `& crypto_to_uint32(255)`、`MixColumns` 跑出同一串（[面板](../../.gate-logs/c310/shiftrows-panel.png)、[画布](../../.gate-logs/c310/shiftrows-canvas.png)、[生成代码](../../.gate-logs/c310/shiftrows-generated.py)、[mixcolumns 面板](../../.gate-logs/c310/mixcolumns-panel.png)、[mixcolumns 生成代码](../../.gate-logs/c310/mixcolumns-generated.py)） |
+| C 线单测 | **12 文件 / 92 例全过**（§90 是 11 / 85） |
+| 全量单测 | **143 文件 / 1562 通过 1 跳过（1563 例）**，rc=0（§90 是 142 / 1555 通过 1 跳过） |
+| `vue-tsc` / `lint:check` | 0 / 0 |
+| C1 parity | **8/8**（6 份样本 AST / 计数 / 调用点 / 诊断逐字段相等，原型未改） |
+| V1 归一 | 两份样本 `compareParity` 全行相等；常量折叠后 `shiftrows` 的 `binaryOps` = **0**、`subscriptReads` = 24；变量下标保留 `r*W + c`，`mixcolumns` 的 `+` = 15（AST 与工作区同源，不需要新的归一项） |
+| `verify:all` / `build` | rc=0（死链 0 / 445、doc-index 一致 `e57b7e27dce44528`、模板 29/29、demo 60/60、contract errors=0）；`build` rc=0，入口 `index-DmqjLpgk.js` **34,011 / 65,536** 字节（与前几片持平，C 路仍在懒加载块里；新增代码全在 `src/services/ai-helper/reverse/c/`） |
+
+### 91.4 边界
+
+1. **只承接二维**：三维及以上仍诊断；`a[i][j][k]` 的嵌套下标在映射层丢块，不会生成 `a[i][j]` 那种必抛的代码。
+2. **维度必须是字面量正整数**：`a[n][2]`、`a[][2]` 都不摊平（原诊断保留）。
+3. **单下标不承接**：`a[r]`（取一整行）落一条 `multi-dim-partial`。
+4. **取用方式不能混**：`a[r][c]` 与 `(*p)[r][c]` 各认各的；写反不猜（`p[r][c]` 会按 C3.5 的单级指针照常落 `p[...]`，语义上取到的是同一段内存的第 r 个字节，但那是另一种写法，没有为本片背书）。
+5. **调用点不做形状检查**：摊平后二维数组 / 二维形参都是 `int_list`，把一维列表传给二维形参不会被拦住（C 里也只是类型错，块模型不查）——属于契约层，不在本片。
+6. **局部二维数组的未初始化诊断报摊平总长**（`m[2][3]` 报成 `m[6]`）；长度 / 越界 / 别名仍不建模（同 §86–§90）。
+7. **常量折叠是逐值等价的改写**（`0*4 + 1` → `1`），不改变判据；变量下标保留成真实二元运算并计入 AST 计数。
+
+下一步候选：一是把摊平扩到三维（需要给块模型补 stride，或先在解析层把常量维度折成一个下标）；二是 `#include "同目录样本.c"` 的本地包含——`yi-aes-ecb` 的 12 条诊断里有 7 条是「调用 `sub_bytes` / `shift_rows` / `mix_columns` / `add_round_key` / `xtime` 在本翻译单元里没有定义」，把被包含文件的函数集并进来就能收掉；三是大于 64 项的非标准表（`yi` 的 `rk[176]`）要不要落块，是产品口径决定（`MAX_LIST_ITEMS` 是 Python 路共用的数，不能单为 C 放开）。
+
+## 92. C 线 C3.11：本地 `#include "x.c"` 合并 + 大数组零初值（2026-11-20 中午，接 §91）
+
+§91.5 的「下一步候选」第二条就是这条：`yi-aes-ecb.c` 只写密钥扩展与 10 轮编排，轮函数在
+`#include "jia-aes-round.c"` 里；不合并时 12 条诊断里有 8 条是「调用在本翻译单元里没有定义」。
+本片把**本地包含**按 C 预处理语义并成一份文本再交给解析器，并把**超过 64 项的定长数组**改用
+`[0] * N` 合成零初值。两件事合在一片的理由只有一个：`yi-aes-ecb` 要真正跑起来两件都需要——
+只并包含，`rk[176]` 仍是「超上限不落块」，生成代码在 `expand_key` 第一句就 `TypeError`。
+
+结果：`yi-aes-ecb.c` + `jia-aes-round.c` 从 **12 条诊断（8 条调用没定义）** 变成 **6 条**
+（1 条系统头 + 5 条语义漂移），398 块、8 个函数、1 条顶层语句；生成代码在 CPython 里跑出
+AES-128 ECB = `69c4e0d86a7b0430d8cdb78070b4c55a`，与本机 gcc 16.2.1 实编实跑、FIPS 197
+附录 C.1 三方相同。
+
+### 92.1 判据
+
+| 处 | 判据 |
+|---|---|
+| `#include "x.c"`（双引号） | 附带文件里按**文件名**能找到正文时，在解析前把那一行替换成该文件正文（文本包含，与 C 预处理同构）；被包含文件里的 `#include` 递归处理 |
+| `#include <stdint.h>`（尖括号） | **永不合并**：系统头没有正文可给，仍是一条「预处理行未展开」，不假装读到了 |
+| 双引号包含但正文没给 | 原样保留那一行，交给预处理层报「未展开」——缺的是哪个文件用户看得见 |
+| 成环 / 重复 / 层数过深 | 各一条诊断：`include-cycle`（不在栈里的递归）、`include-duplicate`（同一文件只并一次，按 C 也会重复展开，这里更宽松，记 `semantic-drift`）、`include-depth`（>8 层） |
+| 诊断行号 | 合并后每行记回「来自哪个文件第几行」；面板显示原文件的行号，被包含文件的诊断在 `detail` 前加「文件 X：」 |
+| 定长数组 `T a[N]`，N ≤ 64 | 与以前逐字相同：全 0 列表字面量 + 「未初始化」漂移 |
+| 定长数组 `T a[N]`，N > 64 | `[0] * N`（原生 `lists_repeat`）+ 同一条「未初始化」漂移；不再整条丢弃、不再报「超上限不落块」 |
+| 全局表（有初值的 `static const T t[N]`，N > 64） | **不变**：表数据仍不落块（初值是数据不是零初值；`MAX_LIST_ITEMS` 是 Python 路共用的数，不单为 C 放开） |
+| 解析层默认口径 | `parseC` 不知道包含这件事（只收一份文本），C1 parity 与 `.mjs` 原型逐字段相等；不开 `includes` 时入口读数与上一片逐字相同 |
+
+### 92.2 做法
+
+| 层 | 落点 | 内容 |
+|---|---|---|
+| 合并 | `reverse/c/includes.ts`（新增 141 行） | `spliceLocalIncludes`：逐行扫描双引号包含 → 递归并入正文 → 同时产出 `origin`（合并行 → 原文件行号）、`files` 与合并期诊断；周期/重复/深度都在这里挡住 |
+| 入口 | `reverse/c/workspace.ts` | 新增 `CWorkspaceOptions`（`includes` 附带源码表、`fileName` 主文件名）；先并再 `parseC`；解析期与映射期诊断一起按 `origin` 映回原文件；`CWorkspaceResult.includes` 给出实际并入的文件名 |
+| IR | `ast/ir-shared.ts` | 纯增量 `listRepeat`（`item` + `count`）；Python 路不产出 |
+| 落块 | `ast/expr-blocks.ts` | `listRepeat` → 原生 `lists_repeat`（`ITEM` + `NUM`），生成 `[0] * 176` |
+| 映射 | `reverse/c/ir-decl.ts` | `N > 64` 的定长数组改成 `listRepeat(0, N)` + 原来那句「未初始化」漂移；「超过列表块上限」那句诊断不再出现 |
+| 文字入口 | `reverse/code-to-workspace.ts` | `ReverseCodeOptions.cIncludes` / `cFileName`，`ReverseCodeResult.cIncludes` 回传实际并入的文件名 |
+| 面板 | `CodeToWorkspaceDialog.vue` + `useCodeToWorkspaceView` 不动 | 源码里出现双引号 `#include` 时多一行「附带 .c 文件」（`multiple`，按文件名建表）；结果显示「已并入本地包含：…」；文案走 `ui()/uiFormat()`，中英键集与占位符一致 |
+| 文件拆分 | `reverse/c/ir-decl.ts`（新增 132 行）、`reverse/c/ir-ctx.ts` | 加完大数组分支后 `ir.ts` 512 行（超单文件 500 行约定）：把「标准 S 盒表识别 + 全局/局部声明映射」拆到 `ir-decl.ts`，`MapStats` 与 `bumpSynthBinop` 挪进 `ir-ctx.ts`；拆完 381 / 132 / 87 |
+| 文件拆分 | `components/ai-helper/code-to-workspace-dialog.css`（新增 163 行） | 面板加到 548 行（超 500 行约定）：样式整体搬到同级 `.css` 用 `<style scoped src>` 引入（仓内既有写法），组件回到 384 行 |
+
+### 92.3 证据（本机实跑）
+
+| 项 | 读数 |
+|---|---|
+| 新单测 `ai-helper-reverse-c-include.test.ts` | **8 例全过**：合并后的 AES-128 ECB 端到端（gcc 同值）、不给附带文件时逐字不变（8 条「调用没定义」）、尖括号永不合并、成环/重复/带目录路径、解析层默认口径不动、大数组三档（≤64 字面量 / >64 `[0] * N` / 全局表仍不落块）、V1 偏差不因合并增加、块数构成 |
+| 样本面 | `yi-aes-ecb` 单独 **173 → 177 块 / 12 条诊断**（`rk[176]` 的零初值落块）；合并 jia 后 **398 块 / 6 条 / 8 函数 / 1 顶层**（`202 + 177 + 19`，差额是此前整条丢掉的 8 处调用）；`jia` 202/3、`bing-sm4-sbox` 6/1、`kokke-shiftrows` 81/1、`kokke-mixcolumns` 208/1、`kokke-keyexpansion` 279/3 **逐份不变** |
+| 值语义 | gcc 16.2.1：两份 `.c` 经 `#include` 真实编译运行 → `69c4e0d86a7b0430d8cdb78070b4c55a`（= FIPS 197 附录 C.1）；生成的 Python 在 CPython 里逐字节相同（浏览器端生成的同一份代码也相同） |
+| 真浏览器 | 「从文件开始」选 `yi-aes-ecb.c` → B 面板 → 「附带 .c 文件」选 `jia-aes-round.c` → 解析：`识别结果：398 个块，8 个函数，1 条顶层语句，6 处诊断。`、`已并入本地包含：jia-aes-round.c`、诊断带原文件行号与「文件 jia-aes-round.c：」；载入画布 **398** 块、生成 **6,876** 字符、含 `[0] * 176`，`python3` 跑出同一向量，无页面异常（[面板](../../.gate-logs/c311/panel-parsed.png)、[画布](../../.gate-logs/c311/canvas.png)、[生成代码](../../.gate-logs/c311/browser-generated.py)） |
+| C 线单测 | **13 文件 / 100 例全过**（§91 是 12 / 92） |
+| 全量单测 | **144 文件 / 1570 通过 1 跳过（1571 例）**，rc=0（§91 是 143 / 1562 通过 1 跳过） |
+| `vue-tsc` / `lint:check` | 0 / 0 |
+| C1 parity | **8/8**（6 份样本逐字段相等，原型未改；合并是入口层的事） |
+| V1 归一 | 合并后的偏差与 `yi` 单文件逐项相同（`for -1 / while +1 / indexReads +4 / binaryOps +4 / binop - +4`，全部来自它那个非规范 `for` 按 while 落块），`jia` 单文件全行相等 |
+| `verify:all` / `build` | rc=0（死链 0 / 445、doc-index 一致、模板 29/29、demo 60/60、contract errors=0）；`build` rc=0，入口 `index-OcxYZKPL.js` **34,011 / 65,536** 字节（持平，C 路仍在懒加载块里） |
+
+### 92.4 边界
+
+1. **只并双引号包含**：系统头永不合并；被包含文件的正文只能由用户提供（浏览器里没有文件系统）。
+2. **按文件名找，不按目录**：`#include "src/a.c"` 与 `a.c` 找的是同一份附带文件（浏览器里没有目录语义）。
+3. **重复包含只并一次**（C 里会重复展开，通常报重定义）；成环与 >8 层各一条诊断。
+4. **附带文件只从 B 面板给**：A/B 单入口（「从文件开始」）只带主文件过去，附带文件要在 B 面板里选——这是面板结构，不是判据。
+5. **`cFileName` 为空时按「未命名主文件」处理**（单测与脚本路径）：诊断不带主文件名，被包含文件仍带。
+6. **大数组只承接零初值**：有初值且 >64 项的表仍是「表数据不落块」（`MAX_LIST_ITEMS` 是 Python 路共用的数，不单为 C 放开）。
+7. **`[0] * N` 的语义是「全 0」，不是 C 的 indeterminate**：与 ≤64 项那条漂移同一口径，面板照旧提示。
+8. `parseC` 与 `.mjs` 原型一行未改：合并完全发生在入口层，C1 parity 基线不动。
+
+下一步候选：一是把「从文件开始」的附带文件也接进 A/B 单入口（现在要绕到 B 面板选）；二是 `#include` 的重复包含按 C 语义报「重复定义」而不是静默并一次；三是三维数组摊平（§91 的候选一，需要 stride 或常量折一个下标）。
+
+## 93. C 线 C3.12：单入口把附带 `.c` 文件带到 B 面（2026-11-20 下午，接 §92）
+
+§92 的边界 4 写的是「附带文件只从 B 面板给」：从「从文件开始」进来的用户，被包含文件要么
+到 B 面再选一次，要么那一行 `#include "x.c"` 停在「未展开」。本片把这条链路补齐——**只动面板
+与载荷**：判据层（`parseC`）、合并层（`spliceLocalIncludes`）、IR 与落块一行未改，`hasLocalInclude`
+只是把合并层那条引号形式导出给面板用。
+
+### 93.1 判据
+
+| 处 | 判据 |
+|---|---|
+| 是否露出「附带 .c 文件」 | `hasLocalInclude(source)`：正文出现双引号形式的 `#include "…"` 才露；尖括号系统头永不露（没有正文可给） |
+| 什么时候露 | 单入口里 `kind === 'code'` 时；用户改判成文档后不再要 `.c` 文件 |
+| 读哪些文件 | `collectPickedFiles`：每个 ≤2 MB、一次 ≤8 个，按用户选择顺序建表；超限与读失败**逐个报名**，其余照读（不整批作废） |
+| 载荷里带什么 | `companions: [{ name, text }]`，与 `source` / `name` 同一份载荷；文档分支没有这一项 |
+| 到 B 面之后 | `seedCompanionTexts` 落成面板的 `includeTexts` / `includeNames`；解析时原样作为 `cIncludes` 进 C 路，用户仍可在面板里改选 |
+| 换主文件 | 单入口里重新选文件即清空附带清单（旧清单属于上一份主文件）；只改正文不清（可能只是改几行，清单仍有效） |
+| 不自动解析 | 路由只预填，不替用户按「解析」——诊断先看是 B 线定下的判据（§92 之前就如此） |
+
+### 93.2 做法
+
+| 层 | 落点 | 内容 |
+|---|---|---|
+| 判据 | `reverse/c/includes.ts`（141 → 154 行） | 新导出 `hasLocalInclude`；两个面板共用一条正则，不再各写一份 |
+| 读取 | `services/ai-helper/picked-files.ts`（新增 89 行） | `MAX_PICKED_BYTES` / `MAX_PICKED_FILES`、`collectPickedFiles`（按名建表 + 逐名记失败）、`seedCompanionTexts`（载荷 → 面板状态） |
+| 单入口面板 | `IntakePanel.vue`（376 → 456 行） | 判定为代码且正文有双引号包含时多一行「附带 .c 文件」（多选）；`route-code` 载荷带 `companions` |
+| 路由 | `editor/useIntakeRoute.ts`（61 → 79 行） | payload 类型与 `codeIntake` 增加 `companions`（缺省给空数组，面板不必再判 `undefined`） |
+| 装配 | `editor/EditorSidePanels.vue` | `intake` prop 类型同步（含 `companions`） |
+| B 面板 | `CodeToWorkspaceDialog.vue`（384 → 388 行） | 预填时用 `seedCompanionTexts` 落状态；`onIncludeFiles` 改走 `collectPickedFiles`，超限/失败按名报（`includesTooLarge` / `includesReadFailed`） |
+| 文案 | `ui-messages-zh.ts` / `-en.ts` | 新增 5 键（`intakePickIncludes` / `intakeIncludesHint` / `intakeIncludesPicked` / `includesTooLarge` / `includesReadFailed`），中英键集与占位符集合一致 |
+
+### 93.3 证据（本机实跑）
+
+| 项 | 读数 |
+|---|---|
+| 新单测 `ai-helper-intake-includes.test.ts` | **10 例全过**：判据（`#  include` 间距、尖括号阴性、与合并层同口径）、读取（顺序 / 超限按名跳过 / 读失败按名记 / 8 个上限）、载荷落状态（空与有、顺序保留）、端到端（398 块 / 8 函数 / 1 顶层 / 6 诊断 / AES-128 ECB 向量）、阴性对照（没选附带文件时 177 块 + 8 条「在本翻译单元里没有定义」） |
+| C 线单测 | `tests/unit/ai-helper-reverse-c*` **18 文件 / 129 例**全过（与 §92 同 glob、同读数） |
+| 全量单测 | **145 文件 / 1580 通过 1 跳过（1581 例）**，rc=0（§92 是 144 / 1570 通过 1 跳过） |
+| 真浏览器 | 「从文件开始」选 `yi-aes-ecb.c` → 面板出现「附带 .c 文件」→ 选 `jia-aes-round.c` → 显示「附带 1 个：jia-aes-round.c」→ 继续 → **B 面未做任何再次选择**即显示同一行 → 解析：`识别结果：398 个块，8 个函数，1 条顶层语句，6 处诊断。`、`已并入本地包含：jia-aes-round.c`；载入 **398** 块、生成 **6,876** 字符、含 `[0] * 176`；`python3` 跑出 `69c4e0d86a7b0430d8cdb78070b4c55a`，无页面异常（[单入口](../../.gate-logs/c312/intake-picked.png)、[预填后的 B 面](../../.gate-logs/c312/panel-prefilled.png)、[解析](../../.gate-logs/c312/panel-parsed.png)） |
+| `vue-tsc` / `lint:check` | 0 / 0 |
+| `build` / 入口体积 | rc=0；入口 `index-Di4sjFY7.js` **34,011 / 65,536** 字节（持平，新增代码在服务层与面板，未进入口 chunk） |
+| `verify:all` | rc=0（死链 0 / 445、doc-index 一致 `9df401e3e70d7b20`、模板 29/29、demo 60/60、contract errors=0） |
+
+### 93.4 边界
+
+1. 附带文件仍按**文件名**找、不按目录（`src/a.c` 与 `a.c` 是同一份），与 §92 同口径。
+2. 单入口只多这一项：文档分支不带、也不问 `.c` 文件。
+3. 同一份主文件再选一次附带文件是**整体替换**（不是追加）：一次选择就是一次清单。
+4. 路由不自动解析：到 B 面仍要点「解析」，诊断先看。
+5. 超限 / 读失败按名报但**不阻断**：其余文件照读，用户看得出缺哪个。
+6. `#include "a.c" // 注释` 这种行尾注释形态会露出附带行、合并不了（停在「未展开」）——判据宁可多问一句，不让面板悄悄不提供。
+7. 判据层一行未动：`parseC`、`spliceLocalIncludes`、IR、落块都没改，C1 parity 与 §92 的六份样本读数不变。
+
+下一步候选：一是重复包含按 C 语义报「重复定义」（现在只并一次并记一条 `semantic-drift`）；二是三维数组摊平（§91 候选一，需要 stride 或先在解析层把常量维度折成一个下标）；三是 >64 项且有初值的非标准表要不要落块（产品口径，`MAX_LIST_ITEMS` 是 Python 路共用的数）。
+
+## 94. C 线 C3.13：包含行判据与重复包含语义（2026-11-20 下午，接 §93）
+
+§93.4 的边界 6 记了一条：`#include "a.c"  // 注释` 这种行尾注释形态会露出附带文件一行、却合并不了
+（停在「未展开」）。本片把它收掉：包含行按 C 预处理的样子取文件名，行尾注释不再挡路；重复包含的
+提示也改成 C 的说法（C 里会重复展开、通常报重复定义），不再只说「重复，只并一次」。
+
+### 94.1 判据
+
+| 处 | 判据 |
+|---|---|
+| 行形 | `#  include  "x.c"` 之后允许空白与**同一行内闭合**的行尾注释（`// …`、`/* … */`，可连续多个）；文件名取第一对引号内的原文 |
+| 跨行块注释 | 不认（一行一判据）：那一行原样保留，停在「未展开」 |
+| 尖括号 | 永不并（系统头没有正文可给） |
+| 面板露出 | 与合并层**同一个函数**：`hasLocalInclude` = 任一行能被 `parseLocalIncludeLine` 解析。不再是一条宽松正则对一条严格正则 |
+| 重复包含 | 只并一次，**每个重复处**一条 `semantic-drift`（`include-duplicate`），文案写明「C 里会重复展开，通常报重复定义」；重复那一行换成空行，行号对齐不变 |
+| 解析层 | 一行未动（`parseC` 只收一份文本） |
+
+### 94.2 做法
+
+| 层 | 落点 | 内容 |
+|---|---|---|
+| 判据 | `reverse/c/includes.ts`（154 → 166 行） | `INCLUDE_LINE_RE` 允许行尾注释；导出 `parseLocalIncludeLine`；`hasLocalInclude` 改为逐行调用它；`walk` 用它取文件名 |
+| 文案 | 同上 | 重复包含消息改为「重复包含只并入一次：X（C 里会重复展开，通常报重复定义）」 |
+| 单测 | `ai-helper-reverse-c-include.test.ts`（+1 例；重复包含断言加严到 kind/文案）、`ai-helper-intake-includes.test.ts`（同口径断言扩到三种行形） | — |
+
+### 94.3 证据（本机实跑）
+
+| 项 | 读数 |
+|---|---|
+| gcc 16.2.1 差分（行尾注释） | `#include "jia-aes-round.c"  // 轮函数` 真编真跑 → `69c4e0d86a7b0430d8cdb78070b4c55a`，与无注释形态同值 |
+| gcc 对重复包含 | 同一文件包含两次 → **编译失败**：`jia-aes-round.c:5:22: error: 'SBOX'重定义`（附 `previous definition` note）——诊断里「通常报重复定义」是实测定性 |
+| 服务层 | `yi-trailing-comment`：398 块 / 6 条诊断（与无注释逐项相同）、`yi-duplicate-include`：398 块 / **7 条**（多出第 5 行那条重复提示）；两份生成代码 `python3` 都跑出 `69c4e0d8…` |
+| 真浏览器 | 单入口选 `yi-duplicate-include.c` + 附带 `jia-aes-round.c` → `识别结果：398 个块，8 个函数，1 条顶层语句，7 处诊断。`；第一条诊断「第 5 行 语义可能不同 `#include "jia-aes-round.c" /* 第二次 */` 文件 yi-duplicate-include.c：重复包含只并入一次：jia-aes-round.c（C 里会重复展开，通常报重复定义）」；载入 398 块、生成 6,876 字符，`python3` 同值，无页面异常（[面板](../../.gate-logs/c313/panel-parsed.png)、[画布](../../.gate-logs/c313/canvas.png)、[生成代码](../../.gate-logs/c313/browser-generated.py)） |
+| C 线单测 | 18 文件 / **130 例**全过（§93 是 129） |
+| 全量单测 | **145 文件 / 1581 通过（1582 例）**，rc=0（§93 是 145 / 1580 通过 1 跳过） |
+| 门禁 | `vue-tsc` 0、`lint:check` 0/0、`build` 0、入口 `index-CzQVGTLK.js` **34,011 / 65,536** 字节（持平）、`verify:all` rc=0（死链 0 / 445、doc-index 一致 `195195b1fc8dc7f6`、模板 29/29、demo 60/60、contract errors=0） |
+
+### 94.4 边界
+
+1. 只认**同一行内闭合**的注释；跨行块注释、宏形式的文件名（`#include HDR`）仍不并，停在「未展开」。
+2. 引号内才是文件名：注释里出现的引号串不当包含处理。
+3. 重复包含记 `semantic-drift`：块照常可用，只是与 C 的行为不同；不改成错误、不拦载入。
+4. 文件名区分大小写：`/A.C` 与 `a.c` 是两个名字（C 在不区分大小写的文件系统上不是这样）——未处理。
+5. 行号与空行对齐不变：重复那一行被换成空行，后续行号不动。
+
+下一步候选：一是三维数组摊平（§91 候选一，需要 stride 或先在解析层把常量维度折成一个下标）；二是 >64 项且有初值的非标准表要不要落块（产品口径，`MAX_LIST_ITEMS` 是 Python 路共用的数）；三是指针局部变量（`uint8_t *p = buf;` 现在仍是诊断，块模型没有指针类型）。
+
+## 95. C 线 C3.14：三元表达式落「条件」块（2026-11-20 下午，接 §94）
+
+§94 的下一步候选之外，本片挑了**三元表达式**：解析层早就认得 `cond ? a : b`，但一直按「子集外」
+丢整条语句（诊断里那句「块有 logic_ternary，但本切片不落块」就是它）。块与两个生成器都已在产品里
+（`logic_ternary` 是 Blockly 自带块，Python 路口语里的 `ifexp` 已经在用），缺的只是 C 语言到 IR
+这一段。做完之后 C 密码代码里最常见的「常量时间选择」`mask = bit ? 0xFF : 0x00`、链式边界选择
+`n < 8 ? 1 : n < 16 ? 2 : 3` 都能整份落块。
+
+### 95.1 判据
+
+| 处 | 判据 |
+|---|---|
+| 形状 | `cond ? a : b` → IR `ifexp` → 块 `logic_ternary`（IF/THEN/ELSE 三个输入） |
+| 求值语义 | 与 C 相同：只求值被选中的一支（Python 条件表达式同构），条件按「非零为真」判 |
+| 嵌套 | `a ? b : c ? d : e` 的 else 分支仍是三元 → 落成嵌套 IF（字面量分支不再套多余运算） |
+| 任一支翻不出来 | 整条表达式丢弃（子表达式自己已记诊断），不落半截块、不换相近的块顶替 |
+| 窄目标 | `uint8_t x = c ? a : b;` / `x = …` / `return …` 属于 C3.8 的隐式截断口径：无符号窄类型按掩码块 `& 0xFF` / `& 0xFFFF`，有符号窄类型仍只记漂移 |
+| 漂移认领 | 与 C3.8 同一把尺子：只有那一行**真的落出掩码块**（`maskedLines`）才从面板过滤；语句被丢弃时漂移照旧显示 |
+| 默认口径 | `parseC` 不开 `ternaryExpr`：仍是一条 `ternary` 诊断 + `unsupported-expr`，AST 与 C1 parity 基线逐字段不变（`.mjs` 原型同步了一句文案） |
+| 构造计数 | 三元本身不是计数项（不加 V1 新行）；三支里的下标 / 调用 / 二元运算照常计入，V1 两侧同源 |
+
+### 95.2 做法
+
+| 层 | 落点 | 内容 |
+|---|---|---|
+| 判据 | `reverse/c/types.ts`（`TernaryExpr` + `ParseOptions.ternaryExpr`）、`reverse/c/parser.ts`（`parseTernary`）、`reverse/c/parser-base.ts` | 开关打开时建节点；关闭时逐字保留原来的跳读路径 |
+| 计数 | `reverse/c/counts.ts`（两处访问器） | `cond` / `then` / `else` 都进遍历，V1 不漏分支里的构造 |
+| 映射 | `reverse/c/ir-expr.ts` | `ternary` → `ifexp`；三支任一为空即整条丢弃 |
+| 窄化 | `reverse/c/syntax.ts`（新 site `ternary` 与文案）、`reverse/c/parser-decl.ts`（`checkNarrowing`） | 右值是三元时同样按声明宽度补掩码，文案与 C3.8 的分开写（入口按原文认领） |
+| 入口 | `reverse/c/workspace.ts` | 打开 `ternaryExpr`，并把三元那句漂移加入「已承接」集合 |
+| 双实现 | `experiments/…/p3/lib/c-parse.mjs` | 只同步诊断文案（默认口径仍是子集外） |
+
+### 95.3 证据（本机实跑）
+
+| 项 | 读数 |
+|---|---|
+| gcc 16.2.1 差分 | 自撰样本 `select_byte` / `narrow` / `chain` + 打印驱动 → `34 12 \| 44 188 \| 1 2 3`（`select_byte(0/1, 0x12, 0x34)`、`narrow(1)=44`、`narrow(0)=188`、`chain(3/10/20)=1/2/3`） |
+| 服务层 | 42 块 / 4 个 `logic_ternary` / **1 条诊断**（只剩 `#include <stdint.h>`）；生成代码三处三元为 `(255 if bit else 0)`、`(300 if bit else 700)`、`(1 if n < 8 else (2 if n < 16 else 3))`，`python3` 跑出与 gcc 同一串 |
+| V1 | `compareParity` 全行相等（三元分支里的 `&`×2、`^`、`|`、两个 `<` 都计入两侧） |
+| 真浏览器 | 单入口选 `ternary-select.c` → `判定：代码（B 线）扩展名 .c`、不多问附带文件 → `识别结果：42 个块，3 个函数，0 条顶层语句，1 处诊断。` → 载入 42 块（状态栏 42 = DOM 42）→ 生成 2,071 字符 → `python3` 同值，无页面异常（[面板](../../.gate-logs/c314/panel-parsed.png)、[画布](../../.gate-logs/c314/canvas.png)、[生成代码](../../.gate-logs/c314/browser-generated.py)） |
+| 新单测 | `ai-helper-reverse-c-ternary.test.ts` **6 例**（gcc 同值、赋值/返回/while 条件三种位置、默认口径与子集外节点、分支不可翻时整条丢弃且漂移保留、下标位置的三元、V1 归一） |
+| C 线单测 | 19 文件 / **136 例**全过（§94 是 18 / 130） |
+| 全量单测 | **146 文件 / 1587 通过 1 跳过（1588 例）**，rc=0（§94 是 145 文件 / 1581 通过 1 跳过） |
+| 门禁 | `vue-tsc` 0、`lint:check` 0/0、`build` 0、入口 `index-KSAFZ1a5.js` **34,011 / 65,536** 字节（持平；入口名比上一片换了，原因是 doc-index 重建后懒加载块的内容变了、入口里的引用名跟着变，入口自身字节数不变；连跑两次 build 同名同字节）、`verify:all` rc=0（死链 0 / 445、doc-index 一致 `e7c376712035e3df`、模板 29/29、demo 60/60、contract errors=0） |
+
+### 95.4 边界
+
+1. 只在工作区入口打开：`parseC` 默认口径与 `.mjs` 原型仍把三元当「子集外」，C1 parity 的输入逐字不变。
+2. 三元不是 V1 的计数项：本片没有给 `ConstructCounts` 加字段，分支内部的构造照旧计入——判据层没有放宽。
+3. 有符号窄目标（`int8_t` / `char`）仍只记漂移：掩码只对无符号窄化逐值等价（同 C3.8）。
+4. 三元中支里的赋值（`a ? b = 1 : c`）在 C 里合法但块模型没有「赋值得块」，整条丢弃并留诊断，不猜。
+5. 条件表达式的真值口径沿用块模型的「整数非零为真」：C 的标量条件与 Python 的真值判断在此一致；浮点与指针条件本来就不在子集里。
+6. 探针过程中发现的一处**旧注释失真**：`ir-expr.ts` 顶部写着「位取反 `~` 块模型没有对应块」，实际产品里有 `bit_not32`（`src/blocks/bitwise/not.ts`，两个生成器都已注册）。本片没有动它，留作下一格。
+
+下一步候选：一是 `~x` → `bit_not32`（块已存在，只剩映射与口径：C 的 `~` 是 int 位取反、结果可为负，块生成的是无符号 32 位 `(& 0xFFFFFFFF)`，需要定「按无符号承接 + 有符号用法记漂移」的口径）；二是三维数组摊平（§91 候选一）；三是 >64 项且有初值的非标准表要不要落块（产品口径）；四是指针局部变量（`uint8_t *p = buf;`，块模型没有指针类型）。
+
+## 96. C 线 C3.15：位取反落 32 位按位取反块（2026-11-20 下午，接 §95）
+
+§95 的下一步候选一。`bit_not32` 早就在产品里（`src/blocks/bitwise/not.ts`，两个生成器都注册：
+Python 出 `(~a) & 0xFFFFFFFF`、JS 出 `((~a) >>> 0)`），解析层也早把 `~` 记成 `un('~')` 节点；
+缺的只有 C AST → IR 这一段，以及「C 的 `~` 是 int、结果可为负」这条承接口径。做完之后
+`x & ~0x0F`、`~x & 0xF0`、`~x >> 3`、`~(x >> 3)`、`~~x` 都能整份落块，生成代码在 `python3` 里
+与 gcc 同值。
+
+### 96.1 判据
+
+| 处 | 判据 |
+|---|---|
+| 形状 | `~x` → IR `bitnot` → 块 `bit_not32`（A 输入） |
+| 承接口径 | 按 32 位无符号位型：位型与 C 的 `int` 取反相同（`~x` = `0xFFFFFFFF ^ x`），差异只在把结果当**有符号数**用——与负数比较、有符号右移 / 除法 / 取模、打印 |
+| 漂移 | 每处 `~` 一条 `semantic-drift`（`bitwise-not`），文案写清唯一的差异面；同整数除法那条「无条件记、文案给条件」的口径，不假装等价 |
+| 嵌套与优先级 | 一元算符优先级由块结构保证：`~x >> 3` = 右移(NOT(x))、`~(x >> 3)` = NOT(右移)；`~~x` 落两层块，值回到原值 |
+| 窄目标 | 声明 / 赋值 / 返回口的右值是 `~x` 时按声明宽度补掩码（C3.8 路径）：无符号窄类型逐值等价；有符号窄类型仍只记漂移、不补掩码 |
+| 操作数翻不出来 | 整条表达式丢弃（子表达式自己已记诊断），不落半截块、不换相近的块顶替 |
+| 默认口径 | `parseC` 与 `.mjs` 原型一行未动：解析层本来就是 `un('~')`，本片只加映射；C1 parity 的输入逐字不变 |
+| 构造计数 | `~` 不是 C 侧的二元运算，`bit_not32` 也不进工作区 `binops` 行——V1 两侧同口径，没给判据加新行 |
+
+### 96.2 做法
+
+| 层 | 落点 | 内容 |
+|---|---|---|
+| 映射 | `reverse/c/ir-expr.ts` | 新增 `~` 分支：`bitnot` + 一条 `semantic-drift`；文件头「不覆盖」清单同步 |
+| IR | `reverse/ast/ir-shared.ts` | 纯增量节点 `bitnot`（Python 路不产出） |
+| 落块 | `reverse/ast/expr-blocks.ts` | `bitnot` → `bit_not32`（A 输入） |
+| 遍历 | `reverse/ast/ir-comprehension.ts` | 子表达式映射补 `bitnot`（改名占用集合要能走进操作数） |
+| 窄化 | `reverse/c/parser-decl.ts` | `checkNarrowing` 多认一类右值：`un('~')`（声明 / 赋值 / 复合赋值 / 返回口四处共用） |
+| 双实现 | `p3/lib/c-parse.mjs` | 不动（解析产物本来就相同） |
+
+### 96.3 证据（本机实跑）
+
+| 项 | 读数 |
+|---|---|
+| gcc 16.2.1 差分 | 自撰样本 `not32/not8/clear_low/half_mask/shifted/not_of_shift/double_not` + 打印驱动 → `ffffffff ed fffffff0 00000055 1fffffff fffffffd 000000a5`（`gcc -std=c11 -Wall -Wextra`，无警告） |
+| 有符号上下文差分 | 同一台 gcc：`~0 = -1`、`~5 = -6`、`~0 < 0` 为真、`(int8_t)~0x12 = -19`；块模型给出 `4294967295 4294967290 0 4294967277`——差异正是每条 `~` 上的那条 drift |
+| 服务层 | 40 块 / **8 个 `bit_not32`** / **9 条诊断**（1 条 `#include` unsupported + 8 条位取反 drift）；生成代码里 `not8` 是 `crypto_to_uint32(((~x) & 0xFFFFFFFF)) & crypto_to_uint32(255)`，`double_not` 是两层取反；`python3` 跑出与 gcc 同一串 |
+| V1 | `compareParity` 全行相等；`binaryOps=6`、`binaryByOp={'&':3,'|':1,'>>':2}`（`~` 不计数，两侧一致） |
+| 真浏览器 | 单入口选 `bitnot.c` → `判定：代码（B 线）扩展名 .c`、不多问附带文件 → `识别结果：40 个块，7 个函数，0 条顶层语句，9 处诊断。` → 载入 40 块（状态栏 40 = DOM 40）→ 画布上是 `NOT32( x )` 与 `按位与(&) 255` → 生成 2,568 字符 → `python3` 同值，无页面异常（[面板](../../.gate-logs/c315/panel-parsed.png)、[画布](../../.gate-logs/c315/canvas.png)、[生成代码](../../.gate-logs/c315/browser-generated.py)） |
+| 新单测 | `ai-helper-reverse-c-bitnot.test.ts` **7 例**（gcc 同值、窄返回口掩码与漂移认领、一元优先级两种块结构、有符号上下文差异、指针操作数阴性对照、默认口径不变、V1 归一） |
+| C 线单测 | 20 文件 / **143 例**全过（§95 是 19 / 136） |
+| 全量单测 | **147 文件 / 1594 通过 1 跳过（1595 例）**，rc=0（§95 是 146 文件 / 1587 通过 1 跳过） |
+| 门禁 | `vue-tsc` 0、`lint:check` 0/0、`build` 0、入口 `index-C7_MYZBL.js` **34,011 / 65,536** 字节（持平；入口名比上一片换了，同样是 doc-index 重建后懒加载块内容变化带动的引用名变化，字节数不变；跑了两轮 build 逐轮核对字节数）、`verify:all` rc=0（死链 0 / 445、doc-index 一致 `1a3d2488cd7dba25`、模板 29/29、demo 60/60、contract errors=0） |
+
+### 96.4 边界
+
+1. **32 位口径**：`~` 按 32 位承接；64 位类型（`uint64_t` / `long`）的操作数不在本线口径里——这与 `>>` / `&` / 窄化转换已有的那条边界是同一条，不是本片新开的缺口。
+2. **有符号用法不承接**：与负数比较、有符号右移 / 除法 / 取模、打印时结果不同（实测 `~0 < 0` 在 C 为真、块里为假）；靠漂移提示，不补符号扩展。
+3. **有符号窄目标仍只记漂移**：`int8_t s = ~x` 不补掩码（掩码只对无符号窄化逐值等价，同 C3.8 / C3.9）。
+4. **每处 `~` 都记漂移**，包括按位上下文里位型等价的用法（`x & ~0x0F`）：文案写的是条件，读者可判定；与整数除法的无条件漂移同口径。
+5. 浮点 / 指针操作数不在子集内（与之前一致）；`~*p` 这类操作数翻不出来时整条丢弃并留指针诊断。
+6. 顺带修掉的旧注释失真：`ir-expr.ts` 顶部原写「位取反 `~` 块模型没有对应块」，实际产品里一直有 `bit_not32`；本片把注释改成实际口径。
+
+下一步候选：一是三维数组摊平（§91 候选一，需要 stride 或先在解析层把常量维度折成一个下标）；二是 >64 项且有初值的非标准表要不要落块（产品口径，`MAX_LIST_ITEMS` 是 Python 路共用的数）；三是指针局部变量（`uint8_t *p = buf;`，块模型没有指针类型）；四是 64 位整数的显式口径——现在 `uint64_t` 的运算静默按 32 位承接，要不要在入口层按类型记一条漂移。
+
+## 97. C 线 C3.16：多维数组按行主序摊平（任意维，2026-11-20 下午，接 §96）
+
+§96 的下一步候选一。C3.10 当时给摊平定的判据是「恰好两维」（`dims.length !== 2` 直接回落），
+理由是样本里只见到 tiny-AES-c 的 `uint8_t[4][4]`。这一片把判据放宽到任意维：C 里
+`T a[H][W][D]` 本来就是 `H*W*D` 个连续元素，块模型只有定长一维列表，摊平是同一件逐值等价的
+改写，没有理由停在两维。
+
+### 97.1 判据
+
+| 处 | 判据 |
+|---|---|
+| 形状 | `T a[H][W]…` / `typedef T A[H][W]…` / `A* p` 形参、`T x[H][W]…` 形参、局部声明都摊平成一维，长度 = 各维乘积 |
+| 下标 | `a[i][j][k]` → `a[i*W*D + j*D + k]`（C 的行主序 stride）；全常量下标整条折成一个数；stride 为 1 时省掉那次乘法；`0 + x` / `x + 0` 也省掉 |
+| 维度上界 | 维数不限，但摊平后的总长度必须 ≤ 2³¹−1（块模型是 32 位整数）；超界回落原口径并留 `multi-dim-array` |
+| 维度字面量 | 每一维都必须是正整数常量；不定长 / 非字面量仍按 `unsized-array` / `nonliteral-array-size` 与 `multi-dim-array` 诊断 |
+| 少下标 | `a[i][j]`（三维数组只写两个）没有对应块：`multi-dim-partial` 一条，整条表达式丢弃 |
+| 多下标 | `a[0][0][0][0]`（三维数组写四个）在下标结果上再取下标，映射层 `nested-index` 一条，不落块 |
+| 指针形态 | `(*p)[i][j]…` 与 `a[i][j]…` 不混用（C 里反过来都是类型错误），这里也不替它猜 |
+| 默认口径 | `parseC` 不开 `flattenMultiDim`：第一维长度 + 一条 `multi-dim-array`，AST / 计数 / 诊断与 C1 parity 基线逐字段不变；`.mjs` 原型一行未动 |
+| V1 | stride 里的 `*` / `+` 在解析层就合成真实 `bin` 节点，两侧同源；常量下标折成数，不进计数 |
+
+### 97.2 做法
+
+| 层 | 落点 | 内容 |
+|---|---|---|
+| 判据 | `reverse/c/parser-spec.ts`（`canFlattenDims`）+ `reverse/c/syntax.ts`（新增 `flatArrayLength`） | 从「恰好两维」改为「≥2 维、全正整数字面量、乘积 ≤ 2³¹−1」 |
+| 声明 | `reverse/c/parser-decl.ts`（四处：形参数组 / 形参别名 / 指针别名 / 局部声明与别名） | `arrayDims = dims`、`arraySize = 乘积`，四条路径统一 |
+| 下标 | `reverse/c/parser.ts` | `twoDimBufferOf` → `flatBufferOf`、`isTwoDimPointer` → `isFlatPointer`、`flatIndex` 改成 stride 版并拆出 `scaleIndex` / `addIndex` 折叠 |
+| 文案 | `reverse/c/ir-expr.ts` | `nested-index` / `pointer-deref` 两句改成「下标落在下标结果上」「多维缓冲区」的口径（不再自称只支持二维） |
+| 注释 | `reverse/c/types.ts` / `parser-base.ts` / `workspace.ts` | 二维 → 多维，标出 C3.10 两维、C3.16 任意维 |
+| 双实现 | `p3/lib/c-parse.mjs` | 不动（默认口径不变，原型本来不摊平） |
+
+### 97.3 证据（本机实跑）
+
+| 项 | 读数 |
+|---|---|
+| gcc 16.2.1 差分 | 自撰样本 `fold3` / `bump3` / `trace3` + 打印驱动 → `16 38 3 3 3`（`gcc -std=c11 -Wall -Wextra`；平铺初始值 `{1, …, 8}` 只给一条 `-Wmissing-braces` 提示，是 C 允许的写法） |
+| 变化量 | 同一份样本：**26 块 / 15 条诊断 → 102 块 / 2 条诊断**（只剩系统头与「局部数组未初始化」）；下标块从 0 到 7 |
+| 常量折叠 | `a[0][1][1]` → `a[3]`、`a[1][0][1]` → `a[5]`、`a[1][1][1]` → `a[7]`；四维 `q[2][1][2][2]` 的 `q[1][0][1][1]` → `q[7]`、`q[0][0][1][0]` → `q[2]` |
+| 变量下标 | `s[i][j][m]` → `s[((i * 4 + j * 2) + m)]`，生成代码里能直接看到 stride |
+| 既有样本不回退 | `kokke-mixcolumns` 仍 208 块 / 1 条诊断（C3.10 的读数逐项不变）；`kokke-shiftrows`、`jia`、`yi`、KeyExpansion 的 C 线用例全过 |
+| 服务层 | 102 块 / 3 函数 / 2 条诊断；生成代码 `python3` 跑出与 gcc 同一串；`typedef cube_t[2][2][2]` + `A* p` 形态单独验：`p[5] = v`、`return p[6]` |
+| V1 | `compareParity` 全行相等；`binaryByOp={'*':5,'+':9}`（bump3 两次下标各 2 个 `*`、trace3 的 `* 10`、fold3 的 3 个 `+` 等，两侧同源） |
+| 真浏览器 | 单入口选 `array3d.c` → `识别结果：102 个块，3 个函数，0 条顶层语句，2 处诊断。` → 载入 102 块（状态栏 102 = DOM 102）→ 画布上 `设置 # (i × 4 + j × 2) + m` → 生成 2,076 字符 → `python3` 同值，无页面异常（[面板](../../.gate-logs/c316/panel-parsed.png)、[画布](../../.gate-logs/c316/canvas.png)、[生成代码](../../.gate-logs/c316/browser-generated.py)） |
+| 新单测 | `ai-helper-reverse-c-multidim-any.test.ts` **6 例**（gcc 同值、typedef 与 `A* p`、四维含长度 1 的维度、非字面量 / 超界 / 少下标 / 多下标四组阴性对照、默认口径、V1 归一） |
+| 既有单测改写 | `ai-helper-reverse-c-multidim.test.ts` 的阴性对照从「三维不摊平」改成「非字面量与少下标」；`ai-helper-reverse-c-array-param.test.ts` 的三维形参从阴性改成正例（`int_list`），非字面量维度接替它的阴性位置 |
+| C 线单测 | 21 文件 / **149 例**全过（§96 是 20 / 143） |
+| 全量单测 | **148 文件 / 1600 通过 1 跳过（1601 例）**，rc=0（§96 是 147 / 1594 通过 1 跳过） |
+| 门禁 | `vue-tsc` 0、`lint:check` 0/0、`build` 0、入口 `index-Cc9waHKW.js` **34,011 / 65,536** 字节（持平；入口名随 doc-index 重建变化，字节数不变）、`verify:all` rc=0（死链 0 / 445、doc-index 一致 `9d11b54065307d63`、模板 29/29、demo 60/60、contract errors=0） |
+
+### 97.4 边界
+
+1. **长度上界**：摊平后的总长度按 32 位整数判（≤ 2³¹−1）；超界的声明回落「第一维 + `multi-dim-array`」，不摊平。
+2. **维度必须是字面量**：`a[n][2][2]` 这类不摊平（`nonliteral-array-size` + `multi-dim-array`）；不定长同理。
+3. **少下标不承接**：`a[i][j]` 取「一整层」在 C 里是指针/数组类型，块模型没有对应值，整条诊断。
+4. **嵌套花括号初始值仍不支持**（`{{1, 2}, {3, 4}}` 解析层不认）：本片只保证平铺初始值 `{1, …, N}` 与 gcc 同值；嵌套花括号是另一格。
+5. 数组长度、越界与别名不建模（同 C3.10）；`a[i][j]` 的下标越界不会抛错，C 里是未定义行为。
+6. 默认口径不动：`parseC` 不摊平，`.mjs` 原型、C1 parity 的输入逐字不变。
+
+下一步候选：一是 >64 项且有初值的非标准表要不要落块（产品口径，`MAX_LIST_ITEMS` 是 Python 路共用的数）；二是指针局部变量（`uint8_t *p = buf;`，块模型没有指针类型）；三是 64 位整数的显式口径（现在 `uint64_t` 的运算静默按 32 位承接）；四是嵌套花括号初始值（`{{…}}`）按行优先摊平到一维列表。
+
+## 98. C 线 C3.17：嵌套花括号初始值按行主序摊平（2026-11-20 下午，接 §97）
+
+§97 的下一步候选四。这一片不是「多认一种写法」：解析层原先在 `parseExpression` 里撞上 `{`
+就报「语句解析中断」，**整条声明**被丢掉，数组随之不存在，后面的 `a[r][c]` 全部落成
+`nested-index` 诊断、函数退化成 TODO 签名。参考实现（尤其是查表法的 S 盒、状态矩阵）恰恰
+常写成 `{{…}, {…}}`，所以这一格先把「一个 `{` 让整段代码消失」修掉，再按 C 的行主序摊平。
+
+### 98.1 判据
+
+| 处 | 判据 |
+|---|---|
+| 形状 | 花括号与声明维度**逐层对齐**：第 1 层给 `dims[0]`、第 2 层给 `dims[1]`…… |
+| 缺省 | 没写到的位置按 C11 6.7.9p21 补 0（行尾、整行、整片都可以省略） |
+| 多余 | 多出的元素 / 花括号组按 C 的规则丢弃（gcc 报 `excess elements`，对象只留前面那些），记 `init-excess` |
+| 冗余花括号 | 末层 `{x}` 包单个标量是 C 允许的多余花括号，逐层剥掉（`{{{9}, 10}, …}` 落 `[9, 10, …]`） |
+| 混合省略 | `{1, {2, 3}}` 这类没有逐层对齐的写法没有确定的对应关系：`init-brace-mixed` 一条，整条初值不落块，不退化成全 0 |
+| 花括号过深 | 末层把「一组」当标量写（`{{{1, 2}}, …}`）记 `init-brace-depth`，不猜 |
+| 标准表 | 摊平后的 256 项仍按 C3.4 口径认 `SBOX_PRESETS`：16×16 嵌套 AES S 盒落 `sbox` 预设块（1D、16×16） |
+| 列表上限 | >64 项且不是标准表仍按 C3.11 口径（`local-table` / `global-table` 一条诊断，不落块） |
+| 默认口径 | `parseC` 不摊平：嵌套组记 `nested-initializer`、初值不落块；AST 其余字段与 C1 parity 基线逐字段相同（`initUnsupported` 键只在不可解释时出现，parity 输入不带它） |
+| V1 | 摊平发生在解析层，列表元素不是构造；计数与工作区块两侧同源（新单测断言 `compareParity` 全行相等） |
+
+### 98.2 做法
+
+| 层 | 落点 | 内容 |
+|---|---|---|
+| 语法 | `reverse/c/types.ts`（新增 `InitGroup`、`CDecl.initUnsupported`）+ `reverse/c/parser-decl.ts`（`parseInitializerList` 递归解析一层组，`flattenDeclInit` 摊平） | 解析层只把源文件的形状照下来，摊平在声明层按维度做 |
+| 摊平 | `reverse/c/init-list.ts`（新增，112 行） | 行主序游标：标量顺序填、花括号组要求落在该层子对象边界上；缺省补 0、多余丢弃、混合省略与过深花括号各一条诊断 |
+| 声明 | `reverse/c/parser-decl.ts` | 有维度（工作区入口摊平后）→ 摊平结果写回 `init`；没有维度且出现嵌套组 → `nested-initializer`；形状不可解释 → `initUnsupported` |
+| 映射 | `reverse/c/ir-decl.ts` / `reverse/c/ir.ts` | `initUnsupported` 的声明整条跳过初值映射，不落「按全 0 初值」的漂移文案（C 里那是给定值，不是 indeterminate） |
+| 双实现 | `p3/lib/c-parse.mjs` | 不动（默认口径不摊平，原型不产出 `InitGroup`；C1 parity 输入逐字不变） |
+
+### 98.3 证据（本机实跑）
+
+| 项 | 读数 |
+|---|---|
+| gcc 16.2.1 差分 | `tests/fixtures/ai-helper-reverse-c/c317/sample.c`（16×16 AES S 盒 + `pick` / `pad` / `cube` / `excess` / `redex`）+ 打印驱动 → `99 22 8 80 38 42 138`；`excess` 与 `redex` 各一条 `-Wextra` 提示（多余元素、标量带花括号），都是 C 允许的写法 |
+| 变化量 | 单函数 `pick`（`uint8_t m[2][3] = {{1, 2, 3}, {4, 5, 6}}`）：**1 块 / 3 条解析诊断（含「语句解析中断」）/ 面板 4 条 → 18 块 / 2 条诊断**（只剩系统头与返回口截断） |
+| 缺省补 0 | `{{7}, {8, 9}}` → `[7, 0, 0, 8, 9, 0]`；`pad()` 返回 80，与 gcc 同值 |
+| 多余丢弃 | `{{1, 2, 3}, {4}}` → `[1, 2, 4, 0]`；`excess()` 返回 42，与 gcc 同值（gcc 只告警并丢弃第 3 个元素） |
+| 三维 / 冗余花括号 | `{{{1, 2}, {3, 4}}, {{5, 6}, {7, 8}}}` → 8 项；`{{{9}, 10}, {11, 12}}` → `[9, 10, 11, 12]`；`redex()` 返回 138（C 里 10122 按 `uint8_t` 截断，块里是同一掩码） |
+| 标准表 | 16×16 嵌套 AES S 盒 → 1 个 `sbox` 块（`preset=aes`、`output_format=1d`、16×16），生成 256 项列表，`python3` 打印 `99 22`（`aes_sbox[0][0]` / `[15][15]`） |
+| 混合省略 | `{1, {2, 3}}` → `init-brace-mixed` 一条，`init` 为 null、`initUnsupported` 置位；没有合成列表块，也没有「未初始化」漂移文案；函数体其余部分照常落块 |
+| 真浏览器 | 单入口选 `sample.c` → `识别结果：116 个块，5 个函数，1 条顶层语句，2 处诊断。` → 载入 116 块（状态栏 116 = DOM 116）→ 画布上 `赋值 m 为 创建列表, 内容: 1…6`、全局 S 盒块 → 生成 3,745 字符 → `python3` 跑出 `99 22 8 80 38 42 138`，无页面异常（[面板](../../.gate-logs/c317/panel-parsed.png)、[画布](../../.gate-logs/c317/canvas.png)、[生成代码](../../.gate-logs/c317/browser-generated.py)） |
+| 新单测 | `ai-helper-reverse-c-nested-init.test.ts` **5 例**（gcc 同值、16×16 S 盒、混合省略 / 花括号过深 / 默认口径 / 一维套花括号四组阴性、V1 归一） |
+| C 线单测 | 22 文件 / **154 例**全过（§97 是 21 / 149） |
+| 全量单测 | **149 文件 / 1605 通过 1 跳过（1606 例）**，rc=0（§97 是 148 / 1600 通过 1 跳过） |
+| 行数 | `init-list.ts` 112 行、`parser-decl.ts` 476 行（守住单文件 500 行上限） |
+| 门禁 | `vue-tsc` 0、`lint:check` 0/0、`build` 0、入口 `index-CfEQBOlX.js` **34,011 / 65,536** 字节（持平）、`verify:all` rc=0（死链 0 / 445、doc-index 一致 `4ffd1a7814897fd7`、模板 29/29、demo 60/60、contract errors=0） |
+
+### 98.4 边界
+
+1. **花括号必须与维度逐层对齐**：混合省略（`{1, {2, 3}}`）不承接——该声明的初值不落块，函数体其余语句照常；生成代码里引用这个变量会是未定义名，面板有诊断。
+2. **一维数组上套花括号不摊平**（`uint8_t a[4] = {{1, 2}, {3, 4}}`）：C 里每组只取第一个值并告警，这里记 `nested-initializer`。
+3. **末层把「一组」当标量**（`{{{1, 2}}, …}`）记 `init-brace-depth`，不猜。
+4. **元素自身的窄化截断仍不建模**：`uint8_t t[2] = {300}` 的 300 在 C 里是 44，块里仍是 300——既有口径，与平铺列表同一条，不是本片引入。
+5. **>64 项且不是标准表**仍不落块（C3.11 口径）；16×16 嵌套标准表是例外，走 `sbox`。
+6. **默认口径唯一变化**：嵌套花括号从「整条声明解析中断」变成「保留声明、初值不落块」——解析层不再因为一个 `{` 丢掉整段代码；`parseC` 仍不摊平、不合成节点，C1 parity 输入逐字不变。
+
+下一步候选：一是 >64 项且有初值的非标准表要不要落块（产品口径，`MAX_LIST_ITEMS` 是 Python 路共用的数）；二是指针局部变量（`uint8_t *p = buf;`，块模型没有指针类型）；三是 64 位整数的显式口径（现在 `uint64_t` 的运算静默按 32 位承接）；四是结构体 / 联合体（现在整条 `struct` 跳过）。
+
+## 99. C 线 C3.18：指针局部变量按别名承接（2026-11-20 下午，接 §98）
+
+§98 的下一步候选二。`T *p = 数组名;` 是参考实现里最常见的一行（`uint8_t *p = buf;`）。此前解析器
+把 `*` 吃掉、把 `p` 当标量、记一条「不支持指针局部变量」——映射层恰好还是落了 `p = buf`
+（Python 里就是同一个列表），所以这一格不是新能力，而是把**偶然**变成**判据**，并把类型口径
+收紧到 C 真正允许的形态（`uint8_t *p = buf2d` 在 C 里类型不符，不替它放宽）。
+
+### 99.1 判据
+
+| 处 | 判据 |
+|---|---|
+| 形状 | `T *p = 数组名;`（一级指针 + 初值是已知的一维列表 / 指针变量）→ `pointerAlias`，映射成一条 `p = 数组名` 赋值 |
+| 目标必须一维 | `uint8_t *p = buf2d;` 不承接：`uint8_t[2][2]` 退化出的是 `uint8_t (*)[2]`，C 里类型不符 |
+| 别名类声明 | `state_t *p`（指向数组的指针）在 C 里要配 `&buf`，取址不在子集里，不承接 |
+| 其余指针形态 | 没有初值、初值不是已知列表/指针（`a + 1` / 标量 / `&a[0]`）、多级指针 `**p` 都按原口径记 `pointer`，初值照旧保留（与 C3.5 的多级指针一致） |
+| 声明作用域 | 局部声明、`for` 初始化、全局声明三条声明符路径共用同一判据 |
+| 窄化 | `p[i] = <算术表达式>` 走 C3.8 的掩码路径（`p` 的声明类型就是元素类型） |
+| 默认口径 | C1 parity 六份样本没有指针局部变量；`.mjs` 原型不产出 `pointerAlias`，AST / 计数 / 诊断逐字段不变 |
+| V1 | 别名是一条 `assign` + 一次变量读取，两侧同源 |
+
+### 99.2 做法
+
+| 层 | 落点 | 内容 |
+|---|---|---|
+| 判据 | `reverse/c/parser-decl.ts`（`parseDeclarators` 收星号与诊断文案）+ `reverse/c/parser-stmt.ts`（局部声明与 `for` 初始化） | `T *p = 数组名` → `pointerAlias`；其余指针形态原诊断、原行为 |
+| 类型 | `reverse/c/types.ts`（`CDecl.pointerAlias`、`VarInfo.isPointer` 注释） | `arraySize` 保持 null（不是数组声明）；别名信息在 `VarInfo`（`isArray` + `isPointer` + 目标的 `arraySize`） |
+| 拆文件 | `reverse/c/parser-init.ts`（新增 56 行，`InitParser`） | 加完指针判据后 `parser-decl.ts` 到 509 行、超出单文件 500 行上限，按既有拆法把 C3.17 的初值层拆出去；链变成 `ParserBase → SpecParser → InitParser → DeclParser → StmtParser → CParser` |
+| 注释 | `reverse/c/workspace.ts`、`reverse/c/types.ts` | 去掉「指针局部变量不支持」的旧表述 |
+| 双实现 | `p3/lib/c-parse.mjs` | 不动（原型仍按旧口径记诊断，正好当对照） |
+
+### 99.3 证据（本机实跑）
+
+| 项 | 读数 |
+|---|---|
+| gcc 16.2.1 差分 | `tests/fixtures/ai-helper-reverse-c/c318/sample.c` + 打印驱动 → `9 5 44 17`（`wide` 有一条 `-Woverflow`：300 截断为 44，是 C 的语义） |
+| 诊断变化 | `.mjs` 原型（旧口径）同一份样本 **5 条 pointer 诊断**（1 条形参 + 4 条局部）→ 新口径 **1 条**（只剩形参那条，入口层按既有口径认领）；面板 0 条 |
+| 服务层 | 76 块 / 5 函数 / 1 条面板诊断；生成代码含 `p = buf`、`p[1] = 9`、`return buf[1]` |
+| 值语义 | `python3` 跑出 `9 5 44 17`：写回原缓冲区、别名传给形参、按 `uint8_t` 截断、四份局部缓冲区读写全部与 gcc 同值 |
+| 窄化 | `r[0] = 200 + 100` 生成 `& 255` 掩码，44 = gcc；裸字面量 `r[0] = 300` 仍不掩码（既有口径：C3.8 只承接算术右值） |
+| 阴性对照 | `uint8_t *p;`、`q = a + 1`、`r = x`（标量）、`t = &a[0]`、`**pp = &t`、`m = two`（二维目标）六种形态各一条 `pointer`，`pointerAlias` 全部缺省 |
+| 真浏览器 | 单入口选 `sample.c` → `识别结果：76 个块，5 个函数，0 条顶层语句，1 处诊断。` → 载入 76 块（状态栏 76 = DOM 76）→ 画布上 `赋值 p 为 buf`、`在列表中 p 设置 # 1 值为 9`、`call put 传入参数 dst: int_list` → 生成 2,063 字符 → `python3` 跑出 `9 5 44 17`，无页面异常（[面板](../../.gate-logs/c318/panel-parsed.png)、[画布](../../.gate-logs/c318/canvas.png)、[生成代码](../../.gate-logs/c318/browser-generated.py)） |
+| 新单测 | `ai-helper-reverse-c-pointer-local.test.ts` **3 例**（gcc 同值、六种阴性形态、V1 归一） |
+| C 线单测 | 23 文件 / **157 例**全过（§98 是 22 / 154） |
+| 全量单测 | **150 文件 / 1608 通过 1 跳过（1609 例）**，rc=0（§98 是 149 / 1605 通过 1 跳过） |
+| 行数 | `parser-decl.ts` 474、`parser-init.ts` 56、`parser-stmt.ts` 197（守住单文件 500 行上限） |
+| 门禁 | `vue-tsc` 0、`lint:check` 0/0、`build` 0、入口 `index-DmHPTUzt.js` **34,011 / 65,536** 字节（持平）、`verify:all` rc=0（死链 0 / 445、doc-index 一致 `a5c57a707ab72d5c`、模板 29/29、demo 60/60、contract errors=0） |
+
+### 99.4 边界
+
+1. **只有一级指针**：`**pp` 仍记 `pointer`；指针运算（`p + 1`、`p++`）、取址（`&a[0]`）不承接。
+2. **目标必须一维且类型匹配**：`uint8_t *p = buf2d` 与 `state_t *p = buf` 不承接（C 里本来就不成立）。
+3. **初值必须是一个名字**：`&buf[0]`、`buf + 1`、复合表达式都不承接；这些形态仍保留旧行为（按标量声明 + 原初值），值语义可能不对，面板有诊断。
+4. **别名不是指针**：`sizeof(p)`、指针比较、指针算术都不在子集；两个不同的缓冲区在 Python 里按值比较，C 里按地址——这类用法本来就被诊断拒绝，不在本片口径里。
+5. **元素截断只覆盖算术右值**：`p[i] = 300` 这类裸字面量在 C 里截断、块里不截断（既有 C3.8 口径，与数组赋值同一条）。
+6. 生名与默认口径：`parseC` 不做入口过滤，别名判据就在解析层；parity 输入逐字不变。
+
+下一步候选：一是 >64 项且有初值的非标准表要不要落块；二是 64 位整数的显式口径；三是结构体 / 联合体（现在整条 `struct` 跳过）；四是 typedef 名在局部声明位置仍不被当作类型（`state_t buf;` 只支持在形参与全局），这是既有缺口。候选一与候选三的只读取证已成文，待 owner 裁决：`proposals/PROPOSAL-C3-TABLE-LIMIT.md`（推荐复用既有 `data_int_list` 块，不放开 `MAX_LIST_ITEMS`）与 `proposals/PROPOSAL-C3-64BIT.md`（推荐入口层按声明类型逐处记 `semantic-drift`，不改生成器）。
+
+## 100. C 线 C3.19：>64 项大表落 `data_int_list`（2026-11-20 晚，接 §99）
+
+§99 候选一的落地。owner 先问「彻底吗？干净吗？」——只读提案给的 C2 方向干净（不新增块、不动
+`MAX_LIST_ITEMS`、不碰 `sbox` 裁定），但按原提案是半成品：元素截断、>2^53 精度、十六进制外观、
+全局无初值数组、`declInits` 记账、`shape` 自洽六条没收口。这一片把六条一起做完，并顺带把
+C3.4 / C3.11 的两条旧边界（「其它 >64 项的表整表不入块」「全局表不落块」）按新口径改写。
+
+### 100.1 判据
+
+| 处 | 判据 |
+|---|---|
+| 载体 | >64 项、元素全是整数字面量的表落既有 `data_int_list`（`IntList`，数据不进画布，生成代码仍是扁平列表）；不放开 `MAX_LIST_ITEMS`，不复用 `sbox` |
+| 精确 | 元素取原文的 `BigInt` 十进制（先剥 `ULL`/`UL`/`L` 后缀）：`0xFFFFFFFFFFFFFFFF` 是 `18446744073709551615`，不再被 `Number` 读成 `…616` |
+| 大数落块 | 规范十进制 >2^53 的数字落 `data_value`（两支生成器在 `parseFloat` 不能逐字还原时直接返回原文）；≤2^53 仍是 `math_number` |
+| 截断 | `uint8_t` / `uint16_t` 元素按 2^宽度 取模（`{300}` → 44），与 C 的截断逐值相同 |
+| 有符号窄类型 | `int8_t` / `char` / `int16_t` / `short` 超范围在 C 里是实现定义：保留原值并逐表一条 `semantic-drift`，不替它猜 |
+| 非字面量 | 大表里出现非整数字面量（变量、表达式）仍整表不落块，一条诊断（局部 `局部表 … 元素不是整数字面量`、全局同理） |
+| 形状 | `shape` 取声明维度（`176` / `16,16`），与扁平单元格数自洽；只做展示与校验 |
+| 全局零初始化 | 全局数组不写初值时 C 保证零初始化 → `[0] * N` 或字面量，**不记漂移**（与局部「indeterminate」区分） |
+| 边界不变 | ≤64 项仍是 `lists_create_with`；本片不改 Python 路与 `MAX_LIST_ITEMS` |
+| V1 | 大表是一条 `assign`（`declInits += 1`），零初始化是合成（`synthesized += 1`），两侧同源 |
+
+### 100.2 做法
+
+| 层 | 落点 | 内容 |
+|---|---|---|
+| 取值 | `reverse/c/init-values.ts`（新增） | `literalBigIntOf` / `elementValue` / `normalizeInitElements` / `shapeOfArray`：原文精确读、无符号取模、有符号漂移、规范十进制重写 |
+| IR | `reverse/ast/ir-shared.ts`（纯增量 `intList`）+ `reverse/ast/expr-blocks.ts`（`data_int_list` + `extraState`，与 `sboxTable` 同形） | `{ data, shape }` 直接进 `extraState`，不复制第二份块定义 |
+| 映射 | `reverse/c/ir-decl.ts` / `reverse/c/ir.ts` | 局部 / 全局两个分支：>64 落 `intList`；全局无初值补零；局部 `sbox` 分支补 `declInits += 1`（V1 `assignments` 1 vs 0 的旧账） |
+| 数字 | `reverse/c/ir-expr.ts`（`num` 优先规范十进制原文）+ `reverse/ast/expr-blocks.ts`（>2^53 落 `data_value`） | 十六进制与带前导零的写法仍回落 `value`，既有输出逐字不变 |
+| 既有测试 | `ai-helper-reverse-c-include.test.ts` / `-c-sbox.test.ts` | 两条旧断言按新口径改写：改一个字节的 256 项表落 `data_int_list`；全局 65 项表不再整表丢弃 |
+
+### 100.3 证据（本机实跑）
+
+| 项 | 读数 |
+|---|---|
+| gcc 16.2.1 差分 | `tests/fixtures/ai-helper-reverse-c/c319/sample.c` + 驱动 → `217 49 199 18446744073709551615`（`masked` 一条 `-Woverflow`：300→44；`signed_wide` 200 转 `int8_t` 是实现定义，gcc 给 -56，按 `uint8_t` 返回 199） |
+| 服务层 | 176 项局部 + 全局各 1 个 `data_int_list`（`shape=176`、176 个单元格）；16×16 非标准表 `shape=16,16`、256 格；64 项仍 `lists_create_with`、65 项落 `data_int_list` |
+| 精确字面量 | `0xFFFFFFFFFFFFFFFFULL` → 单元格 `18446744073709551615`，`python3` 打印同值；`0x123456789abcULL` 走 `math_number`（≤2^53） |
+| 截断 | `uint8_t m[3] = {300, 2, 3}` → `m[0]=44`，返回 49 = gcc |
+| 有符号窄化 | `int8_t s[2] = {200, -1}` → 面板一条漂移说明，返回 199 = gcc（-56-1 按 `uint8_t` 返回） |
+| 非字面量 | `uint8_t t[65] = { x, 1, … }` → `元素不是整数字面量` 一条、无 `data_int_list` |
+| 全局零初始化 | `uint8_t G[65];` → `G = [0] * 65`，只有系统头一条诊断；`g()` 返回 0 |
+| V1 | SAMPLE 与 NESTED 的 `compareParity` 全行相等（大表 `assign` 记 `declInits`、零初始化记 `synthesized`） |
+| 真浏览器 | 单入口选 `sample.c` → `识别结果：60 个块，4 个函数，1 条顶层语句，2 处诊断。` → 载入 60 块（状态栏 60 = DOM 60）→ 画布上 `赋值 local_t 为 整数列表 shape: 176`、`赋值 m 为 创建列表, 内容: 44, 2, 3` → 生成 3,581 字符 → `python3` 跑出 `217 49 199 18446744073709551615`，无页面异常（[面板](../../.gate-logs/c319/panel-parsed.png)、[画布](../../.gate-logs/c319/canvas.png)、[生成代码](../../.gate-logs/c319/browser-generated.py)） |
+| 新单测 | `ai-helper-reverse-c-large-table.test.ts` **5 例**（大表与 gcc 同值、嵌套 16×16、64/65 边界与非字面量、全局零初始化、V1 归一） |
+| 既有单测改写 | `-c-include` 的全局 65 项表从「不落块」改为 `data_int_list`；`-c-sbox` 的「改一个字节就不认」改为落 `data_int_list` 且不再有「表数据不落块」诊断 |
+| C 线单测 | 24 文件 / **162 例**全过（§99 是 23 / 157） |
+| 全量单测 | **151 文件 / 1613 通过 1 跳过（1614 例）**，rc=0（§99 是 150 / 1608 通过 1 跳过） |
+| 门禁 | `vue-tsc` 0、`lint:check` 0/0、`build` 0、入口 `index-DHUkio07.js` **34,011 / 65,536** 字节（持平）、`verify:all` rc=0（死链 0 / 445、doc-index 一致 `8960a483ad4d4144`、模板 29/29、demo 60/60、contract errors=0） |
+
+### 100.4 边界
+
+1. **十进制外观**：`data_int_list` 只存十进制单元格，`0x63` 会以 `99` 落块——值等价。
+2. **64 位只是「精确进块」**：位运算仍按 32 位承接（B0–B2 待做）；本片只保证字面量与表数据不掉精度。
+3. **有符号窄类型超范围不建模**：C 里是实现定义，保留原值 + 一条漂移，不尝试与 gcc 逐值对齐。
+4. **大表仍受列表块上限之外的约束**：本片只处理「全整数字面量」；含表达式元素的大表仍整表不落块。
+5. **`shape` 是元数据**：改动块上的 `shape` 只影响表格视图与自洽校验，生成代码始终是扁平列表。
+6. 旧边界被本片取代：C3.4 的「其它 >64 项表整表不入块」、C3.11 的「全局表不落块」不再成立；两处单测已改。
+
+下一步：64 位承接 B0（精确字面量已由本片覆盖大半）→ B1（Python 侧逐值等价）→ B2（JS BigInt）。
+
+## 101. C 线 C3.20：64 位整数传值块族（2026-11-20 晚，接 §100）
+
+§100 下一步候选二的落地。owner 2026-11-20 裁决不按只读提案的 A 案（继续按 32 位承接、只加漂移
+文案），而是选 B 案承接 64 位，并追问「最干净最彻底的呢」——答案是新增块族 + 显式转换：位宽进
+连接检查，32 位与 64 位之间没有隐式通道；`WIDTH` 字段方案被否，因为宽度能藏在运行期可改的字段里
+就等于允许同一张工作区在两种语义间漂移。这一片只落块模型与双生成器；C 线把 `uint64_t` / `int64_t`
+接进这套块是下一片（C3.21）。
+
+### 101.1 判据
+
+| 处 | 判据 |
+|---|---|
+| 类型标签 | `U64` / `I64` 是独立 Blockly 类型：`setOutput` / `setCheck` 用它，`Number` 接不进来，反之亦然 |
+| 字面量 | `u64_number` / `i64_number` 按十进制或 `0x` 十六进制原文进出，不经 `Number`：`0xFFFFFFFFFFFFFFFF` 精确为 `18446744073709551615`；字段校验拒绝非整数字面量（`abc` 保持原值） |
+| 算术与位运算 | `u64_operation` / `i64_operation` 各 10 个选项（`+ − × ÷ % & | ^ << >>`）；无符号按 2^64 回绕，移位计数按 64 取模；有符号按二补数回绕、右移是算术右移、除法向零截断、余数随被除数符号 |
+| 取反 | `u64_not` / `i64_not`：按二补数位型取反后按各自符号读回 |
+| 比较 | `u64_compare` / `i64_compare` 输出 Boolean；无符号按 `[0,2^64)` 序、有符号按二补数数值序（`0xFFFFFFFFFFFFFFFF < 1` 假、`-1 < 1` 真） |
+| 转换 | 六个显式块覆盖零扩展、符号扩展、低 32 位截断与位型重解释；32 位与 64 位之间没有隐式通道 |
+| 生成表示 | Python 侧任意精度 `int` 加 64 位掩码归一；JavaScript 侧 `BigInt` 与 `BigInt.asUintN` / `asIntN`，转换块在边界做 `Number(...)` / `BigInt(...)`，生成代码里不出现 BigInt 与 Number 混算 |
+
+### 101.2 做法
+
+| 层 | 落点 | 内容 |
+|---|---|---|
+| 类型 | `src/constants/block-types.ts` | 新增 `TYPE_U64` / `TYPE_I64` 与 `TYPE_MAP` 两条（Python `int`、JavaScript `bigint`） |
+| 块定义 | `src/blocks/int64/blocks.ts`（新增）+ `index.ts` | 14 个块：字面量、算术/位运算、取反、比较、六个转换；字面量文本校验；Bitwise 类目沿用 |
+| 生成器 | `src/generators/python/int64/`、`src/generators/javascript/int64/`（新增） | 精确整数解析 `crypto_to_int`（不经 float）、向零截断除法 `crypto_idiv64`、`crypto_to_uint64`（JS）；每个块整条加括号并报 `ATOMIC`，父块拼什么都不会改优先级 |
+| 注册 | `src/blocks/index.ts`、`src/utils/toolbox-config.ts`、两处生成器入口 | `INT64_BLOCK_TYPES` 进 `ALL_BLOCK_TYPES` 与 Bitwise 类目；类目数仍 17（不加新类目） |
+| i18n | `messages-zh.ts` / `messages-en.ts` | 14 条 tooltip 键，中英同步 |
+| 记账 | `CONFORMANCE-INVENTORY.md`、`docs/blocks/int64.md`/`.en.md`、`INDEX` 两页、`README.md`、`BLOCK-IO-CONTRACT.json`、`field-templates.json`、`closure-names.json`、`block-index.json` | 块 225 → 239、合并去重 251 → 265；证据表 3 行、清单加 `INT64_BLOCK_TYPES` 行、无 Demo 清单 +14；契约与三份运行时产物重生成 |
+
+### 101.3 证据（本机实跑）
+
+| 项 | 读数 |
+|---|---|
+| gcc 16.2.1 差分 | `.gate-logs/c320/probe.c` 实编实跑 21 项：`0x123456789abc >> 32 = 4660`、`0xFFFFFFFFFFFFFFFF + 1 = 0`、`0 - 1 = 2^64−1`、`~0 = 2^64−1`、`-8 >> 1 = -4`、`-7 / 2 = -3`、`-7 % 2 = -1`、`7 / -2 = -3`、`INT64_MAX + 1 = -2^63`、`~0LL = -1`、`(uint32_t)2^64−1 = 4294967295`、`(uint32_t)0x100000001 = 1`、`(uint64_t)(uint32_t)2^64−1 = 4294967295`、`(int32_t)2^64−1 = -1`、`(int64_t)(int32_t)… = -1`、`(uint64_t)-1 = 2^64−1`、`(int64_t)2^64−1 = -1`、无符号 `0` / 有符号 `1` 两个比较方向；与生成代码逐值相同 |
+| 单测 | 新 [int64-value-blocks.test.ts](../../tests/unit/int64-value-blocks.test.ts) 9 例：字面量精确、>31 位移位、回绕与取反、算术右移与截断除法、二补数回绕、六种转换、两个比较序、连接检查阴性对照（`math_number` 接不进 `U64` 槽位、`u64_number` 接不进 `Number` 槽位）、字面量字段拒收非整数 |
+| 块清单 | `ALL_BLOCK_TYPES` 225 → 239；`BLOCK-IO-CONTRACT.json` 239 键；`field-templates.json` 239 块 / 237 有模板（两个已知 sbox 变量块例外）；`closure-names.json` `block_types=239 names=229`；`block-index.json` 239 块、中英标签各 239 |
+| 记账锚点 | `ai-helper-linkage` 的块词表 457 → 463、可派生文档 385 → 386；`ai-helper-reverse-primitives` 67 → 68（`u64_from_u32` 的模板是单行 `crypto_to_uint32(x)`）；`block-search` 规模 225 → 239 |
+| 真浏览器 | 新起 preview（5223）+ 无头 Chromium（CDP）打开 `#/editor/1`：「位运算单元」flyout 里有 **22** 块（8 个 32 位块 + 14 个新块，标签 `U64` / `I64` / `~U64(` / `u64_from_u32(` … 逐个可见，见 `.gate-logs/c320/toolbox.png`）；程序化搭出 23 块（6 条赋值，配 17 个值块）后状态栏 `块 23`、页面异常 0 条；点「生成」取到浏览器实际产出的 Python 与 JavaScript，落 `.gate-logs/c320/browser-generated.{py,js}` |
+| 浏览器产物实跑 | 同一份浏览器生成的 Python 由 `python3` 跑出 `4660 0 -4 -3 -1 18446744073709551615`，JavaScript 由 `node`（BigInt）跑出同一个串，与 gcc 16.2.1 逐值相同 |
+| 未取的证据 | 程序化创建的块在无头截图里没有落进可视区域，画布可视截图不成立（块数由状态栏与生成代码佐证）；`text_print` 的 `print` 行被生成器的显示过滤摘掉，面板「运行」对纯 print 工作区无输出——这是既有产品行为，本片不涉及 |
+| 门禁 | `vue-tsc` 0、`lint:check` 0/0、`build` 0、入口 `index-CrJ0wMU7.js` **37,202 / 65,536** 字节（原 34,011，块定义在 eager 入口，+3,191）、`verify:all` rc=0（死链 0/447、doc-index 一致、模板 29/29、demo 60/60、contract errors=0、`FIELD_CHECK ok blocks=239`、closure 检查通过） |
+
+### 101.4 边界
+
+只有整数传值表达式：64 位字节序列的加载/存储、`__int128`、浮点与 `long double` 不在本族；
+`long` / `size_t` 这类宽度随 ABI 变化的类型不按 64 位自动套用（owner 已定只判 `uint64_t` / `int64_t`）。
+移位计数按 64 取模是项目口径，不是 C 的保证（C 里越界移位是未定义行为）。本片不改 C 线：`uint64_t`
+样本走 C 路仍然按 32 位承接并只记漂移——接线与逐值对齐 gcc 是 C3.21。
+
+### 101.5 下一步候选
+
+一是 C3.21：C 路按声明类型给 `uint64_t` / `int64_t` 的局部、形参、返回口合成 64 位块与显式转换，
+拿 `uint64_t` 移位 / 掩码 / 计数器样本对 gcc 逐值；二是 64 位字节加载/存储（`load64_be` 类）是否
+另开一族；三是既有的 32 位块是否也补 `U64` 输入口（当前刻意不做，保持显式转换）。
+
+## 102. C 线 C3.21：C 路按声明类型承接 64 位（2026-11-20 晚，接 §101）
+
+§101 的接线片。上一片只把 64 位块族与双生成器落进产品，C 路仍按 32 位承接：`uint64_t` 样本的
+`x >> 32` 会被算成 `>> 0`、`0xFFFFFFFFFFFFFFFFULL` 会被 `Number` 读成 `…616`，而且面板零诊断
+（§100 之前的提案 §2 已实测）。这一片把**声明类型**变成宽度判据：64 位的局部、形参、返回口落
+64 位块，宽度不匹配处只插显式转换块，字面量按源码原文精确换算。
+
+### 102.1 判据
+
+| 处 | 判据 |
+|---|---|
+| 宽度判据 | 只看声明：`uint64_t` / `int64_t`（`typedef` 别名在解析层已换成基础类型）。`long` / `size_t` / `unsigned long long` 宽度依 ABI，不自动套用（owner 口径） |
+| 表达式宽度 | 自底向上由声明推出：变量看声明、调用看被调函数的返回类型、转换看目标类型、算术与位运算按 C 的常用算术转换合并（`uint64_t` 赢）、比较与逻辑的结果是布尔 |
+| 字面量 | 64 位目标下按源码原文换算成规范十进制（去 `u`/`U`/`l`/`L` 后缀、`BigInt` 精确换算），不经 `Number`：`0xFFFFFFFFFFFFFFFFULL` 就是 `18446744073709551615` |
+| 转换 | 只在宽度不匹配处生成：32 位无符号 → `u64_from_u32`；32 位有符号 → `i64_from_i32` → `u64_from_i64`（C 的符号扩展再按位型重解释）；无符号 → i64 走 `u64_from_u32` → `i64_from_u64`；64 位落回 32 位上下文 → `u32_from_u64` / `i32_from_i64` |
+| 赋值点 | 局部/全局声明初值、`x = …`、`x op= y`、`x++` / `x--`、调用实参（按形参声明类型）、返回口（按函数返回类型） |
+| 布尔语境 | `if (x)` / `while (x)` / `x && y` / `!x` 里的 64 位值落 `≠ 0` 的 64 位比较，不先截到 32 位——`0x100000000` 截完是 0，C 里是真 |
+| 64 位元素数组 | `uint64_t w[2]` 的元素读出来仍是 64 位（不按 32 位再截一遍）；数组 / 指针别名 / 数组形参本身仍是列表，不当 64 位标量 |
+| V1 | 64 位运算与比较块计入既有 `binops` / `ops` 行（字段值是另一套命名，另建映射）；为布尔语境合成的比较记 `synthCompares`，比较与 `binops` 两行各减一次 |
+| 诊断认领 | 解析层对每处 `(uint64_t)` / `(int64_t)` 记的「截断语义……按 32 位整数」只在**这一行真落了转换块**时过滤（`wideCastLines`），不按文案一刀切 |
+
+### 102.2 做法
+
+| 层 | 落点 | 内容 |
+|---|---|---|
+| 判据 | `reverse/c/wide.ts`（新增） | 声明类型 → 64 位类型；32 位符号性（`uint8_t` 等无符号、`int32_t` / `char` 等有符号）；表达式宽度与符号性推导；读不出来时返回 null，交映射层记一条漂移而不是静默猜 |
+| IR | `reverse/ast/ir-shared.ts` | 纯增量 5 个节点：`int64` / `int64op` / `int64not` / `int64compare` / `int64conv`；Python AST 路不产出 |
+| 落块 | `reverse/ast/expr-blocks.ts` | 五个节点 → `u64_number` / `i64_number`、`u64_operation` / `i64_operation`、`u64_not` / `i64_not`、`u64_compare` / `i64_compare`、六个转换块 |
+| 映射 | `reverse/c/ir-expr.ts`（宽度分派 + 转换 + 布尔语境）、`reverse/c/ir-stmt.ts`（新增，赋值层从 `ir.ts` 拆出守住 500 行）、`reverse/c/ir-decl.ts` / `ir.ts` | 声明类型登记（按函数作用域快照恢复）、形参与返回类型表、赋值与复合赋值、自增自减、返回口、调用实参 |
+| 上下文 | `reverse/c/ir-ctx.ts` | `declaredTypes` / `paramTypes` / `returnTypes` / `returnWide` / `wideCastLines` / `synthCompares` |
+| 入口 | `reverse/c/workspace.ts` | 按 `wideCastLines` 认领解析期的 `(uint64_t)` 截断漂移 |
+| V1 | `reverse/c/parity.ts` | `u64_operation` / `i64_operation` 与两个比较块计入既有行；合成比较从两行各减一次 |
+| 形参类型 | `reverse/c/ir.ts` | 64 位标量形参落 `int`（生成 `x: int`），不再是 `bytes` |
+| 清单 | 无 | 本片不新增块类型：块 239、合并去重 265、契约与三份运行时产物都不变 |
+
+### 102.3 证据（本机实跑）
+
+| 项 | 读数 |
+|---|---|
+| gcc 16.2.1 差分 | `tests/fixtures/ai-helper-reverse-c/c321/sample.c` + `driver.c` 实编实跑 28 个读数，与生成代码逐项相同：`0x123456789abc >> 32 = 4660`、`2^64−1 + 1 = 0`、`2^64−1 & … = 1311768467463790320`、`−8 >> 1 = −4`、`−7 / 2 = −3`、`−7 % 2 = −1`、`widen(0xFFFFFFFF, −2) = 4294967293`（2^64 回绕）、`low32(0x123456789abc) = 591751049`、`bump(2^64−1) = 2`、`count_to(5) = 10`、`literal64() = 18446744073709551615`、`neg() = −8`、`step(5) = 6`、`pick(200) = 1`、`pick(5) = 0`、`inv(5) = 18446744073709551610`、`is_neg(−5) = 1`、`is_neg(5) = 0`、`truthy(2^32) = 7`、`truthy(0) = 0`、`both(2^32, 1) = 3`、`both(0, 1) = 0`、`negate(0) = 5`、`negate(2^32) = 0`（后六个专打「先截 32 位再判真假」这条错法）、`store_neg() = 2^64−1` 与 `store_add() = 3`（64 位元素数组的写入按元素类型转换）、`shadow_scalar(0x100000002) = 2147483649`（同名变量在前一个函数里是数组、在这里是 64 位标量） |
+| 单测 | 新 [ai-helper-reverse-c-int64.test.ts](../../tests/unit/ai-helper-reverse-c-int64.test.ts) 9 例：块形状与字面量精度、四种转换方向、有符号除法走向零截断 helper、端到端 28 项对 gcc、64 位元素数组读写与同名不同作用域、符号性都由声明推出（0 条「无法判定」）、`long` / `size_t` / `unsigned long long` 阴性对照、V1 parity 全 ok、`(uint64_t)` 漂移认领；C 线单测 20 文件 / 142 例全部通过 |
+| 服务层读数 | 样本 186 块 / 23 函数 / 5 条诊断（`#include <stdint.h>` 未展开、64 位循环变量的边界按 32 位承接、三个未初始化的局部数组）；同一份样本在 C3.20 之后是 40 块级别、值算错且零 64 位诊断 |
+| 真浏览器 | 新起 preview（5224）+ 无头 Chromium（CDP）走「从文件开始」入口：判定 `代码（B 线）扩展名 .c` → 面板 `识别结果：186 个块，23 个函数，0 条顶层语句，5 处诊断。`（[面板](../../.gate-logs/c321/panel-parsed.png)）→ 载入后状态栏 `块 186`、画布上可见 `shift32` 的 `x U64 >> U64 32` 与 `mask_low` 的 `赋值 m 为 U64 18446744073709551615`（[画布](../../.gate-logs/c321/canvas.png)）→ 点「生成」取到 7,116 字符代码（[生成代码](../../.gate-logs/c321/browser-generated.py)），`python3` 跑出与 gcc 逐项相同的 28 个读数（[读数](../../.gate-logs/c321/browser-values.txt)），页面异常 0 条 |
+| 门禁 | `vue-tsc` 0、`lint:check` 0/0、`build` 0、入口 `index-DTyDOVHR.js` **37,202 / 65,536**（与 C3.20 持平：块定义没变，C 路逻辑在懒加载分块）、全量单测 **153 文件 / 1632 例（1631 通过、1 跳过）**、`verify:all` **rc=0**（死链 0/447、doc-index 一致、模板 29/29、demo 60/60、`CONTRACT_GATE_SUMMARY errors=0`、`FIELD_CHECK ok blocks=239`、`CLOSURE_CHECK ok names=229`） |
+
+### 102.4 边界
+
+- 只判 `uint64_t` / `int64_t`：`long` / `size_t` / `unsigned long long` / `uintptr_t` 仍按 32 位承接
+  （owner 已定的口径），`__int128` 与浮点不在子集。
+- 64 位循环变量的 `ctrl_range` 边界仍走 Number 输入（块模型的循环只有 32 位整数），逐循环一条
+  漂移；`i < limit` 的比较被循环块吸收，不落 64 位比较块。
+- 有符号 64→32 的越界转换在 C 里是 implementation-defined：按二补数截断低 32 位承接（与 gcc
+  相同），逐处一条漂移。
+- 32 位值的符号性从声明读不出来时按有符号数符号扩展承接并记一条漂移；本片样本上 0 条。
+- 64 位元素数组：读取不截断、写入按元素类型转换（`w[0] = -1` 存成 `2^64−1`，复合赋值合成 64 位
+  读-改-写）；但列表元素本身在 JavaScript 侧仍是 Number（>2^53 丢精度）——这是列表块 /
+  `data_int_list` 的既有边界，本片不改；Python 侧逐值正确。
+- 指针与数组形参仍是列表，不当 64 位标量；`uint64_t*` 指针别名、64 位字节加载/存储不在本片。
+- 形参类型只动了 64 位那一档：`uint64_t` / `int64_t` 标量形参落 `int`（生成 `x: int`），32 位标量
+  形参仍是既有的 `bytes`（同一签名里会出现 `a: bytes, x: int` 这种混排）。统一标量形参类型要改
+  Python 路的形参契约，属 owner 裁定（提案 §5.2 第 3 条），本片不顺手改。
+
+### 102.5 下一步候选
+
+一是 64 位字节加载/存储（`load64_be` 类）是否另开一族块；二是既有的 32 位块是否也补 `U64`
+输入口（当前刻意不做，保持显式转换）；三是 `long` / `size_t` 要不要按目标 ABI 定宽后纳入判据。
+
+
+## 103. 64 位字节加载/存储块族 C3.22：`u64_load` / `u64_store`（2026-11-20 晚，接 §102）
+
+§102 的下一步候选一。C 参考实现里 `uint64_t` 的字节读写一律靠 `load64_be(p)` / `store64_be(p, v)`
+这类手写循环（SHA-512 的 `load64`、Speck 的 little-endian 装载都是这个形状），而块模型此前没有
+对应构件：把 8 个字节拼成一个 64 位值只能靠 `<<` 与 `|` 手搭，`>> 32` 还会被 32 位族折成 `>> 0`。
+这一片在既有 `src/blocks/int64` 族内新增两个块，**不新开工具箱类目**（仍 17 个）。
+
+### 103.1 判据
+
+| 处 | 判据 |
+|---|---|
+| 端口 | `u64_load`：`BYTES`（`IntList`，只读）与 `OFFSET`（`Number`）→ 输出 `U64`；`u64_store`：`BYTES`（`IntList`，原位写回）、`OFFSET`（`Number`）、`VALUE`（`U64`），语句块 |
+| 字节序 | 字段 `ORDER` 只有 `BE` / `LE` 两项：BE 是「高位在前」（`bytes[o]` 是最高字节），LE 是「低位在前」；不猜机器字节序，也不按宿主 ABI 变 |
+| 宽度 | 只有 `U64` 方向：无符号位型用满 64 位，要按有符号读时报文下游接 `i64_from_u64`，不另设 `i64_load` |
+| 越界 | 不建模：不检查、不补零——与既有列表块、`data_int_list` 的边界同口径（读超长在 Python 抛 `IndexError`、JS 得 `undefined`） |
+| 数值精度 | Python 侧全程 `int`（字面量走 `crypto_to_int`，不经 float）；JS 侧 `BigInt` 移位与 `& 0xffn`，写回列表元素时 `Number(...)`，不让 BigInt 与 Number 混算 |
+| 隐式截断 | `store` 的 `VALUE` 是 `U64` 槽位，`math_number` 接不进来（连接检查拒绝）；不做「64 位值的低 32 位截断」这类隐式转换 |
+
+### 103.2 做法
+
+| 层 | 落点 | 内容 |
+|---|---|---|
+| 块定义 | `src/blocks/int64/blocks.ts` | `INT64_BLOCK_TYPES` 追加两块（工具箱 Bitwise 类目经 `INT64_BLOCK_TYPES` 自动收纳）；`ORDER` 用 `FieldDropdown`；颜色沿用本族 345 |
+| 生成器 | `src/generators/python/int64/blocks.ts`、`src/generators/javascript/int64/blocks.ts` | 四个 `provideFunction_` helper：`crypto_load_u64_be/le`、`crypto_store_u64_be/le`；offset 走精确整数解析，value 走既有 64 位掩码 |
+| locale | `src/composables/locale/messages-{zh,en}.ts` | 两条 tooltip（块面文字是 `U64 load` / `BE` 这类代码式短标签，中英一致，与本族其余 14 块同款） |
+| 文档 | `docs/blocks/int64.md` / `.en.md`、`INDEX` 两页、`README.md`、`CONFORMANCE-INVENTORY.md` | 块清单两行 + 字节加载/存储一节；总块数 239→241、合并去重 265→267；逐块证据行一处 |
+| 计数 | `tests/unit/block-search.test.ts`、`ai-helper-linkage.test.ts` | 块索引 239→241、带下拉块的 58→60；块词表 463→466（`bytes` / `offset` / `load` 三个新 token） |
+
+### 103.3 证据（本机实跑）
+
+| 项 | 读数 |
+|---|---|
+| gcc 参考 | [io-ref.c](../../.gate-logs/int64all/io-ref.c) 用同一组 `store_be` / `store_le` / `load_be` / `load_le` 实编实跑（[读数](../../tests/fixtures/ai-helper-reverse-c/int64all/gcc-values.txt)）：`0x0102030405060708` 存 BE 得 `1 2 3 4 5 6 7 8`、存 LE 得 `8 7 6 5 4 3 2 1`，两种装载都回读 `72623859790382856` |
+| 单测 | 新 [int64-io-blocks.test.ts](../../tests/unit/int64-io-blocks.test.ts) 13 例：BE/LE 各一例（工作区实跑生成代码）、`offset` 非零、值 0 与 `2^64−1`、`u64_from_u32` → store → load 回读、load → `i64_from_u64` 得 `−1`、JSON 往返后四个连接都还在、`math_number` 接 `VALUE` 被拒（正向 `u64_number` 通过）、`math_number` 接 `BYTES` 与 `u64_number` 接 `OFFSET` 被拒 |
+| 真浏览器 | preview（5225）+ 无头 Chromium：把 [ws-gate.json](../../.gate-logs/int64all/ws-gate.json) 经「更多 → 导入工作区」的 file input 载入 → 状态栏 `块 42`、画布上可见 `U64 load` / `BE ▾` / `bytes` / `offset`（[画布](../../.gate-logs/int64all/B-canvas.png)）→ 生成 3,118 字符代码（[生成代码](../../.gate-logs/int64all/B-generated.py)）→ `python3` 跑出 `buf 1 2 3 4 5 6 7 8 8 7 6 5 4 3 2 1` / `load_be 72623859790382856` / `load_le 72623859790382856` / `eq_max 1` / `eq_mixed 1`，与 gcc 参考 `diff` 为空（[读数](../../.gate-logs/int64all/py-values.txt)），页面异常 0 条 |
+| 生成代码 | Python：`crypto_store_u64_be((crypto_to_int(18446744073709551615) & 0xFFFFFFFFFFFFFFFF), bytes2, crypto_to_int(1))`，helper 内逐字节 `(value >> (8 * (7 - index))) & 0xFF`；JS：`>> BigInt(8 * (7 - index)) & 0xffn` 后 `Number(...)` 写回 |
+| 门禁 | `vue-tsc` 0、`lint:check` 0/0、`build` 0、入口 `index-CkQRocH0.js` **37,768 / 65,536**（+566 字节：两个块的生成器在主分块里）、全量单测 **156 文件 / 1661 例（1660 通过、1 跳过）**、`verify:all` **rc=0**（死链 0/447、doc-index 一致、模板 29/29、demo 60/60、`CONTRACT_GATE_SUMMARY errors=0`、`FIELD_CHECK ok blocks=241`、`CLOSURE_CHECK ok names=231`） |
+| 产物 | 契约 241 键（`u64_load` 端口 `BYTES:IntList` / `OFFSET:Number` / `outputCheck:U64`；`u64_store` 加 `VALUE:U64`，语句块两个连接 check 为 `null`）、`field-templates` 241 块（239 有模板，两个 sbox 变量块例外）、`block-index` 241 块 / 中英标签各 241 / 60 块带下拉、`doc-index` 441 文件 |
+
+### 103.4 边界
+
+- 只有 `U64` 方向，没有 `i64_load` / `i64_store`：有符号解释交给 `i64_from_u64`，不再造第二套块。
+- `BYTES` 是 `IntList`（Python `list`、JS `number[]`），不是 `Bytes`：`store` 是**原位写回**，不返回新
+  列表；接列表字面量时改动落在临时对象上、随即丢弃（与 `arr_append` 的说明一致）。
+- 越界不建模：不检查长度、不补零。C 里越界本就是 UB，这里按既有列表块的同一口径处理。
+- JS 侧列表元素仍是 Number：回读 `2^53` 以上的值时精度由列表元素类型决定（Python 侧逐值正确）——
+  这是列表块 / `data_int_list` 的既有边界，与 §102.4 同一条。
+- 未接 C 路：`uint64_t v = load_be(p)` 这类语句目前仍按「函数调用」落块；把 C 的字节装载/存储模式
+  映射到这两块是下一片的事，前置是先定「列表形式的指针」怎么表达。
+
+### 103.5 下一步候选
+
+一是把 C 路的 `load64_be` / `store64_be` 手写循环识别成这两块（需要先定指针形参到 `IntList` 的映射
+口径）；二是 32 位族是否也补一组 `u32_load/store`（当前 32 位侧没有字节装载块，`data_int_list` 只能
+整表落块）；三是 `Bytes` ↔ `IntList` 的显式转换块是否存在缺口（`data_convert_to_int` 一类的现状需要
+先取证再定）。
+
+## 104. 布尔结果块的 U64 输入口（2026-11-20 晚，接 §103）
+
+§102 的下一步候选二，owner 2026-11-20 选「做全部三条」，这一片按「能安全补的那一部分」落地：
+**只有结果恒为布尔的块**补 U64 输入口，值运算通道仍然只走显式转换块。
+
+### 104.1 为什么只开布尔结果分支
+
+32 位族（`bit_operation` / `bit_not32` / `bit_expr_infix` 的 XOR/AND/OR）的生成器用 `crypto_to_uint32`
+把操作数按 `& 0xFFFFFFFF` 归一。把一个 64 位值接进去，代码不会报错，只会**静默截掉高 32 位**——
+`x >> 32` 会变成 `x >> 0`，正是 §101 立块族时要堵掉的那条错法。要让值通道也接 64 位，只能让块的
+**输出宽度随操作数变化**（块实例级宽度推断）：同一张工作区的连接语义会随子块增删而漂移，32 位
+下游也会拿到 64 位代码。这条被否，理由与 §101 否 `WIDTH` 字段一致——宽度不能藏在可变的推断里。
+
+比较类不同：`a = b` 的结果永远是 Boolean，输出标签不随宽度变，接 U64 不会把宽度泄漏到下游。
+
+### 104.2 做法
+
+| 层 | 落点 | 内容 |
+|---|---|---|
+| 块定义 | `src/blocks/bitwise/expression.ts` | 沿用既有 OP dropdown 的 validator：`OP=EQ` 时 A/B 的 `setCheck` 变 `[Number, U64]`、输出仍是 Boolean；XOR/AND/OR 分支逐字节不变（输入只 `Number`） |
+| Python | `src/generators/python/bit/expression.ts` | `=` 分支任一侧是 U64 时按 64 位无符号比较：U64 侧 `(x & 0xFFFFFFFFFFFFFFFF)` 精确取值，Number 侧 `crypto_to_uint32(x)` 后零扩展；无 U64 时仍是 `(a == b)` |
+| JavaScript | `src/generators/javascript/bit/expression.ts` | 同上：U64 侧 `BigInt.asUintN(64, a)`，Number 侧 `BigInt(Number(b) >>> 0)`，全 BigInt 比较；无 U64 时仍是 `(a === b)` |
+| 文档 | `docs/blocks/bitwise-logic.md` / `.en.md` | 块表行与口径句：布尔结果块可接 U64，值运算通道仍需显式转换 |
+| 证据行 | `docs/standards/CONFORMANCE-INVENTORY.md` | `bit_operation` / `bit_expr_infix` 行的证据列补新测试，边界列写明「U64 口只开在布尔结果分支」 |
+
+### 104.3 证据（本机实跑）
+
+| 项 | 读数 |
+|---|---|
+| 单测 | 新 [bitwise-u64-compare.test.ts](../../tests/unit/bitwise-u64-compare.test.ts) 8 例：U64 与 Number 字面量的真/假（含 >2^53 与 `2^64−1`）、U64 与 U64（含 2^64 归一）、`=` 接 `controls_if` 的双语言端到端实跑、序列化往返（父块先建、子块后连不丢连接）、无 U64 时 32 位路径逐字节对照、阴性对照（XOR/AND/OR 与 `bit_operation` / `bit_not32` 接 U64 全被拒） |
+| 旧路径不变 | 把两个生成器临时还原成基线，对同一组工作区（EQ 小值、EQ 大 Number、XOR、AND 十六进制、OR 带小数、XOR 非有限数）各生成一次再与新生成器 `diff`：`LEGACY-OUTPUT-IDENTICAL` |
+| 原生块取证 | `logic_compare` 的输入 check 是 `null`，U64 能直接接；小值一致，但 **>2^53 有实际偏差**（U64 `2^64` 与 Number 字面量 `18446744073709551615`：Python `True`、JS `false`，根因是 Number 通道的 double 舍入）→ 原生块不能当 U64 通道用，本片只归一 `=`，不动原生块 |
+| 真浏览器 | 同一份 [ws-gate.json](../../.gate-logs/int64all/ws-gate.json) 里 `eq_max` / `eq_mixed` 两个函数画布渲染为 `U64 18446744073709551615` 与 `U64 4294967295`（[画布](../../.gate-logs/int64all/B-canvas.png)），生成代码实跑 `eq_max 1` / `eq_mixed 1`，与 gcc 参考同值 |
+| 契约 | 静态 `init` 的 A/B check 仍是 `Number`（动态 OP 检查本来就不进契约），重生成后 `bit_expr_infix` 条目无差异 |
+
+### 104.4 边界
+
+- Number 侧按 **32 位无符号**零扩展（与 `u64_from_u32` 同口径）：`2^40` 这样的 Number 字面量参与比较会先
+  落 0。改成「按数值展宽」需要在 Python 侧模拟 double，且要处理 `math_number` 存储的是十进制原文、
+  未必等于 double 值——属 owner 裁定，本片不自行改变语义。
+- 经无类型变量槽（`variables_get` 的 output check 是 `null`）传进来的 U64 不做静态判定，按 Number 处理；
+  彻底解决要给变量加类型标签，属类型系统主线。
+- 手动把 `OP` 从 `=` 改成 XOR/AND/OR 时，已连的 U64 子块会被连接检查脱开（块不销毁，留在工作区）。
+- 只开了 `bit_expr_infix` 的 `=`；其它布尔结果块（原生 `logic_compare` / `logic_operation`）保持原样，
+  前者已实测不能当 64 位通道。
+
+### 104.5 下一步候选
+
+一是 owner 裁定 Number 侧语义（保持 32 位零扩展，还是按数值展宽并模拟 double）；二是给变量槽加类型
+标签，让 U64 经变量仍可静态判定；三是是否把同样的口开到其它布尔结果块（当前 `bit_expr_infix` 是唯一
+一个安全实例，`u64_compare` 本身就是 U64 槽）。
+
+## 105. C 线 C3.23：按声明的 LP64 承接 `long` / `size_t`（2026-11-20 晚，接 §104）
+
+§102 的下一步候选三，也是 `PROPOSAL-C3-64BIT.md` §5.2 第 1 条与 §5.1 第 3 条的裁决落地。`long` /
+`size_t` / `uintptr_t` 的宽度由目标 ABI 决定，此前一直按 32 位承接并只记「口径缺口」；这一片把**目标
+ABI 显式声明成 LP64**，据此把它们纳入 64 位判据。
+
+### 105.1 判据
+
+| 处 | 判据 |
+|---|---|
+| ABI 声明 | `reverse/c/wide.ts` 的 `export const C_TARGET_ABI = 'lp64'`：**口径不是保证**，不做自动探测、无 UI 开关；改这一行等于改整条 C 线的宽度口径，必须同改文档 |
+| 类型表 | 精确宽度（`uint64_t` / `int64_t`）与 `long long` / `unsigned long long` 在常见 ABI 上都是 64 位，**不触发** ABI 说明；`long` / `unsigned long` / `size_t` / `ssize_t` / `ptrdiff_t` / `intptr_t` / `uintptr_t` 靠 LP64 假设，首次用到时逐翻译单元一条说明 |
+| 名字归一 | 去 `const` / `static` / `volatile` 等限定符、压空格；`unsigned long int` / `long unsigned` / `long int` 等写法与 `unsigned long` / `long` 同判；`typedef` 别名在解析层已换成基础类型（`typedef unsigned long uword;` 走同一条） |
+| 符号性 | 照 C 的常用算术转换：`long + unsigned int` → 64 位有符号（long 能表示全部 unsigned int）；`unsigned long + long` → 64 位无符号；`u64` 与 `i64` 相遇走无符号 |
+| 诊断 | 一条 `semantic-drift`（`wide-abi-lp64`），文案点名「long 与指针同为 64 位 …… 参考实现若按 ILP32 / LLP64 编译，此处读数不同」；`uint64_t` / `long long` 样本不产生这条 |
+| 读不出类型 | 维持原诊断，不猜 |
+
+### 105.2 做法
+
+| 层 | 落点 | 内容 |
+|---|---|---|
+| 判据 | `reverse/c/wide.ts` | `WIDE_BY_TYPE` 扩到 `long` / `long long` / `size_t` 族（含多词变体）；`LP64_DEPENDENT` 集合；`wideTypeOf(ctx, type, line)` 首次判到 ABI 依赖类型时发一条说明；`sign32OfType` 的 32 位表移出 `long` / `unsigned long` / `size_t` / `uintptr_t` |
+| 上下文 | `reverse/c/ir-ctx.ts` | `MappingCtx.abiAssumed`（每翻译单元一条，不按处刷屏） |
+| 调用点 | `reverse/c/ir.ts` / `ir-decl.ts` / `ir-expr.ts` | 形参类型、返回口、全局初值、局部声明初值、`for` 头部声明的循环变量、调用实参的宽度判据统一走 `wideTypeOf` |
+| 文档 | `docs/guides/AI-HELPER.md` / `.en.md` | C 子集段同改：目标 ABI = LP64、覆盖类型、`typedef`/多词写法、ILP32/LLP64 下读数不同、每翻译单元一条提示、不做自动探测、`sizeof`/`__int128`/浮点不在子集 |
+| 旧断言 | `ai-helper-reverse-c-int64.test.ts` | C3.21 的阴性对照原来用 `long` / `size_t` / `unsigned long long` 当「32 位反例」，与新口径冲突，改为 `unsigned int` / `short` / `int` / `uint32_t` |
+
+### 105.3 证据（本机实跑）
+
+| 项 | 读数 |
+|---|---|
+| gcc 16.2.1 差分 | [sample.c](../../tests/fixtures/ai-helper-reverse-c/abi-long/sample.c) + `driver.c` 实编实跑 16 个读数，与生成代码 `python3` 逐项相同（`diff` 为空）：`ul_shift(0x123456789abc) = 4660`、`ul_mask = 1311768464867721216`、`alias_bump(2^64−1) = 0`、`count_to(5) = 10`、`count_for(5) = 10`、`ll_shift(−8) = −4`、`ll_div(−7) = −3`、`ll_mod(−7) = −1`、`mix_add(−5,3) = −2`、`mix_add(−1,1) = 0`、`mix_add(−2,0xFFFFFFFF) = 4294967293`、`l_div(−7,2) = −3`、`mix_unsigned(0,−1) = 18446744073709551615`、`rt_wrap(0x123456789abcdef0)`、`rt_hi = 4660`、`count_step(5) = 6` |
+| 面板读数 | 真浏览器（preview 5225 + 无头 Chromium，走「从文件开始」入口）：`识别结果：86 个块，14 个函数，0 条顶层语句，5 处诊断。`；诊断逐条带行号——两个 `#include` 未展开、**第 7 行一条 LP64 说明**、两个 `size_t` 循环的「边界按 32 位承接」（[面板](../../.gate-logs/int64all/A-panel.png)）；循环体内不再出现「符号性无法判定」 |
+| 真浏览器跑值 | 画布 86 块载入、生成 5,796 字符代码（[生成代码](../../.gate-logs/int64all/A-generated.py)），`python3` 跑出 16 个读数与 gcc `diff` 为空（[读数](../../.gate-logs/int64all/A-values.txt)），页面异常 0 条 |
+| 单测 | 新 [ai-helper-reverse-c-abi-long.test.ts](../../tests/unit/ai-helper-reverse-c-abi-long.test.ts) 8 例：判据直测（`long`/`unsigned long`/`size_t`/`uintptr_t` → u64/i64）、`typedef` 与多词写法、算术转换符号性、ABI 说明去重、gcc 差分、32 位阴性、`sizeof`/未知别名阴性、V1 parity；C 线 **21 文件 / 150 例**全部通过 |
+| 门禁 | 与 §103 同一轮：`vue-tsc` 0、`lint:check` 0/0、`build` 0、全量单测 156 文件 / 1661 例、`verify:all` rc=0 |
+
+### 105.4 边界
+
+- LP64 是**声明口径**：不做自动探测、没有 UI 开关，`-m32` / ILP32 / LLP64 不支持；换口径要改常量并同改
+  文档与单测。Pyodide / wasm32 下 `size_t` 实际是 32 位——所以这里声明的是「参考实现按 x86-64 Linux
+  编译」这个前提，而不是宿主宽度。
+- `sizeof`、`__int128`、浮点（`float` / `double`）不在 C 子集里。
+- 多词 cast（`(unsigned long)x` / `(long long)x`）在本片当时仍不被识别：解析层只认单 token 类型。
+  **C3.24 已承接，见 §106**（收宽的是识别形状，C1 parity 样本里没有多词 cast，基线读数不变）。
+- `ssize_t` / `ptrdiff_t` / `intptr_t` 不在 `TYPE_KEYWORDS` 里，直接写会在解析层报「无法识别声明类型」；
+  目前只能经 `typedef` 到达（判据本身已对这三个名字就位）。
+- 64 位循环变量（含 `size_t`）的 `ctrl_range` 边界仍按 32 位整数承接，逐循环一条漂移；面板噪声上限
+  （提案 §5.2 第 4 条）仍待 owner 定。
+
+### 105.5 下一步候选
+
+一是把 cast 解析扩到多词类型（`(unsigned long)` / `(long long)` / `(uintptr_t)`），代价是动 `parser.ts`
+与 C1 parity 的字段/文案基线；二是扩 `TYPE_KEYWORDS` 让 `ssize_t` / `ptrdiff_t` / `intptr_t` 直接可用；
+三是 64 位循环边界（评估 64 位循环块，或把边界改成显式转换）替换现在的「32 位承接 + 逐循环漂移」。
+## 106. C 线 C3.24：多词类型转换 `(unsigned long)` / `(long long)` / `(uword)`（2026-11-20 晚，三轮，接 §105）
+
+§105 的下一步候选一。这一片修的是一个**静默丢函数**的洞：解析层的转换判据原先只认单 token 且
+词表很小，`(unsigned long)x` 会在 `(` 处走成括号表达式、在第二个词上报语法错误，整条函数体被
+丢弃——`procedures_defreturn` 退化成 `procedures_defnoreturn` + `# TODO`，面板只有一句「语句
+解析中断」。实测（改动前）：
+
+```
+unsigned long f(unsigned long x) { return (unsigned long)(x >> 1); }
+→ blocks: ["procedures_defnoreturn"]
+→ diags: 第 1 行期望 punct )，实际 ident "long"
+→ code: # TODO: implement f algorithm
+```
+
+第一轮把「单 token 类型名」换成「类型名序列」后，又用 32 个拼写的矩阵把这一类写法扫了一遍，
+发现同一承诺里还剩四个洞，两个是**语法形状没读全**（`unsigned short int` / `short unsigned`
+这类词序落在判据表外、`ssize_t` / `ptrdiff_t` / `intptr_t` 直接写被声明层拒掉），两个是
+**读到了但语义没建模**（有符号窄化、`_Bool` 归一）。前两个已在本片第二轮闭合，后两个留作边界。收尾时又把「同一承诺」按**声明口**扫了一遍，补掉
+第三个语法洞：隐式窄化的判据也按原始文本查表，`unsigned short t = a + 1` 既不落掩码也不提示
+（显式 `(unsigned short)` 已经能落）——第三轮把它改成与转换口同一套归一查表。
+
+### 106.1 判据
+
+| 处 | 判据 |
+|---|---|
+| 类型名扫描 | `(` 之后按「限定符跳过 → `TYPE_KEYWORDS` 累加 → `typedef` **标量**别名换基础类型」扫；遇到别的标识符就停 |
+| 必须是转换 | 扫出的序列必须**紧跟 `)`**：`(x + 1)` 的 `x` 不是类型名，`(unsigned) x` 后面跟操作数才是转换 |
+| 只认整数族 | `void` / `float` / `double` 不在子集（`NON_INTEGRAL_TYPE_WORDS`）：这些写法仍走原来的括号表达式路径、函数照旧被诊断挡住，不许因为收宽了判据就静默透明传递 |
+| 词序归一 | 归一后仍只认 C 的**合法组合**：`short unsigned int` → `unsigned short`、`long int` → `long`、`signed int` → `int`、`_Bool` → `bool`；三个 `long`、`signed` 与 `unsigned` 并存、`char` 与 `int` 并存等非法写法**原样返回**（判据表查不到 → 不猜） |
+| 归一后才判 | 类型文本走 `normalizeType` 再交给既有判据：`wideOfType`（64 位）/ `sign32OfType`（32 位符号性）/ `NARROW_CAST_MASKS`（掩码）。**不新增第二套类型表** |
+| 数组别名 | `typedef uint8_t state_t[4][4]` 不当转换目标：C 里转成数组类型不合法，这里不猜 |
+| 掩码表 | `NARROW_CAST_MASKS` 加 `unsigned char → 255`、`unsigned short → 65535`，与 `uint8_t` / `uint16_t` 落同一张表、同一个掩码；`unsigned short int` 等词序经归一后落同一个键 |
+| 隐式窄化 | 声明初始化 / 赋值 / 复合赋值的窄类型判据同样按归一后的类型名查 `NARROW_TYPES` 与 `NARROW_CAST_MASKS`：`unsigned short t = a + 1` / `t += 1` 与 `uint16_t` 同判（补 65535 掩码），`short int` / `signed short` 与 `short` 同判（记一条漂移、不落掩码）；诊断文案保留源码里的写法 |
+
+### 106.2 做法
+
+| 层 | 落点 | 内容 |
+|---|---|---|
+| 语法 | `reverse/c/parser.ts` | 新增 `matchCastType()`：返回归一后的类型文本与吃掉的 token 数，扫不出来返回 null 退回括号表达式；`parseUnary` 的 cast 分支改用它，诊断文案带归一后的类型名 |
+| 判据表 | `reverse/c/syntax.ts` | 删掉只列 14 个单词类型的 `CAST_TYPES`（判据改由 `TYPE_KEYWORDS` + `typedef` 表 + 限定符集合组成）；新增 `NON_INTEGRAL_TYPE_WORDS`；`TYPE_KEYWORDS` 补 `ssize_t` / `ptrdiff_t` / `intptr_t`；`NARROW_CAST_MASKS` 加两个多词键 |
+| 归一 | `reverse/c/wide.ts` | `normalizeType` 增加整数类型词序归一（`canonicalIntType`）：先校验 C 的组合约束，再归到表里已有的 15 个键；非法组合原样返回 |
+| 映射 | `reverse/c/ir-expr.ts` | 掩码查表改按 `normalizeType(expr.type)` 查（多词与单词语法落同一键） |
+| 隐式窄化 | `reverse/c/parser-decl.ts`、`reverse/c/parser.ts` | 声明口（`checkNarrowing`）与复合赋值口（`narrowCompoundAssign`）先 `normalizeType` 再查 `NARROW_TYPES` / `NARROW_CAST_MASKS`；`NARROW_TYPES` 补三个归一后键（`unsigned short` / `signed short` / `signed char`），`short int` 归一后复用既有的 `short` 键 |
+| 文档 | `docs/guides/AI-HELPER.md` / `.en.md` | C 子集段同改：多词写法 / 限定符 / `typedef` 标量别名走与声明同一套判据、词序归一、隐式窄化按归一类型的同一套判据、`ssize_t` 族直接可写、64 位目标落转换块、非整数与数组别名仍在子集外、有符号窄化与 `bool` 归一的差异仍提示 |
+
+### 106.3 证据（本机实跑）
+
+| 项 | 读数 |
+|---|---|
+| 单测 | 新 [ai-helper-reverse-c-multiword-cast.test.ts](../../tests/unit/ai-helper-reverse-c-multiword-cast.test.ts) **18 例**：丢函数体修复、gcc 差分 10 读数、`unsigned char`/`unsigned short` 掩码、32 位转换不加掩码、`typedef` 与基础类型同一份代码、`(unsigned long int) ≡ (unsigned long)`、`(const uint8_t) ≡ (uint8_t)`、词序归一三组（`unsigned short` 四种写法同一份代码、`short int`/`signed int`/`long int`/`long long int` 成对等价、非法组合不猜）、`ssize_t` 族直接写、隐式窄化按归一类型落掩码（`unsigned short` 声明与 `t += 1` 对 gcc 4465 / 0）、`short int`/`signed short` 转成「有漂移、无掩码」的阴性对照、单 token 路径逐字节不变、`(float)`/数组别名阴性、有符号窄化与 `bool` 的差异值、32 位回绕反证、V1 parity、JSON 往返；C 线 **22 文件 / 168 例**全部通过 |
+| 拼写矩阵 | 32 个整数类型拼写（含词序变体与 `bool` / `_Bool` / `ssize_t` 族）逐个跑「声明 + cast + 生成代码」，分类落在四档：64 位（`wideOfType`）/ 32 位无符号+掩码 / 32 位有符号（透明 + 漂移）/ 非法（不猜）；矩阵落盘 [spelling-matrix.txt](../../.gate-logs/c324/spelling-matrix.txt) |
+| gcc 16.2.1 差分 | [sample.c](../../tests/fixtures/ai-helper-reverse-c/c324/sample.c) + `driver.c` 实编实跑：`4660 0 -4 255 44 65534 4464 0 1 12346`；生成代码 `python3` 逐项相同 |
+| 边界值（闭合侧） | [boundary.c](../../.gate-logs/c324/boundary.c) 同一程序：`(unsigned short int)0x1FFFF` gcc 65535、块模型 65535；`(short unsigned int)0x20000` 两侧都是 0 |
+| 边界值（未建模侧） | 同一程序：`(short)70000` gcc 4464、块模型 70000；`(signed char)200` gcc −56、块模型 200；`(_Bool)5` gcc 1、块模型 5——三处面板都保留 `narrow-cast` 漂移 |
+| 声明口差分（第三轮，改前） | [implicit-probe-before.txt](../../.gate-logs/c324/implicit-probe-before.txt)（把三处改动临时退回后跑的同一支探针，随后逐字节恢复、sha256 核对）：`unsigned short t = a + 1` / `short int` / `signed short` / `signed char` 四种写法都是 diags 0、生成 `t = a + 1`；`a = 70000` 时 `70001`（gcc 4465）、`signed char` 给 201（gcc −56）、`unsigned short` 的 `t += 1` 给 `65536`（gcc 0） |
+| 声明口差分（第三轮，改后） | [implicit-probe-after.txt](../../.gate-logs/c324/implicit-probe-after.txt)（同一支探针、恢复后的树）与 [narrow-decl.c](../../.gate-logs/c324/narrow-decl.c) + gcc 16.2.1 的 `4465 4465 4465 45 0` 对照：`unsigned short` 声明 / 复合赋值 **4465 / 0**（掩码 65535 落成、无漂移）、`unsigned char` **45**、`uint16_t` 不变；`short int` / `signed short` / `signed char` 仍 70001 / 201 但**面板各留一条**「声明初始化：… 按声明宽度截断」漂移 |
+| 面板读数 | 真浏览器（dev 3011 + 无头 Chromium，走「从文件开始」入口）[sample-web.c](../../tests/fixtures/ai-helper-reverse-c/c324/sample-web.c)：`识别结果：42 个块，7 个函数，0 条顶层语句，2 处诊断。`；两条诊断是第 1 行 `#include <stdint.h>` 与第 8 行 LP64 说明——没有语法错、没有 cast 漂移（[面板](../../.gate-logs/c324/A-panel.png)） |
+| 真浏览器跑值 | 画布 42 块（[画布](../../.gate-logs/c324/A-canvas.png)），生成 3,368 字符代码（[生成代码](../../.gate-logs/c324/A-generated.py)，[截图](../../.gate-logs/c324/A-code.png)），`python3` 跑出 `181 212 4660 4600387193 -2 1 0`，与 gcc 参考程序逐值相同；页面异常 0 条 |
+| 门禁 | `vue-tsc` 0、`lint:check` 0/0、`build` 0、入口 `index-DOsnO8dV.js` **37,768 / 65,536**（改动全在 C 线懒加载块里）、全量单测 **157 文件 / 1679 例（1678 通过、1 跳过）**、`verify:all` rc=0（死链 0/447、`doc-index` 一致、模板 29/29、demo 60/60、`CONTRACT_GATE errors=0`、`FIELD_CHECK ok blocks=241`、`CLOSURE_CHECK ok names=231`） |
+
+### 106.4 边界
+
+**已闭合（本片第二、三轮）**
+
+| 写法 | 改前 | 改后 |
+|---|---|---|
+| `(unsigned short int)` / `(short unsigned)` / `(short unsigned int)` | 判据表没有这个词序 → 透明传递，`(unsigned short int)0x20000` 给 131072（gcc 0） | 归一到 `unsigned short` → 掩码 65535，两侧都是 0 |
+| `ssize_t` / `ptrdiff_t` / `intptr_t` 直接写 | `TYPE_KEYWORDS` 没有 → 声明层报「无法识别声明类型」，整条函数被丢 | 进判据表 → 按 LP64 判 64 位（每翻译单元一条 ABI 说明） |
+| `long int` / `short int` / `signed int` / `long long int` 等词序 | 部分键缺失（`short int` / `signed short int` 查不到） | 归一到既有键后与简写同判 |
+| `unsigned short t = a + 1;` / `unsigned short t; t += 1;`（隐式窄化） | 声明口按原始文本查 `NARROW_TYPES` → 多词写法查不到，**既不落掩码也不提示**：`a = 70000` 跑出 70001（gcc 4465）、`t += 1` 跑出 65536（gcc 0） | 先归一再查表 → 落 65535 掩码，两侧 4465 / 0，且不留漂移 |
+| `short int t = a + 1;` / `signed short t = a + 1;` / `signed char t = a + 1;`（隐式窄化） | 同上，diags 为空、生成 `t = a + 1`（70001，gcc 4465）——**静默** | 归一到 `short` / `signed short` / `signed char` → **不再静默**：记一条「声明初始化：… 按声明宽度截断」漂移、不落掩码；值语义仍属未建模侧（见下表） |
+
+**仍未建模（本片不修，面板有漂移提示）**
+
+| 写法 | C（gcc 16.2.1） | 块模型 | 原因 |
+|---|---|---|---|
+| `(short)70000` | 4464 | 70000 | 有符号窄化需要符号扩展，不是掩码能表达 |
+| `short int t = a + 1;` / `signed char t = a + 1;` | 4465 / 200→−56 | 70001 / 200 | 同上；本片起至少会提示（此前连诊断都没有），但符号扩展仍不建模 |
+| `(signed char)200` | −56 | 200 | 同上 |
+| `(_Bool)5` / `(bool)5` | 1 | 5 | `bool` 归一是「非零变 1」，不是截位 |
+| `(unsigned int)(0xFFFFFFFF + 1)` | 0 | 4294967296 | 32 位无符号回绕不建模（既有口径；单测用同形无 cast 函数反证，与本片无关） |
+| `(void)x` / `(float)x` / `(double)x` | 合法 C | 函数被语法诊断挡住 | 不在子集；诊断文案是「调用 X 没有定义」，指代不准，但不会静默放行 |
+| `(state_t)x`（数组别名） | 非法 C | 同上 | 不猜 |
+| `(uint8_t*)x`（指针转换） | 合法 C | 不被识别为 cast | 指针不在子集 |
+
+另外两条收紧说明：
+
+- 归一**只认合法组合**：`unsigned long long long`、`signed unsigned int`、`char int`、`short long`、
+  `bool int` 都原样返回、判据表查不到就返回 null。原 `abi-long` 测试拿 `unsigned long long long`
+  当「读不出类型就不猜」的阴性对照，第一版归一把它并成 `unsigned long long`，被这条测试当场拦下。
+- 归一是**全局**的：`NARROW_TYPES` 判据与 `NARROW_CAST_MASKS` 掩码查表都改看归一后的类型名，所以
+  `signed char` / `short int` / `unsigned short int` 的隐式窄化提示与显式转换两侧对齐（此前
+  `signed char` 因为查不到 `signed char` 键而静默）。诊断文案统一用**归一后**的写法（`short int`
+  的提示写 `short`）：入口层按整句认领「已落块」的漂移，文案就是判据，源码写法会让同一判据出现
+  多种句子、认领不上（C3.25 实测）。
+
+### 106.5 下一步候选
+
+一是把 C 的 `load64_be` / `store64_be` 手写循环识别成 C3.22 的 `u64_load` / `u64_store`（前置是先定
+「列表形式的指针」在 IR 里的映射）；二是 owner 裁定 U64 比较里 Number 侧的语义（保持 32 位零扩展，
+还是按数值展宽并模拟 double）；三是把有符号窄化与 `bool` 归一的差异做成可落块的显式转换（前者要
+符号扩展块或「左移再算术右移」，后者要「≠ 0 → 1」的条件块），顺带把那条「截断语义」文案按目标
+类型分句。
+
+## 107. C 线 C3.25：有符号窄化 → `((x & 掩码) ^ 符号位) − 符号位`（2026-11-21 上午，接 §106 候选三）
+
+§106.5 的下一步候选三的一半（另一半是 `_Bool` 归一）。此前有符号窄化统一走「透明传递 + 解析层
+漂移」：`(int8_t)200` 给 200（gcc −56）、`(short)70000` 给 70000（gcc 4464）、`int8_t t = a + 1`
+（a = 200）给 201（gcc −55）——差异留在面板上，但工作区里的值就是错的。
+
+这一片用**既有 32 位块**把 gcc 的实现语义写出来：`((x & 掩码) ^ 符号位) − 符号位`。先取低 n 位，
+再把第 n 位翻成 0/1 并减去它（8 位：255 / 128；16 位：65535 / 32768）。三个运算都是普通位/算术块，
+不新增块模型、不改生成器。
+
+### 107.1 判据
+
+| 处 | 判据 |
+|---|---|
+| 目标类型 | 归一后是 `int8_t` / `char` / `signed char` / `int16_t` / `short` / `signed short` 之一（`short int` → `short`、`signed short int` → `signed short`）；`char` 按 gcc 的有符号口径，与 `sign32OfType` 一致 |
+| 表达式形状 | 只对「声明宽度比 32 位窄」的类型做符号扩展：`uint8_t` / `uint16_t` 仍走掩码；32 位类型（`int` / `unsigned int` / `int32_t` …）不改位宽，仍透明 |
+| 源宽度 | 源是 64 位值时先按既有口径截到 32 位（转换块 + `wide-narrow-signed` 说明），再做 8/16 位符号扩展——与 C 的「先取低 n 位」等价 |
+| 不猜 | `_Bool` / `bool` 的 0/1 归一不在本片：`(_Bool)5` 仍透明传递（gcc 给 1），漂移留着 |
+| 隐式窄化 | 与无符号掩码同一套判据：声明初始化 / 赋值 / 三元右值 / 复合赋值 / 窄返回口的右值是算术表达式、三元或位取反时合成转换节点，映射层落三步 |
+| 认领证据 | 只有**这一行真落了块**才过滤解析层那句「截断语义……没有对应」；语句被别的构造整条丢弃时漂移留着 |
+
+### 107.2 做法
+
+| 层 | 落点 | 内容 |
+|---|---|---|
+| 判据表 | `reverse/c/syntax.ts` | 新增 `SIGNED_NARROW_CASTS`（归一类型名 → `{ mask, sign }`）与 `signedNarrowOf()`；`NARROW_CAST_MASKS` 不动 |
+| 映射 | `reverse/c/ir-expr.ts` | cast 分支：无符号掩码查不到时走 `signedNarrowCast()`，合成 `BIT_AND → BIT_XOR → MINUS`；记录 `signCasts` 与 `maskedLines` |
+| 计数 | `reverse/c/ir-ctx.ts`、`reverse/c/ir.ts` | `MappingCtx.signCasts`；每处按 `synthBinops` 记 `&` / `^` / `-` 各 1，V1 归一不用新开一行 |
+| 隐式口 | `reverse/c/parser-decl.ts`、`reverse/c/parser.ts` | `checkNarrowing` / `narrowCompoundAssign` 合成条件从「有无符号掩码」改成「有无掩码**或**有符号窄化」；诊断文案改用归一后的类型名 |
+| 入口过滤 | `reverse/c/workspace.ts` | 认领集合从 `NARROW_CAST_MASKS` 扩到「无符号掩码 ∪ 有符号窄化」；仍要求行号有落块证据 |
+| 文档 | `docs/guides/AI-HELPER.md` / `.en.md` | C 子集段同改：有符号窄化落符号扩展、`_Bool` 归一仍不建模、隐式窄化两侧同一套判据 |
+
+### 107.3 证据（本机实跑）
+
+| 项 | 读数 |
+|---|---|
+| 单测 | 新 [ai-helper-reverse-c-signed-narrow.test.ts](../../tests/unit/ai-helper-reverse-c-signed-narrow.test.ts) **7 例**：gcc 八读数、落块形状（8 枚 `&` / 7 枚 `^` / 7 枚 `−`）、漂移认领与 64 位源说明、`(int)`/`(_Bool)` 阴性对照、`(uint8_t)` 既有路径逐字节不变、V1 合成计数（`&` 8 / `^` 7 / `−` 7）、JSON 往返；C 线 **23 文件 / 175 例**全部通过 |
+| gcc 16.2.1 差分 | [sample.c](../../tests/fixtures/ai-helper-reverse-c/c325/sample.c) + `main` 实编实跑：`-56 4464 -56 -55 -55 -128 -128 4464`；生成代码 `python3` 逐项相同（含 `int8_t` 源为 `int64_t` 的 0x100000080 → −128） |
+| 行为变化 | 既有 7 条「有符号窄化不建模」的断言随本片改判（cast-narrow 2 条、implicit-narrow 1 条、compound-return 1 条、bitnot 1 条、multiword 2 条），改后语义：有符号窄化落块、面板不再留那条漂移 |
+| 面板读数 | 真浏览器（dev 3011 + 无头 Chromium，走「从文件开始」）[sample-web.c](../../tests/fixtures/ai-helper-reverse-c/c325/sample-web.c)：`识别结果：71 个块，8 个函数，0 条顶层语句，2 处诊断。`；两条诊断是第 1 行 `#include <stdint.h>` 与第 9 行 `int64_t` 落 32 位口径（[面板](../../.gate-logs/c325/A-panel.png)） |
+| 真浏览器跑值 | `Load workspace` 后状态栏 71 块（[画布](../../.gate-logs/c325/A-canvas.png) 上是 `至 s8` / `至 s16` 的 `& 255` / `& 65535` 与 `^` 块），`Generate` 3,181 字符（[生成代码](../../.gate-logs/c325/A-generated.py)、[截图](../../.gate-logs/c325/A-code.png)），`python3` 跑出 `-56 4464 -56 -55 -55 -128 -128 4464`，与 gcc 逐项相同；页面异常 0 条 |
+| 附带修复 | 浏览器验收时发现 [json-sbox.ts](../../src/utils/migration/json-sbox.ts)：旧 S 盒字段名迁移对**整份 JSON 文本**做 `"Sxx"` 替换，把函数名 `s16` 改成了 `SBox_1_6`（画布上整条 procedure 改名、生成的 Python 也随之改名）。改成只在 `fields` 的键上迁移（`migrateSboxFieldKeys`），新增 [sbox-field-migration.test.ts](../../tests/unit/sbox-field-migration.test.ts) 2 例锁住「函数名 / 变量名 / 标签不动、旧字段仍迁移」；修后同一浏览器流程的 8 个函数名全部原样 |
+| 门禁 | `vue-tsc` 0、`lint:check` 0/0、`build` 0、入口 `index-BalNpjTl.js` **37,768 / 65,536**（改动全在 C 线懒加载块与迁移工具里）、全量单测 **159 文件 / 1688 例（1687 通过、1 跳过）**、`verify:all` rc=0（死链 0/447、`doc-index` 一致、模板 29/29、demo 60/60、`CONTRACT_GATE errors=0`、`FIELD_CHECK ok blocks=241`、`CLOSURE_CHECK ok names=231`） |
+
+### 107.4 边界
+
+**已闭合**
+
+| 写法 | 改前（gcc 对照） | 改后 |
+|---|---|---|
+| `(int8_t)200` / `(char)200` / `(signed char)200` | 200（gcc −56） | −56 |
+| `(short)70000` / `(int16_t)70000` | 70000（gcc 4464） | 4464 |
+| `int8_t t = a + 1`（a = 200） | 201（gcc −55） | −55 |
+| `int8_t t; t += 1`（t = 127） | 128（gcc −128） | −128 |
+| `int8_t f(int a) { return a + 1; }`（a = 200） | 201（gcc −55） | −55 |
+| `(int8_t)` 作用在 `int64_t` 上（0x100000080） | 128（gcc −128） | −128 |
+
+**仍未建模（面板有漂移提示）**
+
+| 写法 | gcc | 块模型 | 原因 |
+|---|---|---|---|
+| `(_Bool)5` / `(bool)5` | 1 | 5 | `bool` 归一是「非零变 1」，不是截位；要落 `≠ 0 → 1` 的条件块 |
+| `(short)70000` 的 32 位源回绕 | 同上 | 同上 | 32 位回绕本身不建模（既有口径） |
+| 有符号窄化后再参与 64 位运算 | 64 位精确 | 32 位截断后转 64 位 | 与既有 64 位口径一致，越界转换有 `wide-narrow-signed` 说明 |
+
+### 107.5 下一步候选
+
+一是把 `_Bool` / `bool` 归一也做成可落块（`≠ 0` → 1/0，条件块或比较 + 三元）；二是 `load64_be` /
+`store64_be` 手写循环识别成 `u64_load` / `u64_store`（前置仍是「列表形式的指针」在 IR 里的映射）；
+三是 owner 裁定 U64 比较里 Number 侧的语义。
+
+## 108. C 线 C3.26：`_Bool` / `bool` 归一 → `≠ 0 ? 1 : 0`（2026-11-21 上午，接 §107.5 候选一）
+
+§107.5 的下一步候选一。此前布尔归一完全没建模：`(_Bool)5` 给 5（gcc 1）、`_Bool b = a + 1`
+（a = 200）给 201（gcc 1）、`_Bool b = 1; b++` 给 2（gcc 1）、`_Bool b = a < 3` 的返回打印
+`True`（gcc 1）——逐处只留一条「截断语义」漂移，值就是错的。
+
+这一片把 C 的**布尔转换**写成既有块：条件是 `x != 0`（32 位比较；64 位源走 `i64_compare`，
+先截到 32 位会把 `0x100000000` 读成假），两支是 1 / 0（`logic_ternary`）。不新增块模型、
+不改生成器。
+
+### 108.1 判据
+
+| 处 | 判据 |
+|---|---|
+| 类型 | 归一后是 `bool`（`_Bool` 与 `bool` 折成同一个键，`normalizeType` 既有口径） |
+| 显式转换 | `(_Bool)x` / `(bool)x` 落 `1 if x != 0 else 0`；`x` 已经是布尔输出（比较 / 逻辑 / `!`）时直接当条件 |
+| 隐式转换 | 声明初始化（局部 / 全局）、赋值、复合赋值（`b += x` 等价 `b = (_Bool)(b + x)`）、自增自减（`b++` 得 1，不是 2）、`_Bool` 函数的返回口、`_Bool` 数组元素写回与花括号字面量初值（`{5, 0}` → `[1, 0]`） |
+| 形参 | `_Bool` 形参在**函数入口**转换成 0/1（C 的转换语义挂在参数对象上；生成代码被 C 之外的调用方直接调用也成立），注解从 `bytes` 改成 `int` |
+| 64 位源 | 源是 `long long` / `int64_t` 时按 64 位比较（`i64_compare` / `u64_compare`），不先截 32 位；本片起不再出「64 位值落进 32 位上下文」那条说明 |
+| 不猜 | 指针、`sizeof`、位域不在子集；`_Bool` 只在整数值上判，不从值域倒推类型 |
+| 认领证据 | `(_Bool)` / `(bool)` 真落块的行才认领解析层那句「截断语义」；语句因别的构造整条丢弃时漂移留着（`boolCastLines`） |
+| 既有路径 | `(int)`（只改位宽口径）与有符号窄化 / 无符号掩码的语义逐字节不变 |
+
+### 108.2 做法
+
+| 层 | 落点 | 内容 |
+|---|---|---|
+| 判据 | `reverse/c/wide.ts` | 新增 `isBoolType(type)`：归一后等于 `bool` |
+| IR | `reverse/c/ir-value.ts`（新增） | 纯 IR 工具：`isBooleanIr`（哪些块输出 Boolean）、`boolFromIr`（32 位值 → `≠ 0 ? 1 : 0`，合成比较记 `synthCompares`）、`wideBoolTest`（64 位 `≠ 0`）、`asNumber` / `wideOpOf` / 字面量原文（从 `ir-expr.ts` 迁出，守 500 行） |
+| 映射 | `reverse/c/ir-expr.ts` | `boolCastIr`（显式转换入口，按源宽度选 32 / 64 位比较）；`cast` 分支先判 `bool` |
+| 映射 | `reverse/c/ir-ctx.ts` / `ir.ts` | `returnBool`（返回口）、`boolCastLines`（认领证据）；`_Bool` 形参在 `functionToIr` 入口合成 `b = 0/1` 赋值（计入 `synthesized` 与 `synthCompares`，V1 归一扣掉） |
+| 映射 | `reverse/c/ir-decl.ts` / `ir-stmt.ts` / `init-values.ts` | 声明初值、赋值、复合赋值、自增自减、数组元素与字面量初值各转换点接线 |
+| 入口过滤 | `reverse/c/workspace.ts` | `narrow-cast (bool)` 只在 `boolCastLines` 命中的行认领（按文案 + 行号双判据） |
+| 文档 | `docs/guides/AI-HELPER.md` / `.en.md` | C 子集段同改：`_Bool` / `bool` 归一的八处转换点、64 位源口径、32 位与有符号窄化不变 |
+
+### 108.3 证据（本机实跑）
+
+| 项 | 读数 |
+|---|---|
+| 单测 | 新 [ai-helper-reverse-c-bool.test.ts](../../tests/unit/ai-helper-reverse-c-bool.test.ts) **11 例**：gcc 十八读数、落块形状（16 处 0/1 条件块，15 处合成 `≠ 0`、1 处复用 C 的 `<`）、64 位源、漂移认领（只剩三条 `#include` 与一条未初始化数组）、形参入口、数组字面量与写回、`(int)` / 有符号 / 无符号阴性、丢弃语句留漂移、V1 合成计数（`synthCompares=15`、`synthesized=2`）、JSON 往返；C 线 **29 文件 / 215 例**全部通过 |
+| 行为变化 | 既有 2 条「`_Bool` 不建模」的断言随本片改判（signed-narrow 的阴性对照、multiword 的边界值），改后语义：`(_Bool)5` = 1、`(bool)5` = 1、`(_Bool)a` 与 `(bool)a` 生成同一份函数体 |
+| gcc 16.2.1 差分 | [sample.c](../../tests/fixtures/ai-helper-reverse-c/c326/sample.c) + `main` 实编实跑：`1 1 1 1 1 1 0 1 0 0 1 1 0 1 0 1 1 0`；生成代码 `python3` 逐项相同 |
+| 面板读数 | 真浏览器（dev 3011 + 无头 Chromium，走「从文件开始」）[sample-web.c](../../tests/fixtures/ai-helper-reverse-c/c326/sample-web.c)：`识别结果：151 个块，13 个函数，0 条顶层语句，4 处诊断。`；四条诊断是三条 `#include` 与 `_Bool v[2]` 的零初值（[面板](../../.gate-logs/c326/A-panel.png)） |
+| 真浏览器跑值 | `Load workspace` 后状态栏 151 块（[画布](../../.gate-logs/c326/A-canvas.png) 上是 `条件 (a ≠ 0) 1 / 0` 与 `b = …`），`Generate` 2,028 字符（[生成代码](../../.gate-logs/c326/A-generated.py)、[截图](../../.gate-logs/c326/A-code.png)），`python3` 跑出与 gcc 相同的十八读数，页面异常 0 条 |
+| 门禁 | `vue-tsc` 0、`lint:check` 0/0、`build` 0、入口 `index-IFwLIN-7.js` **37,768 / 65,536**、全量单测 **160 文件 / 1,699 例（1,698 通过、1 跳过）**、`verify:all` rc=0（死链 0/447、`doc-index` 一致、模板 29/29、demo 60/60、`CONTRACT_GATE errors=0`、`FIELD_CHECK ok blocks=241`、`CLOSURE_CHECK ok names=231`） |
+
+### 108.4 边界
+
+**已闭合**
+
+| 写法 | 改前（gcc 对照） | 改后 |
+|---|---|---|
+| `(_Bool)5` / `(bool)5` | 5（gcc 1） | 1 |
+| `_Bool b = a + 1`（a = 200） | 201（gcc 1） | 1 |
+| `_Bool b = 1; b++` | 2（gcc 1） | 1 |
+| `_Bool b = 1; b--` | 0（gcc 0） | 0（同值；`b--` 的中间值不再外泄） |
+| `_Bool b = a < 3` 的返回 | `True`（gcc 1） | 1 |
+| `_Bool b = <long long 0x100000000>` | 0（gcc 1） | 1 |
+| `_Bool p(_Bool b)` 被 `p(5)` 调用 | 5（gcc 1） | 1 |
+| `_Bool v[2] = {5, 0}` | `[5, 0]`（gcc `[1, 0]`） | `[1, 0]` |
+
+**仍未建模（面板有漂移提示或不在子集）**
+
+| 写法 | gcc | 块模型 | 原因 |
+|---|---|---|---|
+| `return a < 3;` 在 `int` 函数里 | 1 | `True` | 比较结果当 int 用是既有 32 位口径（与本片无关）；数值相同、打印不同，下一片可用本片的 `boolFromIr` 收成 0/1 |
+| `for (_Bool b = 0; b < 3; b++)` | 不终止（`b++` 的结果按 `_Bool` 归一，b 只在 0/1 之间） | 跑 3 次 | `ctrl_range` 的步进是整数递增；逐循环一条漂移说明两边界不同 |
+| `_Bool` 位域 / `sizeof(_Bool)` | 1 | 不在子集 | 位域与 `sizeof` 都不承接，各留诊断 |
+| `(_Bool*)p` 指针转换 | 合法 C | 不被识别为指针转换 | 指针不在子集 |
+
+### 108.5 下一步候选
+
+一是把「比较结果当 int」也收成 0/1（`return a < b` 在 `int` 函数里现在打印 `True`，可复用本片的
+`boolFromIr`）；二是把 `load64_be` / `store64_be` 手写循环识别成 `u64_load` / `u64_store`（前置仍是
+「列表形式的指针」在 IR 里的映射）；三是 owner 裁定 U64 比较里 Number 侧的语义（保持 32 位零扩展，
+还是按数值展宽并模拟 double）。
+
+## 109. C 线 C3.27：比较 / 逻辑结果当 int 值用 → `1 / 0`（2026-11-21 上午，接 §108.5 候选一）
+
+§108.5 的下一步候选一。C 里比较与逻辑运算的结果是 **int 的 0 / 1**，而块模型的比较块输出
+Boolean：交到值位置时生成代码是 `True` / `False`（`int f(int a, int b) { return a < b; }` 打印
+`True`，gcc 给 1），交给 `math_arithmetic` / `bit_operation` 这类 `Number` 输入时**整份工作区载不
+进去**——`int x = (a < 3) + 2;` 实测抛
+`Connection checks failed. … expected Boolean, found Number`，不只是读数不同。
+
+这一片把「值语境里的布尔结果」统一收成 `1 if <布尔> else 0`（`logic_ternary`），条件语境一个块都
+不加。不新增块模型、不改生成器。
+
+### 109.1 判据
+
+| 处 | 判据 |
+|---|---|
+| 值语境（默认） | 非 `_Bool` 函数的返回口、声明初始化、赋值、数组元素写回、实参、算术 / 位运算 / 比较 / 下标 / 取负 / 取反的操作数、三元两支：Boolean 输出收成 `1 / 0` |
+| 条件语境 | `if` / `while` / `&&` / `||` / `!` / 三元测试 / `_Bool` 归一 / 非规范 for 的 while 退化形态：比较块原样接布尔口，不多包一层 |
+| 64 位 | 比较两侧是 64 位时仍落 `i64_compare` / `u64_compare`，再收 0/1；`widen` 的既有口径不变（`long long g(long long a) { return a < 3; }` 只有一层） |
+| 不猜 | 非布尔值一个块都不加；`_Bool b = a < 3` 不重复包（复用 C 的 `<`）；`(a < b) == (a && b)` 这类嵌套每个操作数各收一次 |
+| 计数 | `logic_ternary` 不进 V1 任何归一桶，`synthCompares` 不受影响（仍只来自 64 位布尔语境） |
+
+### 109.2 做法
+
+| 层 | 落点 | 内容 |
+|---|---|---|
+| 判据 | `reverse/c/ir-expr.ts` | `cexprToIr(expr, ctx, want, valueCtx = true)`：32 位值语境统一走 `asNumber`；条件语境显式传 `false` |
+| 调用点 | `reverse/c/ir-expr.ts` | `boolIr`（if / while / `&&` / `\|\|` / `!`）、`boolCastIr`、两处三元测试传 `false`；实参、下标、操作数与三元两支保持默认 |
+| 拆文件 | `reverse/c/ir-value.ts` | `signedNarrowCast`（C3.25）从 `ir-expr.ts` 迁入（纯 IR + 类型名，不碰 C AST），守 500 行：`ir-expr.ts` 491 → 459 行 |
+| 文档 | `docs/guides/AI-HELPER.md` / `.en.md` | C 子集段同一轮补 C3.27 口径，并写明「多包一层会让布尔输出接不进数字输入」的由来 |
+
+### 109.3 证据（本机实跑）
+
+| 项 | 读数 |
+|---|---|
+| 单测 | 新 [ai-helper-reverse-c-int-value.test.ts](../../tests/unit/ai-helper-reverse-c-int-value.test.ts) **9 例**：gcc 三十一读数、15 处转换形状（IF 口只接布尔块）、条件语境不包（`if`/`while` 直连比较块）、`(a < 3) + 2` 载入回归、`_Bool` 不重复包、比较套逻辑的三重嵌套、阴性对照（普通算术 0 块、64 位只 1 层）、诊断与 V1 归一、JSON 往返；C 线 **30 文件 / 224 例**全部通过 |
+| gcc 16.2.1 差分 | [sample.c](../../tests/fixtures/ai-helper-reverse-c/c327/sample.c) + `main` 实编实跑：`1 0 0 1 0 0 1 0 1 0 1 0 1 0 3 2 1 0 1 1 0 2 1 0 1 0 1 0 1 0 1`；生成代码 `python3` 逐项相同 |
+| 面板读数 | 真浏览器（dev 3011 + 无头 Chromium，走「从文件开始」）[sample-web.c](../../tests/fixtures/ai-helper-reverse-c/c327/sample-web.c)：`识别结果：160 个块，16 个函数，0 条顶层语句，2 处诊断。`；两条诊断是 `#include <stdio.h>` 与 `v[2]` 的零初值（[面板](../../.gate-logs/c327/A-panel.png)） |
+| 真浏览器跑值 | `Load workspace` 后状态栏 160 块（[画布](../../.gate-logs/c327/A-canvas.png) 上 `c1` 是「条件 `a < b` → 如果为真 1 / 如果为假 0」，`c2` 是「… 并且 …」，`c3` 是「非 `a`」），`Generate` 3,628 字符（[生成代码](../../.gate-logs/c327/A-generated.py)），`python3` 跑出与 gcc 相同的三十一读数，页面异常 0 条 |
+| 门禁 | `vue-tsc` 0、`lint:check` 0/0、`build` 0、入口 `index-D5QqvFhM.js` **37,768 / 65,536**、全量单测 **161 文件 / 1,708 例（1,707 通过、1 跳过）**、`verify:all` rc=0（死链 0/447、`doc-index` 一致、模板 29/29、demo 60/60、`CONTRACT_GATE errors=0`、`FIELD_CHECK ok blocks=241`、`CLOSURE_CHECK ok names=231`） |
+
+### 109.4 边界
+
+**已闭合**
+
+| 写法 | 改前 | 改后（gcc 同值） |
+|---|---|---|
+| `int f(int a, int b) { return a < b; }` | `True` / `False` | 1 / 0 |
+| `return a < 3 && a > 0;` / `return !a;` | `True` / `False` | 1 / 0 |
+| `int x = a < 3;` / `x = a < 3;` | `True` | 1 |
+| `v[0] = a < 3;`（数组元素） | `True` | 1 |
+| `id(a < 3)`（实参） | `True` | 1 |
+| `int x = (a < 3) + 2;` | **工作区载不进去**（Boolean 接 Number 口） | 3 / 2 |
+| `(a < 3) & 1` / `(a < 3) \| 4` | 同上 | 1 / 0、5 / 4 |
+| `a ? (b < 3) : (b > 3)`（三元两支） | `True` / `True` | 1 / 1 / 0（三读数） |
+| `long long g(long long a) { return a < 3; }` | 已是 1（`widen` 早收过） | 1（不重复包） |
+
+**仍未建模（面板有诊断或不在子集）**
+
+| 写法 | gcc | 块模型 | 原因 |
+|---|---|---|---|
+| `printf("%d", a < b)` | 1 | 不落块（`unknown-callee`） | 外部函数不在子集，输出调用没有承接块 |
+| `_Bool` 位域 / `sizeof(_Bool)` | 1 | 不在子集 | 与 §108 相同 |
+| `switch` / `do-while` / `goto` | — | 不在子集 | 解析层各留一条 `unsupported` |
+
+### 109.5 下一步候选
+
+一是把 `load64_be` / `store64_be` 手写循环识别成 `u64_load` / `u64_store`（前置仍是「列表形式的
+指针」在 IR 里的映射）；二是 owner 裁定 U64 比较里 Number 侧的语义（保持 32 位零扩展，还是按数值
+展宽并模拟 double）；三是输出调用（`printf` / `putchar` 一类）是否用既有「输出」块承接——现在它们
+是 `unknown-callee`，样本里的 `main` 一律剥掉不测。
+
+## 110. C 线 C3.28：手写 64 位加载 / 存储循环 → `u64_load` / `u64_store`（2026-11-21 上午，接 §109.5 候选一）
+
+§109.5 的下一步候选一。块模型从 C3.22 起就有 `u64_load` / `u64_store`，但 C 路只会把它们当普通
+循环映射：`load64_be` 在画布上是 `ctrl_range` + 8 次 64 位移位 + 8 次下标读，生成代码也是循环，
+而 `u64_load` 本来就该是一个块、生成一次 `crypto_load_u64_be` 调用。参考实现（SHA-2 / SHA-3 /
+ChaCha 的 `load64_be`、`store64_le`）里这两种循环几乎逐字相同，所以识别规范形态有确定的收益。
+
+这一片只做**识别**：认出就把整段循环换成一块，认不出原样交回普通映射（循环照旧落 `ctrl_range`）。
+不新增块类型、不改生成器。
+
+### 110.1 判据
+
+| 处 | 判据 |
+|---|---|
+| 循环头 | `for (int i = 0; i < 8; i++)`：初始化声明在 for 里、初值 0、上界字面量 8、步进 `i++`；体里**正好一条语句** |
+| 下标 | `p[i]` 或 `p[off + i]` / `p[i + off]`（`off` 里不能再出现 `i`） |
+| 列表 | `p` 是 8 位元素的可写列表（指针形参 / 定长数组；归一后是 `uint8_t` 或 `unsigned char`） |
+| 偏移 | 缺失即 0；给了就必须读得出 **32 位**（`u64_load` 的 `offset` 是 Number 输入，`size_t` 这类 64 位偏移不认） |
+| 加载 BE | `v = (v << 8) \| p[i]`（`p[i]` 可带 `(uint64_t)` 转换），且**紧邻前面**有一条 `uint64_t v = 0;` |
+| 加载 LE | `v \|= (uint64_t)p[i] << (8 * i)`，或 `v = v \| ((uint64_t)p[i] << (8 * i))` |
+| 存储 BE | `p[…] = (uint8_t)(v >> (8 * (7 - i)))` 或 `v >> (56 - 8 * i)`；`v` 必须是 `uint64_t` |
+| 存储 LE | `p[…] = (uint8_t)(v >> (8 * i))` |
+| 不猜 | 循环次数不是 8、累积变量没归零、元素不是 8 位、取出的字节还做了别的运算、体里多一条语句、`v` 不是无符号 64 位——一律不认 |
+| 面板 | 被吃掉的 `(uint64_t)` / `(uint8_t)` 转换登记到既有认领集合，那两句「截断语义没有对应」不再出现（否则读者会以为转换丢了） |
+
+### 110.2 做法
+
+| 层 | 落点 | 内容 |
+|---|---|---|
+| 识别 | `reverse/c/u64-access.ts`（新增） | `matchU64Access(stmts, index, ctx, stats)`：加载吃 2 条语句（声明 + 循环）、存储吃 1 条；顺带把 cast 行登记进 `wideCastLines` / `maskedLines` |
+| IR | `ast/ir-shared.ts` | 新增 `int64load`（表达式）与 `int64store`（语句）：`order` / `list` / `offset`（/ `value`），C 路独占 |
+| 落块 | `ast/expr-blocks.ts` / `ast/blocks.ts` | `int64load` → `u64_load`（`ORDER` 字段 + `BYTES` / `OFFSET` 输入）、`int64store` → `u64_store`（再加 `VALUE`） |
+| 接线 | `reverse/c/ir.ts` | `cstmtsToIr` 改成按下标遍历，先试识别，命中就整段跳过 |
+| 计数 | `reverse/c/u64-access.ts` | 识别掉的循环按 `dropped` 记账：加载扣掉一条 `v = …`（它由 load 赋值承接），存储整圈都记；V1 逐项相等 |
+| 文档 | `docs/guides/AI-HELPER.md` / `.en.md` | C 子集段同一轮补 C3.28 口径与「差一点都不认」的边界 |
+
+### 110.3 证据（本机实跑）
+
+| 项 | 读数 |
+|---|---|
+| 单测 | 新 [ai-helper-reverse-c-u64-access.test.ts](../../tests/unit/ai-helper-reverse-c-u64-access.test.ts) **6 例**：gcc 六行读数、落块形状（3 加载 + 3 存储，字节序 `BE/LE/BE` 与 `BE/LE/LE`，画布 0 个循环）、面板无假漂移、八条阴性对照（4 次 / 未归零 / `uint16_t` 元素 / `unsigned int` 值 / `p[i * 2]` / `p[i] + 1` / 体里两条语句）、V1 归一、JSON 往返；C 线 **31 文件 / 230 例**全部通过；全量单测 **162 文件 / 1,714 例（1,713 通过、1 跳过）** |
+| gcc 16.2.1 差分 | [sample.c](../../tests/fixtures/ai-helper-reverse-c/c328/sample.c) + `main` 实编实跑：六行读数（BE/LE 加载、BE/LE 存储、带偏移加载、往返）；生成代码 `python3` 逐行相同 |
+| 面板读数 | 真浏览器（dev 3011 + 无头 Chromium，走「从文件开始」）[sample-web.c](../../tests/fixtures/ai-helper-reverse-c/c328/sample-web.c)：`识别结果：54 个块，7 个函数，0 条顶层语句，3 处诊断。`；三条诊断是两条 `#include` 与 `b[8]` 的零初值（[面板](../../.gate-logs/c328/A-panel.png)） |
+| 真浏览器跑值 | `Load workspace` 后状态栏 54 块（[画布](../../.gate-logs/c328/A-canvas.png) 上三段函数分别是 `赋值 v 为 U64 load BE bytes p offset 0` / `U64 load LE …` / `U64 store BE … value v`），`Generate` 2,341 字符（[生成代码](../../.gate-logs/c328/A-generated.py)），`python3` 六行读数与 gcc 相同，页面异常 0 条 |
+| 门禁 | `docs:index` 0、`vue-tsc` 0、`lint:check` 0/0、`build` 0、入口 `index-BRlNRPWC.js` **37,768 / 65,536**、全量单测 **162 文件 / 1,714 例（1,713 通过、1 跳过）**、`verify:all` rc=0（死链 0/447、`doc-index` 一致、模板 29/29、demo 60/60、`CONTRACT_GATE errors=0`、`FIELD_CHECK ok blocks=241`、`CLOSURE_CHECK ok names=231`） |
+
+### 110.4 边界
+
+**已闭合**
+
+| 写法 | 改前 | 改后 |
+|---|---|---|
+| `uint64_t v = 0; for (i = 0; i < 8; i++) v = (v << 8) \| p[i];` | `ctrl_range` + 8 次移位 / 下标 | `U64 load BE` 一块 |
+| `v \|= (uint64_t)p[i] << (8 * i)` | 同上（LE 语义靠循环保证正确） | `U64 load LE` |
+| `p[i] = (uint8_t)(v >> (8 * (7 - i)))` | `ctrl_range` + 8 次写回 | `U64 store BE` |
+| `p[i] = (uint8_t)(v >> (8 * i))` | 同上 | `U64 store LE` |
+| `p[off + i]` / `p[i + off]` | 同上 | 同一块，偏移接在 `offset` 槽上 |
+| 被吃掉的 `(uint64_t)` / `(uint8_t)` 漂移 | 面板各一条「截断语义没有对应」 | 已承接，不再显示 |
+
+**仍未建模**
+
+| 写法 | 块模型 | 原因 |
+|---|---|---|
+| 展开写法（8 条 `v = (v << 8) \| p[7]` …） | 不认，逐条落 64 位块 | 需要另一套判据（8 条语句的排列），本片只做循环形态 |
+| `p[i] & 0xFF` 这类额外掩码 | 不认 | 取出的字节还做了别的运算，判据只认「整读」 |
+| `size_t off` 这类 64 位偏移 | 不认 | `u64_load` 的 `offset` 是 Number 输入；先按 32 位承接，越界不建模 |
+| `int64_t v` 的加载 / 存储 | 不认 | 两块只承接无符号方向，有符号要先 `i64_from_u64` |
+| 16 / 32 位加载（`load32_be`） | 不认 | 块模型只有 64 位族的 load / store |
+| 非 8 位元素的列表（`uint16_t *`） | 不认 | helper 每字节 `& 0xFF`，元素更宽时读数不同 |
+
+### 110.5 下一步候选
+
+一是把展开写法（8 条连续赋值）也认出来，判据是「8 条语句的下标与位移刚好拼出 64 位」；二是
+16 / 32 位加载是否值得补一套块（SHA-256 的 `load32_be` 现在只能落循环）；三是 owner 裁定 U64
+比较里 Number 侧的语义（保持 32 位零扩展，还是按数值展宽并模拟 double）。
+
+## 111. C 线 C3.29：摊平的 8 条赋值形式 → `u64_load` / `u64_store`（2026-11-21 上午，接 §110.5 候选一）
+
+§110.5 的下一步候选一。有些参考实现不写循环，直接把 8 个字节摊成 8 条赋值（为避开循环边界检查，
+或者这段本来就从宏展开而来）。C3.28 只认循环形态，这类写法在画布上是 8 条赋值 + 16 个 64 位运算块，
+生成代码也是 8 行移位 / 或运算，而它表示的仍是同一次 8 字节读取。
+
+这一片仍然只做**识别**：认出就整段换成一块，认不出原样交回（八条赋值逐条落块）。不新增块类型、
+不改生成器、不动 `u64_load` / `u64_store` 的语义。
+
+### 111.1 判据
+
+| 处 | 判据 |
+|---|---|
+| 加载前置 | 紧邻前面一条 `uint64_t v = 0;`（与 C3.28 同一条前置） |
+| 连续 8 条 | 第 k 条（0…7）必须正好搬 `p[k]`：下标是字面量 `k`，升序且不缺号 |
+| 加载 BE | `v = (v << 8) \| p[k]`（字节可带 `(uint64_t)` 转换） |
+| 加载 LE | `v \|= (uint64_t)p[k] << (8 * k)`，或 `v = v \| ((uint64_t)p[k] << (8 * k))`；k = 0 允许省掉位移 |
+| 存储 | `p[k] = (uint8_t)(v >> 位移)`；`v` 是 `uint64_t`，`k = 0` / `k = 7` 允许省掉位移 |
+| 位序 | 由八条**一起**判定：位移逐条等于 `56 - 8k` 是 BE、等于 `8k` 是 LE；两种不会混 |
+| 位移写法 | 位移量做整数常量折叠，`56` / `8 * 7` / `8 * (7 - k)` 这类写法折成同一个数 |
+| 不猜 | 只写七条、下标乱序、中间夹别的语句、累积变量没归零、元素不是 8 位、`v` 不是无符号 64 位、位移对不上——整段不认 |
+| 面板 | 被吃掉的 `(uint64_t)` / `(uint8_t)` 转换登记到既有认领集合，不再报「没有对应」 |
+
+### 111.2 做法
+
+| 层 | 落点 | 内容 |
+|---|---|---|
+| 共用判据 | `reverse/c/u64-shared.ts`（新增） | 从 `u64-access.ts` 抽出：`isByteList` / `isU64Name` / `isIntLiteral` / `uncast` / `isByteCast` / `constEval`（常量折叠）/ `literalByte` |
+| 摊平识别 | `reverse/c/u64-expanded.ts`（新增） | `matchExpandedLoad` / `matchExpandedStore`：逐条判 `p[k]` 与位移，八条齐了才返回位序 |
+| 循环识别 | `reverse/c/u64-access.ts` | 保留 C3.28 的循环判据；入口 `matchU64Access` 先试循环、再试摊平：加载吃 9 条语句（声明 + 8 条）、存储吃 8 条 |
+| 计数 | `reverse/c/u64-access.ts` | `absorbDropped`：整段 AST 足迹进 `dropped`，加载扣掉一条由 load 赋值承接的赋值；V1 逐项相等 |
+| 顺带修 | `reverse/c/ir-expr.ts`、`reverse/c/u64-access.ts` | 清掉两处残留未用符号（`WIDE_FROM_IR` 的导入、`matchLoad` 的 `ctx` 形参），`lint:check` 回到 0 / 0 |
+
+### 111.3 证据（本机实跑）
+
+| 项 | 读数 |
+|---|---|
+| 单测 | 新 [ai-helper-reverse-c-u64-expanded.test.ts](../../tests/unit/ai-helper-reverse-c-u64-expanded.test.ts) **6 例**：gcc 四行读数、落块形状（3 加载 `BE/LE/LE` + 2 存储 `BE/LE`，画布 0 个 `u64_operation`）、面板无假漂移、八条阴性（只写七条 / 下标乱序 / 未归零 / 位移不是 8 / `uint16_t` 元素 / 存储多算 / `unsigned int` 值 / 中间夹语句）、V1 归一、JSON 往返；C 线 **32 文件 / 236 例**、全量 **163 文件 / 1,720 例（1,719 通过、1 跳过）** |
+| gcc 16.2.1 差分 | [sample.c](../../tests/fixtures/ai-helper-reverse-c/c329/sample.c) + `main` 实编实跑：四行读数（BE / LE / LE-alt 加载、BE / LE 存储、两个往返值）；生成代码 `python3` 逐行相同 |
+| 面板读数 | 真浏览器（dev 3011 + 无头 Chromium，走「从文件开始」）[sample-web.c](../../tests/fixtures/ai-helper-reverse-c/c329/sample-web.c)：`识别结果：88 个块，8 个函数，1 条顶层语句，15 处诊断。`；诊断是两条 `#include`、三处局部数组零初值、`printf` 一类的字符串字面量与未定义调用（[面板](../../.gate-logs/c329/A-panel.png)） |
+| 真浏览器跑值 | `Load workspace` 后状态栏 88 块，画布上 `xload_be` / `xload_le` / `xload_le_alt` 各是「赋值 v 为 U64 load BE/LE bytes p offset 0」（[画布](../../.gate-logs/c329/A-canvas.png)）；`Generate` 2,421 字符（[生成代码](../../.gate-logs/c329/A-generated.py)），`python3` 四行读数与 gcc 相同，页面异常 0 条 |
+| 门禁 | `docs:index` 0、`vue-tsc` 0、`lint:check` 0 / 0、`build` 0、入口 `index-tGIMmbRo.js` **37,768 / 65,536**（持平）、全量单测 **163 文件 / 1,720 例（1,719 通过、1 跳过）**、`verify:all` rc=0（死链 0/447、`doc-index` 一致、模板 29/29、demo 60/60、`CONTRACT_GATE errors=0`、`FIELD_CHECK ok blocks=241`、`CLOSURE_CHECK ok names=231`） |
+
+### 111.4 边界
+
+**已闭合**
+
+| 写法 | 改前 | 改后 |
+|---|---|---|
+| `v = (v << 8) \| p[0]; … p[7];`（八条） | 8 条赋值 + 16 个 64 位运算块 | `U64 load BE` 一块 |
+| `v \|= (uint64_t)p[k] << (8 * k)`（k = 0 无位移） | 同上 | `U64 load LE` |
+| `v = v \| ((uint64_t)p[k] << (8 * k))` | 同上 | 同一块（LE） |
+| `p[k] = (uint8_t)(v >> (56 - 8k))` / `>> (8 * k)` | 8 条下标写 + 8 次移位 | `U64 store BE` / `LE` |
+| 被吃掉的 `(uint64_t)` / `(uint8_t)` 漂移 | 面板各一条「截断语义没有对应」 | 已承接，不再显示 |
+
+**仍未建模**
+
+| 写法 | 块模型 | 原因 |
+|---|---|---|
+| 带偏移的摊平写法 `p[off + k]` | 不认，逐条落块 | 本片只认字面量下标；循环形态仍支持偏移 |
+| 倒序写回（`p[7]` 先写） | 不认 | 下标必须与序号一起升序 |
+| 分成两组的写法（4 条 + 4 条，中间隔别的东西） | 不认 | 八条必须连续 |
+| 先 `uint64_t v;` 再单独 `v = 0;` | 不认 | 前置仍是「声明并归零」一条 |
+| 位移量不是常量（`CHAR_BIT * k`） | 不认 | 折叠不出来就不猜 |
+| 16 / 32 位摊平加载（`load32_be`） | 逐条落块 | 块模型只有 64 位族的 load / store |
+| `int64_t v` 的摊平加载 / 存储 | 逐条落块 | 两块只承接无符号方向 |
+
+### 111.5 下一步候选
+
+一是 16 / 32 位加载是否值得补一套块（SHA-256 的 `load32_be` 现在只能落循环，摊平写法逐条落块）；
+二是 owner 裁定 U64 比较里 Number 侧的语义（保持 32 位零扩展，还是按数值展宽并模拟 double）；
+三是摊平写法带偏移（`p[off + k]`，位移仍是 `8k` 但下标是 `off + k`）。
+
+## 112. C 线 C3.30 / C3.31：32 位字节序加载 / 存储块族与摊平带偏移（2026-11-21 上午，接 §111.5 候选一 / 三）
+
+§111.5 的候选一与候选三一起做：新增 32 位那一对块（`u32_load` / `u32_store`），把 C 路识别器
+按宽度参数化（4 字节与 8 字节同一套判据），并让摊平写法接受 `p[off + k]`。
+
+### 112.1 块族（C3.30a）
+
+| 层 | 落点 | 内容 |
+|---|---|---|
+| 块定义 | `src/blocks/int32/`（新增） | `u32_load`：`ORDER` 字段 + `BYTES`（`IntList`）/`OFFSET`（`Number`）输入，输出 `Number`；`u32_store`：同两项再加 `VALUE`（`Number`），语句块 |
+| 生成器 | `src/generators/python/int32/`、`src/generators/javascript/int32/`（新增） | Python `crypto_load_u32_be/le` / `crypto_store_u32_be/le`（读出与写入都 `& 0xFFFFFFFF`）；JavaScript 同名 helper（`<<` / `\|` / `>>> 0`、写入前 `Number(value) >>> 0`） |
+| 注册 | `src/blocks/index.ts`、`src/utils/toolbox-config.ts`、两处生成器入口 | `INT32_BLOCK_TYPES` 进 `ALL_BLOCK_TYPES` 与「位运算与 S-Box」类目笔 |
+| 文案 | `src/composables/locale/messages-{zh,en}.ts` | `CRYPTO_U32_LOAD_TOOLTIP` / `CRYPTO_U32_STORE_TOOLTIP` |
+| 文档 | `docs/blocks/int32.md` / `.en.md`（新增）+ `INDEX` 两页 | 块清单、值口径、字节加载/存储、与 64 位族的分工、边界 |
+| 计数 | `README.md`、`CONFORMANCE-INVENTORY.md`、`docs/blocks/INDEX*` | 241 → 243 活动块、267 → 269 合并去重；族表 / 逐块证据表 / 无 Demo 清单各加两条 |
+
+值口径：`u32_load` 读出 `[0, 2^32)`，`u32_store` 写入前把值归一到 `[0, 2^32)`（负数按二补数取低
+32 位）；元素逐字节 `& 0xFF`；`VALUE` 只收 `Number`，`U64` 被连接检查拒绝，要先经 `u32_from_u64`。
+
+### 112.2 C 路识别（C3.30b）
+
+| 处 | 判据 |
+|---|---|
+| 宽度 | 由声明类型判：`uint64_t` / `unsigned long long` / `unsigned long` → 8 字节；`uint32_t` / `unsigned int` / `unsigned` → 4 字节；其余（含 `int32_t`）不认 |
+| 加载前置 | 紧邻一条「声明并归零」的 `uint32_t v = 0;` / `uint64_t v = 0;` |
+| 循环写法 | `for (int i = 0; i < W; i++)`，体里一条语句；BE `v = (v << 8) \| p[i]`、LE `v \|= (uint32_t)p[i] << (8 * i)`（或 `v = v \| …`） |
+| 摊平写法 | 连续 W 条赋值，第 k 条搬 `p[k]` 或 `p[off + k]`；位序由 W 条的位移一起判（BE `8(W−1) − 8k`、LE `8k`） |
+| 存储 | `p[…] = (uint8_t)(v >> …)`，`v` 的声明类型决定宽度与块（`u64_store` / `u32_store`） |
+| 偏移 | 循环写法 `off` 必须读得出 32 位；摊平写法各条必须是同一个 `off`（忽略行号的结构比较） |
+| 不猜 | 次数不符、未归零、元素不是 8 位、位移对不上、偏移不一致或 64 位、`v` 类型不对——整段不认 |
+
+做法：`u64-shared.ts` / `u64-expanded.ts` / `u64-access.ts` 泛化为 `byte-shared.ts` /
+`byte-expanded.ts` / `byte-access.ts`（宽度参数化，文件名同步改），`reverse/c/ir.ts` 改调
+`matchByteAccess`；IR 新增纯增量节点 `int32load` / `int32store`，落块映射到新两块。64 位那两条
+路径的既有单测逐字未改，泛化后照旧通过（等价性由 C3.28 / C3.29 的 12 例锁住）。
+
+附带修一处：32 位无符号标量形参的注解从默认 `bytes` 改为 `int`（`s32_be(p, uint32_t v)` 生成
+`def s32_be(p: list[int], v: int)`，与 `uint64_t` 形参同一口径）；`ai-helper-reverse-c-abi-long`
+里 `mix_add(long a, unsigned int b)` 的期望同步改成 `b:int`。其余标量（`int` / `uint8_t`）仍落
+`bytes`，属既有口径，本片不动。
+
+### 112.3 摊平带偏移（C3.31）
+
+`indexSpec` 认 `p[k]` 与 `p[off + k]`（k 可在任一侧，折算成字面量），各条必须用同一个 `off`
+（`shapeKey` 去掉行号后逐字段比较），`off` 要读得出 32 位；负例：每条换一个偏移、`size_t off`。
+
+### 112.4 证据（本机实跑）
+
+| 项 | 读数 |
+|---|---|
+| 单测 | 新 [int32-io-blocks.test.ts](../../tests/unit/int32-io-blocks.test.ts) **11 例**（Python 与 JavaScript 双跑同一个工作区：BE/LE、`offset ≠ 0`、`0` 与 `2^32−1`、写回后再读；`BYTES` 拒 Number、`VALUE` 拒 U64；JSON 往返）；新 [ai-helper-reverse-c-byte32.test.ts](../../tests/unit/ai-helper-reverse-c-byte32.test.ts) **7 例**（gcc 四行读数、形状 4+4、面板无假漂移、七条阴性、摊平带偏移、V1 归一、JSON 往返）；C3.29 追两条偏移正负例（8 例）；C 线 **33 文件 / 245 例** |
+| gcc 16.2.1 差分 | [sample.c](../../tests/fixtures/ai-helper-reverse-c/c330/sample.c) + `main` 实编实跑：`19088743 1732584193` / `1 35 69 103` / `239 205 171 137` / `19088743 1732584193 19088743 2309737967`；生成代码 `python3` 逐行相同 |
+| 面板读数 | 真浏览器（dev 3011 + 无头 Chromium，走「从文件开始」）[sample-web.c](../../tests/fixtures/ai-helper-reverse-c/c330/sample-web.c)：`识别结果：88 个块，11 个函数，1 条顶层语句，13 处诊断。`；诊断是两条 `#include`、三处局部数组零初值、`printf` 的字面量与未定义调用 |
+| 真浏览器跑值 | `Load workspace` 后 88 块；`Generate` 3,640 字符（[生成代码](../../.gate-logs/c330/A-generated.py)）里 `l32_be` / `l32_le` 是 `crypto_load_u32_be/le`、`s32_be` / `s32_le` 是 `crypto_store_u32_be/le`、摊平的两对同样一块；`python3` 四行读数与 gcc 相同，页面异常 0 条 |
+| 门禁 | `docs:index` 0、`vue-tsc` 0、`lint:check` 0 / 0、`build` 0、入口 `index-POtGtYKO.js` **38,334 / 65,536**、全量单测 **165 文件 / 1,740 例（1,739 通过、1 跳过）**、`verify:all` rc=0（死链 0/449、`doc-index` 一致、模板 29/29、demo 60/60、`CONTRACT_GATE errors=0`、`FIELD_CHECK ok blocks=243`、`CLOSURE_CHECK ok names=233`） |
+
+### 112.5 边界
+
+- **不认**：`int32_t` 等有符号类型、16 / 8 位加载（仍要手拼移位与掩码）、位移不是 `8k` / `8(W−1)−8k` 的写法、摊平各条偏移不一致或偏移读不出 32 位、`p[i] & 0xFF` 这类额外运算。
+- **only 无符号方向**：`u32_store` 的 `VALUE` 拒 `U64`；要写 64 位值请先 `u32_from_u64` 取低 32 位。
+- **偏移与越界不建模**：与 §110 / §111 同一口径，越界在生成代码里是运行时错误或缺失元素。
+- **形参注解只改了 32 位无符号一族**：`int` / `uint8_t` 等其余标量仍落 `bytes`（既有口径，改动会连带现有期望，留作单独切片）。
+
+### 112.6 下一步候选
+
+一是 owner 裁定 U64 比较里 Number 侧的语义（保持 32 位零扩展，还是按数值展宽并模拟 double）；
+二是标量形参注解的统一（`int` / `uint8_t` 也落 `int`，须同步改现有测试期望）；三是 16 位加载是否
+值得再补一对块（优先级低于前两项）。
+
+## 113. C 线 C3.32：标量形参注解统一为 `int`（2026-11-21 中午，接 §112.6 候选二）
+
+§112.6 候选二：C 路标量形参的注解从默认 `bytes` 统一改成 `int`。C 里非指针、非数组的形参都是
+整数值（`int` / `uint8_t` / `uint64_t` / `_Bool`……），块模型里对应的也是 `Number`；写成 `bytes`
+会让生成代码的签名（`def xtime(x: bytes) -> int`）与调用点的「名字: 类型」都说成缓冲区。
+
+### 113.1 做法
+
+| 层 | 落点 | 内容 |
+|---|---|---|
+| 判据 | `reverse/c/ir.ts`（`functionToIr`） | 标量形参一律落 `int`；C3.21 宽类型、C3.30 `uint32_t`、C3.26 `_Bool` 三条特例合并成一条，`byte-shared` 的 `isU32Name` import 随之删掉 |
+| 形状识别 | `reverse/c/ir-ctx.ts` + `reverse/c/ir.ts`（`cToIr`） | 新增 `unsizedParamLines`：解析期 `unsized-array` / `nonliteral-array-size` 诊断的行号；`arraySize == null` 且命中该集合的形参仍回落 `bytes`（它确实是缓冲区，形状读不出）。`multiDimParamLines` 的口径不动 |
+| 文档 | `docs/guides/AI-HELPER.md` / `.en.md` | 指针 / 定长数组那条后面补一句：标量形参注解落 `int`，读不出形状的数组形参仍落 `bytes`（按诊断行号识别，同一行的标量也会跟着回落） |
+| 既有期望 | 5 个既有 C 测试 | `xtime(x: bytes)` → `x: int`（array-param / cast-narrow / compound-return / multidim-any / int64 的 `widen`），另修 array-param 的阴性对照与用例名 |
+
+### 113.2 证据（本机实跑）
+
+| 项 | 读数 |
+|---|---|
+| 单测 | 新 [ai-helper-reverse-c-param-annotations.test.ts](../../tests/unit/ai-helper-reverse-c-param-annotations.test.ts) **6 例**：标量七种声明（`int` / `uint8_t` / `int16_t` / `int32_t` / `uint32_t` / `uint64_t` / `_Bool`）落 `int`、指针 / 定长数组 / 摊平多维落 `int_list`、读不出形状的数组（`a[]` / `b[n][2]` / `b[2][n]`）落 `bytes`、生成签名、调用点标签、`python3` 读数（`207` / `52` / `4294967293` / `1 0`）、Python AST 路不外溢；C 线 **34 文件 / 251 例**；全量 **166 文件 / 1,746 例（1,745 通过、1 跳过）** |
+| 真浏览器 | dev 3011 干净实例走「从文件开始」[sample.c](../../tests/fixtures/ai-helper-reverse-c/c332/sample.c)：`识别结果：74 个块，8 个函数，0 条顶层语句，4 处诊断。`（`#include <stdint.h>`、`a[]`、`b[n][2]` 的非字面量维度与多维各一条）；载入 74 块（[画布](../../.gate-logs/c332/canvas.png)），画布标签 `带有参数： x: int, b: int, s: int` / `a: int` / `a: int, b: int` / `p: int_list, s: int_list` / `m: int_list, k: int` / `n: int, a: bytes, b: bytes`，调用点逐参标签同值；生成 2,968 字符（[代码面板](../../.gate-logs/c332/code.png)、[落盘](../../.gate-logs/c332/generated.py)），六条签名 `def scale(x: int, b: int, s: int) -> int:` / `def mask(a: int) -> int:` / `def widen(a: int, b: int) -> int:` / `def fill(p: list[int], s: list[int]) -> None:` / `def flat(m: list[int], k: int) -> None:` / `n: int, a: bytes, b: bytes` 全部命中，纯标量函数无 `: bytes`；`python3` 四行与期望相同，页面异常 0 条 |
+| 门禁 | `docs:index` 0（443 文件 / 4,076 节，hash `0c518acd4088c973`）、`vue-tsc` 0、`lint:check` 0 / 0、`build` 0、入口 `index-Cg9StpdN.js` **38,334 / 65,536**、`verify:all` rc=0（死链 0/449、`doc-index` 一致、模板 29/29、demo 60/60、`CONTRACT_GATE errors=0`、`FIELD_CHECK ok blocks=243`、`CLOSURE_CHECK ok names=233`） |
+
+### 113.3 边界
+
+- **只改 C 路**：Python AST 路没有类型标签，仍按 `DEFAULT_PARAM_TYPE = 'bytes'`（单测锁住「不外溢」）。
+- **「读不出形状的数组」只能按诊断行号识别**：`CParam` 没有「声明成数组」字段，补字段会动 C1 parity 基线；同一行上还写着标量形参时，那些标量也会跟着回落 `bytes`——这种函数本身已因数组形状读不出而不可用，不猜哪一个是数组。
+- **注解只是标签**：不改值语义、不改连接检查（procedure 的 ARG 槽本来就是 `setCheck(null)`）；有符号窄化、`_Bool` 入口归一等既有转换照旧。
+- **返回口没动**：返回注解仍按返回目标块的输出类型推导，返回 `_Bool` 变量时没有注解，是既有行为。
+- **没动别的 C 类型口径**：32 位有符号 / 窄类型的块选择、`int32_t` 的负数解析等都不在本片。
+
+### 113.4 下一步候选
+
+一是 owner 裁定 U64 比较里 Number 侧的语义（§112.6 候选一，仍待裁定）；二是 16 位加载 / 存储
+是否值得再补一对块（§112.6 候选三）；三是形参「声明成数组」若要精确到行内，只能给 `CParam`
+补字段并同步 `.mjs` 原型与 parity 基线，成本高于收益，暂不做。
+
+## 114. C 线 C3.33：16 位字节序加载 / 存储块族与识别（2026-11-21 中午，接 §113.4 候选二）
+
+§113.4 候选二：把字节序加载 / 存储的宽度族补齐为 2 / 4 / 8 字节。此前只有 64 位（C3.22 /
+C3.28 / C3.29）与 32 位（C3.30）两对，16 位字只能靠移位与掩码逐字节搭。16 位字出现在
+16 位字宽的轻量分组算法与「两字节长度 / 计数器域」的序列化里；这一对补齐后，C 路认出的
+`uint16_t` / `unsigned short` 拼接不再需要落成一串移位块。
+
+这一片与 32 / 64 位有一处本质不同：**16 位累积变量是窄类型**，`uint16_t v = 0; v = (v << 8) | p[i];`
+里的累积赋值会命中 C3.8 的隐式窄化，解析层在 `maskNarrowing` 开启时给它包一层合成 `cast`。
+识别器必须先剥掉这层转换再看位形，被吃掉的转换再按 `maskedLines` 认领——否则要么整段不认，
+要么面板上留下「隐式窄化没有对应」的假漂移。
+
+### 114.1 块族（C3.33a）
+
+| 层 | 落点 | 内容 |
+|---|---|---|
+| 块定义 | `src/blocks/int16/`（新增） | `u16_load`：`ORDER` 字段 + `BYTES`（`IntList`）/`OFFSET`（`Number`）输入，输出 `Number`；`u16_store`：同两项再加 `VALUE`（`Number`），语句块 |
+| 生成器 | `src/generators/python/int16/`、`src/generators/javascript/int16/`（新增） | Python `crypto_load_u16_be/le` / `crypto_store_u16_be/le`（读出与写入都 `& 0xFFFF`）；JavaScript 同名 helper（`<<` / `\|` / `>>> 0` 后再 `& 0xFFFF`） |
+| 注册 | `src/blocks/index.ts`、`src/utils/toolbox-config.ts`、两处生成器入口 | `INT16_BLOCK_TYPES` 进 `ALL_BLOCK_TYPES` 与「位运算与 S-Box」类目 |
+| 文案 | `src/composables/locale/messages-{zh,en}.ts` | `CRYPTO_U16_LOAD_TOOLTIP` / `CRYPTO_U16_STORE_TOOLTIP` |
+| 文档 | `docs/blocks/int16.md` / `.en.md`（新增）+ `INDEX` 两页 | 块清单、值口径、字节加载/存储、C 路识别、与 32 / 64 位族的分工、边界 |
+| 计数 | `README.md`、`CONFORMANCE-INVENTORY.md`、`docs/blocks/INDEX*` | 243 → 245 活动块、269 → 271 合并去重；注册组表 / 逐块证据表 / 无 Demo 清单各加两条（无 Demo 110 → 112） |
+
+值口径：`u16_load` 读出 `[0, 2^16)`，`u16_store` 写入前把值归一到 `[0, 2^16)`（负数按二补数
+取低 16 位）；元素逐字节 `& 0xFF`；`VALUE` 只收 `Number`，`U64` 被连接检查拒绝。
+
+### 114.2 C 路识别（C3.33b）
+
+| 处 | 判据 |
+|---|---|
+| 宽度 | 由声明类型判：`uint64_t` / `unsigned long long` / `unsigned long` → 8 字节；`uint32_t` / `unsigned int` / `unsigned` → 4 字节；`uint16_t` / `unsigned short` → 2 字节；其余（`int16_t` / `short` / `int32_t` 等有符号类型）不认 |
+| 加载前置 | 紧邻一条「声明并归零」的 `uint16_t v = 0;` |
+| 循环写法 | `for (int i = 0; i < 2; i++)`，体里正好一条：BE `v = (v << 8) \| p[i]`、LE `v \|= (uint16_t)p[i] << (8 * i)`；累积赋值上由 C3.8 合成的窄化 `cast` 先剥掉，吸收后按 `maskedLines` 认领 |
+| 摊平写法 | 同样的两条连续赋值：第 k 条正好搬 `p[k]`，BE 位移 `8 * (1 - k)`、LE `8k`；`p[off + k]` 与 `p[k]` 同判（各条同一个 `off`） |
+| 存储 | `p[i] = (uint8_t)(v >> (8 * (1 - i)))`（BE）/ `v >> (8 * i)`（LE），宽度由写入值的声明类型判；摊平 2 条同判 |
+| 落块 / V1 | 宽 2 → IR 节点 `int16load` / `int16store` → `u16_load` / `u16_store`；被吃掉的声明、循环或 2 条赋值按 `dropped` 记账（加载那一条赋值由 load 赋值承接，扣一次） |
+
+判据实现上是把 C3.30 的宽度参数化：`Width = 2 \| 4 \| 8`、`widthOfName` 多一档 16 位、
+`loadNode` / `storeNode` 按宽度分派 IR 节点名；`byte-expanded.ts` 在两个入口处剥掉合成 `cast`，
+`byte-access.ts` 在 `matchLoad` 里同样处理，并把 16 位窄化加进 `markAbsorbedCasts` 的掩码认领。
+
+### 114.3 证据（本机实跑）
+
+| 项 | 读数 |
+|---|---|
+| 单测 | 新 [int16-io-blocks.test.ts](../../tests/unit/int16-io-blocks.test.ts) **11 例**：Python 与 JavaScript 同工作区实跑，BE/LE、`offset ≠ 0`、值 `0` / `2^16−1` / `−1`、写回后再读、`BYTES` 拒绝 `Number`、`VALUE` 拒绝 `U64`、JSON 往返；新 [ai-helper-reverse-c-byte16.test.ts](../../tests/unit/ai-helper-reverse-c-byte16.test.ts) **7 例**：gcc 16.2.1 四行读数逐项相同、落块形状（4 加载 + 4 存储、无 `ctrl_range` / `u32_*` / `u64_*` 误落）、面板无假漂移（诊断恰为两条 `#include` 与两条局部数组提示）、七条阴性对照（循环次数、未归零、元素宽度、存储值宽度、只摊平一条、位移对不上、有符号 16 位）、V1 parity 全 ok、带偏移摊平、JSON 往返 |
+| 回归面 | C 路子集（`tests/unit/ai-helper-reverse-c-*.test.ts`）**30 文件 / 229 例**全绿；全量单测（168 文件 / 1,764 例）最后一跑 **1,763 通过 / 1 跳过** |
+| 真浏览器 | dev 3012 干净实例走「从文件开始」[sample-web.c](../../tests/fixtures/ai-helper-reverse-c/c333/sample-web.c)：`识别结果：64 个块，10 个函数，0 条顶层语句，4 处诊断。`（两条 `#include`、`b[2]` / `c[2]` 的局部数组提示）；载入 64 块（[画布](../../.gate-logs/c333/canvas.png)），画布上 8 个 U16 块（4 加载 / 4 存储），定义块标签 `p: int_list` / `p: int_list, v: int`；生成 3,400 字符（[代码面板](../../.gate-logs/c333/code.png)、[落盘](../../.gate-logs/c333/generated.py)），十条签名（含 `crypto_load_u16_be/le` 与 `crypto_store_u16_be/le` 调用）全部命中；`python3` 四行读数 `4660 13330` / `18 52` / `205 171` / `4660 13330 4660 43981` 与 gcc 参考相同，页面异常 0 条 |
+| 门禁 | `docs:index` 0（445 文件 / 4,088 节，hash `86c954b21ede3af4`）、`docs:titles` 445 条、`block-io:write` 245 块契约、`reverse:templates` FIELD 245 块（with_template 243）、`reverse:closures` 235 个名字、`vue-tsc` 0、`lint:check` 0 / 0、`build` 0（入口 `index-8qoCZvVi.js` 38,900 / 65,536）、全量单测 168 文件 / 1,764 例（1,763 通过、1 跳过）、`verify:all` rc=0（`CONTRACT_GATE errors=0`、`FIELD_CHECK ok blocks=245`、`CLOSURE_CHECK ok names=235`、模板 29/29、demo 60/60、死链 0/451） |
+
+### 114.4 连带更新（既有期望与基线）
+
+- **块检索索引**：`block-index.json` 重建（245 块、64 个带下拉选项的块），`block-search.test.ts`
+  的规模断言 243 / 62 → 245 / 64。
+- **文档 → 积木派生**：`ai-helper-linkage.test.ts` 块词表 466 → 467（新增 `u16` 一个 token）、
+  可派生块词的文档 388 → 390（新增 16 位参考页中英两页）。
+- **D 线调参基线**：语料 443 → 445 后，`doc-answer.test.ts` 的调参集从「16 条敢回答 / 15 条
+  出处正确」变为「15 / 14」——「SHA-256 消息填充怎么补位」按词统计跌到覆盖度阈值下。A/B 实测：
+  把两页从语料里拿掉重建索引后该题恢复作答（16 条），放回后拒答（15 条），所以是语料增长带来的
+  词统计变化，不是新页内容错误。按该测试自己的规矩（「不许为了让调参集变绿去调阈值」），阈值
+  与判据都不动，只把实测数字与该题写进用例注释与本节。
+  2026-11-22 语料 445 → 447（新增 `docs/audits/project/WORKTREE-REVIEW-2026-11-22.md` 中英两页）
+  后，调参集变为「16 条敢回答 / 14 条出处正确」：「环境搭建与验收怎么做」按词统计回到覆盖度阈值上，
+  出处落到 `docs/guides/DEVELOPMENT.md`（不在期望集，按同一规矩逐条登记）；可派生块词的文档
+  390 → 392。阈值与判据仍不动。
+- **无 Demo 清单**：`u16_load` / `u16_store` 尚无 Demo 直接引用，进「尚未出现在 Demo 工作区的块」
+  清单，计数 110 → 112（门禁按 `ALL_BLOCK_TYPES` 重算核对）。
+
+### 114.5 边界
+
+- **只认无符号 16 位**：`int16_t` / `short` 的有符号窄化仍走 C3.25 的符号扩展路径，不落这一对块；
+  同一段里混用两种宽度时只按各自的声明类型落各自的族，不做跨宽度转换。
+- **16 位的循环写法在真实代码里比 32 / 64 位稀疏**：这对块的主要用途是摊平的 2 条赋值与两字节
+  长度 / 计数器域的序列化；本片不声称参考实现里「到处都是」。
+- **窄化认领仍按行**：同一行上另有一处无关的 16 位隐式窄化时会被一并认领（既有口径，与 C3.8 /
+  C3.30 相同）。
+- **返回注解没动**：返回变量（`return v;`）的注解仍按目标块输出类型推导，16 位加载函数因此没有
+  `-> int`——这与 32 位族生成代码同形（`.gate-logs/c330/A-generated.py` 的 `def l32_be(p: list[int]):`
+  就是同一表现），不是本片引入。
+- **越界与 8 位**：读/写超出列表长度不建模；8 位加载仍要自己拼（单字节读就是一次下标读，不值得
+  再补一对块）。
+
+### 114.6 下一步候选
+
+一是 owner 裁定 U64 比较里 Number 侧的语义（§112.6 候选一）——**已于 2026-11-21 裁定 A，落地见 §115**；二是 D 线语料继续增长
+后是否要重新调参覆盖度阈值（本轮按测试自己的规矩不动）；三是形参「声明成数组」若要精确到行内，
+只能给 `CParam` 补字段并同步 `.mjs` 原型与 parity 基线，成本高于收益，仍不做。
+
+候选一的取证已落成 [`proposals/PROPOSAL-C3-U64-NUMBER-SIDE.md`](proposals/PROPOSAL-C3-U64-NUMBER-SIDE.md)：
+gcc 16.2.1 的地面真值（`(uint64_t)(int)-1` 与 `(uint64_t)u` 分别对应「按值展宽」与「零扩展」）、
+真生成器跑出的 12 行双语言矩阵（含计算型与变量槽）、Number→64 归一的入口可达性逐处实测（序列化
+载入不匹配 check 会直接抛错，不是静默连上）、两选项的改动面与修不掉的部分，推荐保持 32 位零扩展（A）。
+裁定后按结论补切片。
+
+## 115. U64 `=` 的 Number 侧：裁定 A 落地（2026-11-21 下午，接 §114.6 候选一）
+
+§114.6 候选一。owner 2026-11-21 认可 [`proposals/PROPOSAL-C3-U64-NUMBER-SIDE.md`](proposals/PROPOSAL-C3-U64-NUMBER-SIDE.md)
+的推荐并指示「做干净彻底」，按 A 落地：**Number 侧保持 32 位无符号域零扩展**。生成器代码不改，
+把口径钉进工具提示、文档与测试，并重生成受影响的索引。
+
+### 115.1 为什么是 A（提案里的三条硬证据）
+
+- **模型内一致**：位运算族（`bit_operation` / `bit_not32` / XOR、AND、OR）同一口径；`u64_from_u32`
+  是文档化的零扩展桥、`i64_from_i32` 是符号扩展桥，模型里没有第三种读法。
+- **B 在无类型变量槽上必然分叉**：`u64(0) == x`（`x` 是变量槽里的 `u64(2^64−1)`）A 为 true/true；
+  B 会给 JS false（BigInt 精确）、Python true（`float` 舍成 2^64 → 0）。
+- **B 修不掉 >2^53**：`2^53+1` 在两语言都仍被 double 舍成 2^53，精确通道只有 `u64_number`。
+
+### 115.2 落地清单
+
+| 处 | 改动 |
+|---|---|
+| `src/composables/locale/messages-zh.ts` / `.en.ts` | `CRYPTO_EXPR_INFIX_TOOLTIP` 补一句：`=` 两侧可接 64 位值、`Number` 侧按 32 位无符号域零扩展、超过 32 位的常量请用 U64 字面量块 |
+| `docs/blocks/bitwise-logic.md` / `.en.md` | 同一口径写进正文：`Number` 侧只承载 `[0, 2^32)`，`2^40` 这类常量要落 `u64_number`，否则先落低 32 位 |
+| `tests/unit/bitwise-u64-compare.test.ts` | 新增 **2 例 7 条断言**：`2^40` / `2^32` / `−1` / `u64(0)` 对 `2^64−1` 四类越界字面量，以及计算型操作数 `1048576×1048576` |
+
+### 115.3 变异验证（证明新测试会咬）
+
+把双生成器的 Number 侧临时换成 B（Python 换成 `& 2^64−1`、JS 换成
+`BigInt.asUintN(64, BigInt(Math.trunc(Number(x))))`），该文件 **4/10 红**：两条新例、既有「假例」、
+变量槽例。换回后两份生成器的 sha256 与改动前逐字节一致（`06b13cad…` / `02399a63…`），10/10 转绿。
+
+### 115.4 证据（本机实跑）
+
+| 项 | 读数 |
+|---|---|
+| 定向单测 | `bitwise-u64-compare` **10 例**；`block-search` + `ai-helper-linkage` + `doc-answer` **29 例** |
+| 全量单测 | **168 文件 / 1,766 例（1,765 通过、1 跳过）** |
+| 索引重生成 | 块检索 `block-index` 245 块 / 64 个带下拉 / 245 个带 tooltip；文档索引 `doc-index` 445 文件 / 4,088 节 / hash `86987c7d09341fb8` |
+| 类型与静态 | `vue-tsc --noEmit` rc=0；改动文件 `eslint` 0 错 0 警 |
+| 构建 | `build` rc=0，入口 `index-Ckhy6Ghi.js` **39,200 / 65,536**（工具提示变长 +300 B） |
+| 全量门禁 | `verify:all` rc=0（`CONTRACT_GATE errors=0`、`FIELD_CHECK ok blocks=245`、`CLOSURE_CHECK ok names=235`、模板 29/29、demo 60/60、死链 0、`DOC_INDEX_CHECK ok`） |
+
+### 115.5 边界
+
+- **只钉口径，不加运行时保护**：超过 32 位的 `Number` 字面量仍静默落低位，用户要靠 tooltip 与文档
+  改用 `u64_number`；画布警告属另一件产品决定（提案 §4.1 的三个相邻缺口同样未修）。
+- **不改 C 路反翻译**：反翻译按声明选桥，`(uint64_t)-1` / `(uint64_t)u` 早已正确，本裁定只收口手搭工作区。
+- **若将来改判 B**：先解提案 §4.B 的变量槽分叉，再翻转 7 行字面量与 1 行计算型断言。
+
+### 115.6 下一步候选
+
+一是给 U64 `=` 的 Number 侧补画布警告（字面量超过 32 位时提示改用 `u64_number`）；二是按提案 §4.1
+处理三个相邻缺口（原生 `logic_compare`、变量类型标签、`u64_load` 的 OFFSET 口径），按用户可见影响排序。
+
+## 116. C 线 C3.34：`typedef` 别名在局部声明位置（2026-11-21 下午，接 §115.6）
+
+§99 留下的下一步候选四：函数体里的 `state_t buf;` / `u8 x = 1;` 不被当作声明。§115.6 的两条候选
+（U64 `=` 的越界警告、三个相邻缺口）都要先定产品 / 模型口径，本片先收掉这个**没有口径选择**的缺口。
+
+### 116.1 缺口与根因
+
+语句层（`parseStatement`）与 `for` 头部的「声明起始」判据只看 `TYPE_KEYWORDS` / `QUALIFIERS`
+（语句层另加聚合关键字），不看已登记的 `typedef` 别名；而 `parseDeclSpec` 本来就会查别名表，
+全局与形参两条路早就认别名。所以这是一处**局部与全局不一致**：`typedef unsigned char u8;` 之后写
+`u8 x = 1;` 会报 `语句解析中断：… 期望 punct ;，实际 ident "x"` 并把整条语句丢掉
+（修前与修后读数：`.gate-logs/c334/typedef-before.txt` / `typedef-after.txt`，同一探针在
+别名分支关掉 / 打开两次跑出）。
+
+### 116.2 落地（一处判据、两条入口）
+
+| 处 | 改动 |
+|---|---|
+| `reverse/c/parser-stmt.ts` | 新增 `startsDeclaration(t, isAlias)`；语句层与 `for` 头部各替换一次判据，别名从原有 `typeAliases` 查（`parser-base.ts`，未新增状态） |
+| `tests/unit/ai-helper-reverse-c-typedef-local.test.ts` | 新增 **6 例**：六个正例（标量 / 一维别名 / 二维别名摊平 / `for` 头部 / 逗号声明 / 指针别名）逐值与 gcc 对照、别名与关键字同判、二维摊平形状、局部未初始化数组的 drift 仍记账、两条阴性（未登记名字、`typedef` 写在使用点之后） |
+| `docs/guides/AI-HELPER.md` / `.en.md` | 子集首句补一句：别名在局部声明与 `for` 头部和全局同判，`u8 x = 1;` 与 `unsigned char x = 1;` 生成同一批块 |
+
+### 116.3 判据读数与门禁（本机实跑）
+
+gcc 16.2.1 实编实跑（`.gate-logs/c334/typedef/`，`-std=c11 -Wall -Wextra` 无警告，读数见
+`gcc-readings.txt`）：`5` / `34` / `75` / `3` / `12` / `9 0`；生成代码在 `python3` 里逐项相同。
+
+变异验证：把别名分支从 `startsDeclaration` 里去掉（其余不动），新测试 **4/6 红**（六个正例、drift 例、
+同判、形状四条）；两条阴性与预期一样保持绿。换回后 `parser-stmt.ts` 的 sha256 与改前一致
+（`638889358c12b7da0832d3286e4cabecdc88404c782d5e3e5b9a5a3968ed0c3e`），6/6 转绿。
+
+| 项 | 读数 |
+|---|---|
+| 定向单测 | `ai-helper-reverse-c-typedef-local` **6 例** |
+| C 子集回归 | `ai-helper-reverse-c-*` **31 文件 / 235 例** |
+| 反翻译线 | `ai-helper-reverse-*` **51 文件 / 414 例**（含 parity） |
+| 真浏览器 | `.gate-logs/c334/verify-typedef-browser.mjs` **17/17 PASS**：正例 44 块 / 1 个函数 / 0 条「未识别」，只剩 2 条既有语义提示（局部数组未初始化、`for` 非规范形态降级）；载入后面板收起、画布 44 块；负例 1 条「未识别」且指向 `u8 x = 1;`；页面无异常、控制台无错误。截图 `.gate-logs/c334/shots/` |
+| 全量单测 | **169 文件 / 1,772 例（1,771 通过、1 跳过）** |
+| 类型与静态 | `vue-tsc --noEmit` rc=0；`parser-stmt.ts` 与新测试 `eslint` 0 错 0 警 |
+| 构建 | rc=0，入口 `index-BotJniiD.js` **39,200 / 65,536**（无 UI 改动，与 §115 同值） |
+| 文档索引 | `doc-index` 重生成（AI-HELPER 两页正文变了）：445 文件 / 4,088 节 / hash `992290a555d102fe` |
+| 全量门禁 | `verify:all` rc=0（`CONTRACT_GATE errors=0`、`FIELD_CHECK ok blocks=245`、`CLOSURE_CHECK ok names=235`、`STANDARD_METADATA errors=0`、模板 29/29、demo 60/60、`DOC_INDEX_CHECK ok`） |
+
+### 116.4 边界
+
+- **别名表是翻译单元级**：`typeAliases` 是一张平表，块作用域里的 `typedef` 重新定义 / 同名遮蔽不建模；
+  一个变量遮蔽了别名名之后再写 `u8 x;` 仍按别名读。这类写法在 C 里也属病态，本片不替它猜。
+- **只补起始判据**：别名的类型归一、维度、宽类型判据、指针别名全走既有路径；**未新增块、未改生成器**。
+- **`.mjs` 原型没同步**：原型只作 C1 parity 基线，六份样本不含别名局部声明，parity 读数不变——与
+  C3.24 / C3.30 / C3.33 的既有做法一致。
+- **未初始化局部数组**：别名写法同样给出 `局部数组 … 未初始化` 那条 `semantic-drift`（测试钉住），
+  与关键字写法一致，不是本片新增的口径。
+- **真浏览器的口径**：正例仍留两条**既有**语义提示（局部数组未初始化、`for (...) ; i = i + 1` 非规范
+  形态按 while 落块），本片没有消除它们；本片消除的是别名行原来那条「未识别」。
+
+### 116.5 下一步候选
+
+一是两份仍挂着的裁定提案（[`PROPOSAL-C3-TABLE-LIMIT`](proposals/PROPOSAL-C3-TABLE-LIMIT.md)、
+[`PROPOSAL-C3-64BIT`](proposals/PROPOSAL-C3-64BIT.md)）；二是结构体 / 联合体（整条 `struct` 跳过，
+是剩下最大的一块）；三是 §115.6 的两条（U64 `=` 的越界警告、提案 §4.1 的三个相邻缺口）。
+
+## 117. C 线 C3.35：条件位置的真值转换与无条件的 `for (;;)`（2026-11-21 下午，接 §116.5）
+
+§116 真浏览器验收时顺带发现的缺口：C 的条件规则是「非零为真」，块模型的条件口是 `Boolean`，
+而 `boolIr` 只对 64 位值做了 `≠ 0`，其余表达式原样当条件。结果是 `while (1)` / `if (x & 1)` 这类
+最常见的 C 写法解析层零诊断，载入画布时被连接检查拒绝（面板报「载入失败」）；`for (;;)` 则因为
+没有条件、退回 while 时 `test` 为 null，整个循环体被丢掉——诊断还写着「按 while + 显式步进落块」，
+等于把丢块说成已承接。两条都不需要产品口径，是映射层的漏项。
+
+### 117.1 缺口（修前实测）
+
+| 构造 | 修前诊断 | 修前结果 |
+|---|---|---|
+| `while (1) { … }` | 无 | `math_number` 接布尔口 → 载入抛 `Connection checks failed … expected Boolean, found Number` |
+| `while (0)` / `if (5)` / `if (0)` | 无 | 同上（字面量不折真值） |
+| `if (x & 1)` / `while (x & 1)` | 无 | `bit_operation`（`Number`）接布尔口 → 同样载入失败 |
+| `!(x & 1)` / `(x & 1) && x > 1` | 无 | `logic_negate` / `logic_operation` 的输入口同样是 `Boolean` |
+| `for (;;) { … }` | 一条 `for-shape` 漂移 | 循环体整段丢弃（只有初始化留下） |
+
+根因在 `reverse/c/ir-expr.ts` 的 `boolIr`：非 64 位分支直接返回 `cexprToIr(...)`，不判断这块值
+是不是布尔输出；`reverse/c/ir.ts` 的 `forToIr` 在 `stmt.cond` 为空时把 `test` 置 null 并提前返回。
+
+### 117.2 落地（两处映射层、一个测试文件）
+
+| 处 | 改动 |
+|---|---|
+| `reverse/c/ir-expr.ts` | `boolIr` 重写：已是布尔输出（比较 / 逻辑 / `!`）原样返回；字面量按 `expr.value !== 0` 折成 `logic_boolean`；`NUMBER_VALUE_KINDS`（`num` / `binop` / `neg` / `bitnot` / `floor` / `length` / `constrain` / `int32load` / `int16load`）落 `≠ 0` 的 `compare` 并计入 `synthCompares`；变量 / 下标 / 调用原样承接（这些块没有输出检查，整数真值与 C 相同） |
+| `reverse/c/ir.ts` | `forToIr` 退回 while 时，无条件补 `{ kind: 'bool', value: true }`，`for (;;)` 的循环体不再丢 |
+| `tests/unit/ai-helper-reverse-c-condition.test.ts` | 新增 **6 例**：十个正例对 gcc 逐值、字面量折布尔块（`while True:` / `while False:` / `if True:`）、`Number` 输出包 `≠ 0`（含 Python `not` 与 JavaScript `!(((` 的括号）、变量条件不重复包裹、`for (;;)` 循环体保留、规范 for 仍落 `ctrl_range` 且无 for-shape 漂移 |
+| `docs/guides/AI-HELPER.md` / `.en.md` | 子集首句补一句：条件按 C 的「非零为真」承接，`while (1)` 生成 `while True:`、`if (x & 1)` 落 `≠ 0`，`for (;;)` 退回 while 时循环体不丢 |
+
+没有新增块、没有改生成器：`synthCompares` 的既有归一表（`compares` 与 `binop !=` 两行）已经覆盖
+这次合成的比较，V1 计数不需要新口径。
+
+### 117.3 判据读数与门禁（本机实跑）
+
+gcc 16.2.1 实编实跑（`.gate-logs/c335/cond/`，`-std=c11 -O0 -Wall -Wextra` 无警告，读数见
+`gcc-readings.txt`）：`5 5 7 2 6 7 5 6 2 3`；同一份样本的生成代码在 `python3` 里逐项相同。
+
+变异验证：
+- 把 `boolIr` 换回修前的「非 64 位直接返回」：新测试 **3/6 红**（十个正例、字面量折布尔块、
+  `Number` 包 `≠ 0`）。
+- 去掉 `for (;;)` 的布尔真值兜底：新测试 **2/6 红**（十个正例、`for (;;)` 循环体保留）。
+- 两次还原后 `ir-expr.ts` / `ir.ts` 的 sha256 与改前一致
+  （`7297b90c…50e9` / `ce76260e…c0bc`），6/6 转绿。
+
+| 项 | 读数 |
+|---|---|
+| 定向单测 | `ai-helper-reverse-c-condition` **6 例** |
+| C 子集回归 | `ai-helper-reverse-c-*` **32 文件 / 241 例** |
+| 全量单测 | **170 文件 / 1,778 例（1,777 通过、1 跳过）** |
+| 类型与静态 | `vue-tsc --noEmit` rc=0（build 内含）；`ir-expr.ts` / `ir.ts` / 新测试 `eslint` 0 错 0 警 |
+| 构建 | rc=0，入口 `index-BhsbTT5s.js` **39,200 / 65,536** |
+| 文档索引 | 重生成（AI-HELPER 两页正文变了）：445 文件 / 4,088 节 / hash `00528de89c5057fa` |
+| 全量门禁 | `verify:all` rc=0（`CONTRACT_GATE errors=0`、`FIELD_CHECK ok blocks=245`、`CLOSURE_CHECK ok names=235`、`STANDARD_METADATA errors=0`、模板 29/29、demo 60/60、死链 0、`DOC_INDEX_CHECK ok`） |
+| 真浏览器 | `.gate-logs/c335/verify-condition-browser.mjs` **16/16 PASS**：`识别结果：42 个块，3 个函数，0 条顶层语句，1 处诊断。`（唯一一条是 `for (;;)` 的既有形态提示）；载入成功、画布 42 块，画布上可见 `当 真` 与 `v 按位与(&) 1 ≠ 0`；负例（`switch`）1 条「未识别」；页面异常 0、控制台错误 0。截图 `.gate-logs/c335/shots/` |
+
+### 117.4 边界
+
+- **变量 / 下标 / 调用不包 `≠ 0`**：`variables_get`、`lists_getIndex`、过程调用返回块的输出检查都是
+  `null`，整数真值与 Python / JavaScript 一致，多包一层只改生成代码形状、不改读数——测试钉住
+  `if (x)` 仍是 `if x:`。这是「按连接检查分档」而不是「按值域分档」，文档里没有声称所有条件都被改写。
+- **只折字面量与 Number 输出**：`num` 用解析器读出的整数（不是原文），`0x0` / `'a'` 都能折对；
+  其它表达式不做常量折叠（`if (1 + 1)` 落 `≠ 0` 而不是 `True`）。
+- **条件映射失败仍丢循环体**：`boolIr` 返回 null（表达式本身不被支持、已有一条 `unsupported`）时，
+  `if` / `while` / `for` 三条路都按既有做法丢这条语句并进 `dropped` 计数——本片只补「有条件但类型
+  不是布尔」与「根本没有条件」两处，不改变「表达式不支持」那条既有口径。
+- **`for (;;)` 仍有形态漂移**：非规范 for 的 `semantic-drift` 照旧逐循环给出，本片只保证循环体与
+  步进都落块；`continue` 跳过步进的差异仍由同一条漂移解释。
+- **`.mjs` 原型没同步**：原型只作 C1 parity 基线，六份样本不含非布尔条件与空条件 for，parity 读数
+  不变——与 C3.24 / C3.30 / C3.33 / C3.34 的既有做法一致。
+
+### 117.5 下一步候选
+
+一是 §115.6 的两条（U64 `=` 的越界画布警告、提案 §4.1 的三个相邻缺口）；二是两份仍挂着的裁定提案
+（[`PROPOSAL-C3-TABLE-LIMIT`](proposals/PROPOSAL-C3-TABLE-LIMIT.md)、
+[`PROPOSAL-C3-64BIT`](proposals/PROPOSAL-C3-64BIT.md)）；三是结构体 / 联合体。
+另有一条上一轮留下的识别器口径待定：规范步进只认 `i++` / `++i` / `i += 1`，等价的 `i = i + 1`
+会退回 while 并记漂移，是否收进来需要 owner 一句话。
+
+## 118. C 线 C3.36：三元条件位置的真值转换（2026-11-21 傍晚，接 §117.4 的边界）
+
+§117 把 `if` / `while` / `for` / `&&` / `||` / `!` 六处条件位收进 `boolIr` 之后，它已是唯一的
+条件入口；但三元表达式有两条映射路径（32 位 `plainExprToIr`、64 位 `wideExprToIr`），两处仍各自
+调用 `cexprToIr(expr.cond, ctx, null, false)` 取条件。`logic_ternary` 的 IF 同样是 `Boolean` 口，
+于是 `(x & 1) ? a : b`、`1 ? a : b`、`v ? a : b`（`unsigned long long`）都在载入画布时抛连接
+检查错误——解析层零诊断，面板只报「载入失败」。[AI-HELPER.md:113](../../docs/guides/AI-HELPER.md)
+早已把「三元测试」列进条件位，代码没跟上：这是文档已声称、实现缺失。
+
+### 118.1 缺口（修前实测，服务层 `workspaces.load`）
+
+| 构造 | 修前诊断 | 修前结果 |
+|---|---|---|
+| `(x & 1) ? 5 : 6` | 无 | `bit_operation` → `Connection checks failed … expected Boolean, found Number` |
+| `1 ? 5 : 6` / `0 ? 5 : 6` | 无 | `math_number` → 同上 |
+| `unsigned long long v; v ? 13 : 14` | 无 | `u32_from_u64` 一类转换块 → 载入失败；且截到 32 位后 `0x100000000` 会被读成假 |
+| `x ? 5 : 6`（`int x`） | 无 | 载入通过（`variables_get` 没有输出检查，整数真值与生成语言一致） |
+| `x > 1 ? 5 : 6` / `!(x & 1) ? 5 : 6` | 无 | 载入通过（已是布尔输出） |
+
+### 118.2 落地（两处映射层、零新块）
+
+| 处 | 改动 |
+|---|---|
+| `reverse/c/ir-expr.ts` 的 `wideTernaryToIr` | 条件改走 `boolIr(expr.cond, ctx)` |
+| `reverse/c/ir-expr.ts` 的 `plainExprToIr` 三元分支 | 同上，并补注释说明与 C3.35 是同一条判据 |
+| `tests/unit/ai-helper-reverse-c-condition.test.ts` | 新增 **7 例**（见 118.3） |
+| `docs/guides/AI-HELPER.md` / `.en.md` | 三元那条补一句：条件位同样按「非零为真」承接，`(x & 1) ? a : b` 是 `a if … != 0 else b`、`1 ? a : b` 落真值块 |
+
+`boolIr` 本身不动：布尔输出原样、字面量折 `logic_boolean`、`Number` 输出包 `≠ 0`（计入既有
+`synthCompares`，V1 归一表不用加行）、64 位走 `u64_compare` 族。没有新增块、没有改生成器。
+
+### 118.3 判据与证据（本机实跑）
+
+样本 `tests/fixtures/ai-helper-reverse-c/c336/ternary/sample.c`（八种条件形态，自撰）：`t1_bit(3)` / `t2_one` /
+`t3_zero` / `t4_var(0)` / `t5_not(2)` / `t6_chain(10)` / `t7_wide`（`v = 0x100000000`）/ `t8_shift(2)`。
+
+gcc 16.2.1（`-std=c11 -O0 -Wall -Wextra` 无警告）读数 `5 7 8 10 11 2 13 15`
+（`tests/fixtures/ai-helper-reverse-c/c336/ternary/gcc-readings.txt`）；生成代码在 `python3` 里逐项相同，面板 0 条诊断。
+
+新增 7 例：
+1. 八种形态零诊断、载入不抛错、读数与 gcc 相等；
+2. 字面量条件落 `logic_boolean`（`7 if True else 8` / `7 if False else 8`），不是 `1 != 0`；
+3. `Number` 条件包 `≠ 0`，JavaScript 侧括号正确（`!= 0 ? 5 : 6`）；
+4. 变量条件不重复包裹（`9 if x else 10`）；
+5. 64 位条件不截到 32 位（`0x100000000` 为真读 13，截断会读 14）；
+6. 阴性对照：`g(x) ? 5 : 6`（未定义调用）仍整条丢弃 + 一条 `unsupported`，工作区无 `logic_ternary`；
+7. V1 归一：合成的比较块已扣除，`compareParity` 全绿。
+
+变异：把两处 `boolIr(expr.cond, ctx)` 换回修前的 `cexprToIr(expr.cond, ctx, null, false)`，
+新测试 **4/7 红**（八形态、字面量、`Number` 包装、64 位）；还原后 `ir-expr.ts` sha256
+`b706bde57995024fe698978863c481dc41143027ab3927aca1e41059a3061ae9` 与改前一致，13/13 转绿。
+
+| 项 | 读数 |
+|---|---|
+| 定向单测 | `ai-helper-reverse-c-condition` **13 例**（C3.35 六例 + 本片七例） |
+| C 子集回归 | `ai-helper-reverse-c-` **32 文件 / 248 例** |
+| 全量单测 | **170 文件 / 1,785 例（1,784 通过、1 跳过）** |
+| 类型与静态 | `npm run build`（含 `vue-tsc --noEmit`）rc=0；改动文件 `eslint` 0 错 0 警 |
+| 构建体积 | 入口 `index-26eQvrsV.js` **39,200 / 65,536**（持平） |
+| 文档索引 | 重生成：445 文件 / 4,088 节 / hash `08b9844a3a45c242` |
+| 全量门禁 | `verify:all` rc=0（`CONTRACT_GATE errors=0`、`FIELD_CHECK ok blocks=245`、`CLOSURE_CHECK ok names=235`、`STANDARD_METADATA errors=0`、模板 29/29、demo 60/60、死链 0、`DOC_INDEX_CHECK ok`） |
+| 真浏览器 | `.gate-logs/c336/verify-ternary-browser.mjs` **15/15 PASS**：`识别结果：23 个块，3 个函数，0 条顶层语句，0 处诊断。`；载入成功、画布 23 块，可见 `条件 / x 按位与(&) 1 / ≠`、`条件 / 真`、`U64 ≠ U64 0`；负例（`switch`）1 条「未识别」；页面异常 0、控制台错误 0 |
+
+截图：[面板](../../.gate-logs/c336/shots/c336-positive-panel.png)、[画布](../../.gate-logs/c336/shots/c336-positive-canvas.png)、[负例](../../.gate-logs/c336/shots/c336-negative-panel.png)。
+
+### 118.4 边界
+
+- **只改三元的条件位**：分支值、链式三元的嵌套、`_Bool` 转换与「比较值化」都不动。
+- **条件映射失败仍整条丢弃**：`g(x) ? a : b` 里 `g` 未定义时只有一条 `unsupported`，三元块不入画布（第 6 例钉住）。
+- **不做常量折叠**：`(1 + 1) ? a : b` 落 `≠ 0` 比较，不是 `True`。
+- **`.mjs` 原型未同步**：六份 parity 样本不含三元，读数不变（与 C3.24 / C3.30 / C3.33 / C3.34 / C3.35 同）。
+- **子集外构造照旧**：`switch` / `do-while` 仍各自一条诊断，不在本片范围。
+
+### 118.5 下一步候选
+
+同 §117.5：一是 §115.6 的两条（U64 `=` 的越界画布警告、提案 §4.1 的三个相邻缺口）；二是两份仍挂着
+的裁定提案（[`PROPOSAL-C3-TABLE-LIMIT`](proposals/PROPOSAL-C3-TABLE-LIMIT.md)、
+[`PROPOSAL-C3-64BIT`](proposals/PROPOSAL-C3-64BIT.md)）；三是结构体 / 联合体。另一条识别器口径
+待 owner 一句话：规范步进是否收 `i = i + 1`。本片未新增待定口径。
+
+## 119. C 线测试自足化与「载入门禁」（2026-11-21 傍晚，接 §118.5）
+
+§118 收盘时发现一件比再补一个语法构造更要紧的事：**这条线的证据只存在于本机临时目录**。
+C 线测试从 `.gate-logs/` 读样本，而该目录未入版本控制——换台机器、清一次缓存或在 CI 上跑
+`npm run test:unit`，测试不是断言失败，是文件根本不存在。另有一条同类隐患：C3.35 修 6 处、
+C3.36 又修 2 处的「块搭出来了但接不上布尔口」，两次都靠真浏览器才发现，单测全绿。
+
+### 119.1 缺口（修前实测）
+
+| 观察 | 读数 |
+|---|---|
+| 把 `.gate-logs/` 挪走后跑 C 子集 | **7 / 32 个测试文件 ENOENT 直接失败** |
+| `.gate-logs/` 里被 git 跟踪的文件 | **0 个**（目录既未跟踪、也不在 `.gitignore`，`git add -A` 会把编译出的 ELF 与截图提交进去） |
+| 测试里 `readFileSync` 读 `.gate-logs` 的位置 | 8 处（另 13 处在注释里） |
+| RESULTS 引用 `.gate-logs` 的位置 | 71 处，且链接前缀是相对 RESULTS 目录的，本来就打不开 |
+
+### 119.2 落地
+
+| 处 | 改动 |
+|---|---|
+| `tests/fixtures/ai-helper-reverse-c/<切片>/` | 样本从 `.gate-logs/` 迁入：**33 个文件**＝24 份样本源码（16 份 `sample.c` + 8 份 `sample-web.c`）+ 6 份 gcc 读数 + 3 份打印驱动（`sample-driver.c` / `driver.c` / `main.c`） |
+| 8 个 C 测试 + 6 个注释 | `readFileSync` 与注释里的路径改指向 fixtures（共 24 处） |
+| `RESULTS.md` | 24 处样本引用改指向 fixtures、链接前缀补 `../../`；其余 103 处 `.gate-logs` 链接同样补前缀（日志/截图/ELF 留在原处） |
+| `.gitignore` | 新增 `.gate-logs/`：门禁日志、截图、编译产物不入库；样本本身在 fixtures 里 |
+| `tests/unit/ai-helper-reverse-c-load-gate.test.ts` | **新增载入门禁**（2 例）：① fixtures 里 24 份样本逐个 `cSourceToWorkspace` → `Blockly.serialization.workspaces.load`，任何连接检查失败都记红；② 21 条条件位内置语料（`while (1)` / `for (;;)` / `if (x & 1)` / `!(…)` / `&&` / `||` / `x + 1` / `-x` / `~x` / `(uint8_t)x` / `x >> 1` / 三元四形态 / u64 三元） |
+| `src/components/ai-helper/useCodeToWorkspaceView.ts` | 面板计数口径：`cIncomplete` / `astIncomplete` 只数非 `semantic-drift` 诊断（此前把「语义可能不同」也算成「没能完整还原」） |
+| `tests/unit/ai-helper-code-to-workspace-view.test.ts` | 新增 5 例钉住该口径（C 路、AST 路、混合诊断、模板路、无结果） |
+
+### 119.3 证据（本机实跑）
+
+| 判据 | 读数 |
+|---|---|
+| **无 `.gate-logs` 时** C 子集 + 两个新测试 | **34 文件 / 255 例全绿**（修前 7 文件 ENOENT） |
+| 变异一：回退三元条件修复（两处 `boolIr` → `cexprToIr`） | 载入门禁 **2/2 红**（fixtures 1 份 + 内置语料 4 条）；还原后 `ir-expr.ts` sha256 `b706bde5…61ae9` 不变 |
+| 变异二：面板改回「数全部诊断」 | 视图测试 **3/5 红**（三条漂移口径）；还原后全绿 |
+| 变异三：把 fixtures 目录移走 | 载入门禁 **1/2 红**并打印 ENOENT（不会「零样本 → 假绿」，测试断言语料数 ≥ 15） |
+| 全量单测 | **172 文件 / 1,792 例（1,791 通过、1 跳过）** |
+| 类型与静态 | `npm run build`（含 `vue-tsc --noEmit`）rc=0；`npm run lint:check` rc=0（无警告） |
+| 构建体积 | 入口 `index-C43K82vq.js` **39,200 / 65,536**（持平） |
+| 全量门禁 | `verify:all` rc=0（`CONTRACT_GATE errors=0`、`FIELD_CHECK ok blocks=245`、`CLOSURE_CHECK ok names=235`、`STANDARD_METADATA errors=0`、模板 29/29、demo 60/60、死链 0、`DOC_INDEX_CHECK ok`） |
+
+### 119.4 边界
+
+- **只搬样本，不搬日志**：截图、门禁日志、编译出的 ELF 仍在 `.gate-logs/`（已 gitignore），它们是可随时重跑的产物，不是证据源。
+- **门禁只判「载入不抛」**：块数、诊断、语义一致性归各切片单测；这里不重复第二份判据。
+- **样本范围是 C 线自撰样本**：`c310`/`c311`/`c313` 的第三方参考实现（`jia-aes-round.c` 等）仍留在 `.gate-logs/`，它们由浏览器验收脚本临时读取，不进单测。
+- **面板口径只改计数**：逐条诊断仍全部列出，`semantic-drift` 的标签仍是「语义可能不同」；变的只是标题里「没能完整还原」的数字。
+- **`.gate-logs` 里旧的 `.bak` 与探针脚本不动**：属于上一轮变异验证的留痕。
+
+### 119.5 下一步候选
+
+同 §118.5（结构体 / 联合体、两份裁定提案、§115.6 两条、规范步进是否收 `i = i + 1`）。
+本片之后，再加覆盖面时「接错口」会被载入门禁当场挡住，不需要再靠真浏览器发现。
+
+## 120. C 线 C3.37：条件编译按整数常量表达式求值，求不出来不再整份放弃（2026-11-21 傍晚，接 §119.5）
+
+这一片不是自撰样本倒逼的，是拿**真实参考实现**当探针撞出来的。
+
+### 120.1 缺口与根因
+
+把 pq-crystals/kyber 的 `ref/` 整目录（24 个 `.c` / `.h`，2026-11-21 取 `master`）按 B 线用法
+喂给 `cSourceToWorkspace`：`poly.c`、`polyvec.c`、`indcpa.c` 三个翻译单元**整份失败**——
+`parseC` 抛 `预处理表达式无法识别：第 433 行 "(KYBER_INDCPA_MSGBYTES != KYBER_N/8)" 的 "/"`，
+入口层接住后返回 `error` + **零块零诊断**。
+
+根因：旧 `tokenizeDirective` 只认 `defined(X)`、整数、宏名、`! && || == !=` 与括号；遇到 `/`
+直接抛异常。而 `params.h` / `indcpa.h` 里 `#if (A != B/8)`、`#if (K * 352 == …)` 是真实参考
+实现里极常见的静态断言写法。抛异常又绕过了「一条坏语句只丢它自己」的恢复路径——与
+[`AI-HELPER.md`](../..//docs/guides/AI-HELPER.md) 里「一份文件里个别构造超出子集，不再让整份
+解析失败」的承诺相反。
+
+| 翻译单元 | 修前 | 修后 |
+|---|---|---|
+| `poly.c` | `error`，0 块 / 0 诊断 | 1 块 / 0 函数 / 69 诊断（结构体形参逐条列出） |
+| `polyvec.c` | `error`，0 块 / 0 诊断 | 0 块 / 0 函数 / 46 诊断 |
+| `indcpa.c` | `error`，0 块 / 0 诊断 | 5 块 / 4 函数 / 181 诊断 |
+| `cbd.c` / `reduce.c` / `ntt.c` / `kem.c` / `verify.c` | 1/31、2/7、6/14、5/101、3/9 | 逐项不变 |
+
+### 120.2 落地
+
+| 处 | 改动 |
+|---|---|
+| `reverse/c/preprocess.ts` | 求值器重写：C 的整数常量表达式（`defined`、十进制 / 八进制 / 十六进制 / 字符常量、对象式宏名及其**递归**宏体、`?:`、`+ - * / % << >> < <= > >= == != & ^ \| ~ ! && \|\|` 与括号），用 `BigInt`（C 的 `#if` 在 `intmax_t` 上算），除法 / 取模按 C 向零截断；`&&` / `\|\|` 按短路语义，未知操作数不污染已知结果。求不出来返回 `undefined`，不抛异常。结构错误（孤立 `#endif` / `#else`、未闭合 `#if`、`#ifdef` 缺宏名）同样降级成诊断。新增 `PreprocessResult.diagnostics` |
+| `reverse/c/index.ts` | 预处理诊断先于解析诊断落进 `DiagnosticBag`（`unsupported`，带原文件行号） |
+| `docs/guides/AI-HELPER.md` / `.en.md` | 覆盖率声明补一句条件编译口径（求值范围、求不出来时记诊断并按假处理、结构错误只记诊断） |
+| `tests/unit/ai-helper-reverse-c-preprocess-cond.test.ts` | 新增 **9 例**：五组条件对 gcc 逐值、宏体递归、tiny-AES 式 `defined/elif/else` 回归、`sizeof` 降级、除零 / 位移越界、函数式宏在条件里、孤立指令与未闭合 `#if` 恢复、未知 `#if` 不吞 `elif` 链、V1 条件记录形状 |
+
+### 120.3 证据（本机实跑）
+
+| 判据 | 读数 |
+|---|---|
+| gcc 16.2.1 差分 | [`sample.c`](../../.gate-logs/c337/preprocess/sample.c) + `driver.c` 实编实跑（`-Wall -Wextra` 无警告）：`1 3 5 7 9`；生成代码 `python3` 逐项相同 |
+| 真实参考实现 | Kyber ref 8 个翻译单元：修前 3 个整份失败（`error` + 零块）→ 修后全部可解析；`indcpa.c` 由 0 块变成 5 块 / 4 函数（读数见 §120.1 表） |
+| 变异一：去掉 `* / %` | 新测试 **3/9 红**（gcc 逐值、宏体递归、条件记录形状） |
+| 变异二：未知条件不记诊断 | 新测试 **4/9 红**（`sizeof` 降级、除零 / 位移、函数式宏、`elif` 链） |
+| 还原 | `preprocess.ts` sha256 `aa4ba307…b7900` 与改后一致，9/9 转绿 |
+| 回归 | C 子集 **34 文件 / 259 例**；全量 **173 文件 / 1,801 例（1,800 通过、1 跳过）**；首跑曾出现 1 例失败、复跑消失（并发会话当时正在改 `src/blocks`，非本片路径） |
+| 类型与静态 | `npm run build`（含 `vue-tsc`）rc=0；改动文件 `eslint` 0 错 0 警 |
+| 构建体积 | 入口 `index-BPDOGa0_.js` **39,200 / 65,536**（C 路在按需 chunk 里，入口不变） |
+| 文档索引 | `docs:index` 重生成：445 文件 / 4,088 节 / hash `e504da46eeaf1446` |
+| 全量门禁 | `verify:all` rc=0（contract errors=0、FIELD 245、CLOSURE 235、模板 29/29、demo 60/60、死链 0、`DOC_INDEX_CHECK ok`） |
+
+### 120.4 边界
+
+- **函数式宏不能静态求值**：`F(1)` 出现在条件里按「求不出来」处理（宏体含形参，不知道实参类型）。
+- **未定义语义不猜**：除零、位移量 <0 或 ≥64 一律当「求不出来」，不替 C 的未定义行为编一个值。
+- **未知条件按假**：该分支被裁掉、`#else` / `#elif` 会被保留；这可能与真实构建选中的分支不同，诊断里写明「该分支按假处理」，不静默。
+- **位宽**：按 C 的 `intmax_t` 用 `BigInt` 求；`#if` 里超过 64 位的有符号回绕不建模。
+- **仍按行评估**：不展开 `#include`、不处理跨行宏体；这些是既有边界，本片不动。
+- **`.mjs` 原型未同步**：C1 parity 的六份样本不含这些运算，`ai-helper-reverse-c-parity` 读数不变（测试全绿）。
+- **不新增块、不改生成器**：只改预处理层与诊断接入。
+
+### 120.5 下一步候选
+
+结构体 / 联合体现在有了真实读数支撑：Kyber 的 `poly` 是「单字段数组包裹」（`int16_t coeffs[256]`）、
+`polyvec` 是「结构体数组」，两者都不涉及 padding 与指针运算；`poly.c` 修后 69 条诊断里多数是
+`member-access` / `aggregate-decl`。其余候选同 §119.5（两份裁定提案、§115.6 两条、`i = i + 1`）。
+
+## 121. C 线 C3.38：单字段数组结构体按其数组摊平（2026-11-21 傍晚，接 §120.5 候选一）
+
+§120 修好条件编译之后，Kyber 参考实现的 `poly.c` 仍然 **1 块 / 0 函数 / 69 条诊断**、
+`polyvec.c` **0 块 / 0 函数 / 46 条诊断**：`typedef struct { int16_t coeffs[KYBER_N]; } poly;`
+在 `parseDeclSpec` 里只落一句 `aggregate-type`「不支持 struct 声明」并整段跳过，于是后面每个
+`poly *a` 都在签名处抛「无法识别声明类型」，函数一份也留不下来。
+
+### 121.1 判据
+
+单字段数组结构体在内存里就是那一段连续元素（没有 padding 可藏），所以
+`typedef struct { T field[N]; } name;` 可以**按它的数组成员承接**：
+
+| C | 块模型 | 等价性 |
+|---|---|---|
+| `poly v;` | 长度 N 的列表 | 同址、同长度 |
+| `v.field[i]` / `p->field[i]`（`p` 是 `poly *`） | `v[i]` / `p[i]` | 同一个左值 |
+| `ntt(p->field)`（整个字段当实参） | 传同一个列表 | C 传首元素指针，体内写回同一段内存 |
+
+只承接这一档：多字段（`keccak_state` 的数组 + 标量）要把字段拆成互不相干的变量、`union`
+要重解释同一段内存、嵌套结构体字段（`polyvec.vec[K]`）是结构体数组、结构体数组
+（`poly a[2]`）要摊成两维——四种都换语义，逐条诊断、不猜形状。
+
+### 121.2 落地
+
+| 层 | 落点 | 改动 |
+|---|---|---|
+| 判据 | `reverse/c/parser-spec.ts` | `typedef struct { … } name;` 解析：字段声明复用声明层（嵌套 `struct` / `union` 成员走同一条诊断），判据只有「单字段 + 字段是定长数组 + 元素是标量」；不满足时按原因逐条 `unsupported`（字段数 / 嵌套字段 / 字段是指针 / 不是定长数组 / 摊平超 32 位）；`typedef struct {…} name[K];` 与带标签的 `struct tag {…}` 同样诊断 |
+| 判据 | `reverse/c/parser-decl.ts` / `parser-param.ts` | 声明符与形参把 `structName` 记进变量表；`poly r[K]` 与 `poly a[N]` 形参记 `struct-array` 并**不按 K 个元素声明**（那会把内存说少 256 倍）；按值传递结构体形参（`void f(poly p)`）记一条 semantic-drift——C 传副本、块模型传同一个列表 |
+| 判据 | `reverse/c/parser.ts` | 后缀层的 `.` / `->`：认出「已声明的结构体 + 唯一字段名」后摊平成列表标识符；类型规则照 C（`.` 要非指针、`->` 要指针）；字段名不符、成员链、对成员做指针算术（`p->c + 8*i`、`&p->c[k]`）都只记诊断 |
+| 判据 | `reverse/c/parser-stmt.ts` | 语句层与 `for` 头部的「声明起始」判据把结构体别名也算类型名（C3.34 的 `isTypeName`） |
+| 长度 | `reverse/c/preprocess.ts` / `parser-base.ts` | 字段长度可以引用对象式宏：复用 §120 的整数常量表达式求值器（`evalIntegerExpression`），字面量宏与 `(2 * 2)` 这类表达式宏体都折成数；求不出来按原口径记「必须是定长数组」 |
+| 结构 | `reverse/c/parser-param.ts`（新增） | 从 `parser-decl.ts` 拆出 `parseParam`：结构体形参把那个文件推到 532 行，超过单文件 500 行上限；继承链因此是 `ParserBase → SpecParser → InitParser → ParamParser → DeclParser → StmtParser → CParser`，行为逐字不变 |
+| 口径 | `reverse/c/types.ts` / `index.ts` / `workspace.ts` | `ParseOptions.flattenStructs` 与 `macroTable`（默认关，C1 parity 口径不动；工作区入口打开），`DeclSpec.structName` / `VarInfo.structName` / `CParam.structName` / `StructAlias` |
+| 文档 | `docs/guides/AI-HELPER.md` / `.en.md` | 覆盖率声明补这一档（含四种仍不承接的形态与按值传递的语义差异），并把「结构体成员访问」从「不落块」清单里改掉 |
+
+### 121.3 证据（本机实跑）
+
+| 判据 | 读数 |
+|---|---|
+| gcc 16.2.1 差分 | [`sample.c`](../../tests/fixtures/ai-helper-reverse-c/c338/struct/sample.c) 九份函数 + [`driver.c`](../../tests/fixtures/ai-helper-reverse-c/c338/struct/driver.c) 实编实跑（`-std=c99 -Wall -Wextra` 无警告）：`4 100 -5536 13 4 100 7`（其中 −5536 是 `60000` 写进 `int16_t` 的截断值），生成代码 `python3` 逐项相同 |
+| 块形状 | 成员读写落 `lists_getIndex` / `lists_setIndex`，生成代码里 `coeffs` 0 处；`poly t;` 落零初值列表 |
+| 阴性对照 | 多字段（`不支持含 2 个字段的结构体 pair`）、联合体（`不支持 union 声明`）、嵌套结构体字段（`poly vec[K]`）、结构体数组（局部 `poly arr[2]` 与形参 `poly a[N]`）、字段名不符、`.`/`->` 写反、成员指针算术——逐条断言诊断文案，且不产出错误形状 |
+| 默认口径 | `parseC` 不打开 `flattenStructs`：`aggregate-type` 一条 + 整段跳过（样本仍只有 3 个函数是签名里不含 `poly` 的那几个），打开后 9 个 |
+| Kyber 真实读数 | `poly.c` **1 块 / 0 函数 / 69 诊断 → 512 块 / 15 函数 / 67 诊断**（`poly_add` / `poly_sub` / `poly_reduce` 等成员读写全部落 `r[i]` / `a[i]`）；`polyvec.c` 0 / 0 / 46 → 0 / 0 / 31（嵌套结构体字段改成一句明确诊断）。生成的 210 行 Python 过 `python3 -m py_compile` |
+| 真浏览器 | 样本经「从文件开始」入口：面板「识别结果：120 个块，9 个函数，1 条顶层语句，2 处诊断」（`#include` 与局部数组零初值）；载入画布 `块 120`（与面板一致，块上标签 `r: int_list` / `返回 在列表中 a 取得 #i` 都是摊平后的形状）；生成代码 `python3` 实跑 `4 100 -5536 13 4 100 7` 与 gcc 相同；`pageErrors` 空。截图 `.gate-logs/c338/panel-parsed.png` / `canvas.png` / `code.png` |
+| 单测 | 新文件 **8 例**；C 子集 **35 文件 / 267 例**；全量 **174 文件 / 1,809 例（1,808 通过、1 跳过）** |
+| 变异 | 去掉成员指针算术守卫 → **1/8 红**；去掉多字段守卫 → **1/8 红**；不记录 `structName` → **7/8 红**；还原后两份源码 sha256 与变异前逐字节一致（`83a11d1a…` / `7b7b0468…`），8/8 转绿 |
+| 门禁 | `npm run build`（含 `vue-tsc`）rc=0，入口 `index-Q8chwSBs.js` **39,200 / 65,536**（C 路在按需 chunk 里）；改动文件 `eslint` 0 错 0 警；`docs:index` 445 文件 / 4,088 节 / hash `eb9c1da6d35ab779`；`verify:all` rc=0（contract errors=0、FIELD 245、CLOSURE 235、模板 29/29、demo 60/60、死链 0、`DOC_INDEX_CHECK ok`） |
+
+### 121.4 边界
+
+- **只有「单字段 + 定长数组 + 标量元素」这一档**：多字段、联合体、嵌套结构体字段、结构体数组、
+  结构体整体赋值、`sizeof`、成员链（`p->vec[i].c[j]`、`a[i].f[j]`）都不承接，逐条诊断。
+- **整个字段当值只认完整实参**：`ntt(p->c)` 传同一个列表；`p->c + 8*i`、`&p->c[k]` 是 C 的
+  指针运算，块模型没有指针，记 `member-pointer-arith` 并丢该语句——不摊成列表加法。
+- **按值传递结构体是语义漂移**：`void f(poly p)` 的 `p` 在 C 里是整份副本，块模型传同一个列表；
+  只读不差分，写成员会改到调用方，逐处一条 `semantic-drift`。
+- **字段长度只求整数常量表达式**：对象式宏按 §120 的求值器算（字面量宏、`(2 * 2)` 这类都行），
+  函数式宏、变量名、`sizeof` 求不出来 → 「必须是定长数组」，不猜。
+- **窄化规则没动**：元素是 `int16_t` 时，右值是单个变量或调用的赋值仍只按 32 位承接
+  （C3.8 既有口径只覆盖算术 / 三元 / 位取反右值）。本片让它第一次以 `r[i] = v` 的形状进画布，
+  这一点记在这里，不在本片修（见 121.5）。
+- **既有 64 位缺口被这一片带进画布**：Kyber `poly_tomont` 的 `(1ULL << 32) % KYBER_Q` 仍按
+  32 位承接（`1ULL` 的 `ULL` 后缀不参与宽度推断），生成的常量是 `1`，C 里是 `1353`；该函数体
+  其余语句因 `montgomery_reduce` 未定义被丢弃，错误常量只落在一个未使用的局部量上。属
+  [`PROPOSAL-C3-64BIT.md`](proposals/PROPOSAL-C3-64BIT.md) 的 64 位线，本片未修。
+- **`.mjs` 原型未同步**：新逻辑全在 `flattenStructs` 开关后，C1 parity 的六份样本读数不变。
+- **不新增块、不改生成器**：摊平发生在解析层，画布上用的仍是既有的列表下标块。
+
+### 121.5 下一步候选
+
+1. **`polyvec` 这一档**：`typedef struct { poly vec[K]; } polyvec;` 是「结构体数组」——按
+   `[K][N]` 两维摊平后 `p->vec[i].c[j]` 就是 `p[i*N + j]`（`poly` 单字段、无 padding，逐值等价）。
+   需要决定的是成员链的摊平写法（`p[i*256+j]`）与 `polyvec` 形参的长度口径。
+2. **多字段结构体**（Kyber 的 `keccak_state`：`uint64_t s[25]; unsigned int pos;`）要 owner 定
+   「按字段名拆成多个变量」还是「按偏移摊进一个列表」——两种都要改成员访问与初始化口径。
+3. **窄化赋值放宽**：`int8_t x = y` / `int16_t a[i] = v`（右值是变量或调用）目前在 C 会截断、
+   块模型不截断，且没有诊断；放宽要给 `checkNarrowing` 加「单个变量 / 调用」两类，并重算既有
+   样本的生成代码形状。
+4. **64 位字面量后缀**：`1ULL` / `0x…LL` 的宽度信息目前不参与类型推断（`1ULL << 32` 折成 0）。
+   属 64 位线的裁定范围，见 `PROPOSAL-C3-64BIT.md`。
+5. 其余不变：两份裁定提案（[`TABLE-LIMIT`](proposals/PROPOSAL-C3-TABLE-LIMIT.md)、
+   [`64BIT`](proposals/PROPOSAL-C3-64BIT.md)）、§115.6 两条、规范步进是否收 `i = i + 1`。
+
+## 122. C 线 C3.39：数组长度按整数常量表达式求值（2026-11-21 夜，接 §121.5）
+
+§121.5 的候选一是 `polyvec`：`typedef struct { poly vec[K]; } polyvec;` 按 `[K][N]` 摊平。
+动手前先把 `polyvec.c` 逐函数核了一遍，结论是**卡在表示层而不是解析层**：
+
+| `polyvec.c` 的函数（9 个） | 用到的形态 | 摊平后能不能承接 |
+|---|---|---|
+| `polyvec_compress` / `polyvec_decompress`（2 个） | `a->vec[i].coeffs[8*j+k]`（纯成员链） | 能：`a[i*N + 8*j+k]` |
+| `polyvec_tobytes` / `frombytes` / `ntt` / `invntt_tomont` / `basemul_acc_montgomery` / `reduce` / `add`（7 个） | `poly_ntt(&r->vec[i])`、`poly_add(&r->vec[i], …)`（12 处取址） | **不能**：`&vec[i]` 是「第 i 段 256 个系数的子列表引用」，块模型没有子列表视图 |
+
+也就是说 9 个函数里 7 个要先有「子列表引用」这种块才谈得上摊平；这不是本线能自己拍的事，
+记进 122.5。本轮改做同一份 Kyber 证据支持、且不需要裁定的下一格：**数组长度只认字面量**。
+
+### 122.1 缺口
+
+长度写成算式或宏时，解析层拿到 null：
+
+| 位置 | 修前 | 后果 |
+|---|---|---|
+| 局部数组 `uint8_t buf[ETA*N/4]` | 长度 null | 声明按不定长处理，体内读写只剩占位诊断 |
+| 形参 `uint8_t r[2*N]` | 长度 null → `paramTypes` 落 `bytes` | `bytes` 在 Python 里不可写，写回调用方缓冲区的函数一跑就抛异常 |
+| 同一行还有标量形参 | 形状回落按**诊断行号**认 | `void pack(uint8_t r[2*N], int x)` 的 `x` 被一起拖成 `bytes` |
+
+### 122.2 判据
+
+C 里数组长度就是整数常量表达式，与 `#if` 同口径：
+
+- 支持：整数字面量、对象式宏、它们的算术 / 位移 / 位运算组合、括号（括号在 AST 里不单独成节点）。
+- **标识符必须是已定义的对象式宏**。不能照搬 `#if` 的「未定义标识符按 0」：`uint8_t a[n]`
+  的 `n` 是变量，折成 0 会静默造出一个零长度数组。
+- 求不出来（变量、`sizeof`、函数式宏实参非恒定、除零、位移越界）→ 照旧一条
+  `nonliteral-array-size`、长度落 null，不替它猜。
+
+复用 §120 的 `evalIntegerExpression`：AST 先还原成「每个节点都带括号」的文本，再交给同一个
+求值器——优先级表只有一份，不需要在解析层再维护一张。
+
+### 122.3 落地
+
+| 层 | 落点 | 改动 |
+|---|---|---|
+| 判据 | `reverse/c/parser-base.ts` | `arrayLengthOf` 三档放开（字面量 / 宏名 / 常量表达式），新增 `constExprText`（AST → 全括号文本）与 `identsAreMacros`（标识符必须是已定义对象式宏） |
+| 判据 | `reverse/c/parser-decl.ts` / `parser-param.ts` / `parser-spec.ts` | 声明符（含多维的后续维度）、形参（含后续维度）、`typedef` 别名三处长度都改走 `arrayLengthOf`，不再各自判 `expr.kind === 'num'` |
+| 口径 | `reverse/c/types.ts` / `workspace.ts` | `ParseOptions.constArrayLengths`（默认关，C1 parity 与 P3 落盘基线不动；工作区入口打开）；`macroTable` 的注释同步成「结构体字段 + 数组长度两处」 |
+| 文档 | `docs/guides/AI-HELPER.md` / `.en.md` | 覆盖率声明补这一档（长度可写成整数常量表达式；实参是变量 / `sizeof` / 函数式宏 / 求不出来的宏体仍回落 `bytes`） |
+
+### 122.4 证据（本机实跑）
+
+| 判据 | 读数 |
+|---|---|
+| gcc 16.2.1 差分 | [`sample.c`](../../tests/fixtures/ai-helper-reverse-c/c339/const-array/sample.c) 四份函数 + [`driver.c`](../../tests/fixtures/ai-helper-reverse-c/c339/const-array/driver.c) 实编实跑（`-std=c99 -Wall -Wextra` 无警告）：`215 201 1515 496 13`，生成代码 `python3` 逐项相同 |
+| 形参形状 | `def pack_expr(r: list[int], x: int)`——`uint8_t r[2*N]` 落 `list[int]`，同一行的 `int x` 不再被拖成 `bytes`（修前两者都是 `bytes`） |
+| 长度折成具体数 | `gbuf = [0, 0, 0, 0, 0, 0]`（`BUFLEN = ETA*N/4`）、`buf` 同样 6 项、`out` 16 项（`2*N`）；生成代码里 `BUFLEN` / `ETA` 0 处 |
+| Kyber 形参形状 | 合并单元（`poly.c+reduce.c+ntt.c+cbd.c`）里 `bytes` 形参 **3 → 0**（`int_list` 38 → 41）；`indcpa+poly+polyvec+reduce+ntt+cbd` 同样 **3 → 0**（50 → 53）。缓冲区形参从不可写变成可写 |
+| Kyber 诊断数 | `cbd.c` 15 → 10、`indcpa.c` 147 → 146、`poly.c` 62 → 60；`poly.c+reduce.c+ntt.c+cbd.c` 85 → 80（非预处理 57 → 52）、`indcpa` 合并单元 228 → 222（181 → 175）。块数不变——这些样本的函数体还卡在未定义调用与 `&` 上 |
+| 阴性对照 | 函数式宏实参是变量（`a[LEN(n)]` 展开成 `((n) * 4)`）、变量名（`b[n]`）、`sizeof(int)`、除零宏体（`1 / 0`）四类各一条 `nonliteral-array-size`，形状照旧回落 `bytes` |
+| 默认口径 | `parseC` 不打开 `constArrayLengths`：`2 * N` 仍读成 null 并记诊断；C1 parity 六份样本读数不变（C 子集 36 文件 / 272 例全绿） |
+| 真浏览器 | 样本经「从文件开始」入口：面板「识别结果：111 个块，4 个函数，1 条顶层语句，3 处诊断」（`#include` 与两处局部数组零初值）；载入画布 `块 111`（与面板一致，`pack_expr` 块上是 `r: int_list, x: int`）；生成代码 `python3` 实跑 `215 201 1515 496 13` 与 gcc 相同；`pageErrors` 空。截图 `.gate-logs/c339/panel-parsed.png` / `canvas.png` / `code.png` |
+| 单测 | 新文件 **5 例**；C 子集 **36 文件 / 272 例**；全量 **175 文件 / 1,814 例（1,813 通过、1 跳过）** |
+| 变异 | 关掉表达式求值（只留单个宏名）→ **4/5 红**；去掉「标识符必须是已定义宏」守卫 → **1/5 红**（`b[n]` 被折成 0）；形参一处回退成只认字面量 → **2/5 红**；还原后两份源码 sha256 与变异前逐字节一致（`9b5e8d06…` / `2764f5d3…`），5/5 转绿 |
+| 门禁 | `npm run build`（含 `vue-tsc`）rc=0，入口 `index-BibGn4fG.js` **39,200 / 65,536**（C 路在按需 chunk 里）；改动文件 `eslint` 0 错 0 警；`verify:all` rc=0（contract errors=0、FIELD 245、CLOSURE 235、模板 29/29、demo 60/60、死链 0、`DOC_INDEX_CHECK ok`） |
+
+### 122.5 边界
+
+- **只折「长度位置」**：`uint8_t buf[BUFLEN]` 折成 6，但值位置仍按 C3.2 的口径保留宏名——
+  `for (i = 0; i < BUFLEN; i++)` 生成 `range(0, BUFLEN)`，而 `BUFLEN` 不是一个变量，运行期会
+  抛 `TypeError`。表达式宏体在值位置折成数字是**下一格**（要给 `expandFunctionMacros` 的对象式
+  宏那一支加「宏体可求值就换成十进制字面量」，优先级问题不存在——换的是数字，不是文本）。
+  字面量宏（`#define BL 6`）在值位置照旧折成 6，本片没动。
+- **标识符规则与 `#if` 不同**：数组长度里未定义标识符不按 0，必须先证明是已定义的对象式宏；
+  函数式宏同理（实参恒定且展开后仍是常量时，展开那一步已经把它变成表达式，仍可承接）。
+- **长度 0 不拒**：`T a[0]` 在 C 里非法，但既有口径（字面量 `[0]`）一直接受，本片不改。
+- **不建模长度与越界**：块模型里列表长度不参与检查，`[0]` 初值合成与列表上限仍按总长度算。
+- **`.mjs` 原型未同步**：新逻辑在 `constArrayLengths` 开关后，C1 parity 的六份样本读数不变。
+- **不新增块、不改生成器**：长度折的是解析层的数字，画布与生成器一行没动。
+
+### 122.6 下一步候选
+
+1. **值位置的表达式宏体**（上面那条边界）：`#define BUFLEN (ETA*N/4)` 在值位置换成 `6`。
+   同一份 Kyber 证据支持（`polyvec.c` 的 `KYBER_POLYVECBYTES`、`kem.c` 的 `KYBER_CIPHERTEXTBYTES`
+   都只在长度位置，但第三方代码里两者都会混用），且不需要裁定。
+2. **`polyvec` 这一档需要先定表示**：9 个函数里 7 个用 `&x->vec[i]` 把「第 i 段 256 个系数」
+   传出去（12 处）。要么加「子列表视图」类块，要么只承接 compress / decompress 两处纯成员链并把
+   其余逐条诊断——两条都要 owner 拍。
+3. **多字段结构体**（Kyber 的 `keccak_state`：`uint64_t s[25]; unsigned int pos;`）同样要 owner 定
+   「按字段名拆成多个变量」还是「按偏移摊进一个列表」。
+4. **窄化赋值放宽**：`int8_t x = y` / `int16_t a[i] = v`（右值是变量或调用）C 会截断、块模型不截断。
+5. **64 位字面量后缀**：`1ULL` / `0x…LL` 的宽度信息不参与类型推断，属 64 位线裁定范围。
+6. 其余不变：两份裁定提案（[`TABLE-LIMIT`](proposals/PROPOSAL-C3-TABLE-LIMIT.md)、
+   [`64BIT`](proposals/PROPOSAL-C3-64BIT.md)）、§115.6 两条、规范步进是否收 `i = i + 1`。
+
+## 123. C 线 C3.40：值位置的对象式表达式宏折成数字（2026-11-21 夜，接 §122.5 候选一）
+
+§122.5 的候选一是「值位置的表达式宏体」：`#define BUFLEN (ETA * N / 4)` 在长度位置已经折成 6，
+但同一个名字出现在值位置（循环边界、算术、下标）时仍原样保留。本片就是这一格——它不需要裁定、
+不新增块，而且上一片的样本里已经躺着一个跑不起来的例子。
+
+### 123.1 缺口
+
+`macros.ts` 的对象式宏分支只认 `LITERAL_BODY_RE`（单个整数字面量，允许正负号与十六进制）。
+宏体是表达式时直接 `out += name` 保留原名，于是：
+
+| C | 修前生成 | 后果 |
+|---|---|---|
+| `for (int i = 0; i < BUFLEN; i++)` | `for i in range(0, BUFLEN):` | `BUFLEN` 不是变量（顶部 `BUFLEN = None`），一进循环就 `TypeError: 'NoneType' object cannot be interpreted as an integer` |
+| `int acc = x + SHIFT;` | `acc = x + SHIFT` | 同上 |
+| `acc = acc + MONT;`（`MONT` = `(-1044)`） | `acc = acc + MONT` | 同上 |
+
+换句话说：C3.39 让**长度**是具体数，值位置却仍是裸名字——同一份源码「一半能跑」。
+
+### 123.2 判据
+
+换的是**求值后的数字**，不是宏体原文：
+
+- 原文替换要由这一层背优先级与括号（`#define M (1 + 2)` 换进 `M * 4` 少一层括号就变 9），
+  数字没有这个问题——求值器已经按 C 的优先级算过一遍。
+- 守卫比 `#if` 严格：`#if` 把未定义标识符当 0，值位置不能照搬。`#define LEN_VAR (n * 2)`
+  的 `n` 是变量，折成 0 会让 `i < LEN_VAR` 静默变成死循环。所以每个标识符（**递归**到宏体里）
+  都必须是已定义的对象式宏；成环、宏体求不出来、除零、位移越界一律算「求不出来」。
+- 求不出来就保留原名交回解析器（与 C3.2 的既有口径一致），不猜一个常数。
+- 字面量仍走原分支**原样**替换（`0xFF` 保留十六进制写法，宽度信息不丢）。
+
+同一份守卫顺带补上 C3.39 的一个静默洞：`arrayLengthOf` 原先只查「这个名字是对象式宏」，
+宏体引用变量时会折成 0 造出零长度数组；现在长度位置与值位置共用 `evalIntegerConstantExpression`。
+
+### 123.3 落地
+
+| 层 | 落点 | 改动 |
+|---|---|---|
+| 判据 | `reverse/c/constant-expr.ts`（新文件） | 求值器从 `preprocess.ts` 拆出来（`tokenizeDirective` / `evalTokens` / `stripComments` / `evalConditional` / `evalIntegerExpression`），新增 `evalIntegerConstantExpression` 与递归守卫 `identsAreConstants`（未定义标识符 / 函数式宏 / 成环 / 层数超限都返回 `undefined`），求值仍交给同一个 `evalTokens`——优先级表只有一份。拆的理由是 `preprocess.ts` 加完这段会到 506 行（项目上限 500），而这段本来就只被三处借 |
+| 判据 | `reverse/c/parser-base.ts` | `arrayLengthOf` 改走严格求值器，删掉只查一层的 `identsAreMacros`（C3.39 的静默 0 一并关掉）；`preprocess.ts` 保持「裁分支 + 登记宏表」的职责（170 行） |
+| 判据 | `reverse/c/macros.ts` | 对象式宏分支：字面量原样换；否则求值，求出数字就换成 `String(value)`（`-1044` 这类负号照原样） |
+| 文档 | `docs/guides/AI-HELPER.md` / `.en.md` | 覆盖率声明：对象式宏的整数字面量与整数常量表达式都换成取值；宏体引用变量 / 成环时保留为变量名；长度位置的阴性清单同步补「引用变量、成环」 |
+
+### 123.4 证据（本机实跑）
+
+| 判据 | 读数 |
+|---|---|
+| gcc 16.2.1 差分 | [`sample.c`](../../tests/fixtures/ai-helper-reverse-c/c340/macro-value/sample.c) 三份函数 + [`driver.c`](../../tests/fixtures/ai-helper-reverse-c/c340/macro-value/driver.c) 实编实跑（`-std=c99 -Wall -Wextra` 无警告）：`75 -793 15`；生成代码 `python3` 逐项相同 |
+| 修前对照 | 同一份样本：生成代码残留 `HALF` / `BUFLEN` / `SHIFT` / `MONT` 四个宏名，`for i in range(0, BUFLEN):`，`python3` 直接 `TypeError: 'NoneType' object cannot be interpreted as an integer` |
+| 修后形状 | 宏名 **0 处**；`for i in range(0, 6):`、`x + 16`（`SHIFT` = `1 << 4`）、`acc + -1044`（`MONT` = `(-1044)`）、`return acc + 3`（`HALF` = `BUFLEN / 2`）、`table[(6 - 1)]`（长度位置，C3.39 口径）、`table = [0, 0, 0, 0, 0, 0]` |
+| 阴性对照 | 宏体引用变量（`#define LEN_VAR (n * 2)`）、成环（`A`/`B` 互引）、除零（`1 / 0`）、函数式宏名当值用（`F` 后面没有 `(`）四类都保留原名；长度位置同一份宏体记一条 `nonliteral-array-size` 并回落 `bytes`（不猜长度、更不是静默的零长度数组） |
+| 默认口径 | `parseC` 不打开 `expandMacros`：`#define BUFLEN (3 * 2)` 的 `value` 仍是 `(3 * 2)`，函数体里仍是标识符；C1 parity 六份样本读数不变 |
+| Kyber 参考实现 | `pq-crystals/kyber` `ref/`（`3edd5af`，13 个 `.h` + 11 个 `.c`，按「头文件在前、单文件在后」拼接后逐文件量）：**修前修后逐项相同**——`poly.c` 16 块 / 15 函数 / 88 诊断、`polyvec.c` 1 / 0 / 68、合并单元 `poly+reduce+ntt+cbd` 27 / 25 / 108、`indcpa+poly+polyvec+reduce+ntt+cbd` 31 / 29 / 234。原因：这份实现的对象式宏在值位置要么是整数字面量（`KYBER_N` 这类），要么只是 `#if` 与外部 API 声明里的别名，没有表达式宏体——所以本片的收益落在第三方代码的常见写法上，对 Kyber 的读数无影响（也不该有影响） |
+| 单测 | 新文件 [5 例](../../tests/unit/ai-helper-reverse-c-macro-value.test.ts)；C3.2 的宏单测拆成 2 例（正例补负号 / 嵌套宏体，另加一条四类阴性）；C 子集 **37 文件 / 278 例**；全量 **177 文件 / 1,825 例（1,824 通过、1 跳过）** |
+| 真浏览器 | 样本经「从文件开始」入口：面板「识别结果：50 个块，3 个函数，1 条顶层语句，1 处诊断」（只剩 `#include <stdint.h>`）；画布 `块 50`，`fill` 的循环边界是 `6`、`mix` 里是 `x + 16` / `acc + -1044` / `return acc + 3`；生成代码 `python3` 实跑 `75 -793 15` 与 gcc 相同；`pageErrors` 空。截图 [panel-parsed.png](../../.gate-logs/c340/panel-parsed.png) / [canvas.png](../../.gate-logs/c340/canvas.png) / [code.png](../../.gate-logs/c340/code.png) |
+| 变异 | 关掉值位置求值（对象式宏只认字面量）→ **4/19 红**；去掉严格守卫（未定义标识符按 0）→ **3/19 红**（`#define LEN_VAR (n * 2)` 在值位置与长度位置都被折成 0）；长度位置回退成只认字面量 → **3/19 红**；还原后三份源码 sha256 与变异前逐字节一致（`a3a0da06…` / `b2a56015…` / `5d0d3776…`），19/19 转绿 |
+| 门禁 | `npm run build`（含 `vue-tsc`）rc=0，入口 `index-CLwRCOoR.js` **39,200 / 65,536**（C 路在按需 chunk 里，与 §122 持平）；改动文件 `eslint` 0 错 0 警；`docs:index` 重生成 hash `8d2203d25c0f9507`、`DOC_INDEX_CHECK ok`；`verify:all` rc=0（contract errors=0、FIELD 245、CLOSURE 235、模板 29/29、demo 60/60、死链 0） |
+
+### 123.5 边界
+
+- **只折整数常量表达式**：宏体是浮点、字符串、`sizeof`、函数式宏调用时保留原名（与 C3.2 同口径）。
+  这类宏在值位置仍然会生成 `NAME = None` 的裸名字——本片不新增诊断（与修前一致，不是回归）。
+- **换数字会丢「无符号」这一层**：`#define MASK (0xFFFFFFFF)` 求值成 `4294967295`，源文的十六进制
+  写法不再保留（字面量分支才保留原样）。位型推断目前不看字面量后缀，属 64 位线的裁定范围。
+- **不建模长度与越界**：与 C3.39 相同。
+- **不新增块、不改生成器**：折的是解析层的数字，画布与生成器一行没动。
+- **`.mjs` 原型未同步**：新逻辑在 `expandMacros` 开关后（工作区入口打开），C1 parity 读数不变。
+
+## 124. C 线 C3.41：窄类型赋值的右值是变量 / 下标 / 调用 / 越界字面量（2026-11-21 夜，接 §123.5 候选三）
+
+§123.5 的候选三是「窄化赋值放宽」：C 里赋值到窄类型永远发生一次转换，而 C3.8 起只按**右值形状**
+判——算术表达式、三元、位取反才补掩码，注释里那句「字面量、单个变量与调用不截断」对 C 不成立。
+`uint8_t a = x;`（x = 300）在 C 里是 44，块模型原样存 300；`int8_t s = raw[0]`（raw[0] = 200）在
+gcc 里是 −56，块模型存 200；调用右值与 `b = -b` 同理。本片把这一格补上。
+
+### 124.1 缺口
+
+| C | 修前生成 | gcc | 后果 |
+|---|---|---|---|
+| `uint8_t a = x;`（x = 300） | `a = x` | 44 | 越界值直接流进后续计算 |
+| `int16_t b = z;`（z = 40000） | `b = z` | −25536 | 同上 |
+| `int8_t s = raw[0];`（raw[0] = 200） | `s = raw[0]` | −56 | 同上 |
+| `uint16_t c = wide_value();`（返回 70000） | `c = wide_value()` | 4464 | 同上 |
+| `return x;`（`uint8_t` 返回类型，x = 300） | `return x` | 44 | 返回口不按声明宽度转换 |
+| `uint8_t b; … b = -b;`（Kyber `verify.c`） | `b = -b` | 256 − b | 同上 |
+
+同一份 C3.41 样本生成的 Python 修前输出 `300 40000 200 70000 300 300`，gcc 是
+`44 -25536 -56 4464 44 44`——六处全错，且每一处都不是「差一点」，是根本没转换。
+
+### 124.2 判据
+
+两类右值、两种口径，分界点是「这次转换能不能精确建模」：
+
+- **算术表达式 / 三元 / 位取反**（C3.8 / C3.14 / C3.15 的既有三类）：默认口径就记一条
+  `implicit-narrowing` 漂移（模型不截断是事实），入口打开后补 cast；口径不动。
+- **变量 / 下标 / 调用 / 链式赋值 / 越界字面量**：转换在 C 里可精确建模——无符号按取模、有符号按
+  gcc 的「取低位 + 符号扩展」（与 C3.25 同一组块）。入口打开 `maskNarrowing` 时补同一个 `cast`
+  节点，**不记新漂移**；默认口径（C1 parity 与 P3 落盘基线）因此逐字不动。
+- **值域装得进就不补**：判据只看声明——右值类型是同一窄类型或更窄（`uint8_t → uint16_t` 收宽）、
+  `bool`、范围内字面量、本翻译单元里已知返回窄类型的调用，都不生成恒等掩码；`int` / `unsigned` /
+  `long` 与读不出类型（调用目标未声明、include 没并进来的 `SBOX[...]`）才补。不这样做的话，每条
+  `uint8_t t = 另一个 uint8_t` 都会多一个 `& 255`。
+- **有符号沿用 gcc 口径**：C 标准说超范围转有符号是实现定义，本线从 C3.25 起就按 gcc 的
+  「取低位 + 符号扩展」建模，这里不另立一套。
+- **不包装 `unsupported-expr`**：反正落不了块。
+
+### 124.3 落地
+
+| 层 | 落点 | 改动 |
+|---|---|---|
+| 判据 | `reverse/c/syntax.ts` | 新增 `narrowRangeOf`（归一后类型名 → 取值范围，含 `bool`），与 `NARROW_TYPES` 同一批写法 |
+| 判据 | `reverse/c/parser-base.ts` | `inferType` 从 `CParser` 上移到这里（声明层的 `checkNarrowing` 要用），新增 `functionReturnTypes` 表与 `call` 分支 |
+| 判据 | `reverse/c/parser-decl.ts` | `checkNarrowing` 分两支（既有三类照旧记漂移；其余在 `maskNarrowing` 下按 `rhsNeedsConversion` 补 cast）；新增 `rhsNeedsConversion`；`parseFunctionRest` 与函数原型登记返回类型 |
+| 判据 | `reverse/c/parser.ts` | 删掉私有 `inferType`（上移），文件头注释同步 |
+| 文档 | `docs/guides/AI-HELPER.md` / `.en.md` | 覆盖率声明改为「赋值到窄类型总会转换」+ 右值清单 + 「值域装得进就不补」 |
+
+### 124.4 证据（本机实跑）
+
+| 判据 | 读数 |
+|---|---|
+| gcc 16.2.1 差分 | [`sample.c`](../../tests/fixtures/ai-helper-reverse-c/c341/narrow-rhs/sample.c) 六处窄化赋值 + [`driver.c`](../../tests/fixtures/ai-helper-reverse-c/c341/narrow-rhs/driver.c) 实编实跑：`44 -25536 -56 4464 44 44`；生成代码 `python3` 逐项相同。样本里 `uint8_t d = 300;` 在 gcc 下报一条 `-Woverflow`（`unsigned conversion from int to uint8_t changes value from 300 to 44`），正是本片建模的那次转换 |
+| 修前对照 | 同一份样本：`a = x` / `b = z` / `s = raw[0]` / `c = wide_value()` / `return x` / `d = 300`，Python 输出 `300 40000 200 70000 300 300` |
+| 修后形状 | `a = x & 255`、`b = ((z & 65535) ^ 32768) - 32768`、`s = ((raw[0] & 255) ^ 128) - 128`、`c = wide_value() & 65535`、`return x & 255`、`d = 300 & 255` |
+| 阴性对照 | 同类型 `uint8_t a = b`、收宽 `uint16_t c = b`、32 位目标 `int d = b`、范围内字面量 `uint8_t e = 5`、已知窄返回类型的调用 `uint8_t f(void) { return narrow(); }` 都不生成掩码（只数 AND 块的右操作数） |
+| 默认口径 | `parseC` 不打开 `maskNarrowing`：同一份样本 `casts` 仍 0、`implicit-narrowing` 0 条；C1 parity 六份样本与 `.mjs` 原型逐字段相等 |
+| Kyber `ref/`（3edd5af） | 递归块数：`poly.c` 520 → 524（两处 `t0/t1 = a->coeffs[...]`，有符号元素 → 无符号目标）、`verify.c` 66 → 70（`b = -b` 两处）；`poly+reduce+ntt+cbd` 976 → 980、`indcpa+poly+polyvec+reduce+ntt+cbd` 1193 → 1197；其余 9 个 `.c` 与全部诊断数逐项不变 |
+| 单测 | 新文件 [4 例](../../tests/unit/ai-helper-reverse-c-narrow-rhs.test.ts)；C3.7 / C3.9 / C3.11 与 intake 的既有断言按新口径更新（cast-narrow 多两枚返回口掩码，并加 gcc 值 `255 65535 -1`）；C 子集 **38 文件 / 282 例**；全量 **178 文件 / 1,829 例（1,828 通过、1 跳过）** |
+| 变异 | M1 去掉变量/下标/调用右值的转换 → **5 红**；M2 去掉「值域装得进就不补」（一律补）→ **16 红**；M3 不登记函数返回类型（调用一律按读不出处理）→ **4 红**；还原后三份源码 sha256 与变异前逐字节一致（`1a8d3faf…` / `a6446740…` / `ac6fde89…`），38 文件全绿 |
+| 真浏览器 | 样本经「从文件开始」入口：面板「识别结果：60 个块，7 个函数，1 条顶层语句，1 处诊断」（只剩 `#include <stdint.h>`）；画布 `块 60`，`from_var` 的赋值是 `x 按位与 255`、`from_var16` 是 `((z & 65535) ^ 32768) …`；生成代码 `python3` 实跑 `44 -25536 -56 4464 44 44` 与 gcc 相同；`pageErrors` 空。截图 [panel-parsed.png](../../.gate-logs/c341/panel-parsed.png) / [canvas.png](../../.gate-logs/c341/canvas.png) / [code.png](../../.gate-logs/c341/code.png) |
+| 门禁 | `npm run build` rc=0，入口 `index-BPc98iDM.js` **39,200 / 65,536**（与 §123 持平，C 路仍在按需 chunk）；改动文件与单测 `eslint` 0 错 0 警；`docs:index` 重生成 hash `8c9a1b5320c5268d`（AI-HELPER 两语覆盖句改了，语料摘要随动）；`verify:all` rc=0（contract errors=0、FIELD 245、CLOSURE 235、模板 29/29、demo 60/60、死链 0） |
+
+### 124.5 边界
+
+- **按声明判，不按值判**：`uint8_t x = f();` 里 `f` 的返回类型读不出来（定义在没并进来的头里）就补
+  掩码；反之返回 `int`、实际值恒在范围内的调用也会补——多一个恒等掩码，但不会少一次转换。
+- **有符号转换按 gcc**：C 标准说超范围转有符号是实现定义，本线按 gcc 的取低位 + 符号扩展建模
+  （同 C3.25）。换到 `char` 无符号的实现上，同一个源文的读数会不同——这是口径不是保证。
+- **不建模运行期越界**：列表长度 / 数组边界仍不检查，本片只管「存进窄类型」这一次转换。
+- **32 位目标不做**：`int x = y;` 在 C 里没有宽度转换，本片不动。
+- **不新增块、不改生成器**：补的是合成 `cast` 节点，映射层复用 C3.7 / C3.25 的既有路径。
+
+### 124.6 下一步候选
+
+1. `polyvec` 的「子列表视图」：9 个函数里 7 个用 `&x->vec[i]` 把「第 i 段 256 个系数」传出去，
+   块模型没有子列表引用（§122.5 候选二，需 owner 裁定）。
+2. 多字段结构体（Kyber `keccak_state`：按字段拆还是按偏移摊平，需裁定）。
+3. 64 位字面量后缀宽度（`1ULL` / `0x…LL`），属 64 位线裁定范围。
+
+## 125. C 线 C3.42：实参到窄形参的转换补在实参上（2026-11-21 夜，接 §124.5 候选之外的一处直接缺口）
+
+§124 收尾时把「赋值 / 声明 / 返回口」的宽度转换补齐了，但 C 里还有一处同样的转换：**实参进入
+函数前按形参的声明类型转换一次**。块模型的调用块把实参原样传进去，所以 `take8(300)` 在 gcc 里
+进函数时已经是 44，修前生成代码里仍是 300——与 §124 同一类值语义缺口，且同样一条诊断都没有。
+
+### 125.1 缺口
+
+| C | 修前生成 | gcc | 后果 |
+|---|---|---|---|
+| `take8(300)`（形参 `uint8_t x`） | `take8(300)` | 44 | 越界值在函数体内继续参与计算 |
+| `take8(y)`（`y = 300`） | `take8(y)` | 44 | 同上 |
+| `take16(y)`（`y = 70000`） | `take16(y)` | 4464 | 同上 |
+| `take_signed(y)`（`y = 200`，形参 `int8_t`） | `take_signed(y)` | −56 | 同上 |
+
+同一份 C3.42 样本（九处调用）生成的 Python 修前输出 `300 300 7 70000 200 200 200 -1 5`，
+gcc 是 `44 44 7 4464 -56 200 200 -1 5`——四处不同，而面板只剩 `#include <stdint.h>` 一条诊断。
+
+### 125.2 判据
+
+- **转换补在实参上**：C 的转换发生在进入函数之前，所以掩码包在调用块的实参外面，函数体与
+  返回值不再重复包一层；与 C3.41 的赋值 / 返回口复用同一个合成 `cast`（映射层仍是
+  「按位与掩码 / 取低位 + 符号扩展」）。
+- **只在 `maskNarrowing` 打开时合成**，不记新漂移：转换本身可精确建模，默认口径（C1 parity 与
+  P3 落盘基线）逐字不动。
+- **值域装得进就不补**：直接复用 C3.41 的 `rhsNeedsConversion`——同类型 / 收宽 / 范围内字面量 /
+  已知返回窄类型的调用都不生成恒等掩码。
+- **指针 / 数组 / 结构体形参跳过**：它们承接的是同一个列表（或按引用语义传递），没有值转换。
+- **签名读不到就不补**：原型在没并进来的头里、或调用写在实现之前又没有声明时，形参表里没有
+  这条签名，按「不猜」处理（C 自己也要求先声明）。
+- **有符号沿用 gcc 口径**：`int8_t` / `short` 按「取低位 + 符号扩展」，与 C3.25 / C3.41 同一组块。
+
+### 125.3 落地
+
+| 层 | 落点 | 改动 |
+|---|---|---|
+| 判据 | `reverse/c/parser-base.ts` | 新增 `functionParams`（函数名 → 形参声明表），与 C3.41 的 `functionReturnTypes` 同一层 |
+| 判据 | `reverse/c/parser-decl.ts` | `parseFunctionRest` 解析完形参即登记（原型、定义、被块吸收的函数都登记）；`rhsNeedsConversion` 改 `protected` 供调用点复用 |
+| 判据 | `reverse/c/parser.ts` | 新增 `convertArguments`（按形参类型、值域、形状三档判据包 `cast`），调用点接入 |
+| 文档 | `docs/guides/AI-HELPER.md` / `.en.md` | 覆盖率声明补「实参到窄形参的转换补在实参上」与三类不补的情形 |
+
+### 125.4 证据（本机实跑）
+
+| 判据 | 读数 |
+|---|---|
+| gcc 16.2.1 差分 | [`sample.c`](../../tests/fixtures/ai-helper-reverse-c/c342/param-convert/sample.c) 九处调用 + [`driver.c`](../../tests/fixtures/ai-helper-reverse-c/c342/param-convert/driver.c) 实编实跑：`44 44 7 4464 -56 200 200 -1 5`；生成代码 `python3` 逐项相同。样本里 `take8(300)` 在 gcc 下报一条 `-Woverflow`（`int` → `uint8_t` 由 300 变 44），正是本片建模的那次转换 |
+| 修前对照 | 同一份样本：`take8(300)` / `take8(y)` / `take16(y)` / `take_signed(y)` 原样传参，Python 输出 `300 300 7 70000 200 200 200 -1 5` |
+| 修后形状 | `take8(crypto_to_uint32(y) & crypto_to_uint32(255))`、`take16(y & 65535)`、`take_signed(((y & 255) ^ 128) - 128)`；同类型 `take8(v)`、收宽 `take16(v)`、32 位 `take_int(y)`、数组 `take_buf(p)`、范围内 `take8(7)` 原样 |
+| 阴性对照 | 上面五类实参各一条断言；另加「签名读不到」：`int f(void) { return missing(300); }` 在 `maskNarrowing` 打开时 `casts` 仍为 0 |
+| 默认口径 | `parseC` 不打开 `maskNarrowing`：同一份样本 `casts` 仍 0、`implicit-narrowing` 0 条；打开后 `casts` 为 4（四处越界实参） |
+| AES 参考实现 | `jia-aes-round.c` 202 → 210 块（四枚实参转换：`xtime(a0 ^ a1)` 一类实参按 `uint8_t` 形参截断），掩码 7 → 11；`yi-aes-ecb.c` 183、`kokke-mixcolumns.c` 208 块不变；合并单元 398 → 406 块。三处既有断言按新口径更新（`compound-return` / `implicit-narrow` / `include` / `intake-includes`） |
+| Kyber `ref/`（3edd5af，按头文件一并并入） | 11 个单文件读数逐项不变；合并单元 `poly+reduce+ntt+cbd` 980 → 986、`indcpa+poly+polyvec+reduce+ntt+cbd` 1197 → 1203（一处实参转换：`ntt.c:117` 的 `barrett_reduce(t + r[j + len])`，形参 `int16_t`） |
+| 单测 | 新文件 [4 例](../../tests/unit/ai-helper-reverse-c-param-convert.test.ts)；C 子集 **40 文件 / 296 例**；全量 **179 文件 / 1,833 例（1,832 通过、1 跳过）；生成索引前那次跑的唯一失败是文档摘要过期，`docs:index` 重生成 `8d62275ec76bb9e6` 后全量重跑 rc=0** |
+| 变异 | M1 去掉调用点转换 → **8 红**；M2 去掉「值域装得进就不补」→ **8 红**（intake-includes / compound-return / include / multidim / param-convert / pointer-local）；M3 默认口径也合成 cast → **2 红**（param-convert + parity）；还原后源码 sha256 逐字节一致 |
+| 真浏览器 | 样本经「从文件开始」入口：面板「识别结果：55 个块，14 个函数，0 条顶层语句，1 处诊断」（只剩 `#include <stdint.h>`）；画布 `块 55`；八项签名全部为真（实参掩码三处、越界字面量、五类不补）；生成代码 `python3` 实跑 `44 44 7 4464 -56 200 200 -1 5` 与 gcc 相同；`pageErrors` 空。截图 [panel-parsed.png](../../.gate-logs/c342/panel-parsed.png) / [canvas.png](../../.gate-logs/c342/canvas.png) / [code.png](../../.gate-logs/c342/code.png) |
+| 门禁 | `npm run build` rc=0，入口 `index-Dy7ITFx1.js` **39,200 / 65,536**（与 §124 持平）；改动文件 `eslint` 0 错 0 警；`docs:index` 重生成 hash `8d62275ec76bb9e6`；`verify:all` rc=0（读数见 §125.6） |
+
+### 125.5 边界
+
+- **按声明判，不按值判**：形参类型读不出来（签名在没并进来的头里）就不补，不猜一个宽度；
+  这与「C 要求先声明」一致，但调用目标跨翻译单元时仍是保守漏转换，面板也不会因此报警。
+- **有符号转换按 gcc**：C 标准说超范围转有符号是实现定义，本线从 C3.25 起按 gcc 的
+  「取低位 + 符号扩展」建模；换到别的实现读数会不同——这是口径不是保证。
+- **数组实参不做元素级转换**：`uint8_t b[4]` / `uint8_t *p` 承接的是同一个列表，C 里没有
+  逐元素转换这一步；只有在函数体内给元素赋值时才按 C3.41 转换。
+- **不建模可变参数**：`...` 的实参按 C 的默认实参提升处理，本片不登记也不转换。
+- **不新增块、不改生成器**：补的是合成 `cast` 节点，复用 C3.7 / C3.25 的既有映射。
+### 125.6 门禁读数
+
+| 门禁 | 读数 |
+|---|---|
+| `npm run build` | rc=0，入口 `index-Dy7ITFx1.js` **39,200 / 65,536**（与 §124 持平，C 路仍在按需 chunk） |
+| `npm run docs:index` | hash `8d62275ec76bb9e6`（AI-HELPER 两语覆盖句改了，语料摘要随动）；`DOC_INDEX_CHECK ok` |
+| `npm run verify:all` | rc=0：contract `demos=60 blocks=2151 checked=1641 errors=0`；FIELD `blocks=245 with_template=243 errors=2`（既有基线——2026-11-17 的门禁日志同为 `errors=2`，与本片改动无关）；`CLOSURE_CHECK ok names=235`；模板 29/29；demo 60/60；死链 0（451 文件）；mermaid 9 文件 / 15 块 / 0 失败 |
+| 改动文件 eslint | 0 错 0 警 |
+
+### 125.7 下一步候选
+
+1. `polyvec` 的「子列表视图」：9 个函数里 7 个用 `&x->vec[i]` 把「第 i 段 256 个系数」传出去，
+   块模型没有子列表引用（§122.5 候选二，需 owner 裁定）。
+2. 多字段结构体（Kyber `keccak_state`：按字段拆还是按偏移摊平，需裁定）。
+3. 64 位字面量后缀宽度（`1ULL` / `0x…LL`），属 64 位线裁定范围。
+
+不需要裁定的近邻（长度表达式、值位置宏、赋值转换、实参转换）已补齐；再往前走的几格都要先定口径。
+
+## 126. C 线 C3.43：结构体数组 / 嵌套结构体 / 多字段结构体 + 取址与成员链（2026-11-22 凌晨，接 §125.5 候选一）
+
+§125 收尾时的最大一堆阻断是 Kyber `ref/` 里的取址与结构体形状：`polyvec { poly vec[K]; }`、
+`keccak_state { uint64_t s[25]; unsigned int pos; }`、`poly a[K]`，以及 `&p->vec[i]`、
+`p->vec[i].c[j]`。C3.38 只承接「单字段数组结构体」，这些形状逐条诊断、调用链整段丢掉。
+
+### 126.1 缺口（同一探针、同一份 `.h` 包含集，修前 / 修后）
+
+| 文件 | 修前 块 / 函数 / 诊断 | 修后 块 / 函数 / 诊断 | `&` / 成员访问 |
+|---|---|---|---|
+| `polyvec.c` | 0 / 0 / 25 | **9 / 9 / 22** | 0 / 0（修前签名先断，`&` 还没轮到） |
+| `indcpa.c` | 5 / 4 / 146 | **12 / 11 / 93** | 32 → 0 / 7 → 0 |
+| `symmetric-shake.c` | 2 / 2 / 39 | **3 / 3 / 21** | 5 → 0 |
+| `poly.c` | 16 / 15 / 60 | 16 / 15 / **45** | 2 → 2 / 0 |
+
+`poly.c` 剩下的 2 处取址是 `&r->coeffs[4*i]`——**标量数组的子段视图**（传 4 个系数给
+`basemul`），块模型没有「一段标量数组」的引用，仍按诊断，不在本片。
+
+### 126.2 判据
+
+- **三种布局**：单字段数组（C3.38，不变）、多字段按字段顺序摊平（`st.s[i]` → `st[i]`、
+  `st.pos` → `st[25]`）、字段是结构体数组时按「列表的列表」（`polyvec`、`poly a[K]`）。
+- **取址只对列表型操作数**：`&pv.vec[i]` / `&a[i]` / `&state` 传同一个列表对象（Python 引用
+  语义天然写回）；标量取址 `&buf[0]` 仍记「不支持指针运算 &」。
+- **成员链**：`p->vec[i].c[j]` → `p[i][j]`。下标节点带 `elemStruct` 标记，链上每一级按元素
+  结构体继续解析；`polyvec a[K]` 是三层（外层容器、结构体、字段数组）。
+- **typedef 别名保留结构体身份**：`typedef keccak_state xof_state;` 的别名带 `structName`，
+  `xof_state s;` 仍能成员访问与取址。
+- **初值不能 `[inner] * K`**：外层 `lists_create_with`、每个内层各一个 `lists_repeat`
+  （`[0] * N`），否则 Python 里是同一个列表的 K 个引用。
+- **默认口径不动**：`parseC` 不打开 `flattenStructs` 时仍是 `aggregate-type` + 整段跳过，
+  C1 parity 与 P3 落盘基线逐字不变。
+
+### 126.3 落地
+
+| 层 | 落点 | 改动 |
+|---|---|---|
+| 类型 | `reverse/c/types.ts` | `StructAlias` 改字段表 + `nested/innerSize`；`StructField`（名字/基础类型/维度/结构体名/偏移）；`VarInfo.structArray`、`CParam.structArray`、`DeclSpec.structNested/OuterSize/InnerSize`、`CDecl.nestedDims`、`IndexExpr.elemStruct`、`TypeAlias.structName` |
+| 声明 | `reverse/c/parser-spec.ts` | 结构体登记支持多字段与结构体字段；嵌套/多字段布局判定；`parseDeclSpec` 返回嵌套元信息；`typedef` 别名带结构体身份 |
+| 声明符 | `reverse/c/parser-decl.ts` | `poly a[K]` / `polyvec a[K]` / `polyvec pv` 按 `nestedDims` 声明；花括号初值逐条诊断 |
+| 形参 | `reverse/c/parser-param.ts` | 结构体数组形参与嵌套结构体指针按嵌套列表承接 |
+| 表达式 | `reverse/c/parser.ts` | `&` 承接列表型操作数；`structMemberAccess` 自消费字段/下标、多字段偏移、成员链推进；下标节点标记元素结构体 |
+| IR | `reverse/c/ir-expr.ts` | 松开带 `elemStruct` 的嵌套下标（其余仍 `nested-index`） |
+| IR | `reverse/c/ir-decl.ts` | 任意层嵌套初值（外层 `list`、内层 `listRepeat`） |
+| 文档 | `docs/guides/AI-HELPER.md` / `.en.md` | 覆盖率声明同改两语 |
+
+### 126.4 证据（本机实跑）
+
+| 判据 | 读数 |
+|---|---|
+| gcc 16.2.1 差分 | [`sample.c`](../../tests/fixtures/ai-helper-reverse-c/c343/struct-nested/sample.c) 八份函数 + [`driver.c`](../../tests/fixtures/ai-helper-reverse-c/c343/struct-nested/driver.c) 实编实跑：`60 36 52 13 13`；生成代码 `python3` 逐项相同 |
+| 单测 | 新文件 [`ai-helper-reverse-c-struct-nested.test.ts`](../../tests/unit/ai-helper-reverse-c-struct-nested.test.ts) 4 例（gcc 差分、摊平形状、阴性、默认口径）；C3.38 阴性断言按新口径改写；C 路 41 文件 / 303 例、全量 **180 文件 / 1,840 例（1,839 通过、1 跳过）** |
+| Kyber 读数 | 见 126.1；`polyvec.c` 从「签名整段跳过」到 9 个函数全部落块 |
+| 真浏览器 | 面板「114 个块，8 个函数，0 条顶层语句，2 处诊断」（`#include <stdint.h>` 未展开、`(int)` 截断提示）；画布 114 块；生成代码 `python3` 实跑 `60 36 52 13 13` 与 gcc 同值；`pageErrors` 空；截图 `.gate-logs/c343/{panel-parsed,canvas,code}.png` |
+| 门禁 | 改动文件 eslint 0 错 0 警；`build` rc=0（入口 `index-dUbj8fRB.js` 39.20 kB）；`docs:index` hash `72ec69f82c710f02`；`verify:all` rc=0（contract `demos=60 blocks=2151 checked=1641 errors=0`、FIELD `blocks=245 with_template=243 errors=2` 为既有基线、`CLOSURE_CHECK ok names=235`、模板 29/29、demo 60/60、死链 0（451 文件）、mermaid 9 文件 / 15 块 / 0 失败） |
+
+### 126.5 边界与下一步
+
+- 仍不承接：联合体、指针字段、两层以上嵌套、结构体数组的多维容器、结构体数组的花括号初值、
+  标量数组的子段取址（`&r->coeffs[4*i]`）。
+- `keccak_state` 的 `uint64_t` 字段在 JS 侧的位宽精度属 64 位线（Python 侧正确），本片不改。
+- 下一步候选：`memcpy` 拷贝承接（indcpa 3 处）、64 位字面量后缀（PROPOSAL-C3-64BIT 待裁）、
+  标量数组子段视图（需要新引用语义，先裁定）。
+
+## 127. C 线 C3.44：memcpy 的定长字节拷贝（2026-11-21 夜，接 §126.5 候选一）
+
+§126 收尾时 Kyber `ref/` 还剩三类阻断：`memcpy` 拷贝、64 位字面量后缀、标量数组的子段取址。
+后两条都要先裁定口径，只有 `memcpy` 是现成的直接缺口——`indcpa.c` 3 处、`symmetric-shake.c`
+2 处，修前一律「调用 memcpy 在本翻译单元里没有定义」，`pack_pk` / `unpack_pk` /
+`kyber_shake128_absorb` 的函数体跟着整段丢掉。
+
+### 127.1 缺口
+
+| C | 修前 | 修后 |
+|---|---|---|
+| `memcpy(r + 768, seed, 32)`（`uint8_t r[800]`） | 整条语句丢掉，一条诊断 | `for i_memcpy in range(0, 32): r[(768 + i_memcpy)] = (seed[i_memcpy])` |
+| `memcpy(seed, packedpk + 768, 32)` | 同上 | `for i_memcpy in range(0, 32): seed[i_memcpy] = (packedpk[(768 + i_memcpy)])` |
+| `memcpy(extseed, seed, 32)`（局部 34 项数组） | 同上 | 同左形态；局部数组仍按全 0 初值 + 循环覆盖，未初始化那条漂移照旧 |
+
+同一探针（Kyber `ref/`，`3edd5af`，按 `#include "x.h"` 的本地包含集拼接，即产品入口那条路径；
+§126 的读数用的是「全部 `.h` 拼在文件前」的另一口径，两组数字不可直接相减）：
+
+| 文件 | 修前 函数 / 诊断 | 修后 函数 / 诊断 | 吸收的 memcpy |
+|---|---|---|---|
+| `indcpa.c` | 11 / 67 | 11 / **64** | 3 |
+| `symmetric-shake.c` | 3 / 12 | 3 / **10** | 2 |
+| `polyvec.c` | 9 / 15 | 9 / 15 | 0 |
+| `poly.c` | 15 / 21 | 15 / 21 | 0 |
+| `ntt.c` | 4 / 8 | 4 / 8 | 0 |
+
+五个文件生成的 Python 全部 `python3 -m py_compile` 通过，代码里 0 处残留 `memcpy(`。顶层块数
+不变（被吸收的是原先整条丢掉的语句，函数签名与其余块不动）。
+
+### 127.2 判据
+
+- **逐值等价**：`memcpy(d, s, n)` 在 n 确定、两段不重叠时与「`d[o1+i] = s[o2+i]`（i = 0…n−1）」
+  逐值相同；C 规定区域重叠是未定义行为，不建模也不提示。
+- **只认 8 位元素**：元素更宽时 memcpy 拷的是字节、不是元素（`uint16_t` 数组 4 字节 = 2 个
+  元素），套成下标读写会改语义，逐条诊断。判据先按 `normalizeType` 去掉 `const` 等限定符。
+- **长度必须是正整数字面量**：对象式宏在入口层已按整数常量表达式求值（C3.40），所以
+  `KYBER_SYMBYTES` / `HALF` 这类写法照样承接；变量长度不猜。
+- **越界不替它圆场**：声明长度读得出来时检查 `偏移 + 长度 ≤ 声明长度`，超了记 `memcpy-bounds`
+  （C 里那是未定义行为，块模型会直接抛下标异常）。
+- **目标 / 源形态**：`buf` 或 `buf + 偏移`（任一侧都行，偏移可以是任意整型表达式）；`&buf[i]`、
+  成员访问、多级指针都不认。
+- **不新增块类型**：落 `ctrl_range` + 原生 `lists_getIndex` / `lists_setIndex`，与切片「不临时造块」
+  的约定一致。
+- **合成循环变量不撞名**：`i_memcpy` / `i_memcpy2`…，每条取一个新名字——「循环里再 memcpy」时
+  内层不会覆盖外层的循环变量（Python 的 for 变量是函数作用域）。
+- **V1 归一**：合成的循环、一次下标读、一次下标写与被吸收的调用分别折算（`synthRanges` /
+  `consumedCalls`），parity 全行相等。
+
+### 127.3 落地
+
+| 层 | 落点 | 改动 |
+|---|---|---|
+| 判据 | `reverse/c/ir-stmt.ts` | `exprStmt` 先认 `memcpy`；`memcpyStmt` 做五条判据（参数个数 / 缓冲区形态 / 长度 / 元素宽度 / 越界）并合成 `range` + `setIndex` |
+| 判据 | 同上 | `memcpyLoopVar` 逐条取新变量名；`MEMCPY_BYTE_TYPES` + `normalizeType` 判 8 位元素 |
+| 归一 | `reverse/c/ir-ctx.ts` | `MapStats` 加 `synthRanges` / `consumedCalls` |
+| 归一 | `reverse/c/ir.ts` | 两个计数从 `MapStats` 透到 `CToIrResult` |
+| 归一 | `reverse/c/parity.ts` | for / loops / assignments / indexReads / indexWrites / calls / compares / binaryOps 与 `binop <` 行按两个新计数折算 |
+| 文档 | `docs/guides/AI-HELPER.md` / `.en.md` | 覆盖声明同加一条 `memcpy`（两语同改） |
+
+### 127.4 证据（本机实跑）
+
+| 判据 | 读数 |
+|---|---|
+| gcc 16.2.1 差分 | [`sample.c`](../../tests/fixtures/ai-helper-reverse-c/c344/memcpy/sample.c) 五份函数（整段 / 目标偏移 / 源偏移 / 两侧偏移 / 局部数组目标）+ [`driver.c`](../../tests/fixtures/ai-helper-reverse-c/c344/memcpy/driver.c) 实编实跑：`1 5 36 12 13 9 13 100 6`；生成代码 `python3` 逐项相同 |
+| 单测 | 新文件 [`ai-helper-reverse-c-memcpy.test.ts`](../../tests/unit/ai-helper-reverse-c-memcpy.test.ts) 5 例（gcc 差分、改写形态、V1 归一、五类阴性、变量撞名）；C 路 42 文件 / 308 例、全量 **181 文件 / 1,845 例（1,844 通过、1 跳过）** |
+| Kyber 读数 | 见 127.1；五个文件生成代码 `py_compile` 全过、0 处残留 `memcpy(` |
+| 门禁 | 改动文件 eslint 0 错 0 警；`build` rc=0（入口 `index-BzTGWoaB.js` 39.20 kB，持平）；`docs:index` hash `e46eaa9cd99ef64a`（语料改了，重出）；`verify:all` rc=0（contract `demos=60 blocks=2151 checked=1641 errors=0`、FIELD `blocks=245 with_template=243 errors=2` 为既有基线、`CLOSURE_CHECK ok names=235`、模板 29/29、demo 60/60、死链 0（451 文件）） |
+| 真浏览器 | 见 127.6 |
+
+### 127.5 边界与下一步
+
+- 仍不承接：区域重叠（C 里 UB）、`memmove` / `memset` / `memcmp`、长度是变量、非 8 位元素、
+  `&buf[i]` 形态、目标或源是结构体成员/指针表达式内部再取址。
+- 下一步候选：64 位字面量后缀（`PROPOSAL-C3-64BIT` 待裁）、标量数组子段视图
+  （`&r->coeffs[4*i]`，需要新的引用语义，先裁定）、`memset` 定长零填充（判据比 memcpy 更窄，
+  同一套合成循环即可）。
+
+### 127.6 真浏览器验收
+
+新起干净 dev（3011）→「从文件开始」入口载入 `tests/fixtures/ai-helper-reverse-c/c344/memcpy/sample.c`
+→ 面板「识别结果：116 个块，5 个函数，0 条顶层语句，3 处诊断」（2 条系统头未展开 + `buf` 未初始化
+那条漂移）→ 载入画布 116 块 → 生成 1,408 字符 → `python3` 实跑 `1 5 36 12 13 9 13 100 6`，
+与 gcc 实编实跑逐项相同；画布上是 `ctrl_range`（`i_memcpy` / `i_memcpy2`）+ 原生
+`lists_setIndex` / `lists_getIndex`，生成代码里 0 处 `memcpy(`；`pageErrors` 空。
+截图 `.gate-logs/c344/{panel-parsed,canvas,code}.png`，机器读数 `browser-report.json`。
+
+
+## 128. C 线 C3.45：memset 的定长填充（2026-11-21 夜，接 §127.5 候选三）
+
+§127 把 libc 的 `memcpy` 接进工作区，同一条候选清单里的 `memset` 是它的孪生形态：同样是「定长
+字节操作」，同样落一套合成循环，只是**只写不读**、写的是**字节**而不是元素对元素。这一片把它
+补完，同时修掉一个同源的隐患：翻译单元自己定义了 `memcpy` / `memset` 同名函数时，旧代码在
+调用点直接截胡去合成标准库语义。
+
+### 128.1 缺口
+
+`memset(buf, 0, N)` 修前只有一句「调用 memset 在本翻译单元里没有定义」，整条语句丢掉：
+
+```c
+void z8(uint8_t out[8]) { memset(out, 0, 8); out[0] = 1; }
+```
+
+修前生成代码里 `memset` 那一行不存在（`out[0] = 1` 直接跟在函数声明后面），修后：
+
+```python
+for i_memset in range(0, 8):
+      out[i_memset] = 0
+out[0] = 1
+```
+
+**语料读数**：Kyber `ref/`（`3edd5af`）里 0 处 `memset`（`grep -rc memset ref/*.c` 全空），
+同条件重跑五个文件的读数与 §127.1 逐项相同（`polyvec.c` 9/9/22、`indcpa.c` 12/11/90、
+`symmetric-shake.c` 3/3/19、`poly.c` 16/15/45、`ntt.c` 6/4/14，0 条 `memset` 相关诊断）；
+收益落在第三方 C 参考实现的常见写法上（密钥编排清缓冲区、
+结构体清零、`0xFF` 填充哨兵），与 §127 的 `memcpy` 同一类。这也是「能落块」与「能跑」的
+又一次分界：合成循环逐值等价，不代表跨翻译单元的调用链能跑。
+
+### 128.2 判据
+
+- **逐值等价**：`memset(d, v, n)` 等于「`d[o+i] = v`（i = 0…n−1）」。
+- **长度是字节，不做宽度换算**：只有元素 1 字节时「n 字节」才等于「n 个元素」；元素更宽时
+  `memset(st, 0, 32)` 在 `uint64_t st[4]` 上是 4 个零元素、不是 32 个，套成 32 次下标写会越界
+  且改语义——逐条诊断，不按 `sizeof` 换算。
+- **填充值只认 0–255 的整数字面量**：变量要按字节取模，而且块模型里合成循环每轮都会重算一次
+  该表达式、C 只算一次，两边都可能不同，不猜。
+- **有符号 8 位按位型折值**：`int8_t` / `char` 上 `memset(buf, 0xFF, n)` 存进去读出来是 −1
+  （gcc 把 `char` 当有符号），落块时把字面量折成 −1，不落 255。
+- **目标形态**：`buf` 或 `buf + 偏移`；`&buf[i]`、成员访问、多级指针都不认。
+- **越界不替它圆场**：声明长度读得出来时检查 `偏移 + 长度 ≤ 声明长度`，超了记 `memset-bounds`。
+- **同名函数不抢**：`procedureNames` 里有 `memcpy` / `memset` 时按普通调用走（合成语义只属于
+  标准库那一支）；这一条同时修好了 `memcpy` 侧的旧隐患。
+- **不新增块类型**：落 `ctrl_range` + 原生 `lists_setIndex`（`memcpy` 是读 + 写，这里只有写）。
+- **合成循环变量不撞名**：`i_memset` / `i_memset2`…，前缀与 `memcpy` 的 `i_memcpy` 分开。
+- **V1 归一**：`memsetRanges` 与 `synthRanges` 分开计数——`indexReads` 上 `memcpy` 扣两次
+  （读 + 写）、`memset` 只扣一次（写），合成一个计数会算错。
+
+### 128.3 落地
+
+| 层 | 落点 | 改动 |
+|---|---|---|
+| 判据 | `reverse/c/ir-stmt.ts` | `memsetStmt` 做六条判据并合成 `range` + `setIndex`；`byteBufferIssue` 与 `synthLoopVar(ctx, prefix)` 抽成 `memcpy` / `memset` 共用 |
+| 判据 | 同上 | 派发处加 `!ctx.procedureNames.has('memcpy' / 'memset')` 守卫（同名函数不再被截胡） |
+| 归一 | `reverse/c/ir-ctx.ts` / `reverse/c/ir.ts` | `MapStats` 与 `CToIrResult` 加 `memsetRanges` |
+| 归一 | `reverse/c/parity.ts` | `synthLoops = synthRanges + memsetRanges` 用于 for / loops / assignments / indexWrites / compares / binaryOps 与 `binop <` 行；`indexReads` 单独扣 `synthRanges * 2 + memsetRanges` |
+| 拆分 | `reverse/c/ir-global.ts`（新增） | `globalToIr` 从 `ir.ts` 拆出：加完 `memsetRanges` 后 `ir.ts` 512 行、越过 500 行上限；行为等价，`ir.ts` 423 行 |
+| 文档 | `docs/guides/AI-HELPER.md` / `.en.md` | 覆盖声明在 `memcpy` 那条后面加 `memset`（两语同改） |
+
+### 128.4 证据（本机实跑）
+
+| 判据 | 读数 |
+|---|---|
+| gcc 16.2.1 差分 | [`sample.c`](../../tests/fixtures/ai-helper-reverse-c/c345/memset/sample.c) 五份函数（整段清零 / `0xFF` 填充 / 目标带偏移 / 有符号 8 位 / 局部数组）+ [`driver.c`](../../tests/fixtures/ai-helper-reverse-c/c345/memset/driver.c) 实编实跑：`9 clear=0,0,0,9,0,0,0,0 515 ff=255,255,255,255,5,6,7,8 181 off=1,2,3,4,90,90,90,90 1 signed=-1,-1,3,6,8 8`；生成代码 `python3` 逐项相同 |
+| 单测 | 新文件 [`ai-helper-reverse-c-memset.test.ts`](../../tests/unit/ai-helper-reverse-c-memset.test.ts) 6 例（gcc 差分、改写形态、V1 归一、六类阴性、同名函数不抢、变量撞名）；C 路 42 文件 / 304 例、全量 **182 文件 / 1,851 例（1,850 通过、1 跳过）** |
+| 门禁 | 改动文件 eslint 0 错 0 警；`vue-tsc` 0；`build` rc=0（入口 `index-DYckcE9e.js` 39.20 kB，持平）；`docs:index` 重出（hash `c800ccaf21ba1077`，语料改了）；`verify:all` rc=0（contract `demos=60 blocks=2151 checked=1641 errors=0`、FIELD `blocks=245 with_template=243 errors=2` 为既有基线、模板 29/29、demo 60/60、死链 0（451 文件）） |
+| 真浏览器 | 见 128.6 |
+
+### 128.5 边界与下一步
+
+- 仍不承接：元素宽度不是 8 位（不做字节 → 元素换算）、填充值是变量或非常量表达式、
+  区域越界、`&buf[i]` 形态、`memmove` / `memcmp`、`calloc` 与 `bzero`。
+- 下一步候选：64 位字面量后缀（`PROPOSAL-C3-64BIT` 待裁，另一会话正在加 `int64` 块族）、
+  标量数组子段视图（`&r->coeffs[4*i]`，`poly.c` 剩 2 处，需要新的引用语义，先裁定）、
+  `state->s` 这类「多字段结构体的数组字段整体传出」（`fips202.c` 12 处，与子段视图是同一个
+  裁定）、`fips202.c` 的 `Aba ^= Da;` 一族（先查清 `^=` 在 64 位目标上为什么仍被拒）。
+
+### 128.6 真浏览器验收
+
+新起干净 dev（3011）→「从文件开始」入口载入 `tests/fixtures/ai-helper-reverse-c/c345/memset/sample.c`
+→ 面板「识别结果：133 个块，5 个函数，0 条顶层语句，3 处诊断」（2 条系统头未展开 + `buf`
+未初始化那条漂移）→ 载入画布 133 块 → 生成 1,116 字符 → `python3` 实跑与 gcc 实编实跑逐项
+相同；画布上是 `ctrl_range`（`i_memset`）+ 原生 `lists_setIndex`，生成代码里 0 处 `memset(`；
+`pageErrors` 空。截图 `.gate-logs/c345/{panel-parsed,canvas,code}.png`，机器读数
+`browser-report.json`。
+
+## 129. C 线 C3.46：项目级入口的解析内核（多文件 → 一个项目，跨文件调用承接）（2026-11-21 夜）
+
+owner 指出两件事：**一个文件不一定对应一个 JSON**、**外部项目常常是多个文件**。取证后结论是：
+存储与生成器早就是项目级（`ProjectRecord.files`、`projectCodegen.generateProjectBundle`、
+`project-context` 项目符号表、三份 A 线试点工程都是 2 个 block 文件），缺的是**入口**——
+「从文件开始」与「从代码生成工作区」都只吃一个源文件，产出也只有一个工作区，载入时覆盖当前
+文件。本片先补入口下面的判据内核，UI 接线留给下一片。
+
+### 129.1 缺口读数（Kyber `ref/`，`3edd5af`）
+
+单文件口径下，凡调用别的文件里的函数都记「调用 X 在本翻译单元里没有定义」，语句整条丢掉：
+
+| 文件 | 单文件 跨文件调用诊断 | 项目口径 | 剩下的（都不是跨文件） |
+|---|---|---|---|
+| `indcpa.c` | 41 | **0** | — |
+| `poly.c` | 11 | **2** | `sizeof` ×2 |
+| `polyvec.c` | 10 | **0** | — |
+| `kem.c` | 13 | **0** | — |
+| `symmetric-shake.c` | 7 | **2** | `sizeof` ×2 |
+| `randombytes.c` | 4 | 4 | libc `open` / `read` / `abort` |
+| `ntt.c` | 2 | **0** | — |
+| 合计（9 个 `.c`） | **88** | **8** | `sizeof` 4 + libc 4 |
+
+项目口径下 11 个 `.c` 落 **87 块 / 82 个函数**；剩下的 8 条都在子集外，不是项目信息缺失。
+
+### 129.2 判据
+
+- **两遍扫描**：第一遍把每个文件解析成 AST 并收齐函数签名（名字、形参声明类型、返回类型）；
+  第二遍逐文件映射，把**其余文件**的签名作为外部符号喂进去。调用点因此与本文件内定义的函数
+  同一条路径：落 procedure 调用块，实参按形参类型转换，64 位判定看返回类型。
+- **本文件定义优先**：外部签名只在名字未定义时登记，同名不会覆盖本文件的实现。
+- **重名进项目级问题清单**：C 里非 static 的同名定义是重复定义；项目符号表按名字唯一，只留
+  第一份，并在 `problems` 里点名两个文件（不做 static 可见性分析，这一条先记成边界）。
+- **载入前必须登记项目符号**：procedure 调用块的 NAME 下拉在载入时校验取值，别的文件定义的
+  函数不在当前画布符号表里会被**静默回落到画布上第一个已定义过程**（实测 `add_into` 变 `run`）。
+  所以项目结果同时给出 `symbols`，载入前交给 `setProjectSymbols`。
+- **单文件口径不动**：`cSourceToWorkspace` 不传外部符号，跨文件调用仍诊断 + 丢语句——同一样本
+  的这份读数就是缺口的证据（单测里正反两例并排）。
+- **头文件是上下文、不是编译单元**：`.h` 走 `includes` 给解析器；只有 `.c` 产出 block 文件。
+
+### 129.3 落地
+
+| 层 | 落点 | 改动 |
+|---|---|---|
+| 判据 | `reverse/c/workspace.ts` | 入口拆成 `prepareSource` / `renderWorkspace`；新增 `cProjectToWorkspaces`（两遍扫描）、`CProjectSource` / `CProjectFileResult` / `CProjectResult` / `CProjectSymbol` |
+| 判据 | `reverse/c/ir.ts` | `cToIr(parsed, externals)`：`ExternalCFunction` 进 `procedureNames` / `paramTypes` / `returnTypes`，本文件定义优先 |
+| 夹具 | `tests/fixtures/ai-helper-reverse-c/c346/project/` | `arith.h` / `arith.c` / `main.c`：跨文件调用 + 窄形参实参转换 |
+| 单测 | `tests/unit/ai-helper-reverse-c-project.test.ts` | 4 例（项目落块与 gcc 同值、单文件口径反例、重名问题清单、坏文件不拖垮其余） |
+
+### 129.4 证据（本机实跑）
+
+| 判据 | 读数 |
+|---|---|
+| gcc 16.2.1 差分 | 两份源文件生成的代码拼起来（项目级生成口径）与 `gcc -std=c11 -O1` 实编实跑同为 **375**（`take8(300)` 进 `uint8_t` 形参前按声明宽度截断） |
+| 单测 | 4 例通过；C 路 43 文件 / 308 例 |
+| Kyber 项目口径 | 见 129.1；11 个 `.c` 全部产出工作区，`problems` 空 |
+
+### 129.5 边界与下一步
+
+- 未接 UI：入口仍是单文件选择、载入仍是「覆盖当前文件」。下一片要把「选多个源文件 / 一个目录
+  → 一个项目（每源文件一个 block 文件 + 入口文件 + 载入前登记项目符号）」接上，并让载入走
+  `useProjectFiles.addFile` 而不是覆盖画布。
+- `static` 函数按 C 只在本文件可见，这里没做可见性分析（同名时记一条问题）。
+- 同一个 `.c` 既被 `#include "x.c"` 又被选进项目会重复定义：第一遍合并后的函数会被记成重名。
+- 已打开的旧项目在载入时不会重扫项目符号（`setProjectSymbols` 现在只在生成路径里调用），
+  多文件项目的调用下拉在「没生成过一次」之前可能缺项——这是同一条下一片要补的。
+
+## 130. C 线 C3.47：多文件项目接上入口（解析 → 载入为本机项目）（2026-11-21 深夜）
+
+接 §129.5。§129 只补了判据内核：入口仍只吃一个源文件、载入仍覆盖当前画布、打开项目不登记
+项目符号。本片把这三处接上，仍然**不生成**任何新块类型——产出全是既有块。
+
+### 130.1 做法
+
+| 层 | 落点 | 改动 |
+|---|---|---|
+| 落库形状 | `reverse/c/project-record.ts`（新） | `reversedProjectToRecord`：一个源文件一个 block 文件、`main` 所在文件为入口（库样式退回第一个）、旧字段 `workspace` 写入口负载、`metadata.aiHelper.kind = code-to-project`；`ReversedProjectPayload` + `isReversedProjectPayload` 区分单文件载荷 |
+| 面板状态 | `ai-helper/useReversedProjectIntake.ts`（新） | 项目源文件 = 主文件 + 选中的 `.c`（`.h` 进上下文）；`seedProjectCompanions` 把单入口选过的 `.c` 接过来；零块不给载荷；非 C 形态（文件名与选中项都不是 `.c`）不启用按钮 |
+| 面板视图 | `ai-helper/ReversedProjectSummary.vue`（新） | 逐文件一行（块 / 函数 / 诊断）+ 入口标记 + 项目级问题，入口判据与落库同一个函数 |
+| 面板 | `ai-helper/CodeToWorkspaceDialog.vue` | 新增「项目文件（.c/.h）」选择与「按项目解析」；结果区与单文件口径互斥；`apply` 事件载荷放宽成 `SerializedWorkspace | ReversedProjectPayload` |
+| 壳层 | `editor/useCodeToWorkspaceImport.ts` | 项目载荷：写库 → 收起面板 → `router.push('/editor/:id')`；写库失败时面板不收、不导航 |
+| 载入 | `editor/useEditorFileActions.ts` | `applyProject` 里先 `extractProjectSymbols` 再交画布；新增 `loadProjectWorkspace`（载入后补一次积木数刷新） |
+| 装配 | `App.vue`（仍 500 行） | `useEditorProject` 的 `loadWorkspace` 换成上一条钩子，净增 0 行 |
+| 文案 | `locale/ui-messages-{zh,en}.ts` | 18 个 `codeToWorkspaceProject*` 键，中英键集与占位符一致 |
+
+### 130.2 顺带修掉的两个真 bug
+
+1. **打开多文件项目不登记项目符号**（§129.5 最后一条）。procedure 调用块的 NAME 下拉在反序列化时
+   校验取值，别的文件定义的函数会被回落成画布上第一个已定义过程：实测 `add_into(a, b)` 变
+   `run(a, b)`，生成代码报 `run() takes 0 positional arguments but 2 were given`。生成路径一直
+   有这一步（`generateProjectBundle` → `extractProjectSymbols`），打开已有项目（深链、项目列表、
+   刚生成的新项目）没有。单测用正负对照钉住：清空符号表时画布上没有 `add_into`，走
+   `applyProject` 之后保持原名。
+2. **打开项目后状态栏积木数停在 0**。Blockly 的载入把 clear + load 包在 `Events.disable()` 里，
+   不发 change，`refreshBlockCount` 不会被触发；此前只有「切文件」补了刷新，项目载入没有。
+   真浏览器实测：修前 `块 0 / 文件 2`，修后 `块 40 / 文件 2`。
+
+### 130.3 证据
+
+| 判据 | 读数 |
+|---|---|
+| 单测 | 新增 4 文件 14 例（落库形状 4、面板项目口径 4、壳层编排 3、载入符号与刷新 3——其中符号一例含正负对照）；全量 **187 文件 / 1,868 例通过 + 1 跳过** |
+| 门禁 | `eslint` 0 error / 0 warning、`vue-tsc` 0、`vite build` rc=0（入口 chunk 39.20 kB 持平） |
+| 真浏览器（`.gate-logs/c347/`，干净 dev 3012） | 「从文件开始」选 `main.c` + 附带 `arith.c`/`arith.h` → 面板「2 个源文件：79 个块，4 个函数，3 条诊断」，逐文件 `main.c（入口）40/1/2`、`arith.c 39/3/1`，项目级问题 0 条 |
+| 真实载入 | 「载入为项目（2 个文件）」→ 新建项目 id=2、画布 40 块、状态栏 `块 40 / 文件 2`；记录里 `files` 两个、`entryFileId=file-c0`、`kind=code-to-project`；project 1 未被覆盖（仍 0 文件） |
+| 持久化 | 整页重载 `#/editor/2` 后仍是 40 块 |
+| 生成与差分 | 项目级生成 3,431 字符、两条 `# file:` 横幅、调用块保留 `add_into(`（无 `run(a, b)` 回落）；`python3` 实跑 **375** = `gcc -std=c11 -O1` 实编实跑 375 |
+| 页面错误 | `pageErrors` 空、无 `confirm`/`alert` 对话框 |
+
+### 130.4 边界与下一步
+
+- 入口选择不做可视化：`main` → 第一个源文件，用户不能把别的文件设成入口之外的东西（项目面板里
+  仍可手动改入口文件标记，与既有项目一致）。
+- `static` 可见性、同一份 `.c` 既被 `#include "x.c"` 又被选进项目 → 重复定义，两条仍是 §129.5
+  记的边界，本片只把项目级问题显示到面板上。
+- 目录选择没做：浏览器 `webkitdirectory` 会带相对路径，`collectPickedFiles` 现在按文件名建表，
+  同名文件（`src/a.c`、`test/a.c`）会互相覆盖；要做目录导入得先把「项目内相对路径」定成文件身份。
+- 「从文件开始」入口只带主文件 + 附带文件：目录导入与多选主文件同样待定。
+
+## 131. C 线 C3.48：目录导入（项目内相对路径作为文件身份）
+
+上一片（§130.4）留的口子：浏览器 `webkitdirectory` 会带相对路径，而 `collectPickedFiles` 按文件名建表，`src/a.c` 与 `test/a.c` 会互相覆盖。本片把「项目内相对路径」定成文件身份，并把目录导入接到面板上。
+
+### 131.1 做法
+
+| 层 | 落点 | 内容 |
+|---|---|---|
+| 读取 | `ai-helper/picked-files.ts` | `PickedFile.webkitRelativePath`（真浏览器给的是这个字段，不是 `relativePath`——只看后者时 `File` 上取不到，同名文件仍会塌成一份，真浏览器实测踩到）；`pickedFileIdentity()` 统一取身份；`collectPickedFiles` 加 `maxFiles` 与 `ignored`（超出的逐个报出来，不静默丢弃）；`MAX_PROJECT_FILES = 64` |
+| 判据 | `reverse/c/workspace.ts` | `CProjectSource.name` 是**项目内相对路径**；新增 `projectIncludes()` 逐文件建包含表：同目录 → 原样全路径 → 其它目录同名 → 单入口带来的头文件 |
+| 判据 | `reverse/c/includes.ts` | `includeBaseName` 的注释改成「兜底键」：同目录优先由包含表决定，不再声称「浏览器里没有目录语义」 |
+| 落库 | `projects/ProjectStore.ts`、`utils/projectFiles.ts` | `ProjectFileRecord.path`（项目内相对路径，稳定身份）；`normalizeFileName` 保留 `/` 层级、去掉 `..` 与绝对前缀、剥控制字符 |
+| 落库 | `reverse/c/project-record.ts` | block 文件名 = 相对路径 + `.block.json`；`path` 记原路径；`metadata.sources` 用相对路径 |
+| 面板 | `ai-helper/useReversedProjectIntake.ts`、`ai-helper/CodeToWorkspaceDialog.vue`、`ai-helper/code-to-workspace-dialog.css` | 「选择目录」入口；只读 `.c` / `.h`（其余连正文都不读）；目录里没有源文件与超限各一句提示；460px 里两个按钮不再被压成两行（`flex-wrap` + `white-space: nowrap`） |
+| 文案 | `locale/ui-messages-{zh,en}.ts` | `codeToWorkspaceProjectPickDir`、`…NoCFile`、`…TooMany` 三个键，中英同改 |
+| 夹具 | `tests/fixtures/ai-helper-reverse-c/c348/project/` | `src/{main.c,arith.c,arith.h}` + `test/{arith.c,arith.h}`（同名不同目录）+ `README.txt`（不该读）；`test/arith.h` 的 `u8` 是 `unsigned short`，用作相对包含的阴性对照 |
+| 单测 | `tests/unit/ai-helper-reverse-c-project-dir.test.ts` | 12 例：读取层身份 / 上限 / 重复选择、相对包含正负对照、落库层级与重开、面板目录口径（含「目录里没有源文件」） |
+
+### 131.2 证据
+
+| 判据 | 读数 |
+|---|---|
+| 单测 | 新增 1 文件 12 例；全量 **188 文件 / 1,880 例通过 + 1 跳过** |
+| 门禁 | `eslint` 0 error / 0 warning、`vue-tsc` 0、`vite build` rc=0 |
+| 真浏览器（`.gate-logs/c348/`，干净 dev 3013） | 「选择目录」→ 面板「已选 5 个：project/test/arith.h、project/test/arith.c、project/src/main.c、project/src/arith.h、project/src/arith.c」（README 不读）→「3 个源文件：87 个块，5 个函数，3 条诊断」，逐文件 `project/test/arith.c 2/1/0`、`project/src/main.c（入口）46/1/2`、`project/src/arith.c 39/3/1`，项目级问题 0 条 |
+| 真实载入 | 「载入为项目（3 个文件）」→ 新项目 id=2、画布 46 块、状态栏 `块 46 / 文件 3`；记录里 `files[].name` 保留层级、`path` 为 `project/src/main.c` 等、`entryFileId=file-c1`（`main` 所在文件）；project 1 未被覆盖 |
+| 持久化 | 整页重载 `#/editor/2` 后仍是 46 块、3 个文件 |
+| 生成与差分 | 项目级生成 3,647 字符、三条 `# file: project/src/…` 横幅、调用块显示 `project/src/arith.c.block.json::add_into`、`wide 为 300 按位与 255`（同目录头文件的 `typedef unsigned char u8` 生效）；`python3` 实跑 **419** = `gcc -std=c11 -O1` 实编实跑 419 |
+| 页面错误 | `pageErrors` 空、无对话框 |
+
+### 131.3 边界与下一步
+
+- **顶层目录名进身份**：浏览器的 `webkitRelativePath` 带所选目录名（`project/src/main.c`），block 文件名因此是 `project/src/main.c.block.json`。不裁掉是因为「哪一层是项目根」没有可靠判据；要裁得先让用户确认项目根。
+- **包含去重仍按文件名**：`spliceLocalIncludes` 的 `included` 集合按 basename 记，同一个文件里同时包含 `src/arith.h` 与 `test/arith.h` 时第二份会被当成「重复包含」只并一次。单文件包含两个同名头文件在 C 里本来就少见，先记在这里。
+- **`..` 被去掉**：`normalizeFileName` 丢掉 `..` 段，`../a.c` 与 `a.c` 同名；目录导入走的是浏览器给的相对路径（不含 `..`），不受影响。
+- **只有 B 面板接目录导入**：「从文件开始」入口仍只带主文件 + 附带文件（目录导入与多选主文件是同一件事，还没定）。
+- 仍不做：`static` 可见性、入口文件的可视化选择（入口判据是 `main` → 第一个源文件）。
+
+## 132. C 线 C3.49：目录导入接到「从文件开始」入口（2026-11-22 凌晨，接 §131.3 候选）
+
+上一片留的口子：目录导入只在 B 面板里，而从「从文件开始」进来的用户仍要一个个挑文件——入口恰恰是把一份参考实现第一次拿进来的地方。这一片把入口补上，并把「附带文件按相对路径命名后单文件口径还能不能展开 `#include`」这条缝补平。
+
+### 132.1 做法
+
+| 层 | 落点 | 内容 |
+|---|---|---|
+| 读取 | `ai-helper/picked-files.ts` | `cFileKind()`（源文件 / 头文件 / 无关，与项目面板同一份判据，`extensionOf` 复用判别内核的路径口径）；`pickDirectoryMain()`（`main.*` 优先 → 路径最浅 → 字典序）；`splitDirectoryFiles()`（主文件 + 附带文件两半，身份仍是项目内相对路径） |
+| 判据 | `reverse/c/workspace.ts` | 包含表的构造抽成 `resolveIncludeTable()`：`projectIncludes()`（项目口径）与新导出的 `includeMapFor()`（单文件口径）共用；`cSourceToWorkspace()` 在进合并层之前按主文件名解一次表——附带文件按相对路径命名时，`#include "arith.h"` 仍先命中同目录 |
+| 入口 | `ai-helper/IntakePanel.vue` | 「选择目录」（`webkitdirectory`）：只读 `.c` / `.h`；主文件进输入框、其余随载荷带走；一行目录读数（`目录已选 N 个 .c/.h，主文件 …`）；目录口径下不再单列「附带 .c 文件」一行；没有 `.c` 时一句提示；一次目录选择替换掉上一份输入（读到一半失败不会留着旧主文件） |
+| 复用 | `ai-helper/useReversedProjectIntake.ts` | 删掉自己的 `extensionOf` / 两个扩展名集合，改调 `cFileKind()`——判据从三份收敛成一份 |
+| 文案 | `locale/ui-messages-{zh,en}.ts` | `intakePickDir` / `intakeDirPicked` / `intakeDirNoSource` 三个键，中英同改；顺手修掉上一片留下的两处**不存在的键**（`intakeIncludesTooLarge` / `intakeIncludesReadFailed` 此前会把键名直接显示在面板上），改用既有的 `includesTooLarge` / `includesReadFailed` 与 `codeToWorkspaceProjectTooMany` |
+| 单测 | `tests/unit/ai-helper-intake-directory.test.ts` | 10 例：C 文件角色、主文件口径（正负对照）、目录拆分、相对包含正负对照、裸文件名老口径等价 |
+| 文档 | `docs/guides/AI-HELPER{,.en}.md` | 目录导入段补入口口径（主文件怎么选、其余文件随载荷走），中英同改 |
+
+### 132.2 证据
+
+| 判据 | 读数 |
+|---|---|
+| 单测 | 新增 1 文件 10 例；全量 **189 文件 / 1,890 例通过 + 1 跳过** |
+| 门禁 | `eslint` 0 error / 0 warning、`vue-tsc` 0、`vite build` rc=0、`npm run verify:all` rc=0（demo 60/60、模板 29/29、死链 0、doc-index 一致——改了指南要重跑 `npm run docs:index`） |
+| 真浏览器（`.gate-logs/c349/`，干净 dev 3014） | 活动条「从文件开始」→「选择目录」选中 `c348/project`：读入 5 个 `.c`/`.h`（`README.txt` 不读），主文件 `project/src/main.c`，目录读数「目录已选 5 个 .c/.h，主文件 project/src/main.c」，判定「代码（B 线）· 扩展名 .c」，面板只有 2 个 file input（目录口径下不再单列附带行） |
+| 路由 | 「继续」→ B 面：主输入框已是 `project/src/main.c`，附带 4 个（`project/test/arith.h`、`project/test/arith.c`、`project/src/arith.h`、`project/src/arith.c`），项目行「已选 4 个」，不必再选一遍 |
+| 项目解析 | 「3 个源文件：87 个块，5 个函数，3 条诊断」，逐文件 `project/src/main.c（入口）46/1/2`、`project/test/arith.c 2/1/0`、`project/src/arith.c 39/3/1`，项目级问题 0 条 |
+| 载入与持久化 | 「载入为项目」→ 新项目 id=2、画布 46 块、状态栏 `块 46 / 文件 3`；记录 `entryFileId=file-c0`（`main` 所在文件）、`files[].path` 保留 `project/src/…` 层级、`kind=code-to-project`；首页 project 1 未被覆盖 |
+| 生成与差分 | 项目级生成 3,647 字符、三条 `# file: project/src/…` 横幅、跨文件调用保留、`300 按位与 255`；`python3` 实跑 **419** = `gcc -std=c11 -O1` 实编实跑 419 |
+| 阴性对照（真浏览器） | 只有 `.h` 的目录被选中时提示「目录里没有 .c 源文件：按项目解析至少需要一个 .c，.h 只作上下文。」，「继续」保持禁用，目录读数不出现——比到 B 面才报「没有源文件」早一步 |
+| 页面错误 | `pageErrors` 空、无对话框 |
+
+### 132.3 边界与下一步
+
+- **入口的主文件是展示口径**：`main.*` 优先、其次最浅、最后字典序；项目入口仍由 `main` 符号决定（没有 `main` 时第一个源文件，此时「第一个」就是输入框里那一份）。两套口径在只有 `run` 的样本上会看起来一致，但判据来源不同，不要合并。
+- **换主文件要重选目录**：入口的「选择文件」会清空目录清单（换主文件就是换整份输入）。要换主文件又保留项目文件，目前得重选目录；「在目录里改指另一份主文件」还没做。
+- **入口超限仍是 64**：与面板同一个 `MAX_PROJECT_FILES`，超出的逐个报出来；`README`、构建产物在筛选那一步就不读正文。
+- 顶层目录名照旧进身份（`project/src/main.c`），理由见 §131.3；`..` 与 `static` 可见性仍不做。
+- 下一步候选：入口的「主文件可视化选择」（在目录清单里点一份改指）；或把 `normalizeFileName`/`normalizeProjectFiles` 的层级口径接到 `..`（真正的项目根判定）。
+
+## 133. C 线 C3.50：目录清单里改指主文件（2026-11-22 凌晨，接 §132.3 候选一）
+
+§132.3 留的第一条是「入口的主文件可视化选择」：目录导入后主文件按 `main.*` → 最浅 → 字典序
+默认挑一份，想换只能重选整个目录。对没有 `main` 的库式参考实现（Kyber `ref/` 就没有）这条
+尤其明显——项目入口这时是「第一个源文件」，也就是输入框里那一份；不能换等于入口不能选。
+
+### 133.1 做法
+
+| 层 | 落点 | 内容 |
+|---|---|---|
+| 判据 | `ai-helper/picked-files.ts` | `splitDirectoryFiles(picked, mainName?)`：显式主文件只在「清单里有、且是源文件」时采纳；头文件与写错的路径一律退回默认口径（`main.*` → 最浅 → 字典序），与没点过逐字相同 |
+| 入口 | `ai-helper/IntakePanel.vue` | 目录读数下面列源文件圆片（头文件不列：它们不产出 block 文件）；点一份即换主文件——输入框换成该份原文、其余（含原主文件）重新作为附带文件；`aria-pressed` 标当前那一份，点当前这份是空操作（不洗掉输入框里改过的正文） |
+| 状态 | 同上 | 目录清单从「计数 + 名字」改成留 `names` 与 `texts`：换主文件要两份正文都在手上（`File` 已不在），展示读数由它派生，不再另存一份 |
+| 文案 | `locale/ui-messages-{zh,en}.ts` | `intakeDirMainHint` 一个键，中英同改 |
+| 文档 | `docs/guides/AI-HELPER{,.en}.md` | 目录导入段补一句「圆片可改指主文件」与替换语义 |
+
+### 133.2 证据（本机实跑）
+
+| 判据 | 读数 |
+|---|---|
+| 单测 | `tests/unit/ai-helper-intake-directory.test.ts` 10 → 13 例（点 `test/arith.c` 换主文件、头文件与不存在的路径退回默认口径、点自己与不点逐字相同）；全量 **189 文件 / 1,893 例通过 + 1 跳过** |
+| 门禁 | `eslint` 0 error / 0 warning、`vue-tsc` 0、`npm run verify:all` rc=0（demo 60/60、模板 29/29、死链 0、doc-index 一致——改了指南后重跑 `npm run docs:index`，corpus hash `ff06ed371d22f189`） |
+| 真浏览器（`.gate-logs/c350/`，干净 dev 3015） | 目录选中后默认主文件 `project/src/main.c`，圆片 3 份（`project/test/arith.c` / `project/src/main.c` / `project/src/arith.c`，当前那份 `aria-pressed=true`）；点 `project/test/arith.c` → 输入框换成 `int probe(void)` 正文、读数「目录已选 5 个 .c/.h，主文件 project/test/arith.c」、判定仍是「代码（B 线）· 扩展名 .c」 |
+| 路由 | 继续 → B 面主输入框是 `project/test/arith.c`（正文含 `probe`），附带 4 个（`project/test/arith.h`、`project/src/main.c`、`project/src/arith.h`、`project/src/arith.c`）——原主文件确实回到附带文件里 |
+| 输入不抢入口 | 按项目解析仍是「3 个源文件：87 个块，5 个函数，3 条诊断」，入口仍是 `project/src/main.c`（4612 字符），`project/test/arith.c` 210 / `project/src/arith.c` 3931；载入后画布 46 块、状态栏 `块 46 / 文件 3`、`entryFileId=file-c1`（`main` 所在文件），生成 3,647 字符、`python3` 实跑 **419** = `gcc -std=c11 -O1` 实编实跑 419 |
+| 页面错误 | `pageErrors` 空、无对话框 |
+
+### 133.3 边界与下一步
+
+- **换主文件会丢弃输入框里手改的正文**：重新载入那一份原文；点当前这一份是空操作，避免误洗。
+- **圆片只列源文件**；目录里只有一份源文件时不显示（没什么可换）。超限（64）被跳过的文件不在清单里，因此不可点选，错误行照旧逐个报出来。
+- **入口判据没变**：有 `main` 的源文件仍是项目入口；改指只决定「输入框里放谁 / 没有 `main` 时谁算第一个」。
+- 顶层目录名照旧进身份（§131.3）；`..` 与 `static` 可见性仍不做。
+- 下一步候选：把 `normalizeFileName` / `normalizeProjectFiles` 的层级口径接到 `..`（§131.3 第二条）；或 `sizeof`（Kyber `ref/` 4 处，`poly.c` 两处 `prf(buf, sizeof(buf), …)`、`symmetric-shake.c` 两处）作为下一格 C 构造。
+
+## 134. C3.50 收尾：入口面板的目录逻辑拆成组合函数（2026-11-22 凌晨）
+
+§133 落盘时 `IntakePanel.vue` 到 646 行，越过「前端源码 ≤500 行」的约定。这一轮补上：面板
+只留「收输入 → 判别 → 路由」，附带文件与目录导入的状态与动作整体搬到组合函数，样式按仓内
+既有写法（`code-to-workspace-dialog.css`）单拉一份 `.css`。**行为不变**，验收按「拆前拆后
+同一批读数」做。
+
+### 134.1 做法
+
+| 层 | 落点 | 内容 |
+|---|---|---|
+| 状态与动作 | `components/ai-helper/useIntakePickedFiles.ts`（新增 221 行） | 附带文件表 / 目录清单 / `needsIncludes` / `companions`；`onIncludeFiles`、`onDirectory`、`pickMain`、`clearIncludes`、问题上报逐字迁入；面板以 `{ source, fileName, chosen, kind, error }` 五个引用注入，不复制状态 |
+| 面板 | `components/ai-helper/IntakePanel.vue`（646 → 302 行） | 只保留判别、开关、单个文件读取与路由；组合函数解构出模板要用的 `directory` / `includeNames` / `pickMain` 等绑定与两个 input ref |
+| 样式 | `components/ai-helper/intake-panel.css`（新增 200 行） | `.ip-*` 整体搬出，`<style scoped src="./intake-panel.css">` 引入；与 `.c2w-*` 同一个理由与写法 |
+| 单测 | `tests/unit/ai-helper-intake-picked-files.test.ts`（新增 8 例） | 直接测组合函数：目录导入的主文件与附带文件、只有头文件时停住、换主文件与原主文件回附带、点自己/头文件/清单外路径、`needsIncludes` 两条线、手动附带文件顺序、`clearIncludes` |
+
+### 134.2 证据（本机实跑）
+
+| 判据 | 读数 |
+|---|---|
+| 行数 | `IntakePanel.vue` 646 → **302**；`useIntakePickedFiles.ts` 221、`intake-panel.css` 200（均在 500 行内） |
+| 单测（定向） | 组合函数 8 例 + C3.49/C3.50 目录 13 例 = **2 文件 / 21 例通过** |
+| 单测（全量） | **190 文件 / 1,901 例通过 + 1 跳过**（拆前 189 / 1,893：+1 文件 +8 例） |
+| 门禁 | `vue-tsc` 0、`eslint` 0 error / 0 warning（全仓 `lint:check` rc=0）、`npm run verify:all` rc=0：`DOC_LINK_SUMMARY files=451 broken=0`、`DOC_INDEX_CHECK ok`、模板 29/29、demo 60/60 |
+| 真浏览器（`.gate-logs/c350/`，干净 dev 3015 重跑） | 与 §133 读数逐项相同：默认主文件 `project/src/main.c`、圆片 3 份；点 `project/test/arith.c` 后读数「目录已选 5 个 .c/.h，主文件 project/test/arith.c」，继续后 B 面主输入框是它、附带 4 个；按项目解析「3 个源文件：87 个块，5 个函数，3 条诊断」，载入 46 块 / 文件 3 / `entryFileId=file-c1`，生成 3,647 字符，`python3` 实跑 **419** = `gcc -std=c11 -O1` 实编实跑 419；`pageErrors` 空、无对话框 |
+
+### 134.3 边界
+
+- **等价性靠读数对照**：形态从「组件内闭包」变成「组合函数 + 注入引用」，没有改动任何判据；
+  拆前的真浏览器读数在 §133.2，拆后逐项重跑一致。
+- **组合函数只测逻辑，不测 DOM 挂载**：面板模板（圆片点击、两个 `input` 的 `change`）仍由
+  `.gate-logs/c350/browser.mjs` 覆盖；单测不挂组件，避免把 jsdom 的 `File` 行为当判据。
+- `includeTexts` 由组合函数自己持有并在内部使用；面板不再解构它（否则 lint 报未使用）。
+- 下一步候选不变：`normalizeFileName` / `normalizeProjectFiles` 的 `..` 项目根判定；或
+  `sizeof`（Kyber `ref/` 4 处）作为下一格 C 构造。
+
+## 135. C 线 C3.51：`sizeof` 按静态已知宽度折叠（2026-11-22 上午）
+
+Kyber `ref/` 只剩四处 `sizeof`——`poly.c` 两处 `prf(buf, sizeof(buf), seed, nonce)`、
+`symmetric-shake.c` 两处 `sizeof(extseed)` / `sizeof(extkey)`。旧口径把它当普通调用：记一条
+「调用 sizeof 在本翻译单元里没有定义」，整条语句丢掉——于是那 4 个调用也一起进不了工作区
+（实参里有翻不出来的表达式）。`sizeof` 是编译期常量，不求值操作数，宽度能静态读出就可以直接
+折成整数字面量，不需要新块类型。
+
+### 135.1 做法
+
+| 层 | 落点 | 内容 |
+|---|---|---|
+| 判据 | `reverse/c/ir-expr.ts`（`sizeofToIr` / `foldWidth`） | 三档折叠：数组名（元素数 × 元素类型宽度，含摊平的结构体数组）、标量名（声明类型宽度）、单个 token 的内建整数类型名（`sizeof(uint8_t)`，与变量名同形的 AST 按 C 的命名空间规则**变量优先**）。`sizeof` 在 `callToIr` 里先于「本翻译单元有没有定义」处理 |
+| 宽度表 | `reverse/c/wide.ts`（`byteWidthOfType`） | 整数族与 `_Bool` 的字节宽度（8/16/32/64 位族 + `long` / `size_t` 一族按 LP64）；表外（浮点、结构体、指针）返回 null，由调用方记诊断，不猜 |
+| 口径 | 同上（`sign32OfExpr` 认 `sizeof` 为无符号） | `sizeof` 的类型是 `size_t`（LP64 / ILP32 都是无符号）：折出的常量接 64 位形参走零扩展，不再记成「符号性无法判定」；`sizeof(long)` / `sizeof(size_t)` 仍复用 64 位判据那条 LP64 说明（每翻译单元一条） |
+| 归一 | `reverse/c/ir.ts` / `ir-ctx.ts` / `parity.ts` | 新增 `sizeofFolds` 计数：C 侧把 `sizeof` 算一次调用，`calls` 行按它折算，parity 才全行相等 |
+| 文档 | `docs/guides/AI-HELPER.md` / `.en.md` | C 子集段落把「`sizeof`、`__int128` 与浮点不在子集」改成三档折叠与四条阴性；中英同改 |
+
+### 135.2 证据（本机实跑）
+
+| 判据 | 读数 |
+|---|---|
+| 正例（gcc 差分） | 样本 `tests/fixtures/ai-helper-reverse-c/c351/sizeof/`：四份函数、`gcc -std=c11 -O1` 实编实跑 `147 15 15 1 8 8 24`；生成代码在 `python3` 里跑出同一串 |
+| 单测 | 新增 `tests/unit/ai-helper-reverse-c-sizeof.test.ts` **6 例**（gcc 逐值、落盘、V1 归一（`sizeofFolds=14`）、LP64 一条 + 无符号零扩展、五条阴性）；C3.22 的旧阴性对照（「sizeof 不建模」）按新口径改写；C 线 `ai-helper-reverse-c-*.test.ts` **47 文件 / 334 例通过** |
+| Kyber `ref/`（项目口径，同一 harness 前后各跑一次） | 诊断 **296 → 288**（`sizeof` 4 → 0、调用实参 25 → 21）、块 **4,978 → 5,003**（+25）、函数 82 与顶层 87 不变；四处站点：`poly.c:228/247`、`symmetric-shake.c:29/50` 的 `sizeof` 与「实参翻不出来」全消，只剩本来就在的 LP64 / 符号性说明 |
+| 真浏览器（`.gate-logs/c351/`，干净 dev 3015） | 粘贴样本 → 判定「代码（B 线）正文像代码：#include」→ 解析「识别结果：80 个块，4 个函数，0 条顶层语句，5 处诊断」（诊断 = 1 条预处理行 + 4 条局部数组未初始化，**没有 sizeof**）→ 载入 80 块（状态栏 80）→ 生成 2,034 字符：无 `sizeof`、四份 `def` 齐全、`range(0, 8)`、`out[2] = (crypto_to_uint32(8) & crypto_to_uint32(255))`、`return 8 * 3`；`python3` 实跑 `147 15 15 1 8 8 24` = `gcc` 419 口径之外的同一串；`pageErrors` 空、无对话框 |
+| 门禁 | `vue-tsc` 0、`eslint` 0 / 0、全量单测 **191 文件 / 1,907 例通过 + 1 跳过**、`npm run verify:all` rc=0（死链 0、doc-index 一致、模板 29/29、demo 60/60）；改指南后重跑 `npm run docs:index`，corpus hash `1a325ca55bf29e1d`；`npm run build` rc=0，入口 chunk 39.20 kB（预算 65,536 字节；本轮改动落在已同步导入的 C 路，没有新增懒加载块） |
+
+### 135.3 边界
+
+- **只折宽度静态可读的操作数**：指针形参 / 未定长数组不折（块模型里它是列表，C 的 `sizeof(指针)` 是 8，折成元素宽度会静默改值）；表达式操作数（`sizeof(buf[0])`）、宽度不可知的类型（结构体别名 `sizeof(poly)`、`float` / `double`）各记一条自己的诊断。
+- **多词类型名仍到不了映射层**：`sizeof(unsigned int)` 在解析层就按语法错误中断整条语句（`sizeof` 后面只按表达式解析）；本轮没有改解析器，因此只承接单 token 的 `sizeof(uint8_t)`。下一代若要做，需在解析层按类型名解析（会动 C1 parity 基线，须同时改 `.mjs` 原型）。
+- **结构体类型名不折、摊平的结构体变量折**：`sizeof(p)`（`poly p;` 摊平成 256 个 `int16_t`）折成 512，与 C 相同（单字段数组结构体无填充）；但 `sizeof(poly)` 这种「用类型名问结构体大小」仍诊断。
+- **值域**：折出来的常量按十进制字面量落块（大于 2^32 的数组在块模型里本来也放不下）。
+- 下一步候选：解析层承接多词类型名的 `sizeof`；或 `normalizeFileName` / `normalizeProjectFiles` 的 `..` 项目根判定。
+
+## 136. C 线 C3.52：`sizeof` 的操作数是多词类型名 / `typedef` 别名（2026-11-22 上午，接 §135.3 候选一）
+
+§135 把 `sizeof` 的三档操作数折成了整数字面量，但留了一条明确的边界：`sizeof(unsigned int)`
+这类**多词类型名**在解析层就被当成「`unsigned` 是变量名、`int` 是第二个 token」，一条
+`parse-error` 把整条语句丢掉。真实参考实现里 `sizeof(unsigned int)` / `sizeof(uword)` 这种
+写法比 `sizeof(uint8_t)` 更常见——它们是**类型名**，不是表达式，按 C 的类型名语法扫一遍就能
+认出来，不必改块模型，也不必在解析层存宽度。
+
+### 136.1 做法
+
+| 层 | 落点 | 内容 |
+|---|---|---|
+| 解析 | `reverse/c/parser.ts`（`matchSizeofTypeName`） | `sizeof(` 之后先按 C 的类型名语法试一次：首 token 是**本作用域已登记的变量**时按 C 的命名空间规则**变量优先**、不做类型名（`int x; sizeof(x)` 仍是表达式）；否则复用已有的转换类型名扫描（`matchCastType`，与 `(unsigned long)` 同一套），命中就消费掉这几个 token，落成与 `sizeof(uint8_t)` **同一个** `call(sizeof, [ident(类型名)])` 形状。宽度不在解析层算 |
+| 选项 | `reverse/c/parser-base.ts` / `reverse/c/types.ts` | 新增 `sizeofTypeNames`（默认关）：C1 parity 基线（`.mjs` 原型）逐字段不变——默认口径下 `sizeof(unsigned int)` 仍是一条 `parse-error`、`sizeofFolds=0` |
+| 入口 | `reverse/c/workspace.ts` | 工作区入口把 `sizeofTypeNames: true` 与 `expandMacros` / `maskNarrowing` / `flattenStructs` 一批打开 |
+| 宽度 | 复用 §135 的 `reverse/c/wide.ts`（`byteWidthOfType`） | 类型名按 C 的标准词序归一后查同一张表：`unsigned int` / `short int` / `unsigned long long int` / `long int` / `unsigned char` 与已登记的 `typedef` 标量别名（`uword` / `u8`）同判；指针 / 浮点 / `void` / 未登记别名不在解析层折，回到映射层那条「宽度不可知，不猜」 |
+| 归一 | 无新增计数 | `sizeof` 仍按**一次调用**计，`sizeofFolds` 照常折算 `calls` 行，parity 判据不变 |
+| 文档 | `docs/guides/AI-HELPER.md` / `.en.md` | §135 那句「内建整数类型名」补多词写法、带限定符与 `typedef` 别名，阴性补指针类型；中英同改 |
+
+### 136.2 证据（本机实跑）
+
+| 判据 | 读数 |
+|---|---|
+| 正例（gcc 差分） | 样本 `tests/fixtures/ai-helper-reverse-c/c352/sizeof-types/`：四份函数（多词内建名 / 限定符 + 别名 / 与数组名混用作循环边界与下标 / 乘进返回值），`gcc -std=c11 -O1` 实编实跑 `14 10 1 2 12 10 19`；生成代码在 `python3` 里跑出同一串 |
+| 单测 | 新增 `tests/unit/ai-helper-reverse-c-sizeof-types.test.ts` **6 例**（gcc 逐值、落盘、V1 归一、别名与多词共用同一宽度表、阴性（浮点 / `void` / 未登记别名各一条 + 指针类型 `sizeofFolds=0`）、默认口径回归）；C 线 `ai-helper-reverse-c-*.test.ts` **48 文件 / 340 例通过** |
+| 默认口径回归 | `parseC('int f(void) { return sizeof(unsigned int); }')`（不开选项）仍是 1 条 `parse-error`、`sizeofFolds=0`、无块——C1 parity 基线与 §135 之前逐字相同 |
+| Kyber `ref/`（同一 harness：11 个根 `.c` + 16 个头文件） | `sizeofTypeNames` 关 / 开读数**逐项相同**（诊断 288、函数 82）：它的 4 处 `sizeof` 全是数组名（`sizeof(buf)` / `sizeof(extseed)` / `sizeof(extkey)`），本片对它没有增量；本片针对的是第三方实现里的多词写法，不是 Kyber `ref/` |
+| 真浏览器（`.gate-logs/c352/`，干净 dev 3015） | 粘贴样本 → 判定「代码（B 线）正文像代码：#include」→ 解析「识别结果：50 个块，4 个函数，0 条顶层语句，4 处诊断」（诊断 = 1 条预处理行 + 1 条 LP64 + 1 条局部数组未初始化 + 1 条整数除法，**没有 sizeof**）→ 载入 50 块（状态栏 50）→ 生成 1,907 字符：无 `sizeof`、四份 `def` 齐全、`range(0, 2)`（折出的除数当循环边界）、`(crypto_to_uint32(12) & crypto_to_uint32(255))`；`python3` 实跑 `14 10 1 2 12 10 19` = `gcc`；`pageErrors` 空、无对话框 |
+| 门禁 | `vue-tsc` 0、`eslint` 0 / 0、全量单测 **192 文件 / 1,914 例（1,913 通过 + 1 跳过）**、`npm run verify:all` rc=0（死链 0、doc-index 一致、模板 29/29、demo 60/60） |
+
+### 136.3 边界
+
+- **默认口径不动**：`sizeofTypeNames` 只在工作区入口打开，C1 parity 判据拿默认读数与 `.mjs` 原型逐字段比对，原型不认多词类型名。
+- **只认整型类型名**：`sizeof(float)` / `sizeof(void)` / `sizeof(mytime)`（未登记别名）各记一条「宽度不可知，不猜」；`sizeof(unsigned int *)` 在扫描到 `*` 时停，回到原诊断路径（`sizeofFolds=0`），不按元素宽度编造 8。
+- **变量优先**：`int unsigned; sizeof(unsigned)` 这种「名字与被误认的类型名同形」按 C 的命名空间规则走变量，不折类型名。
+- **依赖 `typedef` 已登记**：别名宽度来自同一张宽度表，`typedef` 之前在别处登记过才折；跨翻译单元没见过声明就诊断。
+- 下一步候选：`normalizeFileName` / `normalizeProjectFiles` 的 `..` 项目根判定；或 `sizeof(结构体类型名)`（需要结构体布局表，目前只有摊平后的变量能折）。
+
+## 137. C 线 C3.53：文件展示名的 `..` 按项目根归一（2026-11-22 上午，接 §135.3 候选二）
+
+目录导入给的是 `webkitRelativePath`，本身不会有 `..`；但项目记录可能来自导入的 JSON、旧导出或
+手工编辑。修前 `normalizeFileName` 只把 `..` 这一段**丢掉**：`src/../a.c` 于是显示成 `src/a.c`
+——把一份文件显示成另一份文件的路径；唯一名检查还会把它与真正的 `src/a.c` 判成重名，后者被改成
+`src/a.c` → `-2`。两处都不对，且都不会报错。
+
+### 137.1 做法
+
+| 层 | 落点 | 内容 |
+|---|---|---|
+| 归一 | `utils/projectFiles.ts`（`normalizeSegments`） | 逐段归一：清洗保留字符与控制字符后，`.` 丢掉、`..` 回退一级；栈空时 `pop` 是空操作，`../x` 与 `a/../../x` 因此夹在项目根上。`normalizeFileName` 只用它拼回层级 |
+| 记录读回 | 同上（`normalizeProjectFiles`） | 读回走同一个 `normalizeFileName`，导入的 JSON 与旧导出同一口径 |
+| 判据不变 | 同上 | 文件名的路径只用于展示与代码注释，不读磁盘；保留层级（C3.48）与后缀补全不变 |
+
+### 137.2 证据（本机实跑）
+
+| 判据 | 读数 |
+|---|---|
+| 单测 | `tests/unit/ai-helper-reverse-c-project-dir.test.ts` 新增 **1 例 6 断言**：`src/a/../b.c` → `src/b.c`、`src/../a.c` → `a.c`、`a/../../b.c` → `b.c`、`../../x.c` → `x.c`、`src/./a.c` → `src/a.c`；阴性：`src/../a.c` 与 `src/a.c` 不再同值（修前两者都是 `src/a.c`）；项目记录读回同样归一 |
+| 真浏览器（`.gate-logs/c353/`，干净 dev 3015） | 文件栏把 `main.block.json` 改名为 `src/../renamed.c` → 回车后展示名 `renamed.c.block.json`（不是 `src/renamed.c.block.json`）；`pageErrors` 空、无对话框 |
+| 门禁 | `vue-tsc` 0、`eslint` 0 / 0、全量单测 **193 文件 / 1,921 例（1,920 通过 + 1 跳过）**、`npm run verify:all` rc=0（死链 0、doc-index 一致、模板 29/29、demo 60/60、contract errors 0） |
+
+### 137.3 边界
+
+- **只做展示身份归一**：`..` 越过项目根是刻意夹住，不显示成「爬出项目」的路径；也不会因为归一后
+  同值就把两份文件合并（唯一名检查仍按名字去重）。
+- 目录导入路径不含 `..`，因此这条改动对 C3.48–C3.50 的导入流程没有可见影响。
+- 下一步候选：`sizeof(结构体)`（见 §138）。
+
+## 138. C 线 C3.54：`sizeof(结构体)` 按 C 的存储布局折叠（2026-11-22 上午，接 §135.3 候选二）
+
+块模型里结构体是按字段顺序摊成的**一条列表**，没有填充槽：`sizeof(结构体)` 不能拿「摊平元素数 ×
+首字段宽度」顶替。§135.3 留了两半缺口：`sizeof(poly)`（类型名）只记「宽度不可知」、整条表达式丢块；
+更糟的是 `sizeof(变量)`——旧路径按摊平长度折，`uint8_t a[3]; uint32_t b;` 折成 4，而 C 的 sizeof 是 8，
+一个**静默算错**的数（`sizeof(poly p)` 折 512 恰好蒙对，掩盖了这一类）。
+
+### 138.1 做法
+
+| 层 | 落点 | 内容 |
+|---|---|---|
+| 判据 | `reverse/c/parser.ts`（`matchSizeofTypeName` / `foldStructSizeof`） | `sizeof(` 之后：结构体变量（`VarInfo.structName`，含结构体数组，长度读不出来时不折）、已登记的结构体类型名，两种都收；命中就按布局折成整数字面量，不再走「调用」路径 |
+| 布局 | `reverse/c/parser-base.ts`（`structLayoutOf` / `scalarLayoutOf`） | 字段按自身对齐补齐、结构体末尾按最大对齐取整；对齐按类型宽度取（LP64 下 `uint64_t` 8、`unsigned int` 4、`int16_t` 2、`uint8_t` 1），结构体字段递归（C3.43 的嵌套只到两层）；宽度表读不出来（浮点 / 指针 / 未知类型）返回 null |
+| 选项 | `reverse/c/parser.ts` / `types.ts` | 仍在 `sizeofTypeNames` 之下（默认关）：C1 parity 基线与 `.mjs` 原型逐字不变，`sizeof(poly)` 默认仍是普通调用 + 映射层「宽度不可知」 |
+| 文档 | `docs/guides/AI-HELPER.md` / `.en.md` | `sizeof` 那句补结构体（类型名 / 变量 / 结构体数组按 C 布局折、`mixed` 是 8 不是 4），阴性里去掉「结构体别名」；中英同改 |
+
+### 138.2 证据（本机实跑）
+
+| 判据 | 读数 |
+|---|---|
+| 正例（gcc 差分） | 样本 `tests/fixtures/ai-helper-reverse-c/c354/sizeof-struct/`：四份函数（类型名 / 变量 / 结构体数组 / 折出的常量参与除法），`gcc -std=c11 -O1` 实编实跑 `64 64 40 3`；生成代码在 `python3` 里跑出同一串 |
+| 布局口径 | `poly`（`int16_t c[4]`）8、`sponge`（`uint64_t s[3]` + `unsigned int pos`，28 → 取整 32）32、`mixed`（`uint8_t a[3]` + `uint32_t b`）**8（旧路径是 4）**、`pair_poly`（`poly v[2]`）16、`poly a[3]` 24、`mixed ms[2]` 16 |
+| 单测 | 新增 `tests/unit/ai-helper-reverse-c-sizeof-struct.test.ts` **6 例**（gcc 逐值、落盘、V1 归一（`sizeofFolds=0`）、布局口径 6 条、阴性（浮点字段布局 / 未知类型名）、默认口径回归）；C3.51 的「`sizeof(poly)` 宽度不可知」阴性按新口径改写；C 线 `ai-helper-reverse-c-*.test.ts` **49 文件 / 347 例通过** |
+| 默认口径回归 | 默认 `parseC`：`sizeof(poly)` 仍是普通调用、映射层一条 `sizeof-type`「宽度不可知」，`sizeofFolds=0`——与改前逐字相同 |
+| 真浏览器（`.gate-logs/c354/`，干净 dev 3015） | 粘贴样本 → 判定「代码（B 线）正文像代码：#include」→ 解析「识别结果：88 个块，4 个函数，0 条顶层语句，11 处诊断」（诊断 = 1 条预处理行 + 7 条局部结构体 / 结构体数组未初始化 + 3 条整数除法，**没有 sizeof**）→ 载入 88 块（状态栏 88）→ 生成 715 字符：无 `sizeof`、`((8 + 32) + 8) + 16`、`24 + 16`、`math.floor(8 / 4)`；`python3` 实跑 `64 64 40 3` = `gcc`；`pageErrors` 空、无对话框 |
+| 门禁 | `vue-tsc` 0、`eslint` 0 / 0、全量单测 **193 文件 / 1,921 例（1,920 通过 + 1 跳过）**、`npm run verify:all` rc=0（死链 0、doc-index 一致、模板 29/29、demo 60/60、contract errors 0）；改指南后重跑 `npm run docs:index`，corpus hash `f329639fc82b9707` |
+
+### 138.3 边界
+
+- **按目标 ABI 的自然对齐算**：这是 C3.22 那条 LP64 口径的延伸，不是保证——参考实现若按 ILP32 / LLP64
+  或带 `-fpack-struct` 编译，结构体的填充不同。每翻译单元没有单独的说明（与 `sizeof(long)` 共用同一条
+  LP64 口径说明，那条只在真的用到 `long` / 指针宽度时出）；本片只折整数族字段。
+- **字段宽度读不出来就不折**：浮点字段、指针字段（注册结构体时已被拒）、未知别名各记一条
+  `sizeof-struct` 诊断；`sizeof(unsigned int *)` 仍在解析层扫到 `*` 就停，回到原诊断路径。
+- **变量与类型名同值靠布局而不是摊平长度**：结构体数组乘外层长度（`poly a[3]` = 24）；嵌套结构体
+  （`polyvec`）按内层布局乘外层。解引用 / 取址 / 表达式操作数仍按 §135 的原口径诊断。
+- **默认口径不动**：`sizeofTypeNames` 关时解析结果与 `.mjs` 原型逐字相同，C1 parity 基线不受影响。
+- 下一步候选：`normalizeProjectFiles` 里 `isEntry` 与实际 `path` 的一致性检查；或结构体字段是浮点时
+  按 `sizeof(float)` = 4 折（需要先在块模型里承认浮点宽度，与本片「整数族」口径不同）。
+
+## 139. 项目文件清单的入口一致性与显式修复（C3.55，2026-11-22 上午，接 §135.3 候选一）
+
+修前 `normalizeProjectFiles` 只把 `isEntry` 原样抄进清单，入口交给 `pickEntryFileId` 兜底：记录里的
+`entryFileId` 指向不存在的文件、多个文件都带入口标记、标记与入口 id 指向不同文件时，入口被**静默**
+换成另一个文件——文件栏的「入口」徽标与生成顺序跟着改指，用户看不到任何提示；重复 `fileId` 更会让
+「写回哪一份」没有唯一答案（`updateFileWorkspace` 会同时替换两份）。
+
+### 139.1 做法
+
+| 层 | 落点 | 内容 |
+|---|---|---|
+| 归一 | `utils/projectFiles.ts`（`normalizeProject`） | 读记录时先按 `fileId` 去重（保留第一份），再解析入口：记录里的 `entryFileId`（存在时）→ 第一个 `isEntry` 标记 → 第一个文件；最后把清单里的 `isEntry` 改成**恰好一份**、与解析出的入口一致 |
+| 修复明细 | 同上（`EntryRepair` / `NormalizedProject`） | 每一处修复带 `kind`（`unknown-entry-id` / `multiple-entry-flags` / `entry-flag-mismatch` / `duplicate-file-id`）、涉及的 id 与修完的入口 id / 展示名，交给调用方 |
+| 状态 | `composables/useProjectFiles.ts` | `applyProject` 改用 `normalizeProject`，返回 `EntryRepair[]`；入口与活动文件都取归一结果，不再调 `pickEntryFileId` |
+| 提示 | `components/editor/useEditorFileActions.ts` | 载入记录后有修复就 `notify` 一次（`describeEntryRepairs`），文案走 `uiFormat`；新增 6 个中英键（5 条修复文案 + 1 个分隔符） |
+| 兼容 | `utils/projectFiles.ts`（`normalizeProjectFiles`） | 仍只返回清单（内部调 `normalizeProject`），既有读取方零改动；老记录（只有 `workspace`）仍是「单文件 + 入口」，不算修复 |
+
+### 139.2 证据（本机实跑）
+
+| 判据 | 读数 |
+|---|---|
+| 单测 | 新增 `tests/unit/project-files-entry.test.ts` **11 例**：自洽记录零修复、未知入口（回落标记 / 回落第一个）、多入口标记、标记与入口 id 不一致、重复 id 去重、三处不一致按序各报一条、老记录迁移、`applyProject` 的返回值与入口、自洽项目无提示；`tests/unit/editor-file-actions.test.ts` 新增 **2 例**（失效入口提示一次且文案含失效 id 与生效入口；自洽项目不提示） |
+| C 线回归 | `tests/unit/ai-helper-reverse-c-project-dir.test.ts` / `-project-record.test.ts` 原样通过：C3.47 / C3.48 的落库形状逐字段不变 |
+| 真浏览器（`.gate-logs/c355/`，干净 dev 3015） | 直接在 IndexedDB 写两条坏记录再打开：①`entryFileId: 'file-gone'` + 两份文件 → 提示「项目文件清单已修正：入口记录指向的文件「file-gone」不在清单里，已改指「alpha.block.json」」，文件栏只有 `alpha` 带入口徽标且为活动文件；②重复 `f1` + 两个入口标记（`entryFileId: 'f2'`）→ 提示「清单里有 1 个重复的文件 id（f1），已各保留第一份；有 2 个文件被标为入口，已只保留「two.block.json」」，清单只剩两份、入口在 `two.block.json`；`pageErrors` 空、无对话框 |
+| 门禁 | 见 §140.2 的合并读数（两片一起跑） |
+
+### 139.3 边界
+
+- **只修读取时的不一致，不改写库里的旧记录**：打开项目才归一，保存时随 `snapshot()` 写回自洽清单；
+  项目列表页只读展示，不触发修复、不弹提示。
+- 修复是**展示层与入口语义**的收敛，不猜文件内容：重复 `fileId` 只留第一份（不会合并两份 `workspace`），
+  未知入口回落到标记或第一个文件，不按文件名猜 `main`。
+- 「没有入口标记、也没有 `entryFileId`」按 `ProjectStore` 的既有约定回落到第一个文件，**不算修复**
+  （老记录与单文件项目都走这条），因此不会给正常项目刷提示。
+- 下一步候选：`workspace` 单文件字段与入口文件负载不一致时以哪份为准（现在入口文件清单优先，单文件
+  字段只在清单为空时用），以及 `editor-file-actions` 里 `notify` 的词条是否并入统一的提示中心。
+
+## 140. C 线 C3.56：`sizeof` 的浮点宽度与含浮点字段的结构体布局（2026-11-22 上午，接 §135.3 候选二）
+
+C3.51 / C3.54 的宽度表只登整数族：`sizeof(float)` / `sizeof(double)` 与「字段是浮点」的结构体一律记
+「宽度不可知」并整条丢块。真实参考实现里这两种写法很常见（`uint8_t buf[sizeof(float)]`、
+`sizeof(struct with float)`），而这两个宽度在常见 ABI 上确定（IEEE-754 单/双精度，ILP32 / LP64 /
+LLP64 相同），不折只是在重复一个已知常量。
+
+### 140.1 做法
+
+| 层 | 落点 | 内容 |
+|---|---|---|
+| 宽度表 | `reverse/c/wide.ts`（`BYTES_BY_TYPE`） | 加 `float` 4、`double` 8；该表只服务 `sizeof` 折叠与结构体布局，**不表示块模型承接浮点值**（`(float)` / `(double)` 转换仍在子集外诊断）。`long double` 不入表：扩展精度的宽度与对齐按平台而异 |
+| 解析 | `reverse/c/parser.ts`（`matchCastType(allowFloat)`） | `sizeof(` 的类型名扫描放行浮点（`sizeof(float)` / `sizeof(const double)`），强制转换那条路仍只收整数族；解析层不另存宽度，折值仍由映射层的表给 |
+| 布局 | `reverse/c/parser-base.ts`（`structLayoutOf` / `scalarLayoutOf`） | 浮点字段按自身宽度与对齐参与布局，读表即生效，无第二张表 |
+| 诊断 | `reverse/c/ir-expr.ts`（`foldWidth`） | 文案改为「没有登记字节宽度（void / 指针 / long double / 未登记的类型名）」——浮点不再是「不可知」的例子 |
+| 文档 | `docs/guides/AI-HELPER.md` / `.en.md` | `sizeof` 段补 `float` / `double` 宽度与「只服务字节数」的口径；阴性从「浮点字段」改成 `long double`；末句「浮点不在子集」限定为「浮点值不在子集」 |
+
+### 140.2 证据（本机实跑）
+
+| 判据 | 读数 |
+|---|---|
+| 正例（gcc 差分） | 样本 `tests/fixtures/ai-helper-reverse-c/c356/sizeof-float/`：四份函数（类型名 / 变量 / 标量与别名 / 折出的常量参与除法），`gcc -std=c11 -O1` 实编实跑 `52 52 24 5`；生成代码在 `python3` 里跑出同一串 |
+| 布局口径 | `fmix`（`float f` + `uint8_t c[3]`，4+3 → 取整 4）8、`dmix`（`double d` + `uint8_t c`，9 → 取整 8）16、`dmix2`（`uint8_t c` + `double d`，`d` 对齐 8）16、`farr`（`float f[3]`）12、`fmix a[2]` 16；标量 `sizeof(float)` 4、`sizeof(double)` 8、`sizeof(const double)` 8、`typedef float real` 的 `sizeof(real)` 4、`float a[3]` 12 |
+| 单测 | 新增 `tests/unit/ai-helper-reverse-c-sizeof-float.test.ts` **7 例**（gcc 逐值、落盘、V1 归一（`sizeofFolds=5`，结构体站点在解析层折、标量站点在映射层折）、宽度口径 6 条、布局口径 5 条、阴性（`long double` 标量与字段 / 未知类型 / 指针）、默认口径回归）；C3.51 / C3.52 / C3.54 的阴性断言按新口径改写（`float` 由「宽度不可知」改成可折，阴性换 `long double` / `void` / 未登记类型名）；C 线 `ai-helper-reverse-c-*.test.ts` **55 文件 / 383 例通过** |
+| 默认口径回归 | 无 `sizeofTypeNames` 时多词 `sizeof(unsigned int)` 仍是一条 `parse-error`；`sizeof(float)` 与 `sizeof(uint8_t)` 同走 ident 路径，默认下也折（C3.51 的口径不变） |
+| 真浏览器（`.gate-logs/c356/`，干净 dev 3015） | 粘贴样本 → 判定「代码（B 线）正文像代码：#include」→ 解析「识别结果：66 个块，4 个函数，0 条顶层语句，9 处诊断」（诊断 = 1 条预处理行 + 4 条结构体变量未初始化 + 4 条整数除法，**没有 sizeof**）→ 载入 66 块（状态栏 66）→ 生成 624 字符：无 `sizeof`、`((8 + 16) + 16) + 12`、`((4 + 8) + 4) + 8`、`math.floor(8 / 4)`；`python3` 实跑 `52 52 24 5` = `gcc`；`pageErrors` 空、无对话框 |
+| 门禁（两片合并） | `vue-tsc` 0、`eslint` 0 / 0（改动的 12 个文件）、全量单测 **195 文件 / 1,940 例（1,939 通过 + 1 跳过）**、`npm run verify:all` rc=0（死链 0、doc-index 一致、模板 29/29、demo 60/60、contract errors 0）；改指南后重跑 `npm run docs:index`，corpus hash `4b4c42fae0cbe303` |
+
+### 140.3 边界
+
+- **宽度 ≠ 承接浮点**：`float` / `double` 进表的唯一用途是字节数；浮点变量、浮点字面量、`(float)` /
+  `(double)` 转换仍在子集外。`float x;` 这类声明在解析层本来就被当成整数承载（C3.51 之前的既有行为，
+  本片未改），属于另一条待办，不在本片口径内。
+- **`long double` 不折**：x86-64 是 16 / 16、ARM 上是 16 / 8，折一个数就是替目标平台猜；`sizeof(long
+  double)` 与 `long double` 字段的结构体各记一条诊断。
+- **对齐是 LP64 自然对齐**：`double` 对齐按 8 算（i386 SysV 是 4），`-fpack-struct` 下读数不同——
+  与 C3.22 / C3.54 同一条口径说明，不另设开关。
+- **指针仍不折**：`sizeof(unsigned int *)` 扫到 `*` 就停，回到语法错误路径；块模型里没有指针值。
+- 下一步候选：`float x;` 声明目前静默按整数承载（应显式诊断「浮点值不在子集」）；以及
+  `float` 形参 / 返回口同样静默按 `int` 注解的问题。
+
+## 141. C 线 C3.57：浮点值不在子集——声明层逐条漂移（2026-11-22 上午，接 §140.3 候选一）
+
+C3.56 把 `float` / `double` 的**字节宽度**登记进了 `sizeof` 折叠与结构体布局，那是编译期的数；
+把浮点**值**本身接过来是另一件事。修前 `float x;`、`float a[3]`、`float` 形参、浮点返回类型都
+按 32 位整数落块，**一条诊断都没有**——面板读起来像「已承接」，而小数、舍入、`NaN` / `±Inf`
+全都没有对应。`float x = 2.5;` 更糟：`2.5` 在词法层是 `num(2) . num(5)`，落到「不支持结构体
+成员访问」，小数部分没被消费还会多一条语法错误，两条都在指错原因。
+
+### 141.1 做法
+
+| 层 | 落点 | 内容 |
+|---|---|---|
+| 类型判据 | `reverse/c/wide.ts`（`isFloatType`） | 归一后按词判：`float` / `double` / `long double` 与 `typedef` 别名（`DeclSpec.baseType` 已换成基础类型）。只看词面、不查 typedef 表；`sizeof(float)` 走类型名扫描，不经过这里 |
+| 结构体 | `reverse/c/parser-base.ts`（`structHasFloatFields`） | 与 `structLayoutOf` 同一张别名表、同一套递归（含嵌套结构体），环上返回 false |
+| 声明 | `reverse/c/parser-decl.ts`（`reportFloatStorage`） | 变量 / 数组 / 全局各一条 `float-value`；含浮点字段的结构体变量按**结构体**报（首字段就是浮点时也走这条，否则文案里看不到结构体名） |
+| 形参与返回 | `reverse/c/parser-decl.ts`（`parseFunctionRest`） | 只对**有函数体**的定义报：形参 `float-param`、返回类型 `float-return`；原型不报，原型 + 定义同文件也不重复报 |
+| 文字量 | `reverse/c/parser.ts`（postfix 的 `.` 分支） | `num . ` 认成 `float-literal`，吃掉小数部分与 `f` / `F` / `l` / `L` 后缀；`2.` 也认。`1e3` / `.5` 的写法不在这一层（见边界） |
+| 文案 | `reverse/c/syntax.ts`（`floatValueMessage` / `floatFieldMessage`） | 文案即判据：「C 里是 IEEE-754 浮点，块模型按 32 位整数承载；小数部分、浮点舍入与溢出行为都没有对应」；结构体版点明「按 32 位整数列表承载」 |
+| 文档 | `docs/guides/AI-HELPER.md` / `.en.md` | 末句由「`float` / `double` 只作为宽度出现」补成「声明承载对象时逐条提示 + 浮点字面量单列一条」，`sizeof` 段的「只服务字节数」口径不变 |
+
+### 141.2 证据（本机实跑）
+
+| 判据 | 读数 |
+|---|---|
+| 正例（gcc 差分 + 诊断面） | 样本 `tests/fixtures/ai-helper-reverse-c/c357/float-values/`：`gcc -std=c11 -O1` 实编实跑 `7`（驱动只调整数函数 `checksum(3, 4)`）；同一份样本经面板后生成 356 字符，`python3` 跑出 `7`。面板诊断 8 条：1 条预处理行 + 3 条声明漂移（`unused_f` / `unused_d` / 含浮点的 `complex_f z`）+ 形参与返回各 1 条（`gain`）+ `2.5` 字面量 1 条 + `z` 未初始化 1 条 |
+| 单测 | 新增 `tests/unit/ai-helper-reverse-c-float-values.test.ts` **10 例**：局部标量 / 数组 / 全局各一条且行号指向声明；形参与返回（原型不报、`double` 返回单列 `float-return`）；`typedef float real` 别名换成 `float` 后照样认；含浮点字段的结构体（末字段是 `double` 的 `dmix2`、嵌套 `inner i[2]` 各一条）；阴性（`sizeof(float)` / 只写 `typedef` / 全整数字段结构体 / 原型）；默认口径也报（解析层判据，不靠开关）；`int` 换 `float` 后块数与生成代码逐字相同（只加诊断、不改映射）；`2.5` 一条 `float-literal`，不再有 `member-access` 与 `parse-error`，`1.5f` / `2.` 同样一条；面板 `reason` / `detail` 与解析层同源；样本面 `python3` = `gcc` |
+| 不误报的阴性 | `int f(void) { return sizeof(float); }` 零诊断（C3.56 折成 4）；`typedef float real;` 单独出现零诊断（不产生承载对象）；`float ext(float x);` 原型零诊断；`uint8_t c[3]; uint32_t w;` 结构体变量没有 `float-value`（未初始化那条仍照常） |
+| 只加诊断、不改映射 | `int f(void) { int x; x = 3; return x; }` 与把 `int` 换成 `float` 的两份工作区：块数相同、生成代码逐字相同，差别只有那一条漂移 |
+| 默认口径回归 | `parseC`（无入口选项）也报 `float-value`——这是解析层的声明判据；C1 parity 的 6 份样本没有浮点声明，`ai-helper-reverse-c-parity.test.ts` 逐字段比对仍通过 |
+| C 线套件 | `npx vitest run tests/unit/ai-helper-reverse-c-` **51 文件 / 364 例通过**（含 `-load-gate` 真载入） |
+| 真浏览器（`.gate-logs/c357/`，干净 dev 3015） | 粘贴样本 → 判定「代码（B 线）正文像代码：#include」→ 解析「识别结果：13 个块，3 个函数，0 条顶层语句，8 处诊断」（诊断逐条带行号：`float unused_f;` 13、`double unused_d;` 14、`complex_f z;` 15、`double gain(float step) {` 21 两条、`return 2.5;` 27、`z` 15 未初始化）→ 载入 13 块（状态栏 13）→ 生成 356 字符：`z = [0, 0]`、`s = a + b`、无 `2.5`、浮点字面量的返回口留下 `# TODO: implement scaled algorithm` → `python3` 实跑 `7` = `gcc`；`pageErrors` 空、无对话框 |
+| 门禁 | `vue-tsc` 0、`eslint` 0 / 0、全量单测 **196 文件 / 1,950 例（1,949 通过 + 1 跳过）**、`npm run verify:all` rc=0（死链 0、doc-index 一致、模板 29/29、demo 60/60、contract errors 0）；改指南后重跑 `npm run docs:index`，corpus hash `3fd02bb272e1c70a` |
+
+### 141.3 边界
+
+- **诊断 ≠ 承接**：这一片只补「浮点值不在子集」的可见性，值仍按 32 位整数落块，不新增浮点块、
+  不改生成器。`float x = 2.5;` 生成的是整数变量，`2.5` 那条 `unsupported` 说明小数丢了。
+- **原型不报**：外部 API 的声明没有函数体，调用点若没有定义会按「未定义过程」诊断，浮点值本来
+  就没有机会跨过块边界；原型 + 定义同文件只报一次（在定义处）。
+- **结构体按声明报一次**，不是每个浮点字段一条：声明处是用户能改的地方，字段级会在同一行刷多条。
+  嵌套结构体的浮点字段递归认（与 `structLayoutOf` 同源），环上不展开。
+- **只认 `num .` 形态的字面量**：`1e3`（指数写法在词法层拆成 `num(1) ident(e3)`）与 `.5`（没有
+  整数部分）仍在子集外，走原来的语法错误路径；`(float)` / `(double)` 转换也仍是原来的 parse-error。
+  这三处不影响「声明层漂移」这条判据，已记作下一步候选。
+- **默认口径也报**：判据在解析层，`parseC` 不开任何选项就会产出这条诊断；C1 parity 的 6 份样本
+  没有浮点声明，逐字段比对不受影响（实跑通过）。
+- 下一步候选：① `1e3` / `.5` 与 `(float)` / `(double)` 转换的文案（现在落到语法错误，指不到
+  「浮点值不在子集」）；② §139.3 留下的 `workspace` 单文件字段与入口文件清单冲突时以哪份为准
+  （仍待 owner 裁）。
+
+## 142. C 线 C3.58：浮点字面量的全部写法与 `(float)` / `(double)` 转换（2026-11-22 中午，接 §141.3 候选一）
+
+C3.57 只认 `num . num` 这一种写法（`2.5` / `2.` / `1.5f`）。其余浮点写法都落到错误的诊断上：
+`1e3` 在词法层是 `num(1)` + `ident(e3)`、`1.5e-3` 的小数之后还留一个 `ident(e)` 与标点、
+`.5` 以一个孤立的 `.` 开头、`0x1p3` 是 `num(0x1)` + `ident(p3)`——统一表现成「期望 `;`」的
+语法错误；`(float)` / `(double)` 退回括号表达式，再被后面的操作数顶成语法错误，一条转换会把
+整条语句丢掉。面板只知道「语法错」，指不到「浮点值不在子集」。
+
+### 142.1 做法
+
+| 层 | 落点 | 内容 |
+|---|---|---|
+| 词法 | `reverse/c/lexer.ts` | 新增 `floatnum` token：十进制小数（`1.5` / `2.`）、指数（`1e3` / `1E-3` / `1.5e3f`）、前导小数点（`.5` / `.5f`）、十六进制浮点（`0x1p3` / `0x1.8p-2L`）都能整段切出；指数只在后面确实跟数字时才吃（`1e` 仍留给标识符，照旧语法错误）；整数字面量的扫描逐字不动（十六进制、`u` / `l` 后缀同前） |
+| 类型 | `reverse/c/types.ts` | `TokenType` 加 `floatnum`。不能与 `num` 混：`parseInt` 会把 `1e3` 读成 1000、`2.5` 读成 2，静默改值比报错更糟 |
+| 字面量判据 | `reverse/c/parser.ts`（`parsePrimary`） | `floatnum` 一条 `float-literal`，文案带源码原文（`浮点字面量 1.5e-3f 不在子集`），返回 `unsupported-expr` |
+| 旧特判 | `reverse/c/parser.ts`（`parsePostfix`） | 删掉 C3.57 的 `num .` 分支：词法层已整段切出，只留一处口径；整数后跟 `.` 照旧走成员访问 |
+| 转换判据 | `reverse/c/parser.ts`（`parseUnary` + `matchFloatCastType`） | `(float)` / `(double)` / `(long double)`（含限定符、`typedef` 别名）一条 `float-cast`；操作数照常吃掉，一条转换不再升级成整条语句的语法错误。整数转换仍走 `matchCastType`，两条判据互不放宽 |
+| 文案 | `reverse/c/syntax.ts`（`floatLiteralMessage` / `floatCastMessage`） | 字面量文案原样带出写法；转换文案点明「目标是浮点，块模型按 32 位整数承载」 |
+| 文档 | `docs/guides/AI-HELPER.md` / `.en.md` | 末句由「`(float)` / `(double)` 转换仍被诊断挡住 + 浮点字面量（`2.5`）一条」补成「三种浮点转换各一条 `float-cast` + 字面量按原文整段认并各记一条 `unsupported`」 |
+
+### 142.2 证据（本机实跑）
+
+| 判据 | 读数 |
+|---|---|
+| 单测 | 新增 `tests/unit/ai-helper-reverse-c-float-spellings.test.ts` **24 例**：13 种写法逐一「一条 `float-literal` + 原文进文案」（`1e3` / `1E3` / `1e+3` / `1e-3` / `1.5e3` / `1.5e-3` / `1.5e-3f` / `2.` / `.5` / `.5f` / `0x1p3` / `0x1.8p-2L` / `1.5L`）；多行逐条带行号；`(float)` / `(double)` / `(long double)` / `(const float)` / `typedef float real` 别名各一条 `float-cast`；阴性（十六进制整数与 `10u` 无诊断、`1e` 仍是语法错误、`v.zz` 仍是 `member-access`、`sizeof(float)` / `sizeof(double)` 零诊断、`(int)x` 的 `narrow-cast` 文案逐字不变）；工作区 `1e3` 留占位且生成代码里没有 1000；面板 `reason` / `detail` 与解析层同源 |
+| 样本面（gcc 差分） | `tests/fixtures/ai-helper-reverse-c/c358/float-spellings/`：`gcc -std=c11 -O1` 实编实跑 `7`（驱动只调整数函数 `plain(3, 4)`）；同一份样本经面板后生成 325 字符，`python3` 跑出 `7` |
+| 诊断面 | 同一份样本：18 条诊断 = 1 条预处理行 + 5 条声明漂移与 5 条字面量（`2.5` / `.5` / `1e3` / `1.5e-3f` / `0x1p3`）+ 3 条声明漂移与 3 条 `float-cast`（`(double)` / `(float)` / `(real)`）+ 1 条 `(int)` 截断漂移；**没有** `parse-error`、没有 `member-access` |
+| C 线套件 | `npx vitest run tests/unit/ai-helper-reverse-c-*.test.ts` **52 文件 / 388 例通过** |
+| 真浏览器（`.gate-logs/c358/`，干净 dev 3015） | 粘贴样本 → 判定「代码（B 线）正文像代码：#include」→ 解析「识别结果：12 个块，3 个函数，0 条顶层语句，18 处诊断」（逐条带行号：`double a = 2.5;` 7、`.5` 8、`1e3` 9、`1.5e-3f` 10、`0x1p3` 11、`(double)x` 17、`(float)x` 18、`(real)x` 19、`(int)d` 20）→ 载入 12 块（状态栏 12）→ 生成 325 字符：`literals` 保留 `return 0`、`casts` 落 `(d + f) + r`（浮点变量按整数占位）、`plain` 保留 `return a + b`，代码里没有 `2.5` / `1e3` / `0x1p3` 与 1000 → `python3` 实跑 `7` = `gcc`；`pageErrors` 空、无对话框；截图 `intake-pasted` / `panel-prefilled` / `panel-parsed` / `canvas-blocks` / `generated-code` |
+| 门禁 | `vue-tsc` 0、`eslint` 0 / 0、全量单测 **197 文件 / 1,974 例（1,973 通过 + 1 跳过）**、`npm run verify:all` rc=0（死链 0、doc-index 一致、模板 29/29、demo 60/60、contract errors 0）；改指南后 `npm run docs:index` 重建，corpus hash `1f0ac1056f18fa68` |
+
+### 142.3 边界
+
+- **诊断 ≠ 承接**：浮点值仍不落块。字面量与 `(float)` 转换都产 `unsupported-expr`，所在表达式
+  被丢掉，函数与其余语句保留（样本里 `literals` 的 `return 0`、`plain` 的 `a + b` 都在）。
+- **不猜漏写**：`1e`、`0x1p` 这类不完整写法不是合法 C，仍按原来的语法错误报；词法层不替它补
+  `0` 或指数。
+- **十六进制浮点只按词法认**：C 要求十六进制浮点必须带 `p` 指数，这里 `0x1.8` 也会被认成浮点
+  字面量并报一条——诊断文案不声称它合法，只说明「这个值不在子集」。
+- **对象式宏体的浮点不在本片**：`#define HALF 0.5` 仍按 `macros.ts` 的既有口径（「浮点宏体保留
+  为变量名」）不展开，因此不产生 `float-literal`；要覆盖需改对象式宏的可替换判据，记作候选。
+- **`(void)` 转换仍未单独处理**：`void` 不在浮点族，仍走原路径（括号表达式 → 语法错误）。
+- **文件行数**：`lexer.ts` 132、`syntax.ts` 239、新单测 178；`parser.ts` 690 与 `types.ts` 551 超出
+  项目「≤500 行」约定（改前分别为 676 / 544），C 解析器整棵树早已越过，本片没有为它拆文件。
+- 下一步候选：① 对象式宏体是浮点字面量时（`#define HALF 0.5`）给出同一条 `float-literal`，
+  而不是留成未定义变量；② §139.3 留下的 `workspace` 单文件字段与入口文件清单冲突时以哪份为准
+  （仍待 owner 裁）。

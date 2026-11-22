@@ -2,7 +2,7 @@ import { migrateBlockTypesJson } from './block-map';
 import {
   injectSboxRowColFields,
   migrateSboxDefJson,
-  migrateSboxFieldNamesJson,
+  migrateSboxFieldKeys,
   migrateSboxJsonMutateData,
 } from './json-sbox';
 import { legacyPartitionMode } from './partition-mode';
@@ -12,12 +12,10 @@ export function migrateJsonState(
 ): Record<string, unknown> {
   if (!state || typeof state !== 'object') return state;
 
-  let jsonStr = JSON.stringify(state);
-
-  jsonStr = migrateSboxFieldNamesJson(jsonStr);
-
   try {
-    const parsed = JSON.parse(jsonStr);
+    const parsed = JSON.parse(JSON.stringify(state)) as Record<string, unknown>;
+    // 旧 S 盒字段名只在 `fields` 的键上迁移；整份文本替换曾把函数名 `s16` 改成 `SBox_1_6`。
+    migrateSboxFieldKeys(parsed);
     migrateBlockTypesJson(parsed);
     injectSboxRowColFields(parsed);
     migrateSboxJsonMutateData(parsed);
@@ -39,7 +37,11 @@ export function migrateJsonState(
     // ctrl_iterate 的 TIMES：数字字段 → 值输入（次数不丢）
     migrateIterateTimesField(parsed);
     return parsed as Record<string, unknown>;
-  } catch {
+  } catch (cause) {
+    // 迁移失败时按原状态加载（旧字段至少还能被读出来），但必须留下痕迹：
+    // 静默吞掉会让「打开旧工作区少了块」没有任何线索。
+    const detail = cause instanceof Error ? cause.message : String(cause);
+    console.warn('[json-migrate] 工作区 JSON 迁移失败，按原状态加载：', detail);
     return state;
   }
 }
