@@ -3,8 +3,8 @@
 # sync-docs-to-metacrypt.sh — 通用文档单源同步（MetaCrypto Online IDE → metacrypt_server）
 #
 # 两项目共享 Blockly 核心，以下文档在 MetaCrypto Online IDE 维护、同步到 metacrypt：
-#   docs/guides/{CAPABILITY-MAP,TYPE-SYSTEM,BLOCKLY-GUIDE,DEMO,AI-HELPER,METACRYPT-SYNC}.md(+en)
-#   docs/blocks/（8 份块文档 + BLOCK-IO-CONTRACT.json，双语）
+#   docs/guides/{CAPABILITY-MAP,TYPE-SYSTEM,BLOCKLY-GUIDE,DEMO,AI-HELPER,METACRYPT-SYNC,SPEC-CARDS}.md(+en)
+#   docs/blocks/（12 份块文档 + BLOCK-IO-CONTRACT.json，双语）
 #   docs/standards/（入口页与规范 + 算法标准目录，纯知识库）
 #   docs/audits/（审计报告，standards/ 与 project/ 两类，双语）
 #   docs/demos/（5 份算法搭建文档 + ENDPOINT-MATRIX.md，双语）
@@ -33,7 +33,10 @@ mkdir -p "$MC_ROOT/docs/guides"
 # AI-HELPER / METACRYPT-SYNC 于 2026-11-18 纳入：owner 要求把问答助手使用页也放进
 # metacrypt 的文档中心。两者都有指向 ../research/、./USER-GUIDE.md 的相对链接，
 # 前者随下面 research 段一并同步，后者在 metacrypt 有同名的平台专属副本（不覆盖）。
-for f in CAPABILITY-MAP TYPE-SYSTEM BLOCKLY-GUIDE AI-HELPER METACRYPT-SYNC; do
+# SPEC-CARDS 于 2026-11-22 纳入：生成物 docs/standards/SPEC-CARD-MATRIX.md 用
+# ../guides/SPEC-CARDS.md 指向本页，漏同步会让目标仓库出现 3 条死链；该页里的
+# ../../scripts/*.schema.json 由下面的「降级证据链接」步骤转成源码路径文本。
+for f in CAPABILITY-MAP TYPE-SYSTEM BLOCKLY-GUIDE AI-HELPER METACRYPT-SYNC SPEC-CARDS; do
   for ext in md en.md; do
     src="$CC_ROOT/docs/guides/$f.$ext"
     if [ -f "$src" ]; then
@@ -53,7 +56,7 @@ for ext in md en.md; do
 done
 
 echo "== 同步 blocks/ 双语块文档 =="
-for f in INDEX bitwise-logic data-encoding ecc-sbox hash numtheory post-quantum symmetric zuc; do
+for f in INDEX bitwise-logic data-encoding ecc-sbox hash int16 int32 int64 numtheory post-quantum symmetric zuc; do
   for ext in md en.md; do
     src="$CC_ROOT/docs/blocks/$f.$ext"
     if [ -f "$src" ]; then
@@ -208,14 +211,14 @@ echo "== 平台专属用户指南保留目标仓库版本 =="
 echo "  USER-GUIDE / TUTORIALS 不同步：入口、路由和测评流程按目标平台维护，不做全仓品牌替换。"
 
 echo "== 降级 MetaCrypto Online IDE 专属证据链接 ============="
-# 共享文档在 MetaCrypto Online IDE 内链接到 src/、tests/、scripts/ 的真实文件；metacrypt
+# 共享文档在 MetaCrypto Online IDE 内链接到 src/、tests/、scripts/、experiments/ 的真实文件；metacrypt
 # 仓库没有这些路径，原样同步会变成死链。目标仓库里把这类链接降级为
 # 「文本（源码路径：路径）」的代码标记，保留出处但不留死链；标记里不写仓库名，
 # 避免平台文档出现另一个仓库的名字。
 # 只处理本次同步过去的文件，避免改写目标仓库自有文档。
 sync_targets() {
   find "$MC_ROOT/docs/standards" "$MC_ROOT/docs/blocks" "$MC_ROOT/docs/demos" "$MC_ROOT/docs/build" "$MC_ROOT/docs/audits" -name '*.md' -print0 2>/dev/null
-  for f in CAPABILITY-MAP TYPE-SYSTEM BLOCKLY-GUIDE DEMO; do
+  for f in CAPABILITY-MAP TYPE-SYSTEM BLOCKLY-GUIDE DEMO SPEC-CARDS; do
     for ext in md en.md; do
       [ -f "$MC_ROOT/docs/guides/$f.$ext" ] && printf '%s\0' "$MC_ROOT/docs/guides/$f.$ext"
     done
@@ -223,9 +226,9 @@ sync_targets() {
 }
 # grep 无输出时退出 1，在 `set -euo pipefail` 下会中断脚本；用 `|| true` 放行空集合。
 { sync_targets | grep -zv '\.en\.md$' || true; } \
-  | xargs -0 -r perl -0pi -e 's/\[([^\]]*)\]\((?:\.\.\/)+((?:tests|src|scripts)\/[^)\s]*)\)/$1（源码路径：`$2`）/g'
+  | xargs -0 -r perl -0pi -e 's{\[([^\]]*)\]\((?:\.\./)+((?:tests|src|scripts|experiments)/[^)\s]*)\)}{$1 eq "`$2`" ? $1 : "$1（源码路径：`$2`）"}ge'
 { sync_targets | grep -z '\.en\.md$' || true; } \
-  | xargs -0 -r perl -0pi -e 's/\[([^\]]*)\]\((?:\.\.\/)+((?:tests|src|scripts)\/[^)\s]*)\)/$1 (source path: `$2`)/g'
+  | xargs -0 -r perl -0pi -e 's{\[([^\]]*)\]\((?:\.\./)+((?:tests|src|scripts|experiments)/[^)\s]*)\)}{$1 eq "`$2`" ? $1 : "$1 (source path: `$2`)"}ge'
 echo "  MetaCrypto Online IDE-only evidence links de-linked in target docs (marked as 源码路径)"
 
 echo "== 目标仓库去掉开发仓库名 ================"
