@@ -1,9 +1,13 @@
 /**
  * D-3（形态 B）动作提案层的公共入口。
  *
- * 本切片只导出「数据 + 校验」：`schema` 定义提案形状与危险级，`validate` 做纯函数校验，
- * `catalog` 把块契约适配成块类型目录。落地（`apply`）、快照撤销、审计表属于后续切片，
- * 不在这里导出——上层拿不到写画布的入口，就不会绕过校验。
+ * 三层都在这里：`schema` / `validate`（数据与校验）、`apply` / `snapshot`（落地与回退）、
+ * `audit`（审计）。落地层不直接 import Blockly / IndexedDB：它只认 `ports.ts` 里的端口，
+ * 所以这里的导出不包含任何浏览器对象，测试与脚本用假端口就能跑完整链路。
+ *
+ * 入口顺序即调用顺序：`validateProposal` → `applyProposal` → `buildAuditRecord`。
+ * 任何上层都拿不到「跳过校验直接写画布」的入口——`applyProposal` 期望的是已经规范化的
+ * 提案，而唯一产出它的函数是校验层。
  *
  * 证据与权限规则见 `schema.ts` 文件头与 `proposals/PROPOSAL-D3-ACTION-COPILOT.md` §4–§5。
  */
@@ -66,3 +70,33 @@ export {
 } from './validate';
 
 export { CONTRACT_CATALOG, NATIVE_BLOCK_TYPES, contractCatalog } from './catalog';
+
+export type {
+  AppliedAction,
+  ApplyRequest,
+  ApplyResult,
+  ApplyStatus,
+  AuditOutcome,
+  AuditPort,
+  AuditRecord,
+  CanvasPort,
+  EditorPorts,
+  FilePort,
+  RunPort,
+  SnapshotPort,
+  WorkspaceSnapshot,
+} from './ports';
+
+export { applyProposal } from './apply';
+export { createSnapshotPort } from './snapshot';
+
+export {
+  AUDIT_LIMIT,
+  buildAuditRecord,
+  createMemoryAuditPort,
+  trimAuditRecords,
+  type Digest,
+  type MemoryAuditPort,
+} from './audit';
+
+export { createAuditDbPort, type AuditDbPort } from './audit-indexeddb';

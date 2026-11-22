@@ -210,3 +210,79 @@ npx eslint <新增文件>        → 0 problem
 - 提案卡片 UI（逐条勾选、危险项计数、二次确认弹窗）；
 - 真浏览器验收脚本 `scripts/verify-ai-helper-copilot.mjs`（本文 §8 已给命令，脚本未写）；
 - 模型侧：提案 JSON 的生成与提示词，属于下一个切片，且必须先有落地层才有意义。
+
+## 12. 切片 2 的端口契约与分工（2026-11-22）
+
+切片 1 只交付了「可校验的数据」。切片 2 把数据变成副作用，所以先钉端口，再写实现。
+
+### 12.1 端口（`src/services/ai-helper/action/ports.ts`）
+
+| 端口 | 面 | 为什么这么切 |
+|---|---|---|
+| `CanvasPort` | `exportJson` / `loadJson` / `insertBlock` / `connect` / `setField` / `deleteBlock` | 细粒度四个动作 + 整份载入；快照与回落都用 `exportJson`，所以「撤销是否字节级一致」可以脱离浏览器断言 |
+| `RunPort` | `run()` | 运行是不可撤回的副作用，单独一个端口，禁止被合进画布 |
+| `FilePort` | `write(path, content)` | 路径合法性由校验层保证，端口只负责写 |
+| `SnapshotPort` | `take(json, scope)` / `restore(snapshot)` | `takenAt` 用端口内部时钟，调用方不传时间 |
+| `AuditPort` | `append(record)` | 存储实现可换（IndexedDB / 内存） |
+
+### 12.2 三态结果
+
+`applied`（成功，快照可撤销）/ `refused`（预检不过，画布零变化、不取快照）/ `aborted`
+（执行中失败，已回滚）。**没有「部分应用」**：`aborted` 时不能留下前几条的效果。
+
+### 12.3 落地层不直接 import Blockly / IndexedDB / fetch
+
+三个理由：单测用假端口就能断言回滚；真浏览器验收里同一份 `applyProposal` 接真句柄，语义只定义一次；
+端口就是能力清单，模型产出的提案只能走到这些方法。
+
+### 12.4 并行分工
+
+| 席位 | 写作用域 | 交付 |
+|---|---|---|
+| 主线（本会话） | `ports.ts`、`audit-indexeddb.ts`、`index.ts`、文档 | 端口契约、审计持久化、公共入口、集成验收 |
+| 席 A | `apply.ts`、`snapshot.ts` + 两个测试文件 | 三态落地、整份回滚、快照往返 |
+| 席 B | `audit.ts` + 一个测试文件 | 审计记录构造、摘要注入、内存端口、截断 |
+
+共享文件（`ports.ts` / `schema.ts` / `validate*.ts` / `index.ts`）只由主线写，两席各写自己的新文件，
+互不重叠；这也是本次能并行而不返工的前提。审计单独开库（`blockly-crypto-editor-ai-helper`），
+不动项目库 `blockly-crypto-editor` 的版本——审计缺失不该连累用户的工作区数据。
+
+### 12.5 切片 2 落地读数（2026-11-22）
+
+| 文件 | 行数 | 席位 |
+|---|---|---|
+| `src/services/ai-helper/action/ports.ts` | 136 | 主线（契约） |
+| `src/services/ai-helper/action/apply.ts` | 259 | 席 A |
+| `src/services/ai-helper/action/snapshot.ts` | 35 | 席 A |
+| `src/services/ai-helper/action/audit.ts` | 138 | 席 B |
+| `src/services/ai-helper/action/audit-indexeddb.ts` | 90 | 主线 |
+| `src/services/ai-helper/action/index.ts` | 102 | 主线（接线） |
+| `tests/unit/ai-helper-action-apply.test.ts` | 496 | 席 A |
+| `tests/unit/ai-helper-action-snapshot.test.ts` | 128 | 席 A |
+| `tests/unit/ai-helper-action-audit.test.ts` | 296 | 席 B |
+| `tests/unit/ai-helper-action-audit-indexeddb.test.ts` | 164 | 主线 |
+| `tests/unit/ai-helper-action-pipeline.test.ts` | 201 | 主线（集成） |
+
+新增 39 例：apply 12、snapshot 7、audit 10、audit 持久化 5、三层集成 5。
+
+**主线在集成时改了席 A 的两处语义**（都是契约层面的判断，不是风格问题）：
+
+1. `aborted` 且回滚失败时，`snapshot` 从 `null` 改为返回那份快照。理由：回滚失败恰恰是用户
+   最需要基线去重试恢复的时刻，丢掉它等于把人困在坏状态里。
+2. `SnapshotPort.take` 增加可选 `now`，落地层透传 `ApplyRequest.now`。理由：同一份请求里
+   「快照时间」与「审计时间」必须同源；不改的话审计会写端口时钟，与 `request.now` 悄悄错开。
+
+**集成用例的变异验证**（证明接缝断言真的会开火）：
+
+| 变异 | 结果 |
+|---|---|
+| 审计 outcome 恒为 `applied` | 2 红（refused / aborted 两条） |
+| 落地层返回别的提案的 canonical | 4 红（全部含 canonical 断言的用例） |
+
+**已知边界（本切片不做）**：
+
+- `restore` 只回布尔，区分不了「快照 JSON 坏」与「画布拒绝载入」；UI 需要原因时再加结果类型。
+- `ApplyResult` 没有全局失败摘要，中止原因在最后一条 `failed` 的 `detail` 里。
+- `insertBlock` 只给一个坐标时另一轴补 0（端口要求成对）；若要精确保留单轴，端口签名需放宽。
+- 提案卡片 UI 与 `scripts/verify-ai-helper-copilot.mjs` 仍未写：本切片没有用户可见入口，
+  所以**不声称「形态 B 已可用」**——落地层没有任何真实调用方。
