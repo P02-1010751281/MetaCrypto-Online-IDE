@@ -10,15 +10,15 @@
 
 | 对象 | 数量 | 权威身份来源 | 当前测试入口 |
 |---|---:|---|---|
-| 唯一自定义 Blockly 块（活动清单） | 225 | [`ALL_BLOCK_TYPES`](../../src/blocks/index.ts) 及各块族导出 | `npm run verify:demos`、`npm run verify:templates`、Vitest |
+| 唯一自定义 Blockly 块（活动清单） | 245 | [`ALL_BLOCK_TYPES`](../../src/blocks/index.ts) 及各块族导出 | `npm run verify:demos`、`npm run verify:templates`、Vitest |
 | 已废弃/兼容注册身份 | 1 | [`COMPAT_BLOCK_TYPES`](../../src/blocks/ctrl/index.ts) | `npm run verify:templates`（登记一致性）；详见下方兼容身份章节 |
 | Procedure 模板注册身份 | 29 | [`TEMPLATE_REGISTRY`](../../src/blocks/procedure/blocks/shared.ts) | `scripts/verify-templates.ts` |
 | 与基础块同名的模板身份 | 3 | `crypto_encrypt_func`、`crypto_decrypt_func`、`crypto_hash_func` | 模板注入与生成测试；计数时不重复加入唯一块数 |
 | Demo 工作区 | 60 | [`demos/tests.json`](../../demos/tests.json) 的键与 `demos/**/*.json` 文件 | `scripts/verify-demos.mjs`；每项登记 Python、JavaScript 用例 |
 
-因此当前对象总数为 **225 个活动块 + 1 个已登记的兼容身份 + 29 个模板身份 + 60 个 Demo**。模板身份是单独的产品对象，即使其中 3 项与基础块同名，也要分别核对其模板参数/预填行为。`verify:demos` 检查工作区文件与测试登记一致并执行双语言用例；它本身不判定测试期望值是否来自完整官方测试集。
+因此当前对象总数为 **245 个活动块 + 1 个已登记的兼容身份 + 29 个模板身份 + 60 个 Demo**。模板身份是单独的产品对象，即使其中 3 项与基础块同名，也要分别核对其模板参数/预填行为。`verify:demos` 检查工作区文件与测试登记一致并执行双语言用例；它本身不判定测试期望值是否来自完整官方测试集。
 
-按身份去重的口径：225 个活动块与 29 个模板身份有 3 项重合（`crypto_encrypt_func`、`crypto_decrypt_func`、`crypto_hash_func`），合并去重后共 **251 个** 类型；`npm run verify:templates` 会重算该数字并核对本行说明。
+按身份去重的口径：245 个活动块与 29 个模板身份有 3 项重合（`crypto_encrypt_func`、`crypto_decrypt_func`、`crypto_hash_func`），合并去重后共 **271 个** 类型；`npm run verify:templates` 会重算该数字并核对本行说明。
 
 ## 工具箱类目口径
 
@@ -42,19 +42,19 @@
 
 ## 兼容与已废弃注册身份
 
-下表列出**不进入 225 项活动清单**、但代码中仍然注册的 Blockly 身份。它们仅为加载存量工作区而保留，不出现在工具箱，也不作为可认证或可独立测试的算法构件；每项必须同时具备 Blockly 定义与 JS/Python 生成器，否则应从仓库删除。门禁 `npm run verify:templates` 会枚举全部已注册类型：既不在 225 项活动清单、也不在本表的类型将直接导致失败，防止出现未登记的“影子身份”。
+下表列出**不进入 245 项活动清单**、但代码中仍然注册的 Blockly 身份。它们仅为加载存量工作区而保留，不出现在工具箱，也不作为可认证或可独立测试的算法构件；每项必须同时具备 Blockly 定义与 JS/Python 生成器，否则应从仓库删除。门禁 `npm run verify:templates` 会枚举全部已注册类型：既不在 245 项活动清单、也不在本表的类型将直接导致失败，防止出现未登记的“影子身份”。
 
 | 身份 | 关系/适用范围 |
 |---|---|
 | `ctrl_assign` | 已废弃赋值块；`src/blocks/ctrl/deprecated.ts` 保留定义，JS/Python 生成器保留以支持 `migration.ts` 对复杂左值的重建（见 `src/utils/migration.ts` 的 `ctrl_assign` 分支）；不进入 `ALL_BLOCK_TYPES`，不在工具箱出现，无独立规范依据 |
 
-`225` 的准确含义是“当前 `ALL_BLOCK_TYPES` 活动身份数”；加上兼容身份后，项目实际注册的自定义 Blockly 类型为 226 个。
+`245` 的准确含义是“当前 `ALL_BLOCK_TYPES` 活动身份数”；加上兼容身份后，项目实际注册的自定义 Blockly 类型为 246 个。
 
 ## Blockly 块清单与适用类别
 
-下表逐项列出当前 `ALL_BLOCK_TYPES` 中的 225 个唯一块类型。类别表示应采用的验证边界：规范算法端点按算法测试；标准内部原语按其规范语义、接口契约和父算法关系测试；通用构件测试接口与组合语义；研究数学块不冒称为标准化算法。规范目录和当前聚合映射见[标准覆盖矩阵](./COVERAGE.md)。矩阵列出资产不等于对应块已获得逐块测试证据。
+下表逐项列出当前 `ALL_BLOCK_TYPES` 中的 245 个唯一块类型。类别表示应采用的验证边界：规范算法端点按算法测试；标准内部原语按其规范语义、接口契约和父算法关系测试；通用构件测试接口与组合语义；研究数学块不冒称为标准化算法。规范目录和当前聚合映射见[标准覆盖矩阵](./COVERAGE.md)。矩阵列出资产不等于对应块已获得逐块测试证据。
 
-每个块的实际端口、字段、连接类型由 `src/blocks/` 中相应类型的 `Blockly.Blocks[type].init` 定义；Python 与 JavaScript 语义分别由 `src/generators/python/`、`src/generators/javascript/` 的同类型生成器定义。为让“输入输出契约”本身可机器复核，仓库从**真实 Blockly 块**生成 [`BLOCK-IO-CONTRACT.json`](../blocks/BLOCK-IO-CONTRACT.json)（225 个活动块的端口名/输入类型/连接检查/输出检查/字段签名），`npm run verify:all` 每次重算并与该文件逐字节比对——代码里的签名一改而契约未同步就会直接失败；有意变更后用 `npm run block-io:write` 重新生成并复核差异。下表保留精确类型 ID，不复制一份可能漂移的 I/O 规格。
+每个块的实际端口、字段、连接类型由 `src/blocks/` 中相应类型的 `Blockly.Blocks[type].init` 定义；Python 与 JavaScript 语义分别由 `src/generators/python/`、`src/generators/javascript/` 的同类型生成器定义。为让“输入输出契约”本身可机器复核，仓库从**真实 Blockly 块**生成 [`BLOCK-IO-CONTRACT.json`](../blocks/BLOCK-IO-CONTRACT.json)（245 个活动块的端口名/输入类型/连接检查/输出检查/字段签名），`npm run verify:all` 每次重算并与该文件逐字节比对——代码里的签名一改而契约未同步就会直接失败；有意变更后用 `npm run block-io:write` 重新生成并复核差异。下表保留精确类型 ID，不复制一份可能漂移的 I/O 规格。
 
 仍待逐项完成的是**规范语义级**比对：确认每个块的签名与其规范条款要求的接口/参数域一致（例如标准规定某参数为固定长度字节串，块是否以该类型/约束表达），而不仅是“有端口、有双语言生成器”。该工作按「已核对的逐块测试证据」的 112 行逐条推进，当前状态见每行的“未由这些测试证明”列；门禁已强制每行的“规范语义范围”**要么给出标准族依据（FIPS/SP 800/GB\/T/GM\/T/RFC/ISO\/IEC/IEEE），要么明确标注为通用/教学/研究/项目构件（无独立规范依据）**，两者皆无即失败（已用负向测试验证）。
 
@@ -67,6 +67,9 @@
 | `ARRAY_BLOCK_TYPES` | 通用数组操作；无独立密码标准算法身份 | `arr_append` · `arr_partition_to_array` · `arr_slice` |
 | `LOGIC_BLOCK_TYPES` | 通用逻辑构件；无独立密码标准算法身份 | `lgc_compound` · `lgc_not` · `lgc_operation` |
 | `BIT_BLOCK_TYPES` | 位运算辅助原语；按其用于的父算法条款与双语言契约验证 | `bit_expr_infix` · `bit_operation` · `bit_rotate_left` · `bit_rotate_left_op` · `bit_rotate_right` · `bit_rotate_right_op` · `bit_not32` · `bit_byte_substitute` |
+| `INT16_BLOCK_TYPES` | 16 位整数传值与字节序列构件：值域 `[0, 2^16)`，在块模型里是 `Number`（与 32 位族同一口径，不参与 64 位族的连接检查），加宽到 64 位仍经 `u64_from_u32`；字节加载/存储只做无符号方向；无独立密码算法标准身份 | `u16_load` · `u16_store` |
+| `INT32_BLOCK_TYPES` | 32 位整数传值与字节序列构件：值域 `[0, 2^32)`，在块模型里是 `Number`（不参与 64 位族的连接检查），加宽经 `u64_from_u32`、取低 32 位经 `u32_from_u64`；字节加载/存储只做无符号方向；无独立密码算法标准身份 | `u32_load` · `u32_store` |
+| `INT64_BLOCK_TYPES` | 64 位整数传值与字节序列构件：位宽与有无符号参与连接检查，32↔64 只走显式转换块；字节加载/存储只做无符号方向；无独立密码算法标准身份 | `u64_number` · `i64_number` · `u64_operation` · `i64_operation` · `u64_not` · `i64_not` · `u64_compare` · `i64_compare` · `u64_from_u32` · `u32_from_u64` · `i64_from_i32` · `i32_from_i64` · `u64_from_i64` · `i64_from_u64` · `u64_load` · `u64_store` |
 | `ALL_SBOX_BLOCK_TYPES` | 参数化查表构件；AES、SM4、ZUC 预置须分别对准其标准参数，通用自定义表不是独立标准算法 | `sbox` · `sbox_sub` · `sbox_variables_get` · `sbox_variables_set` |
 | `HASH_BLOCK_TYPES` — SHA-2 | FIPS 180-4 算法阶段/端点 | `hash_sha256_pad` · `hash_sha256_pad_text` · `hash_sha256_pad_hex` · `hash_sha256_compress` · `hash_sha224_hash` |
 | `HASH_BLOCK_TYPES` — SM3 | GB/T 32905 算法阶段；HMAC 另见 HMAC 组 | `hash_sm3_pad` · `hash_sm3_pad_text` · `hash_sm3_pad_hex` · `hash_sm3_compress` |
@@ -329,7 +332,7 @@ ITEM-2 要求“不能离线分发官方数据时，记录正式验证系统路�
 
 ### 尚未出现在 Demo 工作区的块
 
-静态比对 60 个工作区后，有 **92 个**注册块没有出现在任一 Demo 中。该结果只表示“没有 Demo 直接引用”，不能据此断言没有其他测试；后续须逐项查找单元/模板测试，或新增最小接口、边界、性质测试。当前集合如下：
+静态比对 60 个工作区后，有 **112 个**注册块没有出现在任一 Demo 中。该结果只表示“没有 Demo 直接引用”，不能据此断言没有其他测试；后续须逐项查找单元/模板测试，或新增最小接口、边界、性质测试。当前集合如下：
 
 ```text
 ctrl_iterate
@@ -358,6 +361,26 @@ bit_rotate_right
 bit_rotate_right_op
 bit_not32
 bit_byte_substitute
+u64_number
+i64_number
+u64_operation
+i64_operation
+u64_not
+i64_not
+u64_compare
+i64_compare
+u64_from_u32
+u32_from_u64
+i64_from_i32
+i32_from_i64
+u64_from_i64
+i64_from_u64
+u64_load
+u64_store
+u32_load
+u32_store
+u16_load
+u16_store
 sbox
 sbox_sub
 sbox_variables_get
@@ -428,7 +451,7 @@ slh_sign
 
 ### 既无 Demo 也无单测字面量命中的块
 
-在上述 91 个无 Demo 直接引用的块中，进一步要求 `tests/unit/**/*.ts` 以字符串字面量引用块类型。两者都没有的共 **0 个**：
+在上述 112 个无 Demo 直接引用的块中，进一步要求 `tests/unit/**/*.ts` 以字符串字面量引用块类型。两者都没有的共 **0 个**：
 
 ```text
 ```
@@ -490,10 +513,16 @@ slh_sign
 | `pq_ntt_mul` | NTT 域逐项乘法（q=8380417）与 ML-KEM half-NTT 基乘（q=3329）；256 安全整数系数输入，入口按 q 归一；FIPS 203/204 NTT 域逐项乘法| Blockly 双语言测试核对 q=8380417 全 1×全 2 固定结果、q=3329/8380417 安全整数代表与规范剩余类等价、整数值浮点输入、布尔/分数/超安全整数拒绝及两种 q 下长度约束；ML-DSA-NTT/ML-KEM Encaps Demo 另触发对应 Procedure 路径 | 这些固定输入/边界断言与 Demo 结果不是完整官方测试向量集；未据此证明两个父算法完整符合性或认证 |
 | `pq_mat_vec_mul` | 标量模矩阵向量教学辅助：扁平行优先 k×k 标量矩阵与 k 维标量向量；不是 FIPS 203/204 在多项式环 R_q 上的矩阵向量原语 | [`generator-contracts.test.ts`](../../tests/unit/generator-contracts.test.ts) 真实 Blockly 双语言测试核对 2×2 示例、负数模归一化、整数值浮点数归一、布尔/分数/超安全整数拒绝及错误矩阵尺寸；`ML-KEM-Atomic.json` 的两种生成语言也从工作区变量断言块输出 `[5,11]` | 非标准原语，不纳入 ML-KEM/ML-DSA 符合性证据；仅为通用算术教学构件 |
 | `pq_ntt_butterfly` | 通用单步 CT/GS 蝶形，返回 `[out0,out1]`；只接受规范整数剩余，支持 q=3329/8380417/12289 | 同一测试真实 Blockly 双语言执行两种公式及三个 q 的固定结果，并拒绝非规范操作数；q=12289 仅为教学分支 | 不证明完整 NTT/INTT、NTT 域乘法、FIPS 203 Algorithm 9/10、FIPS 204 Algorithm 41/42 或官方完整测试集 |
-| `bit_operation` / `bit_expr_infix` | 通用位运算与中缀表达式构件；不具备独立密码算法标准身份 | 同一测试从真实 Blockly 工作区生成并执行 JS/Python；`bit_operation` 覆盖 AND/OR/XOR、左右移位和左右循环移位，以及分数、非有限数、安全整数边界和 32-bit 移位计数；`bit_expr_infix` 覆盖 XOR/AND/OR、相等为真/假、输出类型变化及分数/非有限数输入 | 只证明列明的通用数值契约，不证明算法级使用正确性或密码算法符合性 |
+| `bit_operation` / `bit_expr_infix` | 通用位运算与中缀表达式构件；不具备独立密码算法标准身份 | 同一测试从真实 Blockly 工作区生成并执行 JS/Python；`bit_operation` 覆盖 AND/OR/XOR、左右移位和左右循环移位，以及分数、非有限数、安全整数边界和 32-bit 移位计数；`bit_expr_infix` 覆盖 XOR/AND/OR、相等为真/假、输出类型变化及分数/非有限数输入；`=` 的 U64 输入口另由 [`bitwise-u64-compare.test.ts`](../../tests/unit/bitwise-u64-compare.test.ts) 双语言执行核对 U64 与 Number 字面量（含 >2^53 与 2^64−1）、U64 与 U64、接 `controls_if` 的端到端、序列化往返，以及 XOR/AND/OR、`bit_operation`、`bit_not32` 接 U64 的连接拒绝 | 只证明列明的通用数值契约与 `=` 分支的 64 位无符号比较口径；U64 输入口只开在布尔结果分支，Number 侧按 32 位无符号零扩展，经无类型变量槽传入 U64 不做静态判定；不证明算法级使用正确性或密码算法符合性 |
 | `bit_not32` | 按 JavaScript 32-bit 规则执行按位取反，并返回无符号 32-bit 数值；通用位运算构件，无独立密码标准依据| 同一测试真实 Blockly 双语言执行，覆盖 `-1 → 0`、`1.5 → 0xFFFFFFFE` 及非有限输入按 0 转换后的结果 | 有限固定输入回归；不证明算法级使用正确性或密码算法符合性 |
 | `bit_rotate_left` | 将输入按字段 `bit` 在 0–31 位范围内循环左移并写入输出变量；通用位运算构件，无独立密码标准依据| 同一测试真实 Blockly 双语言执行 `305419896.9` 按 32-bit 规则转换为 `0x12345678` 后左移 8 位的固定结果、0/31 位边界和非有限输入 | 有限固定输入回归；不证明算法级使用正确性或密码算法符合性 |
 | `bit_rotate_right` | 将输入按字段 `bit` 在 0–31 位范围内循环右移并写入输出变量；通用位运算构件，无独立密码标准依据| 同一测试真实 Blockly 双语言执行 `305419896.9` 按 32-bit 规则转换为 `0x12345678` 后右移 8 位的固定结果及 0/31 位边界 | 有限固定输入回归；不证明算法级使用正确性或密码算法符合性 |
+| `u64_number` / `i64_number` / `u64_operation` / `i64_operation` / `u64_not` / `i64_not` | 64 位整数值构件：无符号值落在 `[0,2^64)`、有符号值按二补数回读；算术与位运算按 64 位回绕，移位计数按 64 取模，有符号右移是算术右移、除法向零截断；字面量按十进制或 `0x` 十六进制原文进块；通用整数构件，无独立密码标准依据 | [`int64-value-blocks.test.ts`](../../tests/unit/int64-value-blocks.test.ts) 从真实 Blockly 工作区生成并执行 JS/Python：`0x123456789abc >> 32 = 4660`（32 位族会算成 32 位移位）、`0xFFFFFFFFFFFFFFFF + 1 = 0`、`~0 = 2^64−1`、`int64_t -8 >> 1 = -4`、`-7 / 2 = -3`、`-7 % 2 = -1`、`INT64_MAX + 1 = -2^63`，并与 gcc 16.2.1 对同一组表达式的输出逐值相同 | 只证明列出的数值契约与 64 位回绕口径；不证明算法级使用正确性、越界移位（C 里是 UB，这里按 64 取模建模）或密码算法符合性 |
+| `u64_compare` / `i64_compare` | 64 位比较：无符号按 `[0,2^64)` 序、有符号按二补数数值序；通用整数构件，无独立密码标准依据 | 同一测试生成双语言代码执行，核对 `0xFFFFFFFFFFFFFFFF < 1` 为假而无符号序、`-1 < 1` 为真 | 只证明两个序的方向；不证明父算法中的分支语义 |
+| `u64_from_u32` / `u32_from_u64` / `i64_from_i32` / `i32_from_i64` / `u64_from_i64` / `i64_from_u64` | 显式宽度转换：零扩展、符号扩展、低 32 位截断与位型重解释；32 位与 64 位之间没有隐式通道；通用整数构件，无独立密码标准依据 | 同一测试核对 `(uint64_t)(uint32_t)2^64−1 = 4294967295`、`(uint64_t)0x100000001 = 1`、`(int32_t)2^64−1 = -1`、`(uint64_t)-1 = 2^64−1`、`(int64_t)2^64−1 = -1`，以及把 Number 直接接进 64 位槽位时连接检查返回拒绝 | 只证明列出的转换方向与连接检查；不证明其它宽度组合或父子算法链 |
+| `u64_load` / `u64_store` | 64 位字节序列的加载/存储：把 `bytes[offset..offset+7]` 按字节序组成 64 位无符号整数，或把 64 位值按字节序拆成 8 字节原位写回；`offset` 为 `Number` 表达式、`bytes` 为 `IntList`、`VALUE` 为 `U64`；读/写超出列表长度不建模；通用整数与字节构件，无独立密码标准依据 | [`int64-io-blocks.test.ts`](../../tests/unit/int64-io-blocks.test.ts) 从真实 Blockly 工作区生成并执行 JS/Python：BE/LE 各一例、`offset ≠ 0`、值 `0` 与 `2^64−1`、与 `u64_from_u32` / `i64_from_u64` 组合、序列化往返后字段与连接仍成立，并核对 `Number` 接不进 `VALUE`、`U64` 接不进 `OFFSET` | 只证明列出的字节布局与连接检查；不证明越界、非字节元素或父算法中的字节序用法 |
+| `u16_load` / `u16_store` | 16 位字节序加载/存储：把 `bytes[offset..offset+1]` 按字节序组成 16 位无符号整数，或把 16 位值按字节序拆成 2 字节原位写回；`offset` 与 `VALUE` 都是 `Number`、`bytes` 为 `IntList`；读/写超出列表长度不建模；通用整数与字节构件，无独立密码标准依据 | [`int16-io-blocks.test.ts`](../../tests/unit/int16-io-blocks.test.ts) 与 [`ai-helper-reverse-c-byte16.test.ts`](../../tests/unit/ai-helper-reverse-c-byte16.test.ts)：真实 Blockly 工作区生成并执行 JS/Python，BE/LE 各一例、`offset ≠ 0`、值 `0` / `2^16−1` / `−1`、写回后再读、JSON 往返；C 路把 2 次循环与 2 条摊平赋值（含 `p[off + k]`）认成这两块并核 gcc 读数 | 只证明列出的字节布局与连接检查；不证明越界、非字节元素、8 位加载或父算法中的字节序用法 |
+| `u32_load` / `u32_store` | 32 位字节序加载/存储：把 `bytes[offset..offset+3]` 按字节序组成 32 位无符号整数，或把 32 位值按字节序拆成 4 字节原位写回；`offset` 与 `VALUE` 都是 `Number`、`bytes` 为 `IntList`；读/写超出列表长度不建模；通用整数与字节构件，无独立密码标准依据 | [`int32-io-blocks.test.ts`](../../tests/unit/int32-io-blocks.test.ts) 与 [`ai-helper-reverse-c-byte32.test.ts`](../../tests/unit/ai-helper-reverse-c-byte32.test.ts)：真实 Blockly 工作区生成并执行 JS/Python，BE/LE 各一例、`offset ≠ 0`、值 `0` 与 `2^32−1`、写回后再读、JSON 往返；C 路把 4 次循环与 4 条摊平赋值（含 `p[off + k]`）认成这两块并核 gcc 读数 | 只证明列出的字节布局与连接检查；不证明越界、非字节元素、8 位加载或父算法中的字节序用法 |
 | `bit_rotate_left_op` / `bit_rotate_right_op` | 32-bit 左/右循环移位后组合 XOR、AND、OR 或 ADD；通用位运算构件，无独立密码标准依据| 同一测试通过真实 Blockly 双语言执行，对两个方向逐一核对四个组合选项，并覆盖 0/31 位移边界 | 仅证明列出的 32-bit 操作契约，不构成完整密码算法向量或认证 |
 | `hex_to_bytes` | 严格偶数长度 Hex 字符串转字节；接受大小写十六进制字母；通用编码构件，无独立密码标准依据| [`generator-contracts.test.ts`](../../tests/unit/generator-contracts.test.ts) 真实 Blockly 双语言核对混合大小写、空字符串、JS `Uint8Array` / Python `bytes` 输出，并拒绝奇数长度、前缀、空白和非 Hex 字符 | 通用编码构件；不证明父算法的字节布局、协议编码或标准符合性 |
 | `bytes_to_hex` | 字节序列转小写 Hex 字符串；通用编码构件，无独立密码标准依据| 同一测试真实 Blockly 双语言核对空输入 `→ ""` 与 `[00, 0a, ff] → "000aff"` | 固定样例覆盖空值和代表性字节；不声称覆盖所有序列或容器类型 |
@@ -578,7 +607,7 @@ slh_sign
 
 SM2 验签定向回归最近一次为 1 个文件、13 项通过；SM9 四块定向回归最近一次为 4 个文件、61 项通过。逐块条款到测试来源的全量台账、标准版本/勘误盘点及其它对象仍在 ITEM-1/ITEM-2 中继续核对。
 
-**证据入口覆盖盘点（自动核对）**：225 个活动块**全部**在本表有逐块证据行（本轮补齐后为 **225 个**），其中相当一部分块的直接证据来自其登记的 Demo 而非独立单测；既无逐块证据行、也不被任何登记 Demo 执行的块为 **0 个**。`npm run verify:all` 会用同一口径重算并拒绝出现“零证据块”；该口径只证明“存在可追溯的证据入口”，不证明该证据已达到完整标准测试集，也不改变各行的“未由这些测试证明”边界。
+**证据入口覆盖盘点（自动核对）**：245 个活动块**全部**在本表有逐块证据行（本轮补齐后为 **245 个**），其中相当一部分块的直接证据来自其登记的 Demo 而非独立单测；既无逐块证据行、也不被任何登记 Demo 执行的块为 **0 个**。`npm run verify:all` 会用同一口径重算并拒绝出现“零证据块”；该口径只证明“存在可追溯的证据入口”，不证明该证据已达到完整标准测试集，也不改变各行的“未由这些测试证明”边界。
 | `gcm_gf128_mul` | SP 800-38D Algorithm 1（GF(2¹²⁸) 块乘法） | [`gcm-primitives-contract.test.ts`](../../tests/unit/gcm-primitives-contract.test.ts) 通过真实 Blockly 块在 JS/Python 执行 Test Case 3 派生乘法值 `5e2ec746…`，并核对两语言一致 | 只覆盖单块乘法与该派生向量；不覆盖多块 GHASH 全谱或其他域约定 |
 | `gcm_ghash` | SP 800-38D Algorithm 2（GHASH_H(A, C)） | [`gcm-primitives-contract.test.ts`](../../tests/unit/gcm-primitives-contract.test.ts) 双语言执行单块 GHASH，并与 Test Case 3 标签推导值 `f38cbb1a…` 比对 | 单块输入；不覆盖 AAD/密文长度组合全谱、标签截断或认证流程 |
 | `gcm_gctr` | SP 800-38D Algorithm 3（GCTR_K(ICB, X)） | [`gcm-primitives-contract.test.ts`](../../tests/unit/gcm-primitives-contract.test.ts) 双语言以 ICB = J0+1 复现 Test Case 3 密文块 `0388dace…`，且拒绝非 16 字节密钥 | 一个分组的 AES-128 路径；不覆盖其它密钥长度、调用上限或完整数据集 |

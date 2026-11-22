@@ -20,7 +20,7 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import * as Blockly from 'blockly/core';
 import { setLocale } from 'blockly/core';
@@ -228,6 +228,7 @@ describe('C3.57：样本面读数（gcc 差分只覆盖整数函数）', () => {
     expect(code).not.toContain('2.5');
     expect(code).not.toContain('float(');
 
+    mkdirSync(OUT, { recursive: true });
     writeFileSync(resolve(OUT, 'generated.py'), `${code}\nprint(checksum(3, 4))\n`);
     const output = execFileSync('python3', [resolve(OUT, 'generated.py')], { encoding: 'utf8' }).trim();
     expect(output).toBe(GCC);

@@ -3995,6 +3995,270 @@
     "previousStatement": null,
     "nextStatement": null
   },
+  "i32_from_i64": {
+    "inputs": [
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      },
+      {
+        "name": "A",
+        "type": 1,
+        "check": [
+          "I64"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "Number"
+    ],
+    "previousStatement": null,
+    "nextStatement": null
+  },
+  "i64_compare": {
+    "inputs": [
+      {
+        "name": "A",
+        "type": 1,
+        "check": [
+          "I64"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      },
+      {
+        "name": "B",
+        "type": 1,
+        "check": [
+          "I64"
+        ]
+      }
+    ],
+    "fields": [
+      {
+        "name": "OP",
+        "fieldClass": "vd",
+        "options": [
+          [
+            "=",
+            "EQ"
+          ],
+          [
+            "≠",
+            "NEQ"
+          ],
+          [
+            "<",
+            "LT"
+          ],
+          [
+            ">",
+            "GT"
+          ],
+          [
+            "≤",
+            "LTE"
+          ],
+          [
+            "≥",
+            "GTE"
+          ]
+        ]
+      }
+    ],
+    "outputCheck": [
+      "Boolean"
+    ],
+    "previousStatement": null,
+    "nextStatement": null
+  },
+  "i64_from_i32": {
+    "inputs": [
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      },
+      {
+        "name": "A",
+        "type": 1,
+        "check": [
+          "Number"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "I64"
+    ],
+    "previousStatement": null,
+    "nextStatement": null
+  },
+  "i64_from_u64": {
+    "inputs": [
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      },
+      {
+        "name": "A",
+        "type": 1,
+        "check": [
+          "U64"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "I64"
+    ],
+    "previousStatement": null,
+    "nextStatement": null
+  },
+  "i64_not": {
+    "inputs": [
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      },
+      {
+        "name": "A",
+        "type": 1,
+        "check": [
+          "I64"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "I64"
+    ],
+    "previousStatement": null,
+    "nextStatement": null
+  },
+  "i64_number": {
+    "inputs": [
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [
+      {
+        "name": "NUM",
+        "fieldClass": ""
+      }
+    ],
+    "outputCheck": [
+      "I64"
+    ],
+    "previousStatement": null,
+    "nextStatement": null
+  },
+  "i64_operation": {
+    "inputs": [
+      {
+        "name": "A",
+        "type": 1,
+        "check": [
+          "I64"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      },
+      {
+        "name": "B",
+        "type": 1,
+        "check": [
+          "I64"
+        ]
+      }
+    ],
+    "fields": [
+      {
+        "name": "OP",
+        "fieldClass": "vd",
+        "options": [
+          [
+            "+",
+            "ADD"
+          ],
+          [
+            "−",
+            "SUB"
+          ],
+          [
+            "×",
+            "MUL"
+          ],
+          [
+            "÷",
+            "DIV"
+          ],
+          [
+            "%",
+            "MOD"
+          ],
+          [
+            "&",
+            "AND"
+          ],
+          [
+            "|",
+            "OR"
+          ],
+          [
+            "^",
+            "XOR"
+          ],
+          [
+            "<<",
+            "SHL"
+          ],
+          [
+            ">>",
+            "SHR"
+          ]
+        ]
+      }
+    ],
+    "outputCheck": [
+      "I64"
+    ],
+    "previousStatement": null,
+    "nextStatement": null
+  },
   "keccak_f": {
     "inputs": [
       {
@@ -7832,6 +8096,549 @@
     "outputCheck": [
       "IntList"
     ],
+    "previousStatement": null,
+    "nextStatement": null
+  },
+  "u16_load": {
+    "inputs": [
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      },
+      {
+        "name": "BYTES",
+        "type": 1,
+        "check": [
+          "IntList"
+        ]
+      },
+      {
+        "name": "OFFSET",
+        "type": 1,
+        "check": [
+          "Number"
+        ]
+      }
+    ],
+    "fields": [
+      {
+        "name": "ORDER",
+        "fieldClass": "vd",
+        "options": [
+          [
+            "BE",
+            "BE"
+          ],
+          [
+            "LE",
+            "LE"
+          ]
+        ]
+      }
+    ],
+    "outputCheck": [
+      "Number"
+    ],
+    "previousStatement": null,
+    "nextStatement": null
+  },
+  "u16_store": {
+    "inputs": [
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      },
+      {
+        "name": "BYTES",
+        "type": 1,
+        "check": [
+          "IntList"
+        ]
+      },
+      {
+        "name": "OFFSET",
+        "type": 1,
+        "check": [
+          "Number"
+        ]
+      },
+      {
+        "name": "VALUE",
+        "type": 1,
+        "check": [
+          "Number"
+        ]
+      }
+    ],
+    "fields": [
+      {
+        "name": "ORDER",
+        "fieldClass": "vd",
+        "options": [
+          [
+            "BE",
+            "BE"
+          ],
+          [
+            "LE",
+            "LE"
+          ]
+        ]
+      }
+    ],
+    "outputCheck": null,
+    "previousStatement": null,
+    "nextStatement": null
+  },
+  "u32_from_u64": {
+    "inputs": [
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      },
+      {
+        "name": "A",
+        "type": 1,
+        "check": [
+          "U64"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "Number"
+    ],
+    "previousStatement": null,
+    "nextStatement": null
+  },
+  "u32_load": {
+    "inputs": [
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      },
+      {
+        "name": "BYTES",
+        "type": 1,
+        "check": [
+          "IntList"
+        ]
+      },
+      {
+        "name": "OFFSET",
+        "type": 1,
+        "check": [
+          "Number"
+        ]
+      }
+    ],
+    "fields": [
+      {
+        "name": "ORDER",
+        "fieldClass": "vd",
+        "options": [
+          [
+            "BE",
+            "BE"
+          ],
+          [
+            "LE",
+            "LE"
+          ]
+        ]
+      }
+    ],
+    "outputCheck": [
+      "Number"
+    ],
+    "previousStatement": null,
+    "nextStatement": null
+  },
+  "u32_store": {
+    "inputs": [
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      },
+      {
+        "name": "BYTES",
+        "type": 1,
+        "check": [
+          "IntList"
+        ]
+      },
+      {
+        "name": "OFFSET",
+        "type": 1,
+        "check": [
+          "Number"
+        ]
+      },
+      {
+        "name": "VALUE",
+        "type": 1,
+        "check": [
+          "Number"
+        ]
+      }
+    ],
+    "fields": [
+      {
+        "name": "ORDER",
+        "fieldClass": "vd",
+        "options": [
+          [
+            "BE",
+            "BE"
+          ],
+          [
+            "LE",
+            "LE"
+          ]
+        ]
+      }
+    ],
+    "outputCheck": null,
+    "previousStatement": null,
+    "nextStatement": null
+  },
+  "u64_compare": {
+    "inputs": [
+      {
+        "name": "A",
+        "type": 1,
+        "check": [
+          "U64"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      },
+      {
+        "name": "B",
+        "type": 1,
+        "check": [
+          "U64"
+        ]
+      }
+    ],
+    "fields": [
+      {
+        "name": "OP",
+        "fieldClass": "vd",
+        "options": [
+          [
+            "=",
+            "EQ"
+          ],
+          [
+            "≠",
+            "NEQ"
+          ],
+          [
+            "<",
+            "LT"
+          ],
+          [
+            ">",
+            "GT"
+          ],
+          [
+            "≤",
+            "LTE"
+          ],
+          [
+            "≥",
+            "GTE"
+          ]
+        ]
+      }
+    ],
+    "outputCheck": [
+      "Boolean"
+    ],
+    "previousStatement": null,
+    "nextStatement": null
+  },
+  "u64_from_i64": {
+    "inputs": [
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      },
+      {
+        "name": "A",
+        "type": 1,
+        "check": [
+          "I64"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "U64"
+    ],
+    "previousStatement": null,
+    "nextStatement": null
+  },
+  "u64_from_u32": {
+    "inputs": [
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      },
+      {
+        "name": "A",
+        "type": 1,
+        "check": [
+          "Number"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "U64"
+    ],
+    "previousStatement": null,
+    "nextStatement": null
+  },
+  "u64_load": {
+    "inputs": [
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      },
+      {
+        "name": "BYTES",
+        "type": 1,
+        "check": [
+          "IntList"
+        ]
+      },
+      {
+        "name": "OFFSET",
+        "type": 1,
+        "check": [
+          "Number"
+        ]
+      }
+    ],
+    "fields": [
+      {
+        "name": "ORDER",
+        "fieldClass": "vd",
+        "options": [
+          [
+            "BE",
+            "BE"
+          ],
+          [
+            "LE",
+            "LE"
+          ]
+        ]
+      }
+    ],
+    "outputCheck": [
+      "U64"
+    ],
+    "previousStatement": null,
+    "nextStatement": null
+  },
+  "u64_not": {
+    "inputs": [
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      },
+      {
+        "name": "A",
+        "type": 1,
+        "check": [
+          "U64"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "U64"
+    ],
+    "previousStatement": null,
+    "nextStatement": null
+  },
+  "u64_number": {
+    "inputs": [
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [
+      {
+        "name": "NUM",
+        "fieldClass": ""
+      }
+    ],
+    "outputCheck": [
+      "U64"
+    ],
+    "previousStatement": null,
+    "nextStatement": null
+  },
+  "u64_operation": {
+    "inputs": [
+      {
+        "name": "A",
+        "type": 1,
+        "check": [
+          "U64"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      },
+      {
+        "name": "B",
+        "type": 1,
+        "check": [
+          "U64"
+        ]
+      }
+    ],
+    "fields": [
+      {
+        "name": "OP",
+        "fieldClass": "vd",
+        "options": [
+          [
+            "+",
+            "ADD"
+          ],
+          [
+            "−",
+            "SUB"
+          ],
+          [
+            "×",
+            "MUL"
+          ],
+          [
+            "÷",
+            "DIV"
+          ],
+          [
+            "%",
+            "MOD"
+          ],
+          [
+            "&",
+            "AND"
+          ],
+          [
+            "|",
+            "OR"
+          ],
+          [
+            "^",
+            "XOR"
+          ],
+          [
+            "<<",
+            "SHL"
+          ],
+          [
+            ">>",
+            "SHR"
+          ]
+        ]
+      }
+    ],
+    "outputCheck": [
+      "U64"
+    ],
+    "previousStatement": null,
+    "nextStatement": null
+  },
+  "u64_store": {
+    "inputs": [
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      },
+      {
+        "name": "BYTES",
+        "type": 1,
+        "check": [
+          "IntList"
+        ]
+      },
+      {
+        "name": "OFFSET",
+        "type": 1,
+        "check": [
+          "Number"
+        ]
+      },
+      {
+        "name": "VALUE",
+        "type": 1,
+        "check": [
+          "U64"
+        ]
+      }
+    ],
+    "fields": [
+      {
+        "name": "ORDER",
+        "fieldClass": "vd",
+        "options": [
+          [
+            "BE",
+            "BE"
+          ],
+          [
+            "LE",
+            "LE"
+          ]
+        ]
+      }
+    ],
+    "outputCheck": null,
     "previousStatement": null,
     "nextStatement": null
   },

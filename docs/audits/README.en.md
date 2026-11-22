@@ -26,6 +26,7 @@ Reports are grouped by source:
 | Report | What it answers |
 |---|---|
 | [AUDIT-REPORT.md](./project/AUDIT-REPORT.md) | Overall check of custom block types, function templates and the teaching surface |
+| [WORKTREE-REVIEW-2026-11-22.md](./project/WORKTREE-REVIEW-2026-11-22.md) | Changes in both worktrees: gates, findings and disposition |
 
 ## Reading boundaries
 

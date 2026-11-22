@@ -1,7 +1,7 @@
 # Block Overview and Evidence Entry Points
 
 
-**Total**: 225 unique custom block types (29 template registrations; 3 overlap; 251 types after deduplication)
+**Total**: 245 unique custom block types (29 template registrations; 3 overlap; 271 types after deduplication)
 
 This page is the block-document overview. Its length does not represent capability weight. Every category detail page uses the same evidence path: normative source and structured entries describe the standard, the editor toolbox and code generators describe the blocks actually available, demo workspaces describe executable scope, and the coverage matrix records limits and missing evidence.
 
@@ -24,7 +24,7 @@ Block overview (this page)
 | Classical public-key and elliptic-curve cryptography | [ecc-sbox.md](ecc-sbox.en.md), [numtheory.md](numtheory.en.md) | FIPS 186-5, RFC 5903/7748/8032, GB/T 32918/38635, RFC 8017 | the toolbox and signature/encryption workspaces | Selected curves, encodings, and protocol chains; not all parameter sets |
 | Stream cipher | [zuc.md](zuc.en.md) | GB/T 33133 and the relevant 3GPP EEA3/EIA3 material | the toolbox and EEA3/EIA3 workspaces | ZUC keystream, EEA3 teaching chain, and EIA3 MAC vectors; no certification claim |
 | Post-quantum cryptography | [post-quantum.md](post-quantum.en.md) | FIPS 203/204/205 and McEliece/Goppa references | the toolbox and ML-KEM/ML-DSA/SLH-DSA/code-based workspaces | Shared components, selected algorithm chains, and teaching primitives; no claim of all parameter sets or certification |
-| Math, encoding, and shared components | [bitwise-logic.md](bitwise-logic.en.md), [data-encoding.md](data-encoding.en.md), [ecc-sbox.md](ecc-sbox.en.md), [numtheory.md](numtheory.en.md) | Relevant standards and the [coverage matrix](../standards/COVERAGE.en.md) | the toolbox and math/encoding workspaces | Composable components for multiple families, not a cryptosystem by themselves |
+| Math, encoding, and shared components | [bitwise-logic.md](bitwise-logic.en.md), [int16.md](int16.en.md), [int32.md](int32.en.md), [int64.md](int64.en.md), [data-encoding.md](data-encoding.en.md), [ecc-sbox.md](ecc-sbox.en.md), [numtheory.md](numtheory.en.md) | Relevant standards and the [coverage matrix](../standards/COVERAGE.en.md) | the toolbox and math/encoding workspaces | Composable components for multiple families, not a cryptosystem by themselves |
 
 ## What an evidence entry means
 
@@ -83,7 +83,7 @@ The GB/T and GM/T entries are distinct standard records. The national standards 
 |------|------|------|
 | Control flow and Blockly built-in blocks | Iteration, variables, math and arrays (Variables and Math built-in only; Control Flow and Arrays mixed) | — |
 | Data handling and conversion | Byte/bit/encoding/seed/length operations | [data-encoding.md](data-encoding.en.md) |
-| Bitwise and S-Box | Logic, shifts, substitutions and algorithm presets | [bitwise-logic.md](bitwise-logic.en.md), [ecc-sbox.md](ecc-sbox.en.md) |
+| Bitwise and S-Box | Logic, shifts, substitutions, 32/64-bit integer values with byte load/store, and algorithm presets | [bitwise-logic.md](bitwise-logic.en.md), [int16.md](int16.en.md), [int32.md](int32.en.md), [int64.md](int64.en.md), [ecc-sbox.md](ecc-sbox.en.md) |
 | Hash, XOF and padding | SHA-2, SHA-3, SHAKE, SM3 and HMAC | [hash.md](hash.en.md) |
 | Symmetric cryptography and modes | AES, SM4, modes, MAC and AEAD | [symmetric.md](symmetric.en.md) |
 | Public-key and elliptic-curve cryptography | RSA, ECDH, ECDSA, EdDSA, SM2 and SM9 | [ecc-sbox.md](ecc-sbox.en.md), [numtheory.md](numtheory.en.md) |

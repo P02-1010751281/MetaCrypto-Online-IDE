@@ -1,7 +1,7 @@
 # 积木块总览与标准依据入口
 
 
-**总块数**: 225 个唯一自定义块类型（29 个模板注册项，其中 3 个重叠；合并去重后 251 个类型）
+**总块数**: 245 个唯一自定义块类型（29 个模板注册项，其中 3 个重叠；合并去重后 271 个类型）
 
 本页是积木块文档的总览，不按篇幅表示能力权重。分类详情页使用统一的证据入口：标准原文与结构化条目说明规范内容，编辑器工具箱和代码生成说明实际可用的块，演示工作区说明可执行范围，覆盖矩阵和边界说明负责区分“已实现”“教学子集”和“尚未覆盖”。
 
@@ -24,7 +24,7 @@
 | 经典公钥与椭圆曲线 | [ecc-sbox.md](ecc-sbox.md)、[numtheory.md](numtheory.md) | FIPS 186-5、RFC 5903/7748/8032、GB/T 32918/38635、RFC 8017 | 工具箱与签名/加密工作区 | 选定曲线、编码和协议链；不泛化为所有参数集 |
 | 流密码 | [zuc.md](zuc.md) | GB/T 33133、3GPP EEA3/EIA3 相关依据 | 工具箱与 EEA3/EIA3 工作区 | ZUC 密钥流、EEA3 教学链和 EIA3 MAC 向量覆盖；不代表认证 |
 | 后量子密码 | [post-quantum.md](post-quantum.md) | FIPS 203/204/205、McEliece/Goppa 参考 | 工具箱与 ML-KEM/ML-DSA/SLH-DSA/纠错码工作区 | 公共构件、选定算法链和教学原语；不宣称完整参数族或认证 |
-| 数学、编码与通用构件 | [bitwise-logic.md](bitwise-logic.md)、[data-encoding.md](data-encoding.md)、[ecc-sbox.md](ecc-sbox.md)、[numtheory.md](numtheory.md) | 对应算法标准及 [覆盖矩阵](../standards/COVERAGE.md) | 工具箱与数学/编码工作区 | 为多类算法提供可组合构件，不单独等同于密码方案 |
+| 数学、编码与通用构件 | [bitwise-logic.md](bitwise-logic.md)、[int16.md](int16.md)、[int32.md](int32.md)、[int64.md](int64.md)、[data-encoding.md](data-encoding.md)、[ecc-sbox.md](ecc-sbox.md)、[numtheory.md](numtheory.md) | 对应算法标准及 [覆盖矩阵](../standards/COVERAGE.md) | 工具箱与数学/编码工作区 | 为多类算法提供可组合构件，不单独等同于密码方案 |
 
 ## 证据入口的含义
 
@@ -83,7 +83,7 @@ GB/T 与 GM/T 条目是不同标准记录。标准信息公共服务平台将这
 |------|------|------|
 | 控制流与 Blockly 内置块 | 迭代、变量、数学、数组（基础变量、基础数学为纯内置；控制流编排、数组空间为混用） | — |
 | 数据处理与转换 | 字节/位/编码/种子/长度处理 | [data-encoding.md](data-encoding.md) |
-| 位运算与 S-Box | 逻辑、移位、替换及算法预设 | [bitwise-logic.md](bitwise-logic.md)、[ecc-sbox.md](ecc-sbox.md) |
+| 位运算与 S-Box | 逻辑、移位、替换、32 / 64 位整数传值与字节加载/存储、算法预设 | [bitwise-logic.md](bitwise-logic.md)、[int16.md](int16.md)、[int32.md](int32.md)、[int64.md](int64.md)、[ecc-sbox.md](ecc-sbox.md) |
 | 散列、XOF 与填充 | SHA-2、SHA-3、SHAKE、SM3、HMAC | [hash.md](hash.md) |
 | 对称密码与分组模式 | AES、SM4、模式、MAC 与 AEAD | [symmetric.md](symmetric.md) |
 | 公钥与椭圆曲线 | RSA、ECDH、ECDSA、EdDSA、SM2、SM9 | [ecc-sbox.md](ecc-sbox.md)、[numtheory.md](numtheory.md) |

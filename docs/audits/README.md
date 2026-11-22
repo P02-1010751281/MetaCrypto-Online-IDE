@@ -26,6 +26,7 @@
 | 报告 | 回答什么问题 |
 |---|---|
 | [AUDIT-REPORT.md](./project/AUDIT-REPORT.md) | 自定义块类型、函数模板与教学表面的整体核对 |
+| [WORKTREE-REVIEW-2026-11-22.md](./project/WORKTREE-REVIEW-2026-11-22.md) | 两仓工作区改动：门禁、问题清单与处理状态 |
 
 ## 阅读边界
 
