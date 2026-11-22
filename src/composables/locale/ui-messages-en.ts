@@ -12,10 +12,12 @@ import { core } from './ui-messages-en-core';
 import { search } from './ui-messages-en-search';
 import { editor } from './ui-messages-en-editor';
 import { workspaceEntry } from './ui-messages-en-workspace-entry';
+import { proposal } from './ui-messages-en-proposal';
 
 export const UI_MESSAGES_EN: Record<string, string> = {
   ...core,
   ...search,
   ...editor,
   ...workspaceEntry,
+  ...proposal,
 };

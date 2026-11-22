@@ -1,6 +1,6 @@
 # D-3 提案：提案式工作区 Copilot（形态 B）与权限模型（2026-11-22）
 
-> 状态：**切片 1 已落地**（数据形状 + 校验 + 块目录 + 59 例单测，2026-11-22）；切片 2（`apply` / 快照撤销 / 审计表）与提案卡片 UI 尚未实现——模型目前仍没有任何直接改工作区的路径。owner 2026-11-22 裁定「先做到 B；能改工作区，注意权限」，本文是它的可执行切片。
+> 状态：**切片 1–3 已落地**（数据形状 + 校验 + 块目录；三态落地 + 整份回滚 + 审计记录；Blockly 真实画布适配；提案卡片 UI 与 46 项真浏览器验收，2026-11-22）。模型仍没有直接改工作区的路径：提案只能**人工导入 JSON**，模型生成不在本切片内。owner 2026-11-22 裁定「先做到 B；能改工作区，注意权限」，本文是它的可执行切片。
 > 依据：`docs/guides/AI-HELPER.md`、`AI-HELPER-DIRECTION.md` §6（11 条裁定）、`src/services/ai-helper/**`、`src/components/editor/editor-handles.ts`、`src/utils/workspace/serialization.ts`、本机命令实测。
 > 一句话：**模型不直接改工作区，而是产出一份「动作提案」数据；人逐条确认后，由既有编辑器句柄落地，落地前留快照、落地后留审计。**
 
@@ -97,9 +97,15 @@ src/services/ai-helper/action/
   validate-refs.ts  # 引用解析 + 证据校验（已落地）
   validate-path.ts  # 写文件路径四条闸门（已落地）
   validate-state.ts # 整份替换的结构校验，与 contract 门禁同源（已落地）
-  apply.ts          # 提案 → 编辑器句柄调用（依赖注入，测试用假句柄）（未做）
-  snapshot.ts       # 应用前快照与撤销（未做）
-  audit.ts          # 审计记录（IndexedDB 表）（未做）
+  apply.ts          # 提案 → 编辑器句柄调用（依赖注入，测试用假句柄）（已落地）
+  snapshot.ts       # 应用前快照与撤销（已落地）
+  audit.ts          # 审计记录与内存端口（IndexedDB 适配在 audit-indexeddb.ts）（已落地）
+  ports.ts          # 画布/运行/文件/快照/审计端口（切口，不含 Blockly）（已落地）
+src/services/ai-helper/copilot/
+  canvas.ts         # Blockly 工作区 → CanvasPort + 校验要的块清单（已落地）
+  session.ts        # 读提案 / 能力清单 / 落地 + 审计 / 撤销（已落地）
+src/components/ai-helper/
+  ProposalPanel.vue # 提案卡片：导入、逐条勾选、二次确认、结果与撤销（已落地）
 ```
 
 拆分不是为了好看：`validate.ts` 单文件写到 749 行时已经越过 R-FILE-01 的 500 行约定，
@@ -286,3 +292,133 @@ npx eslint <新增文件>        → 0 problem
 - `insertBlock` 只给一个坐标时另一轴补 0（端口要求成对）；若要精确保留单轴，端口签名需放宽。
 - 提案卡片 UI 与 `scripts/verify-ai-helper-copilot.mjs` 仍未写：本切片没有用户可见入口，
   所以**不声称「形态 B 已可用」**——落地层没有任何真实调用方。
+
+## 13. 切片 3 的第一步：Blockly 真实画布适配（2026-11-22）
+
+落地层此前只认端口，画布一直是假句柄。这一步把真实工作区接上去：`action/` 仍然不 import
+Blockly，Blockly 只出现在 `copilot/canvas.ts` 一个文件里。
+
+### 13.1 交付物
+
+| 文件 | 行数 | 职责 |
+|---|---|---|
+| `src/services/ai-helper/copilot/canvas.ts` | 140 | Blockly 工作区 → `CanvasPort`（导出/载入/插块/连线/设字段/删块）+ 校验要的块清单 |
+| `tests/unit/ai-helper-copilot-canvas.test.ts` | 302 | 17 例：真实 Blockly（无头工作区 + 两个真实块模块），最后一例跑通「校验 → 落地 → 撤销」 |
+
+### 13.2 五个语义决定（都由端口契约推出来）
+
+| 决定 | 理由 |
+|---|---|
+| 导出失败**抛错**，不返回空串 | 项目导出助手用 `''` 表示失败。快照若采信空串，`applied` 会交出一个撤销必然失败的句柄；抛出去落地层就按「没有回落基线」处理（aborted，画布零动作） |
+| 值输入已被**真实块**占用时拒绝连线 | 端口没有「顶掉原连线」的语义，静默替换等于删掉用户自己接的一块，而提案里没有这条删除 |
+| 设字段后**回读**比对 | 下拉字段收到不在选项里的值时不报错、保留旧值；不回读就分不清「设了」与「看起来设了」 |
+| `loadJson` 收已解析值，内部回序列化一次 | 端口契约是「已解析」（`snapshot.restore` 负责 `JSON.parse`），编辑器载入助手按文本工作（迁移与嵌套上限都在那一段）。只做一次回序列化，两边各保留原语义 |
+| 未注册的块类型返回 `null` | 契约目录与运行期注册表可能不同步（构建裁剪、动态 toolbox）；这类不一致应表现为一条失败动作，不让应用层崩掉 |
+
+### 13.3 判据实测
+
+```
+npx vitest run tests/unit/ai-helper-copilot-canvas.test.ts
+ Test Files  1 passed (1)
+      Tests  17 passed (17)
+npx vue-tsc --noEmit        → 0 error
+npx eslint src/services/ai-helper/copilot tests/unit/ai-helper-copilot-canvas.test.ts → 0 problem
+```
+
+关键两例直接对应 §7 判据 1 与 3：合法提案在真画布上 applied 后两块相连，撤销后 `exportJson`
+与快照逐字节相等；预检拒绝时画布块数不变。
+
+### 13.4 门禁真的会开火（变异验证）
+
+| 变异 | 结果 |
+|---|---|
+| 不检查值输入是否已被真实块占用 | `× 值输入已被真实块占用时拒绝`，1 红 |
+| 连完不核对目标块（连上即真） | `× 类型不兼容时返回 false 且不抛`，1 红 |
+| 设字段不回读 | `× 下拉收到不在选项里的值`，1 红 |
+
+三次变异各自只红目标一例，还原后 17 绿。
+
+### 13.5 当时仍未做（后续在 §14 已补）
+
+- 提案卡片 UI 与入口（已在 §14 落地：助手面板第三个 tab「提案」，导入 JSON 文件）；
+- `scripts/verify-ai-helper-copilot.mjs` 真浏览器验收（已在 §14 落地，46 项）；
+- `file.write` 的生产端口：当前产品没有项目内文本文件落点，卡片把这一行禁用并说明原因；
+  `editor.run` 已在 §14 接到代码面板的同一条运行链。
+
+## 14. 切片 3：提案卡片 UI 与真浏览器验收（2026-11-22）
+
+### 14.1 交付物
+
+| 文件 | 行数 | 职责 |
+|---|---|---|
+| `src/components/ai-helper/ProposalPanel.vue` | 499 | 卡片：导入、逐条勾选、高危二次确认、结果区、撤销 |
+| `src/components/ai-helper/proposal-panel.css` | 461 | 样式（只用项目 CSS 变量，无裸色值） |
+| `src/services/ai-helper/copilot/session.ts` | 181 | 读提案 / 能力清单 / 落地 + 审计 / 撤销（无 Vue、无 Blockly） |
+| `tests/unit/ai-helper-copilot-session.test.ts` | 330 | 13 例：解析分流、能力清单、高危下标、拦截、审计失败、撤销、目标串 |
+| `scripts/verify-ai-helper-copilot.mjs` | 421 | 46 项真浏览器验收（含截图与 IndexedDB 断言） |
+| `src/composables/locale/ui-messages-{zh,en}-proposal.ts` | 58 / 58 | 49 个键；中英键集与占位符由 `locale-ui-messages.test.ts` 守 |
+| `src/app.css` | 118 | `App.vue` 的样式，从 SFC 里搬出（见下条行数返还） |
+
+接线只动三处加一个返回值，另加一次行数返还：
+
+- `AssistantPanel.vue`：第三个 tab「提案」。面板走 `defineAsyncComponent`——它要带 143 KB 的
+  `BLOCK-IO-CONTRACT.json`，静态 import 会把入口 chunk 顶过 64 KiB 预算（实测入口 39,200 / 65,536）。
+- `EditorSidePanels.vue` / `App.vue`：透传 `proposalScope`（当前项目 + 当前文件）、
+  `runWorkspace`、`workspaceChanged`。
+- `CodePanel.runCode`：`Promise<void>` → `Promise<boolean>`。`editor.run` 的端口据此拿到真实的
+  成功/失败，而不是去读界面状态。
+- `App.vue` 行数返还：上述接线让它从 500 行（HEAD 正好顶到阈值）涨到 517 行，越过 R-FILE-01。
+  按仓库既有先例（`EditorSidebar.vue`、`ProposalPanel.vue` 等）把 120 行 `<style scoped>` 正文
+  搬到 `src/app.css`，改用 `<style scoped src="./app.css">`；迁移前后样式正文逐字节相同、
+  前 397 行未变，`App.vue` 回到 398 行。样式仍随组件走同一份 scoped 编译，入口 chunk 仍 39,200 B。
+
+### 14.2 四个决定
+
+| 决定 | 理由 |
+|---|---|
+| 默认**全不勾** | 提案是建议，不是待执行队列；「全选（不含不支持）」是一次显式动作 |
+| 能力清单在界面与落地层**同一个布尔** | 界面禁用只是界面；`applySelection` 在数据层再拦一次，选择集来自脚本或回填时同样成立 |
+| 整份载入后**显式刷新**宿主统计 | 见 §14.4：Blockly 载入期间事件是关的，靠 change 事件刷新的积木数/脏标记不会更新 |
+| `editor.run` 走代码面板同一条链 | 生成 → 运行 → 输出面板都是既有的，卡片只是触发方；返回真实结果，失败即整份回滚 |
+
+### 14.3 判据实测
+
+```
+node scripts/verify-ai-helper-copilot.mjs   # dev 服务在 5240
+AI_HELPER_COPILOT_SUMMARY total=46 pass=46 fail=0
+
+npx vitest run tests/unit/ai-helper-copilot-{canvas,session}.test.ts  → 30 passed（17 + 13）
+npx vue-tsc --noEmit                                                  → 0 error
+npx eslint <新增与改动文件>                                             → 0 problem
+npx vite build && npm run build:check-bundle
+BUNDLE_BUDGET_SUMMARY entry=index-*.js bytes=39200 budget=65536
+find src -name '*.ts' -o -name '*.vue' | xargs wc -l | awk '$1>500'  → 空（R-FILE-01 通过）
+
+npx vitest run --maxWorkers=6（全量）
+ Test Files  208 passed (208)
+      Tests  2113 passed | 1 skipped (2114)
+```
+
+浏览器侧覆盖（对应 §7）：越权动作整份拒绝且画布零变化、写文件行被禁用且不可勾、合法提案默认零勾选、
+未勾选点应用给提示且无副作用、全选应用后块数 +2 与结果文案、撤销回应用前、整份替换的二次确认
+（取消不执行 / 确认执行 / 撤销回到替换前）、审计库记录（≥2 条、摘要 64 位十六进制、记录不含块类型）、
+页面无未捕获异常与控制台 error。截图在 `experiments/ai-helper-2026-11-14/out/copilot/`。
+
+### 14.4 真浏览器抓到的一个缺陷（单测抓不到的那类）
+
+**现象**：撤销与整份替换之后，状态栏积木数仍是旧值（`块 2`，而画布已经是 0 块或 1 块）。
+
+**根因**：`src/utils/workspace/serialization.ts` 的 `loadJson` 在 `Blockly.Events.disable()` 下
+`clear()` + `load()`，恢复完才 `enable()`；而应用侧的积木数与脏标记靠 Blockly change 事件刷新
+（`useWorkspaceStats.onWorkspaceChanged`）。事件被关掉，界面统计就停在旧值——落地本身是对的，
+显示是错的。这张卡片是第一个「不以用户手势、而以整份载入改画布」的调用方，所以这个问题先在这里暴露。
+
+**修法**：卡片在落地结束与撤销成功后显式调用宿主注入的 `workspaceChanged()`（App 传的是同一个
+`onWorkspaceChanged`）。修前该轮 4 项红，修后 46/46。
+
+### 14.5 仍未做
+
+- **模型生成提案**：入口只有人工导入 JSON。模型提示词、输出解析与「一次请求一次提案」的计数断言
+  都还没有——这一条不做，「Copilot」只是「可导入的动作脚本」。
+- **`file.write`**：产品没有项目内文本文件落点，卡片把该行禁用并说明原因；不声称可用。
+- **审计历史界面**：记录只写不显示（`AuditDbPort.list` 已有，卡片没做历史列表）。

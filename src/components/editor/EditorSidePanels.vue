@@ -21,6 +21,9 @@
     :visible="true"
     :workspace="workspace"
     :docked="!narrow"
+    :proposal-scope="proposalScope"
+    :run-workspace="runWorkspace"
+    :workspace-changed="workspaceChanged"
     @close="emit('close')"
     @open="(hit) => emit('open-doc-hit', hit)"
     @browse-all="(query) => emit('browse-all-docs', query)"
@@ -70,6 +73,7 @@ import type { DocHit } from '@/services/ai-helper/doc-search';
 import type { PickedCompanion } from '@/services/ai-helper/picked-files';
 import type { SerializedWorkspace } from '@/services/ai-helper/reverse';
 import type { ReversedProjectPayload } from '@/services/ai-helper/reverse/c/project-record';
+import type { ProposalScope } from '@/services/ai-helper/action';
 import type { IntakeRoutePayload } from './useIntakeRoute';
 import type { EditorPanel } from './useEditorPanels';
 
@@ -83,6 +87,12 @@ defineProps<{
   intake: { source: string; name: string; companions?: readonly PickedCompanion[] } | null;
   /** 单入口路由过来的文档：A 线面板只用它按编号认条目，并给出「匹配≠核对」的说明。 */
   docIntake: { name: string; text: string } | null;
+  /** 提案卡片的作用范围：当前项目 + 当前文件；null 表示还没打开文件。 */
+  proposalScope: ProposalScope | null;
+  /** 生成并运行当前画布；未注入 = 提案里的 editor.run 不可选。 */
+  runWorkspace?: () => boolean | Promise<boolean>;
+  /** 画布被整份载入后刷新积木数与脏标记（提案的 replace/撤销走这条通知）。 */
+  workspaceChanged?: () => void;
 }>();
 
 const emit = defineEmits<{

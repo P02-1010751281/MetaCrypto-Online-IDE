@@ -1,0 +1,421 @@
+#!/usr/bin/env node
+/**
+ * D-3 提案卡片的真浏览器验收：导入 → 逐条勾选 → 高危二次确认 → 落地 → 撤销 → 审计。
+ *
+ * 为什么必须在浏览器里验：这一层只有三件事是真的服务在运行期才成立的——
+ *   · 文件导入走真实的 `File` + `DataTransfer` + `change`（单测里没有 input）；
+ *   · 落地改的是真实 Blockly 画布（块数由状态栏读，不是假计数器）；
+ *   · 审计写的是真实 IndexedDB（库名 `blockly-crypto-editor-ai-helper`）。
+ * 落地语义本身（三态、整份回滚、字节级撤销）已由单测钉住，这里只验接线与界面。
+ *
+ * 用法：
+ *   npm run dev -- --port 5240
+ *   BASE_URL=http://127.0.0.1:5240 node scripts/verify-ai-helper-copilot.mjs
+ *
+ * 退出码：0 = 全部通过；1 = 有断言失败；2 = 环境不满足。
+ */
+import { Buffer } from 'node:buffer';
+import { spawn } from 'node:child_process';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const BASE_URL = process.env.BASE_URL || 'http://127.0.0.1:5240';
+const CDP_PORT = Number(process.env.CDP_PORT || 9365);
+const CHROME =
+  process.env.CHROME_BIN || `${process.env.HOME}/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome`;
+const APP = `${BASE_URL}/#/editor/1`;
+const OUT = process.env.OUT_DIR || 'experiments/ai-helper-2026-11-14/out/copilot';
+mkdirSync(OUT, { recursive: true });
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+try {
+  const response = await globalThis.fetch(BASE_URL, { signal: globalThis.AbortSignal.timeout(5000) });
+  if (!response.ok) throw new Error(String(response.status));
+} catch (error) {
+  console.error(`verify-copilot ENV: ${BASE_URL} 不可达（${String(error)}）`);
+  process.exit(2);
+}
+
+// 配置目录放项目里：/tmp 是 tmpfs，几个 harness 连跑就会把它占满。
+const PROFILE_ROOT = join(process.cwd(), '.tmp-build');
+mkdirSync(PROFILE_ROOT, { recursive: true });
+const profile = mkdtempSync(join(PROFILE_ROOT, 'chrome-copilot-'));
+const chrome = spawn(
+  CHROME,
+  [
+    '--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars',
+    '--window-size=1440,900', `--remote-debugging-port=${CDP_PORT}`, `--user-data-dir=${profile}`, APP,
+  ],
+  { stdio: 'ignore' },
+);
+
+const results = [];
+const check = (name, ok, detail) => {
+  results.push({ name, ok: !!ok });
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : `   <<< ${String(JSON.stringify(detail ?? null)).slice(0, 400)}`}`);
+};
+
+async function pageTarget() {
+  for (let i = 0; i < 80; i += 1) {
+    try {
+      const list = await (await globalThis.fetch(`http://127.0.0.1:${CDP_PORT}/json/list`)).json();
+      const page = list.find((entry) => entry.type === 'page' && entry.url.startsWith('http'));
+      if (page) return page;
+    } catch {
+      /* chrome 还没起来，继续等 */
+    }
+    await sleep(250);
+  }
+  throw new Error('no page target');
+}
+
+let ws;
+try {
+  const page = await pageTarget();
+  ws = new globalThis.WebSocket(page.webSocketDebuggerUrl);
+  await new Promise((resolve, reject) => {
+    ws.onopen = resolve;
+    ws.onerror = reject;
+  });
+} catch (error) {
+  console.error(`verify-copilot ENV: 连不上 Chrome CDP（${String(error)}）`);
+  chrome.kill();
+  process.exit(2);
+}
+
+let seq = 0;
+const pending = new Map();
+const pageErrors = [];
+const consoleErrors = [];
+ws.onmessage = (event) => {
+  const message = JSON.parse(event.data);
+  if (message.method === 'Runtime.exceptionThrown') {
+    pageErrors.push(message.params.exceptionDetails?.exception?.description ?? 'exception');
+  }
+  if (message.method === 'Runtime.consoleAPICalled' && message.params.type === 'error') {
+    consoleErrors.push(message.params.args.map((arg) => arg.value ?? arg.description ?? '').join(' ').slice(0, 300));
+  }
+  if (message.id && pending.has(message.id)) {
+    pending.get(message.id)(message);
+    pending.delete(message.id);
+  }
+};
+const send = (method, params = {}) =>
+  new Promise((resolve) => {
+    const id = ++seq;
+    pending.set(id, resolve);
+    ws.send(JSON.stringify({ id, method, params }));
+  });
+
+await send('Runtime.enable');
+await send('Page.enable');
+
+async function js(expression) {
+  const reply = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture: true });
+  if (reply.result?.exceptionDetails) throw new Error(JSON.stringify(reply.result.exceptionDetails).slice(0, 400));
+  return reply.result?.result?.value;
+}
+
+async function shoot(name) {
+  const reply = await send('Page.captureScreenshot', { format: 'png' });
+  const data = reply.result?.data;
+  if (!data) throw new Error(`screenshot failed: ${name}`);
+  writeFileSync(join(OUT, `${name}.png`), Buffer.from(data, 'base64'));
+}
+
+async function waitFor(expression, timeoutMs = 30000) {
+  const started = Date.now();
+  while (Date.now() - started < timeoutMs) {
+    try {
+      if (await js(expression)) return true;
+    } catch {
+      /* 页面正在渲染，重试 */
+    }
+    await sleep(200);
+  }
+  return false;
+}
+
+/** 新建一个项目：提案的作用范围是「项目 + 当前文件」，没有文件时卡片会拒绝导入。 */
+const createProject = () => js(`(() => {
+  const bar = [...document.querySelectorAll('.activity-btn')].find((el) => (el.title ?? '').includes('项目'));
+  if (!bar) return false;
+  bar.click();
+  return true;
+})()`);
+
+const clickNewProject = () => js(`(() => {
+  const plus = [...document.querySelectorAll('.ghost-btn')].find((el) => (el.title ?? '').includes('新建项目'));
+  if (!plus) return false;
+  plus.click();
+  return true;
+})()`);
+
+const openAssistant = () => js(`(() => {
+  const button = [...document.querySelectorAll('.activity-btn')].find((el) => (el.title ?? '').includes('问答助手'));
+  if (!button) return false;
+  button.click();
+  return true;
+})()`);
+
+const openProposalTab = () => js(`(() => {
+  const tab = [...document.querySelectorAll('.aip-tab')].find((el) => (el.textContent ?? '').trim() === '提案');
+  if (!tab) return false;
+  tab.click();
+  return true;
+})()`);
+
+/** 把一份提案 JSON 作为真实 File 塞进导入框并触发 change。 */
+const feedProposal = (proposal, name = 'proposal.json') => js(`(() => {
+  const input = document.querySelector('[data-testid="proposal-file"]');
+  if (!input) return false;
+  const file = new File([${JSON.stringify(JSON.stringify(proposal))}], ${JSON.stringify(name)}, { type: 'application/json' });
+  const transfer = new DataTransfer();
+  transfer.items.add(file);
+  input.files = transfer.files;
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+  return true;
+})()`);
+
+const CARD = "document.querySelector('[data-testid=\"proposal-panel\"]')";
+
+const readCard = () => js(`(() => {
+  const card = ${CARD};
+  if (!card) return null;
+  const text = (selector) => card.querySelector(selector)?.textContent?.trim() ?? '';
+  return {
+    summary: text('[data-testid="proposal-summary"]'),
+    result: text('[data-testid="proposal-result"]'),
+    problems: text('[data-testid="proposal-problems"]'),
+    unsupported: [...card.querySelectorAll('[data-testid="proposal-unsupported"]')].map((el) => el.textContent.trim()),
+    rows: [...card.querySelectorAll('[data-testid="proposal-checkbox"]')].map((el) => ({
+      index: Number(el.dataset.index),
+      disabled: el.disabled,
+      checked: el.checked,
+    })),
+    undo: Boolean(card.querySelector('[data-testid="proposal-undo"]')),
+    applyDisabled: Boolean(card.querySelector('[data-testid="proposal-apply"]')?.disabled),
+    wholeText: card.textContent ?? '',
+  };
+})()`);
+
+/** 勾选指定下标的动作（已勾的不重复点，禁用的跳过）。 */
+const selectRows = (indices) => js(`(() => {
+  const inputs = [...document.querySelectorAll('[data-testid="proposal-checkbox"]')];
+  let clicked = 0;
+  for (const index of ${JSON.stringify(indices)}) {
+    const input = inputs.find((el) => Number(el.dataset.index) === index);
+    if (!input || input.disabled) continue;
+    if (!input.checked) {
+      input.click();
+      clicked += 1;
+    }
+  }
+  return clicked;
+})()`);
+
+const clickApply = () => js(`(() => {
+  const button = document.querySelector('[data-testid="proposal-apply"]');
+  if (!button || button.disabled) return false;
+  button.click();
+  return true;
+})()`);
+
+const clickUndo = () => js(`(() => {
+  const button = document.querySelector('[data-testid="proposal-undo"]');
+  if (!button) return false;
+  button.click();
+  return true;
+})()`);
+
+const CONFIRM = "Boolean(document.querySelector('[data-testid=\"proposal-confirm\"]'))";
+
+/** 二次确认层：确认按钮有固定钩子；取消按文案找（它的位置由面板自己排）。 */
+const clickConfirm = (ok) => js(`(() => {
+  const root = document.querySelector('[data-testid="proposal-confirm"]');
+  if (!root) return false;
+  if (${ok ? 'true' : 'false'}) {
+    const button = root.querySelector('[data-testid="proposal-confirm-ok"]')
+      ?? document.querySelector('[data-testid="proposal-confirm-ok"]');
+    if (!button) return false;
+    button.click();
+    return true;
+  }
+  const cancel = [...root.querySelectorAll('button')].find((el) => (el.textContent ?? '').trim() === '取消');
+  if (!cancel) return false;
+  cancel.click();
+  return true;
+})()`);
+
+/** 状态栏块数：落地是否真的改了画布，读这里而不是读卡片自己的文案。 */
+const blockCount = () => js(`(() => {
+  const value = document.querySelector('.editor-status .status-item .status-value');
+  const count = Number((value?.textContent ?? '').trim());
+  return Number.isFinite(count) ? count : -1;
+})()`);
+
+/** 面包屑里的当前文件名：提案的 scope.file 必须与它逐字一致。 */
+const currentFile = () => js("document.querySelector('.crumb-file')?.textContent?.trim() ?? ''");
+
+const projectId = () => js("(location.hash.match(/editor\\/(\\d+)/) ?? [])[1] ?? ''");
+
+const readAudit = () => js(`(async () => {
+  const rows = await new Promise((resolve) => {
+    const request = indexedDB.open('blockly-crypto-editor-ai-helper');
+    request.onerror = () => resolve([]);
+    request.onsuccess = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains('audit')) { resolve([]); return; }
+      const tx = db.transaction('audit', 'readonly');
+      const all = tx.objectStore('audit').getAll();
+      all.onsuccess = () => resolve(all.result ?? []);
+      all.onerror = () => resolve([]);
+    };
+  });
+  return rows.map((row) => ({
+    outcome: row.outcome,
+    digest: row.proposalDigest,
+    at: row.at,
+    actions: Array.isArray(row.actions) ? row.actions.length : -1,
+    text: JSON.stringify(row),
+  }));
+})()`);
+
+try {
+  check('编辑器就绪', await waitFor("document.querySelector('.editor-view') !== null", 90000));
+
+  // 0. 先建一个项目：提案只对「当前文件」生效，没有文件时卡片会拒绝导入。
+  check('打开项目面板', await createProject() && (await waitFor("document.querySelector('.ghost-btn[title*=\"新建项目\"]') !== null", 10000)));
+  check('新建项目', await clickNewProject() && (await waitFor("(document.querySelector('.crumb-file')?.textContent ?? '').trim().length > 0", 20000)));
+  check('当前文件有名字', (await currentFile()).length > 0, await currentFile());
+
+  // 1. 打开助手面板 → 提案 tab
+  check('打开问答助手', await openAssistant() && (await waitFor("document.querySelector('.aip') !== null", 10000)));
+  check('有「提案」tab', await openProposalTab());
+  check('提案面板挂载', await waitFor(`${CARD} !== null`, 15000));
+
+  const file = await currentFile();
+  const pid = await projectId();
+  check('拿到当前文件与项目号（提案 scope 的来源）', Boolean(file) && Boolean(pid), { file, pid });
+  const scope = { projectId: pid, file };
+  const before = await blockCount();
+  check('读到状态栏块数', before >= 0, before);
+
+  // 1. 越权动作：整份拒绝，画布零变化
+  await feedProposal({
+    version: 1,
+    scope,
+    actions: [{ kind: 'workspace.exec', code: 'document.body.innerHTML = ""' }],
+  });
+  check('越权提案被拒', await waitFor(`${CARD} && ${CARD}.textContent.includes('提案被拒绝')`, 8000));
+  let card = await readCard();
+  check('拒绝理由列出问题条数', (card?.problems ?? '').length > 0, card?.problems);
+  check('拒绝后画布块数不变', (await blockCount()) === before, { before, now: await blockCount() });
+  await shoot('copilot-01-refused');
+
+  // 2. 本会话接不了的动作：行被禁用，不进选择
+  await feedProposal({
+    version: 1,
+    scope,
+    actions: [
+      { kind: 'workspace.insertBlock', id: 'a', blockType: 'aes_shift_rows' },
+      {
+        kind: 'file.write',
+        path: 'main.block.json',
+        content: '{}',
+        evidence: [{ kind: 'code-ref', locator: 'docs/guides/AI-HELPER.md:1' }],
+      },
+    ],
+  });
+  check('写入类提案能解析但标出「不支持」', await waitFor(`${CARD} && ${CARD}.querySelectorAll('[data-testid="proposal-unsupported"]').length > 0`, 8000));
+  card = await readCard();
+  check('不支持的行被禁用', (card?.rows ?? []).some((row) => row.disabled), card?.rows);
+  check('不支持的行默认不勾', (card?.rows ?? []).every((row) => !row.checked), card?.rows);
+  await shoot('copilot-02-unsupported');
+
+  // 3. 合法提案：默认全不勾，未勾选时点应用不产生副作用
+  const proposal = {
+    version: 1,
+    scope,
+    actions: [
+      { kind: 'workspace.insertBlock', id: 'a', blockType: 'aes_shift_rows' },
+      { kind: 'workspace.insertBlock', id: 'b', blockType: 'aes_sub_bytes' },
+      { kind: 'workspace.connect', link: 'value', from: { ref: '$a' }, to: { ref: '$b', port: 'STATE' } },
+    ],
+  };
+  await feedProposal(proposal);
+  check('合法提案出摘要', await waitFor(`${CARD} && (${CARD}.querySelector('[data-testid="proposal-summary"]')?.textContent ?? '').includes('3')`, 8000));
+  card = await readCard();
+  check('三个动作各一行', (card?.rows ?? []).length === 3, card?.rows);
+  check('默认全不勾', (card?.rows ?? []).every((row) => !row.checked), card?.rows);
+  check('点应用', await clickApply());
+  check('未勾选时给出「先勾选」提示', await waitFor(`${CARD} && ${CARD}.textContent.includes('先勾选')`, 5000));
+  check('未勾选时画布不变', (await blockCount()) === before, { before, now: await blockCount() });
+  await shoot('copilot-03-card');
+
+  // 4. 全选 → 应用：块数 +2，出现撤销
+  check('勾选三条', (await selectRows([0, 1, 2])) === 3);
+  check('点应用', await clickApply());
+  check('出现应用结果', await waitFor(`${CARD} && (${CARD}.querySelector('[data-testid="proposal-result"]')?.textContent ?? '').includes('已应用')`, 15000));
+  const appliedCount = await blockCount();
+  check('画布多了两个块', appliedCount === before + 2, { before, appliedCount });
+  card = await readCard();
+  check('结果写清应用与跳过条数', (card?.result ?? '').includes('3'), card?.result);
+  check('出现撤销按钮', card?.undo === true, card);
+  await shoot('copilot-04-applied');
+
+  // 5. 撤销：块数回到应用前
+  check('点撤销', await clickUndo());
+  check('撤销后提示已撤销', await waitFor(`${CARD} && (${CARD}.textContent ?? '').includes('已撤销')`, 10000));
+  check('撤销后块数回到应用前', (await blockCount()) === before, { before, now: await blockCount() });
+  await shoot('copilot-05-undone');
+
+  // 6. 高危动作：二次确认；取消则不执行，确认才执行
+  await feedProposal({
+    version: 1,
+    scope,
+    actions: [
+      {
+        kind: 'workspace.replace',
+        state: { blocks: { blocks: [{ type: 'aes_shift_rows', id: 'only' }] } },
+        evidence: [{ kind: 'doc-anchor', locator: 'FIPS 197 §5.1.2' }],
+      },
+    ],
+  });
+  check('高危提案出摘要', await waitFor(`${CARD} && ${CARD}.querySelectorAll('[data-testid="proposal-checkbox"]').length === 1`, 8000));
+  await selectRows([0]);
+  check('点应用弹出二次确认', (await clickApply()) && (await waitFor(CONFIRM, 8000)));
+  await shoot('copilot-06-confirm');
+  check('取消确认', await clickConfirm(false));
+  check('取消后确认层关闭', await waitFor(`!(${CONFIRM})`, 5000));
+  check('取消后画布不变', (await blockCount()) === before, { before, now: await blockCount() });
+
+  check('再点应用并确认', (await clickApply()) && (await waitFor(CONFIRM, 8000)) && (await clickConfirm(true)));
+  check('确认后整份替换生效', await waitFor(`(${CARD}?.querySelector('[data-testid="proposal-result"]')?.textContent ?? '').includes('已应用')`, 15000));
+  check('确认后块数等于提案里的 1 块', (await blockCount()) === 1, await blockCount());
+  await shoot('copilot-07-replaced');
+  check('撤销这次替换', (await clickUndo()) && (await waitFor(`${CARD} && ${CARD}.textContent.includes('已撤销')`, 10000)));
+  check('撤销后回到替换前块数', (await blockCount()) === before, { before, now: await blockCount() });
+
+  // 7. 审计：真实 IndexedDB 里有记录，且不含提案正文
+  const audit = await readAudit();
+  check('审计库有记录', (audit?.length ?? 0) >= 2, audit?.length);
+  const last = audit?.[0];
+  check('审计摘要为 64 位十六进制', /^[0-9a-f]{64}$/.test(last?.digest ?? ''), last?.digest);
+  check('审计不含提案正文（块类型）', !(last?.text ?? '').includes('aes_'), last?.text?.slice(0, 200));
+  check('审计带 outcome 与时间', Boolean(last?.outcome) && Boolean(last?.at), last);
+  await shoot('copilot-08-audit');
+
+  check('页面无未捕获异常', pageErrors.length === 0, pageErrors.slice(0, 2));
+  check('控制台无 error', consoleErrors.length === 0, consoleErrors.slice(0, 2));
+} catch (error) {
+  console.error(`verify-copilot FAIL: ${String(error)}`);
+  results.push({ name: '运行期异常', ok: false });
+} finally {
+  ws?.close();
+  chrome.kill();
+}
+
+const failed = results.filter((item) => !item.ok);
+console.log(`\nAI_HELPER_COPILOT_SUMMARY total=${results.length} pass=${results.length - failed.length} fail=${failed.length}`);
+process.exit(failed.length === 0 ? 0 : 1);

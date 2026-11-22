@@ -143,14 +143,20 @@ function clearCode(): void {
  * 运行当前工作区。取的是「运行用」代码：预览区展示的库代码里 print 行被过滤掉了，
  * 直接跑预览代码只能看到函数定义、看不到任何输出。
  */
-async function runCode(): Promise<void> {
+/**
+ * 运行当前工作区。返回值给程序化调用方（提案卡片的 `editor.run` 端口）用：
+ * 没有可运行代码、或运行器报错都返回 false，不靠调用方去读界面状态。
+ */
+async function runCode(): Promise<boolean> {
   if (!codePreviewer.value?.hasRunnableCode) generateCode();
   const code = codePreviewer.value?.generateRunnableCode();
   if (!code) {
     runner.showHint(ui('runNoCode'));
-    return;
+    return false;
   }
+  if (runner.running.value) return false;
   await runner.run(code, props.language);
+  return !runner.failed.value;
 }
 
 const copyCode = async (): Promise<void> => {

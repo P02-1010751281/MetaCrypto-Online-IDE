@@ -1,0 +1,461 @@
+/* D-3 提案卡片的样式：只引用项目 token（--color-* / --radius-* / --shadow-*），
+ * 不写裸色值；面板头与图标按钮沿用 panel-chrome.css 的 section-head / ghost-btn。 */
+
+.pp-dock,
+.pp-overlay {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.pp-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: color-mix(in srgb, var(--color-text) 32%, transparent);
+}
+
+.pp {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 560px;
+  max-height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-bg-elevated);
+  box-shadow: var(--shadow-lg);
+  color: var(--color-text);
+  font-size: 12px;
+}
+
+.pp-dock {
+  height: 100%;
+}
+
+/* 停靠形态：宽度跟随侧栏，边框 / 圆角 / 阴影交给栏本身。 */
+.pp-dock > .pp {
+  flex: 1;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.pp-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  padding: 10px var(--panel-pad-x) 12px;
+  overflow: auto;
+}
+
+.pp-import {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pp-file {
+  position: relative;
+  flex: none;
+}
+
+/* 视觉隐藏但保留可聚焦与 change 事件（验收脚本用 DataTransfer 塞文件）。 */
+.pp-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  clip-path: inset(50%);
+}
+
+.pp-file-btn {
+  display: inline-block;
+  padding: 4px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-bg-card);
+  color: var(--color-text);
+  font-size: 12px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.pp-file:hover .pp-file-btn {
+  border-color: var(--color-border-hover);
+  background: var(--color-bg-hover);
+}
+
+.pp-file:focus-within .pp-file-btn {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+
+.pp-import-title,
+.pp-file-name,
+.pp-selected {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pp-file-name {
+  flex: 1 1 120px;
+  font-family: var(--font-family-mono);
+}
+
+.pp-spacer {
+  flex: 1;
+}
+
+.pp-intro,
+.pp-hint,
+.pp-summary p,
+.pp-result p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.pp-intro {
+  color: var(--color-text-secondary);
+}
+
+.pp-hint {
+  color: var(--color-text-secondary);
+  font-size: 11px;
+}
+
+.pp-hint--warn {
+  color: var(--color-warning);
+}
+
+.pp-error {
+  margin: 0;
+  color: var(--color-danger);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.pp-warn {
+  color: var(--color-warning);
+}
+
+.pp-ok {
+  color: var(--color-success);
+}
+
+.pp-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-bg-subtle);
+}
+
+.pp-summary-main {
+  font-weight: 600;
+}
+
+.pp-summary-extra {
+  color: var(--color-text-secondary);
+  font-size: 11px;
+}
+
+.pp-unsupported {
+  padding: 8px 10px;
+  border-left: 3px solid var(--color-warning);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-subtle);
+  font-size: 11px;
+}
+
+.pp-unsupported-title {
+  margin: 0 0 4px;
+  color: var(--color-warning);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.pp-unsupported-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pp-unsupported-item {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+
+.pp-unsupported-item code {
+  font-family: var(--font-family-mono);
+}
+
+.pp-problems {
+  padding: 8px 10px;
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-control);
+  background: var(--color-bg-subtle);
+}
+
+.pp-problems-title {
+  margin: 0 0 4px;
+  color: var(--color-danger);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.pp-problem-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding-left: 16px;
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.pp-actions {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  list-style: none;
+}
+
+.pp-action + .pp-action {
+  border-top: 1px solid var(--color-border);
+}
+
+.pp-row {
+  display: grid;
+  grid-template-columns: 16px auto auto minmax(0, 1fr);
+  gap: 4px 8px;
+  align-items: center;
+  padding: 6px 8px;
+  cursor: pointer;
+}
+
+.pp-row:hover {
+  background: var(--color-bg-hover);
+}
+
+.pp-action--off .pp-row {
+  cursor: not-allowed;
+}
+
+.pp-action--off .pp-row:hover {
+  background: none;
+}
+
+.pp-check {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--color-primary);
+}
+
+.pp-badge {
+  padding: 1px 6px;
+  border: 1px solid currentcolor;
+  border-radius: var(--radius-sm);
+  font-size: 10px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.pp-badge--low {
+  color: var(--color-success);
+}
+
+.pp-badge--medium {
+  color: var(--color-warning);
+}
+
+.pp-badge--high {
+  color: var(--color-danger);
+}
+
+.pp-kind {
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pp-target {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text);
+  font-family: var(--font-family-mono);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pp-row-note,
+.pp-fail {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.pp-row-note {
+  color: var(--color-warning);
+}
+
+.pp-fail {
+  color: var(--color-danger);
+}
+
+.pp-select,
+.pp-apply-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.pp-selected {
+  margin-left: auto;
+}
+
+.pp-ghost,
+.pp-primary {
+  padding: 4px 10px;
+  border-radius: var(--radius-control);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.pp-ghost {
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-card);
+  color: var(--color-text-secondary);
+}
+
+.pp-ghost:hover:not(:disabled) {
+  border-color: var(--color-border-hover);
+  background: var(--color-bg-hover);
+  color: var(--color-text);
+}
+
+.pp-primary {
+  border: 1px solid var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-text-light);
+}
+
+.pp-primary:hover:not(:disabled) {
+  border-color: var(--color-primary-dark);
+  background: var(--color-primary-dark);
+}
+
+.pp-ghost:disabled,
+.pp-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.pp-result {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-primary);
+  border-radius: var(--radius-control);
+  background: var(--color-bg-subtle);
+  line-height: 1.5;
+}
+
+.pp-result-main {
+  font-weight: 600;
+}
+
+.pp-undo {
+  align-self: flex-start;
+}
+
+.pp-confirm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: color-mix(in srgb, var(--color-text) 32%, transparent);
+}
+
+.pp-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 420px;
+  padding: 14px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-bg-elevated);
+  box-shadow: var(--shadow-lg);
+}
+
+.pp-confirm-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.pp-confirm-body {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.pp-confirm-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding-left: 16px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.pp-confirm-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}

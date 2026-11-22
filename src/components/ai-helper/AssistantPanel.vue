@@ -53,6 +53,17 @@
           @close="emit('close')"
           @cross-search="onBlocksToDocs"
         />
+        <!-- D-3 提案卡片：契约是「数据 + 逐条确认」，不是聊天。放在这里是因为它将来
+             与助手的模型输出共用同一个面板位置；现在入口是导入 JSON。 -->
+        <ProposalPanel
+          :visible="activeTab === 'proposal'"
+          :docked="true"
+          :workspace="workspace"
+          :scope="proposalScope ?? null"
+          :run-workspace="runWorkspace"
+          :workspace-changed="workspaceChanged"
+          @close="emit('close')"
+        />
       </div>
     </div>
   </div>
@@ -69,20 +80,27 @@
  * 「把派生词当种子塞给另一个 tab」：派生规则与索引都在子面板侧，壳不认识 BM25 也不认识块契约。
  */
 import * as Blockly from 'blockly/core';
-import { ref } from 'vue';
+import { defineAsyncComponent, ref } from 'vue';
 
 import { ui } from '@/composables/locale';
 import rawBlockIndex from '@/services/ai-helper/block-index.json?raw';
 import { blockVocabulary as buildBlockVocabulary } from '@/services/ai-helper/linkage';
+import type { ProposalScope } from '@/services/ai-helper/action';
 import type { DocHit } from '@/services/ai-helper/doc-search';
 import BlockSearchPanel from './BlockSearchPanel.vue';
 import DocSearchPanel from './DocSearchPanel.vue';
 
-type AssistantTab = 'docs' | 'blocks';
+// 提案卡片按需加载：它要带 245 条的块契约与校验/落地两层（合同 JSON 单文件 143 KB），
+// 静态 import 会把入口 chunk 顶过 64 KB 预算。这里用异步组件，chunk 只在助手面板
+// 真的挂载时拉取；面板常驻（由 `visible` 控制显隐）因此切 tab 不丢已导入的提案。
+const ProposalPanel = defineAsyncComponent(() => import('./ProposalPanel.vue'));
+
+type AssistantTab = 'docs' | 'blocks' | 'proposal';
 
 const TABS: Array<{ id: AssistantTab; labelKey: string }> = [
   { id: 'docs', labelKey: 'docSearch' },
   { id: 'blocks', labelKey: 'blockSearch' },
+  { id: 'proposal', labelKey: 'proposalPanel' },
 ];
 
 defineProps<{
@@ -90,6 +108,12 @@ defineProps<{
   /** docked：停靠进某一栏；缺省是全屏遮罩。 */
   docked?: boolean;
   workspace: Blockly.WorkspaceSvg | null;
+  /** 当前项目文件：提案的 scope 必须与它一致，null 表示还没打开文件。 */
+  proposalScope?: ProposalScope | null;
+  /** 生成并运行当前画布；未注入 = 本会话不支持 editor.run。 */
+  runWorkspace?: () => boolean | Promise<boolean>;
+  /** 画布被整份载入后刷新积木数与脏标记（载入时 Blockly 事件是关的）。 */
+  workspaceChanged?: () => void;
 }>();
 
 const emit = defineEmits<{

@@ -28,6 +28,9 @@
         :block-count="blockCount"
         :intake="codeIntake"
         :doc-intake="docIntake"
+        :proposal-scope="proposalScope"
+        :run-workspace="runWorkspace"
+        :workspace-changed="onWorkspaceChanged"
         @close="closePanel"
         @project-renamed="onProjectRenamed"
         @open-doc-hit="onOpenDocHit"
@@ -152,6 +155,7 @@ import {
 import { useBlocklyLocale, ui } from '@/composables/locale';
 import { useEditorProject } from '@/composables/useEditorProject';
 import { patchProjectEntry, refreshProjectList } from '@/components/editor/useProjectList';
+import type { ProposalScope } from '@/services/ai-helper/action';
 import { useEditorToast } from '@/composables/useEditorToast';
 
 
@@ -262,6 +266,19 @@ const {
   notify: showToast,
   afterWorkspaceSwitch: () => refreshBlockCount(),
 });
+
+/**
+ * 提案卡片的作用范围：当前项目 + 当前文件。提案只对当前文件生效，两者缺一就不给范围
+ * （卡片会提示先打开项目），而不是拿项目名之类的近似值顶替——范围不一致的提案必须被拒。
+ */
+const proposalScope = computed<ProposalScope | null>(() => {
+  const id = currentProjectId.value;
+  const file = activeProjectFile.value?.name;
+  return id !== null && file ? { projectId: String(id), file } : null;
+});
+
+/** 提案里的 `editor.run`：走代码面板同一条运行链（生成 → 运行 → 输出面板）。 */
+const runWorkspace = (): boolean | Promise<boolean> => codePanel.value?.runCode() ?? false;
 
 /** 工作区 change 事件的处理函数，由 BlocklyEditor 在 change 时先请一次。 */
 let cleanupWorkspaceHandler: (() => void) | null = null;
@@ -378,123 +395,4 @@ const { editorViewRef, codeStyle, editorStyle, leftStyle, setLeftWidth, codePane
   });
 </script>
 
-<style scoped>
-.editor-view {
-  height: 100%;
-  display: flex;
-  gap: 0;
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-  background: var(--color-bg-main);
-  color: var(--color-text);
-}
-
-/* ---- 左侧区 ---- */
-.view-left {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 0;
-  overflow: hidden;
-  /* Blockly 工具箱是 z-index:70 的绝对定位元素，与 .split-handle 的 z-index:20 在同一个
-     层叠上下文里比大小——结果是工具箱压住分界条，hover 高亮永远不触发（实测
-     elementFromPoint 在分界处命中 blocklyToolboxCategory）。这里建一个独立层叠上下文，
-     把算法内部的 z-index 全关在中间栏里：应用自己的 chrome 永远在它上面。 */
-  isolation: isolate;
-}
-
-/* 顶栏：面包屑占满剩余宽度，应用级动作组钉在右端（紧邻代码栏分隔线）。
-   下边框放在这一层，面包屑自己的那条去掉，否则会画两条线。 */
-.editor-head {
-  display: flex;
-  align-items: stretch;
-  gap: 12px;
-  min-width: 0;
-  height: var(--editor-bar-h);
-  padding-right: var(--bar-pad-x);
-  background: var(--color-bg-card);
-  border-bottom: 1px solid var(--color-border);
-  flex-shrink: 0;
-}
-
-.editor-head :deep(.editor-breadcrumb) {
-  flex: 1;
-  min-width: 0;
-  height: auto;
-  border-bottom: none;
-}
-
-/* ---- 分割条 ---- */
-/* 负 margin 让 8px 的条子跨在边界两侧（每侧 4px 热区），但**左右必须对称**：
-   写成 -5px/-5px 时净占位是 8-10=-2px，会把右邻栏往左拽进侧栏 2px，分割线也落在
-   侧栏内部。对称值净占位为 0，边界位置不动，线正好画在边界上。 */
-.split-handle {
-  width: 8px;
-  flex-shrink: 0;
-  cursor: col-resize;
-  background: transparent;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  /* 要压住 Blockly 工具箱（它是 z-index:70 的绝对定位元素），见 .view-left 的 isolation。 */
-  z-index: 20;
-  margin-left: -4px;
-  margin-right: -4px;
-  transition: background 0.15s;
-}
-
-.split-handle:hover {
-  background: var(--color-primary-light);
-}
-
-/* 通高分隔线：三栏边界必须在正文里一直可见，不能只靠拖拽时的那一小段抓手。 */
-.split-line {
-  width: 1px;
-  height: 100%;
-  border-radius: 0;
-  background: var(--color-border);
-  transition: background 0.15s, width 0.15s;
-}
-
-.split-handle:hover .split-line {
-  background: var(--color-primary);
-}
-
-/* ---- Toast 提示 ---- */
-/* ---- 响应式 ---- */
-@media (max-width: 1200px) {
-  .editor-view {
-    flex-direction: column;
-  }
-
-  /* 窄屏按 2:1 分配高度：积木分类有 17 组，画布太矮会直接丢掉分类。 */
-  .view-left {
-    width: 100% !important;
-    flex: 2;
-    height: auto;
-    min-height: 0;
-  }
-
-  .split-handle {
-    width: 100%;
-    height: 8px;
-    flex-shrink: 0;
-    cursor: row-resize;
-    /* 纵向同样是「对称负 margin」：净占位为 0，中间栏不会被拉进上/下邻栏。 */
-    margin: -4px 0;
-  }
-
-  .split-line {
-    width: 40px;
-    height: 2px;
-  }
-
-  /* 窄屏侧栏是顶部横条，没有左右分栏，左侧拖拽条既没意义还会在顶栏残留一截短线。 */
-  .split-handle-left {
-    display: none;
-  }
-}
-</style>
+<style scoped src="./app.css"></style>
