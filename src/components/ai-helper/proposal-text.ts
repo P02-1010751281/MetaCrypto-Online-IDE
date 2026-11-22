@@ -6,7 +6,7 @@
  * 哪个块」。`ui()` 在这里可以直接调用——它读的是当前语言的响应式引用，不需要组件实例。
  */
 import { ui, uiFormat } from '@/composables/locale';
-import { dangerOf, type Action, type ActionKind, type ActionProposal } from '@/services/ai-helper/action';
+import { dangerOf, type Action, type ActionKind, type ActionProposal, type AuditOutcome } from '@/services/ai-helper/action';
 import { actionTarget, replaceBlockCount } from '@/services/ai-helper/copilot/session';
 
 /** 动作 kind → 文案键。新增 kind 时这里必须同时有对应键，否则界面会露出键名。 */
@@ -53,4 +53,32 @@ export function confirmText(action: Action): string {
   if (action.kind === 'editor.run') return ui('proposalConfirmRun');
   if (action.kind === 'file.write') return uiFormat('proposalConfirmWrite', { path: action.path });
   return actionTarget(action);
+}
+
+/**
+ * 审计结果 → 文案键。审计列表与「重复导入」提示共用同一份映射：同一个 `outcome`
+ * 在两处显示成同一个词，不给用户两种说法。
+ */
+export const AUDIT_OUTCOME_KEYS: Record<AuditOutcome, string> = {
+  applied: 'proposalAuditApplied',
+  refused: 'proposalAuditRefused',
+  aborted: 'proposalAuditAborted',
+};
+
+export function auditOutcomeLabel(outcome: AuditOutcome): string {
+  return ui(AUDIT_OUTCOME_KEYS[outcome]);
+}
+
+/**
+ * 审计时间 → 本地 `YYYY-MM-DD HH:MM`。
+ *
+ * 审计存的是 ISO 串（UTC），跨天回查时只显示时分秒就分不清是哪天；不用
+ * `toLocaleString` 是因为它随宿主语言与区域设置变，同一份记录在两台机器上会显示成两种样子。
+ * 坏值原样返回，不让一条脏数据把整行渲染成 `Invalid Date`。
+ */
+export function shortDateTime(at: string): string {
+  const date = new Date(at);
+  if (Number.isNaN(date.getTime())) return at;
+  const pad = (value: number): string => String(value).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }

@@ -1,6 +1,6 @@
 # D-3 提案：提案式工作区 Copilot（形态 B）与权限模型（2026-11-22）
 
-> 状态：**切片 1–4 已落地**（数据形状 + 校验 + 块目录；三态落地 + 整份回滚 + 审计记录；Blockly 真实画布适配；提案卡片 UI；模型生成提案与审计列表，66 项真浏览器验收，2026-11-22）。模型仍没有直接改工作区的路径：它只产出提案 JSON，人在卡片上逐条勾选、确认后才落地。owner 2026-11-22 裁定「先做到 B；能改工作区，注意权限」，本文是它的可执行切片。
+> 状态：**切片 1–5 已落地**（数据形状 + 校验 + 块目录；三态落地 + 整份回滚 + 审计记录；Blockly 真实画布适配；提案卡片 UI；模型生成提案与审计列表；重复导入提示，73 项真浏览器验收，2026-11-22）。模型仍没有直接改工作区的路径：它只产出提案 JSON，人在卡片上逐条勾选、确认后才落地。owner 2026-11-22 裁定「先做到 B；能改工作区，注意权限」，本文是它的可执行切片。
 > 依据：`docs/guides/AI-HELPER.md`、`AI-HELPER-DIRECTION.md` §6（11 条裁定）、`src/services/ai-helper/**`、`src/components/editor/editor-handles.ts`、`src/utils/workspace/serialization.ts`、本机命令实测。
 > 一句话：**模型不直接改工作区，而是产出一份「动作提案」数据；人逐条确认后，由既有编辑器句柄落地，落地前留快照、落地后留审计。**
 
@@ -471,4 +471,56 @@ npx eslint <新增与改动文件> → 0 problem
 ### 15.4 仍未做
 
 - **`file.write`**：仍然没有项目内文本文件落点；卡片禁用该行并说明原因，不声称可用。
-- **提案来源哈希去重**：审计记录里已有 `proposalDigest`，但还没有「同一份提案重复导入时提示」的界面。
+- **提案来源哈希去重**：已在 §16 落地（同一份提案重复导入时给一句历史提示）。
+
+## 16. 切片 5：重复导入提示（2026-11-22）
+
+下列行数覆盖 §15.1 的读数：`ProposalPanel.vue`、`ProposalAuditList.vue`、`proposal-text.ts` 在本切片有增删。
+
+### 16.1 交付物
+
+| 文件 | 行数 | 改动 |
+|---|---|---|
+| `src/services/ai-helper/copilot/session.ts` | 216 | 新增 `priorApplications`：按规范化串摘要筛审计记录，最新在前 |
+| `src/components/ai-helper/proposal-history.ts` | 80 | 新增 `useProposalHistory`：摘要 → 读审计 → 投影成一句话 |
+| `src/components/ai-helper/ProposalConfirm.vue` | 92 | 新增：二次确认层（从卡片搬出，含原样式） |
+| `src/components/ai-helper/proposal-text.ts` | 84 | 审计结果词与 `shortDateTime` 上移，审计列表与提示共用一份映射 |
+| `src/components/ai-helper/ProposalAuditList.vue` | 192 | 改用共享的 `auditOutcomeLabel`，删掉本地 `OUTCOME_KEYS` |
+| `src/components/ai-helper/ProposalPanel.vue` | 493 | 接入历史提示；确认层搬出后 539 → 493 行，R-FILE-01 回到预算内 |
+| `src/components/ai-helper/proposal-panel.css` | 407 | 确认层样式（53 行）搬进子组件，选择器与声明逐字相同 |
+| `tests/unit/ai-helper-copilot-session.test.ts` | 375 | 新增 3 例：倒序、只带展示字段、摘要不匹配为空 |
+| `tests/unit/ai-helper-proposal-text.test.ts` | 40 | 新增 4 例：时间格式、坏值原样、结果键在中英两表落地 |
+| `scripts/verify-ai-helper-copilot.mjs` | 566 | 66 → 73 项真浏览器验收（新增重复导出场次 7 项） |
+| `src/composables/locale/ui-messages-{zh,en}-proposal.ts` | 75 / 75 | 新增 1 个键 `proposalRepeat`，中英键集与占位符一致 |
+
+### 16.2 三个决定
+
+| 决定 | 理由 |
+|---|---|
+| **只提示、不阻断** | 提案是建议，重复应用也可能是想要的（先撤销再应用、换一份工作区再试）。提示不进 `requestApply` 的判据，也不禁用勾选与按钮 |
+| **判据是摘要，不是文件名** | 摘要按 `canonicalProposalJson` 重算，与审计写入时同一份规则；改名、重新排版、模型生成还是人工导入，同一份提案都落在同一个摘要上。摘要含 `scope`，所以只有「同一项目 + 同一文件」的同一份提案才会命中 |
+| **历史是旁路** | 读审计失败只 `warn` 并清空提示；提示也不参与任何放行决定。§4 的四层权限模型不受影响 |
+
+拆出 `ProposalConfirm.vue` 的理由不是行数好看：卡片本身已经贴着 R-FILE-01 的 500 行，而确认层是**纯展示 + 两个事件**，「哪些动作需要确认」仍由卡片按数据层的危险级算，判据不复制。
+
+### 16.3 判据实测
+
+```text
+npx vitest run tests/unit/ai-helper-copilot-session.test.ts tests/unit/ai-helper-proposal-text.test.ts
+ → Test Files 2 passed，Tests 27 passed
+
+node scripts/verify-ai-helper-copilot.mjs
+AI_HELPER_COPILOT_SUMMARY total=73 pass=73 fail=0
+
+npx vue-tsc --noEmit                       → 0 error
+npx eslint <新增与改动文件>                  → 0 problem
+find src -name '*.vue' … awk '$1 > 500'    → 空（卡片 539 → 493）
+```
+
+浏览器侧新增覆盖 7 项：清掉上一份提案、首次导入卡片就绪且**没有**重复提示、应用首份提案、清掉应用过的提案、重复导入出现提示、提示写清次数与最近一次结果、重复导入默认仍全不勾（提示不改变选择语义）。截图 `copilot-11-repeat.png` 已目检：橙色提示「同一份提案应用过 1 次，最近一次 2026-11-22 22:18（已应用）」，行未勾选、应用按钮可用。
+
+### 16.4 仍未做
+
+- **`file.write`**：仍然没有项目内文本文件落点；卡片禁用该行并说明原因，不声称可用。
+- **跨设备历史**：审计只在本浏览器的 IndexedDB 里，换设备或清站点数据后提示消失。这是「不写进用户项目文件」的代价，不做云端同步。
+

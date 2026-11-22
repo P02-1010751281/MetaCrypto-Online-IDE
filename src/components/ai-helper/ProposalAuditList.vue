@@ -18,7 +18,7 @@
     <p v-else-if="!records.length" class="pa-note">{{ ui('proposalAuditEmpty') }}</p>
     <ul v-else class="pa-list">
       <li v-for="record in records" :key="record.at" class="pa-item" data-testid="proposal-audit-item">
-        <span class="pa-outcome" :class="`pa-outcome--${record.outcome}`">{{ outcomeLabel(record.outcome) }}</span>
+        <span class="pa-outcome" :class="`pa-outcome--${record.outcome}`">{{ auditOutcomeLabel(record.outcome) }}</span>
         <span class="pa-meta">{{ uiFormat('proposalAuditLine', { at: shortTime(record.at), actions: record.actions.length }) }}</span>
         <code class="pa-digest" :title="record.proposalDigest">{{ record.proposalDigest.slice(0, 12) }}…</code>
       </li>
@@ -37,7 +37,8 @@
 import { onMounted, ref, watch } from 'vue';
 
 import { ui, uiFormat } from '@/composables/locale';
-import type { AuditDbPort, AuditOutcome, AuditRecord } from '@/services/ai-helper/action';
+import type { AuditDbPort, AuditRecord } from '@/services/ai-helper/action';
+import { auditOutcomeLabel } from './proposal-text';
 
 const props = defineProps<{
   port: AuditDbPort;
@@ -50,16 +51,6 @@ const LIST_LIMIT = 20;
 const records = ref<readonly AuditRecord[]>([]);
 const loading = ref(false);
 const error = ref(false);
-
-const OUTCOME_KEYS: Record<AuditOutcome, string> = {
-  applied: 'proposalAuditApplied',
-  refused: 'proposalAuditRefused',
-  aborted: 'proposalAuditAborted',
-};
-
-function outcomeLabel(outcome: AuditOutcome): string {
-  return ui(OUTCOME_KEYS[outcome]);
-}
 
 /** ISO 时间只留时分秒：列表里日期重复度高，完整时间放 `title` 里。 */
 function shortTime(at: string): string {

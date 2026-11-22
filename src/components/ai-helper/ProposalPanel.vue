@@ -67,6 +67,9 @@
             <p v-if="summary.files.length > 0" class="pp-summary-extra">{{ uiFormat('proposalFilesCount', { count: summary.files.length }) }}</p>
           </div>
 
+          <!-- 同一份提案应用过就给一句话，但不拦：历史只影响提示，勾选与落地照旧由人决定。 -->
+          <p v-if="prior.length" class="pp-hint pp-hint--warn" data-testid="proposal-repeat" role="note">{{ repeatText }}</p>
+
           <div v-if="unsupported.length" class="pp-unsupported" data-testid="proposal-unsupported" role="note">
             <p class="pp-unsupported-title">{{ ui('proposalUnsupportedTitle') }}</p>
             <ul class="pp-unsupported-list">
@@ -134,19 +137,7 @@
       </div>
     </div>
 
-    <div v-if="confirmOpen" class="pp-confirm-overlay" @click.self="cancelConfirm">
-      <div class="pp-confirm" data-testid="proposal-confirm" role="dialog" aria-modal="true" :aria-label="ui('proposalConfirmTitle')">
-        <p class="pp-confirm-title">{{ ui('proposalConfirmTitle') }}</p>
-        <p class="pp-confirm-body">{{ ui('proposalConfirmBody') }}</p>
-        <ul class="pp-confirm-list">
-          <li v-for="item in confirmItems" :key="item.index">{{ item.text }}</li>
-        </ul>
-        <div class="pp-confirm-foot">
-          <button type="button" class="pp-ghost" :disabled="busy" @click="cancelConfirm">{{ ui('proposalCancel') }}</button>
-          <button type="button" class="pp-primary" data-testid="proposal-confirm-ok" :disabled="busy" @click="confirmApply">{{ ui('proposalConfirmOk') }}</button>
-        </div>
-      </div>
-    </div>
+    <ProposalConfirm v-if="confirmOpen" :items="confirmItems" :busy="busy" @cancel="cancelConfirm" @confirm="confirmApply" />
   </div>
 </template>
 
@@ -172,7 +163,9 @@ import {
   type ApplyDeps, type ApplyOutcome,
 } from '@/services/ai-helper/copilot/session';
 import ProposalAuditList from './ProposalAuditList.vue';
+import ProposalConfirm from './ProposalConfirm.vue';
 import ProposalGenerateBar, { type GeneratedPayload } from './ProposalGenerateBar.vue';
+import { useProposalHistory } from './proposal-history';
 import { ACTION_LABEL_KEYS, confirmText, dangerLabel, targetOf } from './proposal-text';
 
 const props = defineProps<{
@@ -214,6 +207,8 @@ const confirmOpen = ref(false);
 const pendingSelection = ref<number[]>([]);
 /** 每次应用成功 +1：审计写入是异步的，列表要显式重读才看得到新记录。 */
 const auditVersion = ref(0);
+/** 重复导入提示（旁路：读不到历史只影响提示，不影响导入与落地）。 */
+const { prior, repeatText, load: loadPrior, reset: resetPrior } = useProposalHistory(auditPort, digest);
 /** 连续选文件时只认最后一次读取的结果（`file.text()` 是异步的）。 */
 let importSeq = 0;
 const nowIso = (): string => new Date().toISOString();
@@ -428,6 +423,7 @@ function resetImported(): void {
   message.value = '';
   confirmOpen.value = false;
   pendingSelection.value = [];
+  resetPrior();
 }
 
 /** 模型生成成功：与导入同一条装配路径，文件名清空（它不是文件）。 */
@@ -436,6 +432,7 @@ function onGenerated(payload: GeneratedPayload): void {
   fileName.value = '';
   proposal.value = payload.proposal;
   summary.value = payload.summary;
+  loadPrior(payload.proposal);
   notifyUser(uiFormat('proposalGenerated', { actions: payload.summary.actions }));
 }
 
@@ -479,6 +476,7 @@ async function onFile(event: Event): Promise<void> {
   } else {
     proposal.value = read.proposal;
     summary.value = read.summary;
+    loadPrior(read.proposal);
   }
   input.value = '';
 }

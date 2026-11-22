@@ -14,7 +14,15 @@ import { dangerOf, summarizeProposal } from '../action/schema';
 import { applyProposal } from '../action/apply';
 import { buildAuditRecord } from '../action/audit';
 import type { Digest } from '../action/audit';
-import type { ApplyRequest, ApplyResult, AuditPort, EditorPorts, SnapshotPort } from '../action/ports';
+import type {
+  ApplyRequest,
+  ApplyResult,
+  AuditPort,
+  AuditOutcome,
+  AuditRecord,
+  EditorPorts,
+  SnapshotPort,
+} from '../action/ports';
 import type { ProposalContext, ProposalProblem } from '../action/validate';
 import { validateProposal } from '../action/validate';
 
@@ -146,6 +154,33 @@ export function undoApplied(result: ApplyResult, snapshot: SnapshotPort): boolea
     console.warn('撤销失败', error);
     return false;
   }
+}
+
+/** 一份提案在本浏览器里的历史应用；只带展示需要的字段（提案正文不在审计里）。 */
+export interface PriorApplication {
+  readonly at: string;
+  readonly outcome: AuditOutcome;
+  readonly actions: number;
+}
+
+/**
+ * 同一份提案（按规范化串摘要比对）应用过哪些次，最新在前。
+ *
+ * 摘要相同即内容相同：导入的、生成的、重新排版过的同一份提案都落在同一个摘要上，所以
+ * 「重复导入提示」不需要另建索引，直接筛审计记录即可。空数组表示没记录过——导入时的常态，
+ * 调用方据此不显示提示。
+ *
+ * **只提示、不阻断**：提案是建议，重复应用也可能是用户想要的（先撤销再应用、换文件再试）。
+ * 这里也不读提案正文，与审计「不落正文」的口径一致。
+ */
+export function priorApplications(
+  records: readonly AuditRecord[],
+  proposalDigest: string,
+): PriorApplication[] {
+  return records
+    .filter((record) => record.proposalDigest === proposalDigest)
+    .map((record) => ({ at: record.at, outcome: record.outcome, actions: record.actions.length }))
+    .sort((left, right) => (left.at < right.at ? 1 : left.at > right.at ? -1 : 0));
 }
 
 /**

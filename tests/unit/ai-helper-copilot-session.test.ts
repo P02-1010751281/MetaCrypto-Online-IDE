@@ -16,6 +16,7 @@ import {
 import type {
   ActionProposal,
   ApplyResult,
+  AuditRecord,
   CanvasPort,
   ProposalScope,
 } from '@/services/ai-helper/action';
@@ -23,6 +24,7 @@ import {
   actionTarget,
   applySelection,
   highRiskIndexes,
+  priorApplications,
   readProposal,
   undoApplied,
   unsupportedActions,
@@ -326,5 +328,48 @@ describe('actionTarget', () => {
     ).toBe('2 blocks');
     expect(actionTarget({ kind: 'editor.run' })).toBe('');
     expect(actionTarget({ kind: 'file.write', path: 'main.block.json', content: '' })).toBe('main.block.json');
+  });
+});
+
+describe('priorApplications', () => {
+  function record(at: string, proposalDigest: string, outcome: AuditRecord['outcome']): AuditRecord {
+    return {
+      at,
+      scope: { ...SCOPE },
+      proposalDigest,
+      outcome,
+      actions: [{ index: 0, kind: 'workspace.insertBlock', status: 'applied' }],
+    };
+  }
+
+  it('同一份提案的历史按时间倒序，只带展示字段', () => {
+    const records = [
+      record('2026-11-22T10:00:00.000Z', 'aaa', 'applied'),
+      record('2026-11-22T12:30:00.000Z', 'aaa', 'aborted'),
+      record('2026-11-22T11:00:00.000Z', 'bbb', 'applied'),
+    ];
+
+    const prior = priorApplications(records, 'aaa');
+
+    expect(prior).toEqual([
+      { at: '2026-11-22T12:30:00.000Z', outcome: 'aborted', actions: 1 },
+      { at: '2026-11-22T10:00:00.000Z', outcome: 'applied', actions: 1 },
+    ]);
+    // 除展示字段外什么都不带：提案正文不进审计，也不该在这里被重新拼一份。
+    expect(Object.keys(prior[0]).sort()).toEqual(['actions', 'at', 'outcome']);
+  });
+
+  it('摘要对不上或没有记录 → 空数组（导入时的常态）', () => {
+    expect(priorApplications([], 'aaa')).toEqual([]);
+    expect(priorApplications([record('2026-11-22T10:00:00.000Z', 'bbb', 'applied')], 'aaa')).toEqual([]);
+  });
+
+  it('同一时间的两条都保留（不按时间去重）', () => {
+    const records = [
+      record('2026-11-22T10:00:00.000Z', 'aaa', 'refused'),
+      record('2026-11-22T10:00:00.000Z', 'aaa', 'applied'),
+    ];
+
+    expect(priorApplications(records, 'aaa')).toHaveLength(2);
   });
 });

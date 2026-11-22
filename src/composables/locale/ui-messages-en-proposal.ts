@@ -63,6 +63,7 @@ export const proposal: Record<string, string> = {
   proposalGenerateInvalid: 'The generated proposal did not pass validation',
   proposalGenerateTooLarge: 'The workspace exceeds the digest limit; split the file or propose in parts',
   proposalGenerated: 'Proposal generated ({actions} actions); select the ones to apply',
+  proposalRepeat: 'This proposal was applied {count} time(s); most recently {at} ({outcome})',
   proposalAuditTitle: 'Audit log',
   proposalAuditRefresh: 'Refresh',
   proposalAuditEmpty: 'No apply records yet',

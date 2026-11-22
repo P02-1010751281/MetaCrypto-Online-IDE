@@ -63,6 +63,7 @@ export const proposal: Record<string, string> = {
   proposalGenerateInvalid: '生成的提案没通过校验',
   proposalGenerateTooLarge: '画布块数超过摘要上限，先拆文件或分次提案',
   proposalGenerated: '已生成提案（{actions} 条），逐条勾选后应用',
+  proposalRepeat: '同一份提案应用过 {count} 次，最近一次 {at}（{outcome}）',
   proposalAuditTitle: '审计记录',
   proposalAuditRefresh: '刷新',
   proposalAuditEmpty: '还没有应用记录',

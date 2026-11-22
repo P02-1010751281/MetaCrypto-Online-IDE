@@ -519,6 +519,38 @@ try {
   check('撤销生成的替换', (await clickUndo()) && (await waitFor(`${CARD} && ${CARD}.textContent.includes('已撤销')`, 10000)));
   check('撤销后回到生成前块数', (await blockCount()) === before, { before, now: await blockCount() });
 
+  // 10. 重复导入提示：同一份提案第二次导入时给一句历史提示，但不拦勾选与落地
+  check('清掉生成的提案（准备重复导出场次）', await clickClear());
+  const repeated = {
+    version: 1,
+    scope,
+    actions: [{ kind: 'workspace.insertBlock', id: 'rep', blockType: 'aes_shift_rows' }],
+  };
+  await feedProposal(repeated, 'repeat-first.json');
+  check(
+    '首次导入：卡片就绪且没有重复提示',
+    (await waitFor(`${CARD} && ${CARD}.querySelectorAll('[data-testid="proposal-checkbox"]').length === 1`, 8000))
+      && (await js("document.querySelectorAll('[data-testid=\"proposal-repeat\"]').length")) === 0,
+    await js("document.querySelectorAll('[data-testid=\"proposal-repeat\"]').length"),
+  );
+  await selectRows([0]);
+  check(
+    '应用首份提案',
+    (await clickApply())
+      && (await waitFor(`(${CARD}?.querySelector('[data-testid="proposal-result"]')?.textContent ?? '').includes('已应用')`, 15000)),
+  );
+  check('清掉应用过的提案', await clickClear());
+  await feedProposal(repeated, 'repeat-second.json');
+  check(
+    '重复导入出现提示',
+    await waitFor("document.querySelectorAll('[data-testid=\"proposal-repeat\"]').length === 1", 8000),
+  );
+  const repeatText = await js("document.querySelector('[data-testid=\"proposal-repeat\"]')?.textContent ?? ''");
+  check('提示写清次数与最近一次结果', repeatText.includes('应用过') && repeatText.includes('已应用'), repeatText);
+  card = await readCard();
+  check('重复导入不拦勾选：默认仍全不勾', (card?.rows ?? []).every((row) => !row.checked), card?.rows);
+  await shoot('copilot-11-repeat');
+
   check('页面无未捕获异常', pageErrors.length === 0, pageErrors.slice(0, 2));
   check('控制台无 error', consoleErrors.length === 0, consoleErrors.slice(0, 2));
 } catch (error) {
