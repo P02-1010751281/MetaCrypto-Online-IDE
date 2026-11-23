@@ -18,12 +18,13 @@
  * （见 `isNeverAuto`）。危险级写在数据里而不是界面上，所以同一份提案在单测、真浏览器和审计
  * 记录里得到同一个判定。
  *
- * ## 已知缺口：语句连接不可证
+ * ## 语句连接为什么曾不可证，现在靠什么证
  *
- * `docs/blocks/BLOCK-IO-CONTRACT.json` 里 `previousStatement` / `nextStatement` 对 245 个块**全是
- * null**（实测：`node -e` 遍历契约统计，null 各 245 条），所以「某个块能不能接进语句链」在契约层
- * 无法证明。本切片只支持 `link: 'value'` 的连线；语句链要么走 `workspace.replace`（整份状态、
- * 高危、二次确认），要么等契约补上连接标志（另立切片）。这一条不靠「看起来能用」放行。
+ * `BLOCK-IO-CONTRACT.json` 只有 `previousStatement` / `nextStatement` 的 **check**，而
+ * `getCheck()` 对「没有这个连接」与「有连接但没声明 check」都返回 `null`——245 个块全为 null，
+ * 于是「这块能不能接进语句链」在契约层分不出来。切片 6 让 `block-io:write` 另记两个布尔
+ * （`hasPreviousStatement` / `hasNextStatement`）后，这一条变得可证，语句链才放开为
+ * `link: 'statement'`。
  */
 
 /** 提案格式版本。改动动作字段的形状就 +1，校验层按版本拒绝旧稿。 */
@@ -104,15 +105,29 @@ export interface InsertBlockAction extends ActionBase {
 
 /**
  * 值输入连线：`from` 的输出接进 `to` 的 `port`。
- *
- * 只支持 `link: 'value'`：语句链在契约里不可证（见文件头「已知缺口」），本切片拒绝而不是放行。
  */
-export interface ConnectAction extends ActionBase {
+export interface ValueConnectAction extends ActionBase {
   readonly kind: 'workspace.connect';
   readonly link: 'value';
   readonly from: { readonly ref: string };
   readonly to: { readonly ref: string; readonly port: string };
 }
+
+/**
+ * 语句链连线：`from` 的下方接 `to` 的上方（next → previous）。
+ *
+ * 不带端口名——每块的上下各只有一个语句连接，位置语义固定。能不能接由契约的
+ * `hasNextStatement` / `hasPreviousStatement` 证明；两端是否已被占用由画布端口在落地时拒绝，
+ * 端口不会「顶掉」用户已有的连线。
+ */
+export interface StatementConnectAction extends ActionBase {
+  readonly kind: 'workspace.connect';
+  readonly link: 'statement';
+  readonly from: { readonly ref: string };
+  readonly to: { readonly ref: string };
+}
+
+export type ConnectAction = ValueConnectAction | StatementConnectAction;
 
 export interface SetFieldAction extends ActionBase {
   readonly kind: 'workspace.setField';
@@ -189,6 +204,13 @@ export interface CatalogEntry {
   readonly inputs: readonly CatalogInput[];
   readonly fields: readonly CatalogField[];
   readonly outputCheck: readonly string[] | null;
+  /**
+   * 语句连接是否存在（`docs/blocks/BLOCK-IO-CONTRACT.json` 的 `hasNextStatement` /
+   * `hasPreviousStatement`）。**缺省按不可证处理**：没有这个事实就不放行语句链，
+   * 而不是靠「看起来像语句块」猜。原生块没有契约条目，两项恒为不可证。
+   */
+  readonly hasNextStatement?: boolean;
+  readonly hasPreviousStatement?: boolean;
   readonly native: boolean;
 }
 

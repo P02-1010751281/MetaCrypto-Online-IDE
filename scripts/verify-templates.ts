@@ -331,8 +331,13 @@ async function main() {
         inputs,
         fields,
         outputCheck: block.outputConnection?.getCheck() ?? null,
+        // `getCheck()` 对「没有这个连接」与「有这个连接但没声明 check」都返回 null，
+        // 所以前者不足以证明语句链能不能接。这里另记连接是否存在，动作层的
+        // `workspace.connect`（link: 'statement'）才有可核的事实来源。
         previousStatement: block.previousConnection?.getCheck() ?? null,
         nextStatement: block.nextConnection?.getCheck() ?? null,
+        hasPreviousStatement: Boolean(block.previousConnection),
+        hasNextStatement: Boolean(block.nextConnection),
       };
     }
   } finally {

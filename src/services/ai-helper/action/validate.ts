@@ -252,12 +252,13 @@ function validateConnect(
   evidence: EvidencePart,
 ): Action | null {
   const { problems } = state;
-  if (raw.link !== 'value') {
+  const link = raw.link;
+  if (link !== 'value' && link !== 'statement') {
     problems.push(
       problem(
         'link-unsupported',
         'link',
-        '只支持值输入连线（link: "value"）：契约里 previousStatement/nextStatement 全为 null，语句链不可证；需要语句链请走 workspace.replace',
+        '连线类型只有 link: "value"（值输入）与 link: "statement"（语句链），其余一律拒绝',
         index,
       ),
     );
@@ -266,13 +267,8 @@ function validateConnect(
   const fromRaw = isPlainObject(raw.from) ? raw.from.ref : undefined;
   const toObject = isPlainObject(raw.to) ? raw.to : undefined;
   const toRaw = toObject?.ref;
-  const port = toObject?.port;
   const from = resolveRef(fromRaw, index, state);
   const to = resolveRef(toRaw, index, state);
-  if (!isNonEmptyString(port)) {
-    problems.push(problem('input-unknown', 'to.port', '连线必须给出目标端口名', index));
-    return null;
-  }
   if (!from || !to) return null;
   if (from.key === to.key) {
     problems.push(problem('self-connection', 'to.ref', '同一个块不能连到自己', index));
@@ -282,6 +278,53 @@ function validateConnect(
   const toEntry = state.catalog.entry(to.blockType);
   if (!fromEntry || !toEntry) {
     problems.push(problem('block-type-unknown', 'from.ref', `${from.blockType} 或 ${to.blockType} 不在目录里`, index));
+    return null;
+  }
+  if (link === 'statement') {
+    if (fromEntry.native || toEntry.native) {
+      problems.push(
+        problem(
+          'statement-not-allowed',
+          'from.ref',
+          `${from.blockType} 或 ${to.blockType} 是原生块：契约里没有条目，语句连接存在性不可证`,
+          index,
+        ),
+      );
+      return null;
+    }
+    if (!fromEntry.hasNextStatement) {
+      problems.push(
+        problem(
+          'statement-not-allowed',
+          'from.ref',
+          `${from.blockType} 没有下方连接，不能作为语句链的上半段`,
+          index,
+        ),
+      );
+      return null;
+    }
+    if (!toEntry.hasPreviousStatement) {
+      problems.push(
+        problem(
+          'statement-not-allowed',
+          'to.ref',
+          `${to.blockType} 没有上方连接，不能接在语句链的下半段`,
+          index,
+        ),
+      );
+      return null;
+    }
+    return {
+      kind: 'workspace.connect',
+      link: 'statement',
+      from: { ref: fromRaw as string },
+      to: { ref: toRaw as string },
+      ...evidence,
+    };
+  }
+  const port = toObject?.port;
+  if (!isNonEmptyString(port)) {
+    problems.push(problem('input-unknown', 'to.port', '连线必须给出目标端口名', index));
     return null;
   }
   if (!toEntry.native) {

@@ -197,13 +197,66 @@ describe('类型可证性', () => {
     );
   });
 
-  it('拒绝：语句链连线（契约不记录 previousStatement，不可证 → 不放行）', () => {
+  it('拒绝：未知连线类型（不猜 link 的意图）', () => {
     expectRejected(
       run([
         { kind: 'workspace.insertBlock', id: 'sub', blockType: 'aes_sub_bytes' },
-        { kind: 'workspace.connect', link: 'statement', from: { ref: '$sub' }, to: { ref: 'b1', port: 'STATE' } },
+        { kind: 'workspace.connect', link: 'exec', from: { ref: '$sub' }, to: { ref: 'b1', port: 'STATE' } },
       ]),
       'link-unsupported',
+    );
+  });
+
+  it('通过：语句链连线（两端在契约里都记了连接存在）', () => {
+    const verdict = run([
+      { kind: 'workspace.insertBlock', id: 'sub', blockType: 'sbox_sub' },
+      { kind: 'workspace.connect', link: 'statement', from: { ref: '$sub' }, to: { ref: 'b4' } },
+    ], {}, context({
+      existingBlocks: [
+        { id: 'b1', blockType: 'aes_shift_rows' },
+        { id: 'b4', blockType: 'crypto_return' },
+      ],
+    }));
+    if (!verdict.ok) throw new Error(verdict.problems.map(formatProposalProblem).join('\n'));
+    expect(verdict.proposal.actions[1]).toEqual({
+      kind: 'workspace.connect',
+      link: 'statement',
+      from: { ref: '$sub' },
+      to: { ref: 'b4' },
+    });
+  });
+
+  it('拒绝：源块没有下方连接，不能作为语句链上半段', () => {
+    expectRejected(
+      run([
+        { kind: 'workspace.insertBlock', id: 'hex', blockType: 'bytes_to_hex' },
+        { kind: 'workspace.connect', link: 'statement', from: { ref: '$hex' }, to: { ref: 'b4' } },
+      ], {}, context({
+        existingBlocks: [{ id: 'b4', blockType: 'crypto_return' }],
+      })),
+      'statement-not-allowed',
+    );
+  });
+
+  it('拒绝：目标块没有上方连接，接不进语句链下半段', () => {
+    expectRejected(
+      run([
+        { kind: 'workspace.insertBlock', id: 'sub', blockType: 'sbox_sub' },
+        { kind: 'workspace.connect', link: 'statement', from: { ref: '$sub' }, to: { ref: 'b2' } },
+      ]),
+      'statement-not-allowed',
+    );
+  });
+
+  it('拒绝：原生块参与语句链（契约没有条目，存在性不可证）', () => {
+    expectRejected(
+      run([
+        { kind: 'workspace.insertBlock', id: 'set', blockType: 'variables_set' },
+        { kind: 'workspace.connect', link: 'statement', from: { ref: '$set' }, to: { ref: 'b4' } },
+      ], {}, context({
+        existingBlocks: [{ id: 'b4', blockType: 'crypto_return' }],
+      })),
+      'statement-not-allowed',
     );
   });
 

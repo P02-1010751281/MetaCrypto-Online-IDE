@@ -26,7 +26,14 @@ export const NATIVE_BLOCK_TYPES = [
 
 const NATIVE_SET: ReadonlySet<string> = new Set(NATIVE_BLOCK_TYPES);
 
-const EMPTY_ENTRY: CatalogEntry = { inputs: [], fields: [], outputCheck: null, native: true };
+const EMPTY_ENTRY: CatalogEntry = {
+  inputs: [],
+  fields: [],
+  outputCheck: null,
+  hasNextStatement: false,
+  hasPreviousStatement: false,
+  native: true,
+};
 
 /** 契约字段的原始形状（`contract.ts` 只声明了 `name`，其余按 unknown 读）。 */
 interface RawContractField {
@@ -44,6 +51,8 @@ interface RawContractEntry {
   inputs?: unknown;
   fields?: unknown;
   outputCheck?: unknown;
+  hasNextStatement?: unknown;
+  hasPreviousStatement?: unknown;
 }
 
 function toCheck(raw: unknown): readonly string[] | null {
@@ -89,6 +98,10 @@ function toEntry(raw: RawContractEntry | undefined): CatalogEntry | null {
     inputs: toInputs(raw.inputs),
     fields: toFields(raw.fields),
     outputCheck: toCheck(raw.outputCheck),
+    // 只认显式 true：旧契约副本没有这两个字段时按「不可证」处理（fail-closed），
+    // 而不是把「字段缺失」当成「能接」。
+    hasNextStatement: raw.hasNextStatement === true,
+    hasPreviousStatement: raw.hasPreviousStatement === true,
     native: false,
   };
 }

@@ -1,6 +1,6 @@
 # D-3 提案：提案式工作区 Copilot（形态 B）与权限模型（2026-11-22）
 
-> 状态：**切片 1–5 已落地**（数据形状 + 校验 + 块目录；三态落地 + 整份回滚 + 审计记录；Blockly 真实画布适配；提案卡片 UI；模型生成提案与审计列表；重复导入提示，73 项真浏览器验收，2026-11-22）。模型仍没有直接改工作区的路径：它只产出提案 JSON，人在卡片上逐条勾选、确认后才落地。owner 2026-11-22 裁定「先做到 B；能改工作区，注意权限」，本文是它的可执行切片。
+> 状态：**切片 1–6 已落地**（数据形状 + 校验 + 块目录；三态落地 + 整份回滚 + 审计记录；Blockly 真实画布适配；提案卡片 UI；模型生成提案与审计列表；重复导入提示；语句链连线，90 项真浏览器验收，2026-11-22）。模型仍没有直接改工作区的路径：它只产出提案 JSON，人在卡片上逐条勾选、确认后才落地。owner 2026-11-22 裁定「先做到 B；能改工作区，注意权限」，本文是它的可执行切片。
 > 依据：`docs/guides/AI-HELPER.md`、`AI-HELPER-DIRECTION.md` §6（11 条裁定）、`src/services/ai-helper/**`、`src/components/editor/editor-handles.ts`、`src/utils/workspace/serialization.ts`、本机命令实测。
 > 一句话：**模型不直接改工作区，而是产出一份「动作提案」数据；人逐条确认后，由既有编辑器句柄落地，落地前留快照、落地后留审计。**
 
@@ -212,7 +212,7 @@ npx eslint <新增文件>        → 0 problem
 
 结论：语句链在契约层不可证，所以 `workspace.connect` 只支持 `link: 'value'`，语句链走
 `workspace.replace`（高危、二次确认、整份结构校验）。这不是「暂时不做」，是当前契约**没有**
-这个信息；要开放语句链连线，得先让 `block-io:write` 记录连接标志（另立切片）。
+这个信息；要开放语句链连线，得先让 `block-io:write` 记录连接标志（已在 §17 落地）。
 
 ### 11.5 仍未做
 
@@ -524,3 +524,94 @@ find src -name '*.vue' … awk '$1 > 500'    → 空（卡片 539 → 493）
 - **`file.write`**：仍然没有项目内文本文件落点；卡片禁用该行并说明原因，不声称可用。
 - **跨设备历史**：审计只在本浏览器的 IndexedDB 里，换设备或清站点数据后提示消失。这是「不写进用户项目文件」的代价，不做云端同步。
 
+
+## 17. 切片 6：语句链连线（2026-11-22，接 §11.4 的「另立切片」）
+
+§11.4 把语句链的不可证写成了一条带前提的边界：`previousStatement` / `nextStatement` 只记
+**check**，而 `getCheck()` 对「没有这个连接」与「有连接但没声明 check」都返回 `null`（245 个块
+全为 null），所以契约层分不开这两种情况。本切片补上「连接是否存在」这个事实，然后把
+`workspace.connect` 的 `link` 从只有 `'value'` 扩到 `'value' | 'statement'`。
+
+### 17.1 交付物
+
+| 文件 | 行数 | 改动 |
+|---|---|---|
+| `scripts/verify-templates.ts` | 818 | 契约每条另记 `hasPreviousStatement` / `hasNextStatement`（连接存在性，不再是 check） |
+| `docs/blocks/BLOCK-IO-CONTRACT.json` | 9499 | 重新生成：245 条键不变，每条 +2 个布尔；语义差异只有这两项（逐键比对，0 处值变化） |
+| `src/services/ai-helper/contract.ts` | 77 | `ContractEntry` 增两个可选布尔：`getCheck()` 为 null 不足以区分两种情形 |
+| `src/services/ai-helper/action/catalog.ts` | 130 | 目录把两字段映射成 `hasNextStatement` / `hasPreviousStatement`，**只认显式 true**（旧契约副本 fail-closed） |
+| `src/services/ai-helper/action/schema.ts` | 350 | `ConnectAction` 拆成值连线与语句链两种形状；语句链不带端口名 |
+| `src/services/ai-helper/action/validate.ts` | 440 | 按 `link` 分流；语句链核两端连接存在性，原生块按不可证拒绝 |
+| `src/services/ai-helper/action/problems.ts` | 88 | 新增问题码 `statement-not-allowed` |
+| `src/services/ai-helper/action/ports.ts` | 143 | `CanvasPort` 增 `connectStatement(from, to)`：语句连接单独一个方法，不挤进值端口 |
+| `src/services/ai-helper/action/apply.ts` | 264 | 按 `link` 分派到 `connectStatement`；失败即整份 aborted |
+| `src/services/ai-helper/copilot/canvas.ts` | 205 | Blockly 侧落地：两端被真实块占用就拒绝，连接后回读 `getNextBlock()/getPreviousBlock()` |
+| `src/services/ai-helper/copilot/session.ts` | 219 | 目标列语句链写成 `A ↓ B`（没有端口名，不显示 `.undefined`） |
+| `src/services/ai-helper/copilot/generate.ts` | 299 | 提示词补 `link:"statement"` 的写法 |
+| `tests/unit/ai-helper-action-catalog.test.ts` | 65 | 新增 4 例：真契约区分得开、原生块不可证、旧副本缺字段 fail-closed、字符串 `"true"` 不算 |
+| `src/services/ai-helper/block-index.json`（+ 实验留档同名副本） | — | 重建块搜索索引：只换契约摘要 `contentFnv1a64`（245 个块类型与标签一字未变），否则「索引新鲜度」门禁必红 |
+| `tests/unit/ai-helper-action-validate.test.ts` | 445 | 语句链 4 例（通过 / 源无下方连接 / 目标无上方连接 / 原生块）+ 未知 link 拒绝 |
+| `tests/unit/ai-helper-action-apply.test.ts` | 559 | 2 例：语句链走 `connectStatement` 且值端口计数为 0；端口拒绝 → aborted 且回滚 1 次 |
+| `tests/unit/ai-helper-copilot-canvas.test.ts` | — | 新增 4 例（真 Blockly）：语句块上下相接并回读指针、源端被占用拒绝且原链不动、目标端被占用拒绝、值块没有上下连接 |
+| `scripts/verify-ai-helper-copilot.mjs` | 640 | 73 → 90 项（语句链落地、抢同一端点回滚、源块无下方连接被拒，含两条阴性对照） |
+
+### 17.2 三个决定
+
+| 决定 | 理由 |
+|---|---|
+| **在契约里记「连接存在」，不是让校验层去问画布** | 校验层是纯函数、只依赖注入的目录；把「能不能接」变成运行时问答会让导入路径（无画布依赖）与生成路径得到两套判据。连接存在性是块的静态事实，就该和端口、字段一起被门禁逐字节核 |
+| **语句连接走独立端口方法，不塞进 `connect(port)`** | 语句链没有端口名，硬塞只能约定 `port: ''` 这类哨兵值；端口是能力清单，能力不同就该方法不同。代价是所有假画布要补一行（5 个测试文件） |
+| **两端被占用就返回 false，不「顶掉」** | Blockly 的 `connection.connect` 会先把对方断开，等于替提案做了一次它没写的删除。占用检查放在画布适配层（唯一知道 Blockly 的一层），失败走既有三态：整份 aborted + 回滚 |
+
+失败分类不改：**能证不能接**（源块没有下方连接、目标是值块、原生块）在校验层拒绝成
+`statement-not-allowed`，卡片给「提案被拒绝」；**能接线但此刻被占用**是运行期事实，落地层
+返回失败 → `aborted` + 回滚。两条路径在真浏览器验收里各有一条阴性对照。
+
+### 17.3 判据实测
+
+```text
+npx vitest run tests/unit/ai-helper-action-{catalog,validate,apply,pipeline,snapshot}.test.ts \
+               tests/unit/ai-helper-copilot-{session,generate}.test.ts \
+               tests/unit/ai-helper-proposal-text.test.ts
+ → Test Files 9 passed，Tests 130 passed
+
+npx vitest run --maxWorkers=6                → Test Files 211 passed，2147 passed | 1 skipped
+
+node scripts/verify-ai-helper-copilot.mjs
+AI_HELPER_COPILOT_SUMMARY total=90 pass=90 fail=0      # 73 → 90
+
+npx vue-tsc --noEmit                       → 0 error
+npx eslint <本轮全部改动文件>                 → 0 problem
+```
+
+契约本身的可核性：`npm run block-io:write` 重生成后逐键比对，245 条键在新旧两版都存在，
+每条只多两个布尔，其余字段 0 处变化。分布是 27 个块两端都有语句连接、6 个块既无值输出也
+无下方连接（`crypto_decrypt_func`、`crypto_encrypt_func`、`crypto_hash_func`、`data_value`、
+`primitive_def`、`seed_hex`）。
+
+`BLOCK-IO-CONTRACT.json` 的内容摘要在块搜索索引里，所以重生成契约后必须重建索引（命令见
+`scripts/ai-helper-blocksearch.ts` 文件头，用隔离构建、不走 `verify:build`）：两个副本
+`experiments/ai-helper-2026-11-14/out/block-index.json` 与
+`src/services/ai-helper/block-index.json` 的差异只有 `contract.contentFnv1a64`
+（`5f161478a8587b6e` → `7a9163f4475fd536`），245 个块类型与标签一字未变。不重建的话
+`tests/unit/block-search.test.ts` 的「索引新鲜度」必红——这一条被全量单测实际抓到过一次。
+
+浏览器侧新增 17 项，其中两条是**阴性对照**：同一目标被两条语句链抢时第二端必须失败并回滚
+（块数回到应用前），源块没有下方连接时提案必须在校验层被拒（画布零变化）。截图
+`copilot-12-statement.png` 已目检：S-box 块下方接上 `return`，卡片「已应用 3 条」；
+`copilot-13-statement-occupied.png` 显示「已中止：第 5 条失败，已回滚到应用前」且画布块数未变。
+
+**变异验证**（证明两条新判据真的会开火，不是恒真断言）：
+
+| 变异 | 结果 | 还原 |
+|---|---|---|
+| `validate.ts` 里源端判据 `if (!fromEntry.hasNextStatement)` 改成 `if (false)` | 1 红（「源块没有下方连接」一例） | 逐字节还原，`diff -q` 相同 |
+| `canvas.ts` 里删掉 `if (tail && !tail.isShadow()) return false;` | 1 红（「源块下方已被占用」一例） | 逐字节还原，`diff -q` 相同 |
+
+### 17.4 仍未做
+
+- **`file.write`**：仍然没有项目内文本文件落点；卡片禁用该行并说明原因，不声称可用。
+- **跨设备历史**：审计只在本浏览器的 IndexedDB 里，换设备或清站点数据后提示消失。
+- **语句链的方向校验只到「有没有连接」**：Blockly 允许 `previousConnection` 带 check（例如只接受
+  特定块族），契约没记那个 check 的业务含义，所以本切片不按「句式合规」判定，只按存在性放行；
+  要更严得先定义句式约束。

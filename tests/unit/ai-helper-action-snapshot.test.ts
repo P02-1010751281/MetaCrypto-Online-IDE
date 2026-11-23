@@ -40,6 +40,7 @@ function createCanvas(initial: FakeWorkspace, loadResult = true) {
     },
     insertBlock: (): string => 'blk-new',
     connect: (): boolean => true,
+    connectStatement: (): boolean => true,
     setField: (): boolean => true,
     deleteBlock: (): boolean => true,
   };

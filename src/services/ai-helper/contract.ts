@@ -27,6 +27,15 @@ export interface ContractEntry {
   outputCheck: string[] | null;
   previousStatement: unknown;
   nextStatement: unknown;
+  /**
+   * 语句连接**是否存在**（不是它的 check）。
+   *
+   * `getCheck()` 对「没有这个连接」与「有连接但没声明 check」都返回 `null`，只靠上面两个字段
+   * 分不开这两种情况；语句链能否接只能靠这里的布尔。旧契约副本可能缺这两个字段，缺省按
+   * 「不可证」处理（见 `action/catalog.ts`）。
+   */
+  hasPreviousStatement?: boolean;
+  hasNextStatement?: boolean;
 }
 
 export type Contract = Record<string, ContractEntry>;

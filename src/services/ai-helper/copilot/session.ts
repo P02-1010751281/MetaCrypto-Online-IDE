@@ -194,7 +194,10 @@ export function actionTarget(action: Action): string {
     case 'workspace.insertBlock':
       return action.blockType;
     case 'workspace.connect':
-      return `${action.from.ref} → ${action.to.ref}.${action.to.port}`;
+      // 语句链没有端口名：两端各只有一个上下连接，写出来是「A ↓ B」而不是「A → B.port」。
+      return action.link === 'statement'
+        ? `${action.from.ref} ↓ ${action.to.ref}`
+        : `${action.from.ref} → ${action.to.ref}.${action.to.port}`;
     case 'workspace.setField':
       return `${action.target}.${action.field} = ${action.value}`;
     case 'workspace.deleteBlock':

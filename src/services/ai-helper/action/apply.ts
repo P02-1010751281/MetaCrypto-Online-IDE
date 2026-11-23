@@ -154,6 +154,11 @@ async function runAction(
         if (!from) return unresolved(action.from.ref);
         const to = resolveBlockId(action.to.ref, inserted);
         if (!to) return unresolved(action.to.ref);
+        if (action.link === 'statement') {
+          return ports.canvas.connectStatement(from, to)
+            ? { ok: true }
+            : { ok: false, detail: '画布拒绝该语句链连线（端点已被占用或不接受）' };
+        }
         return ports.canvas.connect(from, to, action.to.port)
           ? { ok: true }
           : { ok: false, detail: '画布拒绝该值输入连线' };

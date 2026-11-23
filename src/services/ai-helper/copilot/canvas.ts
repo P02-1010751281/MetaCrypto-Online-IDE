@@ -10,8 +10,8 @@
  * 1. **导出失败不能返回空串**。项目自己的 `exportJson` 在工作区不可用或嵌套越限时返回 `''`，
  *    那是保存时的信号。快照若采信空串，`applied` 会给出一个撤销必然失败的句柄；抛出去，
  *    落地层就按「没有回落基线」处理（aborted，画布零动作），这正是 fail-closed 的方向。
- * 2. **值输入已被真实块占用就拒绝**。端口没有「顶掉原连线」的语义，静默替换会删掉用户
- *    自己接的一块，而提案里并没有这条删除。
+ * 2. **连线端点已被真实块占用就拒绝**。端口没有「顶掉原连线」的语义，静默替换会删掉用户
+ *    自己接的一块，而提案里并没有这条删除；值输入与语句链（next → previous）都是这条规则。
  * 3. **未注册的块类型返回 null 而不是抛**。契约目录与运行期注册表可能不同步（构建裁剪、
  *    动态 toolbox），这类不一致该表现为一条失败的动作，不该让整个应用层崩掉。
  */
@@ -94,6 +94,28 @@ export function createBlocklyCanvas(workspace: Blockly.Workspace): CanvasPort {
         return false;
       }
       return input.connection.targetBlock() === from;
+    },
+
+    connectStatement(fromBlockId: string, toBlockId: string): boolean {
+      const from = workspace.getBlockById(fromBlockId);
+      const to = workspace.getBlockById(toBlockId);
+      if (!from || !to) return false;
+      const next = from.nextConnection;
+      const previous = to.previousConnection;
+      if (!next || !previous) return false;
+      // 两端任一被真实块占用就拒绝：Blockly 的 connect 会先把对方断开，那等于替这份提案
+      // 做了一次它没写的删除。影子块是端口的默认占位，顶掉它不算删除用户内容。
+      const tail = next.targetBlock();
+      if (tail && !tail.isShadow()) return false;
+      const head = previous.targetBlock();
+      if (head && !head.isShadow()) return false;
+      try {
+        next.connect(previous);
+      } catch {
+        return false;
+      }
+      // 回读而不是相信返回值：连接成功与否由工作区状态判定。
+      return from.getNextBlock() === to && to.getPreviousBlock() === from;
     },
 
     setField(blockId: string, field: string, value: string): boolean {

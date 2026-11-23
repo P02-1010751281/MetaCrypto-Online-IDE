@@ -551,6 +551,80 @@ try {
   check('重复导入不拦勾选：默认仍全不勾', (card?.rows ?? []).every((row) => !row.checked), card?.rows);
   await shoot('copilot-11-repeat');
 
+  // 11. 语句链连线：契约记录了「两端连接存在」，link:"statement" 才放开
+  check('清掉上一份提案（准备语句链场次）', await clickClear());
+  const chainBase = await blockCount();
+  await feedProposal({
+    version: 1,
+    scope,
+    actions: [
+      { kind: 'workspace.insertBlock', id: 's1', blockType: 'sbox_sub' },
+      { kind: 'workspace.insertBlock', id: 'r1', blockType: 'crypto_return' },
+      { kind: 'workspace.connect', link: 'statement', from: { ref: '$s1' }, to: { ref: '$r1' } },
+    ],
+  }, 'statement-chain.json');
+  check(
+    '语句链提案出三行',
+    await waitFor(`${CARD} && ${CARD}.querySelectorAll('[data-testid="proposal-checkbox"]').length === 3`, 8000),
+  );
+  const chainRows = await js('[...document.querySelectorAll(\'[data-testid="proposal-checkbox"]\')].map((el) => el.closest(\'.pp-row\')?.querySelector(\'.pp-target\')?.textContent ?? \'\')');
+  check('语句链目标列写成上下关系、不带端口名', (chainRows[2] ?? '').includes('↓') && !(chainRows[2] ?? '').includes('.undefined'), chainRows);
+  check('勾选语句链三条', (await selectRows([0, 1, 2])) === 3);
+  check('点应用', await clickApply());
+  check(
+    '语句链落地',
+    await waitFor(`(${CARD}?.querySelector('[data-testid="proposal-result"]')?.textContent ?? '').includes('已应用')`, 15000),
+  );
+  check('语句链后块数 +2', (await blockCount()) === chainBase + 2, { chainBase, now: await blockCount() });
+  await shoot('copilot-12-statement');
+
+  // 12. 阴性对照一：两条语句链抢同一个上半段 → 第二端被占用，整份中止并回滚
+  check('清掉语句链提案', await clickClear());
+  const occupiedBase = await blockCount();
+  await feedProposal({
+    version: 1,
+    scope,
+    actions: [
+      { kind: 'workspace.insertBlock', id: 's1', blockType: 'sbox_sub' },
+      { kind: 'workspace.insertBlock', id: 's2', blockType: 'sbox_sub' },
+      { kind: 'workspace.insertBlock', id: 'r1', blockType: 'crypto_return' },
+      { kind: 'workspace.connect', link: 'statement', from: { ref: '$s1' }, to: { ref: '$r1' } },
+      { kind: 'workspace.connect', link: 'statement', from: { ref: '$s2' }, to: { ref: '$r1' } },
+    ],
+  }, 'statement-occupied.json');
+  check(
+    '抢同一端点的提案出五行',
+    await waitFor(`${CARD} && ${CARD}.querySelectorAll('[data-testid="proposal-checkbox"]').length === 5`, 8000),
+  );
+  check('勾选五条', (await selectRows([0, 1, 2, 3, 4])) === 5);
+  check('点应用', await clickApply());
+  check(
+    '第二端已被占用 → 整份中止并回滚',
+    await waitFor(`(${CARD}?.textContent ?? '').includes('已中止')`, 15000),
+  );
+  check('回滚后块数不变', (await blockCount()) === occupiedBase, { occupiedBase, now: await blockCount() });
+  await shoot('copilot-13-statement-occupied');
+
+  // 13. 阴性对照二：源块没有下方连接 → 校验层直接拒绝，不进入落地层
+  check('清掉上一份提案（准备校验阴性对照）', await clickClear());
+  await feedProposal({
+    version: 1,
+    scope,
+    actions: [
+      { kind: 'workspace.insertBlock', id: 'hex', blockType: 'bytes_to_hex' },
+      { kind: 'workspace.insertBlock', id: 'r2', blockType: 'crypto_return' },
+      { kind: 'workspace.connect', link: 'statement', from: { ref: '$hex' }, to: { ref: '$r2' } },
+    ],
+  }, 'statement-source.json');
+  check(
+    '没有下方连接的源块被拒',
+    await waitFor(`${CARD} && ${CARD}.textContent.includes('提案被拒绝')`, 8000),
+  );
+  const statementReject = await js(`${CARD}?.textContent ?? ''`);
+  check('拒绝理由写明源块没有下方连接', (statementReject || '').includes('没有下方连接'), (statementReject || '').slice(0, 300));
+  check('被拒后画布不变', (await blockCount()) === occupiedBase, { occupiedBase, now: await blockCount() });
+  await shoot('copilot-14-statement-rejected');
+
   check('页面无未捕获异常', pageErrors.length === 0, pageErrors.slice(0, 2));
   check('控制台无 error', consoleErrors.length === 0, consoleErrors.slice(0, 2));
 } catch (error) {

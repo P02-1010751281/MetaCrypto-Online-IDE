@@ -29,7 +29,7 @@ interface FakeWorkspace {
   links: string[];
 }
 
-type Failing = 'insertBlock' | 'connect' | 'setField' | 'deleteBlock' | 'loadJson';
+type Failing = 'insertBlock' | 'connect' | 'connectStatement' | 'setField' | 'deleteBlock' | 'loadJson';
 
 function emptyWorkspace(): FakeWorkspace {
   return { blocks: [], links: [] };
@@ -54,6 +54,7 @@ function createFakeCanvas(
     loadJson: 0,
     insertBlock: 0,
     connect: 0,
+    connectStatement: 0,
     setField: 0,
     deleteBlock: 0,
   };
@@ -100,6 +101,16 @@ function createFakeCanvas(
       if (fail('connect')) return false;
       const workspace = read();
       workspace.links.push(`${fromBlockId}->${toBlockId}@${port}`);
+      write(workspace);
+      return true;
+    },
+    connectStatement(fromBlockId: string, toBlockId: string): boolean {
+      counters.connectStatement += 1;
+      log.push(`connectStatement:${fromBlockId}->${toBlockId}`);
+      explode('connectStatement');
+      if (fail('connectStatement')) return false;
+      const workspace = read();
+      workspace.links.push(`${fromBlockId}->${toBlockId}@next`);
       write(workspace);
       return true;
     },
@@ -288,6 +299,58 @@ describe('执行：按提案顺序落地', () => {
     ]);
     expect(snapshot.counts).toEqual({ take: 1, restore: 0 });
     expect(fake.counters.exportJson).toBe(1);
+  });
+
+  it('applied：语句链连线走 connectStatement，不经过值输入端口', async () => {
+    const fake = createFakeCanvas();
+    const snapshot = createSnapshotSpy(fake.canvas);
+    const proposal: ActionProposal = {
+      version: 1,
+      scope: SCOPE,
+      actions: [
+        { kind: 'workspace.insertBlock', id: 'a', blockType: 'sbox_sub' },
+        { kind: 'workspace.insertBlock', id: 'b', blockType: 'crypto_return' },
+        { kind: 'workspace.connect', link: 'statement', from: { ref: '$a' }, to: { ref: '$b' } },
+      ],
+    };
+
+    const result = await applyProposal(
+      { proposal, selection: [0, 1, 2] },
+      buildPorts(fake.canvas),
+      snapshot.port,
+    );
+
+    expect(result.status).toBe('applied');
+    expect(fake.log).toEqual([
+      'exportJson',
+      'insertBlock:sbox_sub',
+      'insertBlock:crypto_return',
+      'connectStatement:blk-1->blk-2',
+    ]);
+    expect(fake.counters.connect).toBe(0);
+    expect(fake.counters.connectStatement).toBe(1);
+  });
+
+  it('语句链连线被画布拒绝 → 整份 aborted 并回滚', async () => {
+    const fake = createFakeCanvas({ fail: ['connectStatement'] });
+    const snapshot = createSnapshotSpy(fake.canvas);
+    const proposal: ActionProposal = {
+      version: 1,
+      scope: SCOPE,
+      actions: [
+        { kind: 'workspace.insertBlock', id: 'a', blockType: 'sbox_sub' },
+        { kind: 'workspace.insertBlock', id: 'b', blockType: 'crypto_return' },
+        { kind: 'workspace.connect', link: 'statement', from: { ref: '$a' }, to: { ref: '$b' } },
+      ],
+    };
+
+    const result = await applyProposal({ proposal, selection: [0, 1, 2] }, buildPorts(fake.canvas), snapshot.port);
+
+    expect(result.status).toBe('aborted');
+    expect(result.rolledBack).toBe(true);
+    expect(result.actions[2].status).toBe('failed');
+    expect(result.actions[2].detail).toContain('语句链');
+    expect(snapshot.counts.restore).toBe(1);
   });
 
   it('执行顺序 = 提案顺序，勾选倒序不影响', async () => {

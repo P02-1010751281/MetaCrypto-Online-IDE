@@ -10,6 +10,8 @@ import * as Blockly from 'blockly/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import '@/blocks/bitwise/operation';
+import '@/blocks/bitwise/rotate';
+import '@/blocks/logic/operation';
 import '@/blocks/symmetric/aes/blocks';
 
 import { createBlocklyCanvas, listExistingBlocks } from '@/services/ai-helper/copilot/canvas';
@@ -131,6 +133,64 @@ describe('createBlocklyCanvas：值输入连线', () => {
 
     expect(canvas.connect(another, to, 'STATE')).toBe(false);
     expect(workspace.getBlockById(to)?.getInputTargetBlock('STATE')?.id).toBe(from);
+  });
+});
+
+describe('createBlocklyCanvas：语句链连线', () => {
+  let workspace: Blockly.Workspace;
+  let canvas: ReturnType<typeof createBlocklyCanvas>;
+  let head: string;
+  let tail: string;
+
+  beforeEach(() => {
+    workspace = new Blockly.Workspace();
+    canvas = createBlocklyCanvas(workspace);
+    head = canvas.insertBlock('bit_rotate_left')!;
+    tail = canvas.insertBlock('lgc_operation')!;
+  });
+
+  afterEach(() => {
+    workspace.dispose();
+  });
+
+  it('语句块上下相接，回读两边指针都指向对方', () => {
+    expect(canvas.connectStatement(head, tail)).toBe(true);
+    expect(workspace.getBlockById(head)?.getNextBlock()?.id).toBe(tail);
+    expect(workspace.getBlockById(tail)?.getPreviousBlock()?.id).toBe(head);
+
+    const state = JSON.parse(canvas.exportJson()) as {
+      blocks: { blocks: Array<{ next?: { block?: { type?: string } } }> };
+    };
+    const chained = state.blocks.blocks.filter((item) => item.next?.block);
+    expect(chained).toHaveLength(1);
+    expect(chained[0].next?.block?.type).toBe('lgc_operation');
+  });
+
+  it('目标上方已被占用时拒绝，原链一字未动（不顶掉用户的块）', () => {
+    expect(canvas.connectStatement(head, tail)).toBe(true);
+    const another = canvas.insertBlock('bit_rotate_left')!;
+
+    expect(canvas.connectStatement(another, tail)).toBe(false);
+    expect(workspace.getBlockById(tail)?.getPreviousBlock()?.id).toBe(head);
+    expect(workspace.getBlockById(another)?.getNextBlock()).toBeNull();
+  });
+
+  it('源块下方已被占用时拒绝，原链一字未动', () => {
+    expect(canvas.connectStatement(head, tail)).toBe(true);
+    const another = canvas.insertBlock('lgc_operation')!;
+
+    expect(canvas.connectStatement(head, another)).toBe(false);
+    expect(workspace.getBlockById(head)?.getNextBlock()?.id).toBe(tail);
+    expect(workspace.getBlockById(another)?.getPreviousBlock()).toBeNull();
+  });
+
+  it('值块没有上下连接时返回 false（不是所有块都能进语句链）', () => {
+    const value = canvas.insertBlock('aes_sub_bytes')!;
+
+    expect(canvas.connectStatement(value, tail)).toBe(false);
+    expect(canvas.connectStatement(head, value)).toBe(false);
+    expect(workspace.getBlockById(value)?.getNextBlock()).toBeNull();
+    expect(workspace.getBlockById(value)?.getPreviousBlock()).toBeNull();
   });
 });
 

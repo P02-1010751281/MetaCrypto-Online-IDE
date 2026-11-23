@@ -31,6 +31,13 @@ export interface CanvasPort {
   insertBlock(blockType: string, position?: { x: number; y: number }): string | null;
   /** 值输入连线：`fromBlockId` 的输出接进 `toBlockId` 的 `port`。 */
   connect(fromBlockId: string, toBlockId: string, port: string): boolean;
+  /**
+   * 语句链连线：`fromBlockId` 的下方接 `toBlockId` 的上方（next → previous）。
+   *
+   * 任一端已被占用就返回 false：端口没有「顶掉原连线」的语义，静默挪走用户自己的块
+   * 等于执行了一条提案里没有的删除。
+   */
+  connectStatement(fromBlockId: string, toBlockId: string): boolean;
   setField(blockId: string, field: string, value: string): boolean;
   deleteBlock(blockId: string): boolean;
 }

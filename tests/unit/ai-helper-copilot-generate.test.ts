@@ -119,6 +119,7 @@ describe('generateProposal', () => {
           loadJson: () => true,
           insertBlock: () => 'blk-new',
           connect: () => true,
+          connectStatement: () => true,
           setField: () => true,
           deleteBlock: () => true,
         },

@@ -69,6 +69,10 @@ function createCanvas(initial = '{"blocks":{"blocks":[]}}', failOn: readonly str
       log.push('connect');
       return !refuse('connect');
     },
+    connectStatement: () => {
+      log.push('connectStatement');
+      return !refuse('connectStatement');
+    },
     setField: () => !refuse('setField'),
     deleteBlock: () => !refuse('deleteBlock'),
   };

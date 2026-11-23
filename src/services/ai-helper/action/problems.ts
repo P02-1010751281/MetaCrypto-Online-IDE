@@ -24,6 +24,9 @@ export const PROPOSAL_PROBLEM_CODES = [
   'ref-unresolved',
   'self-connection',
   'link-unsupported',
+  // 语句链：块本身没有这个方向的连接（契约的 hasNextStatement / hasPreviousStatement 为假），
+  // 或该块是原生块、连接存在性不可证。
+  'statement-not-allowed',
   'block-type-missing',
   'block-type-unknown',
   // 模型侧独有：块类型在契约里存在，但不在**当前画布摘要**里。模型没拿到它的端口定义，

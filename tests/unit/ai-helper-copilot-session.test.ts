@@ -84,6 +84,7 @@ function fakeCanvas(): FakeCanvas {
       return id;
     },
     connect: () => true,
+    connectStatement: () => true,
     setField: () => true,
     deleteBlock: (blockId: string) => {
       const index = blocks.findIndex((item) => item.id === blockId);
