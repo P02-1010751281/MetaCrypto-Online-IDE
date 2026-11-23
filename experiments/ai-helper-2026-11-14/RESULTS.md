@@ -10466,3 +10466,59 @@ verdicts:index:check ok
 - 改文档后重生成 doc-index（hash `f13498cb2b5c05e0`），否则 `docs:index:check` 报语料过期——本轮首跑 `verify:all` 正是因此 rc=1。
 - 独立重跑结果：`npx vitest run` 216 文件 · 2214 通过 | 1 跳过（rc=0）；`doc-search`/`doc-answer`/`ai-helper-linkage` 43 通过；`npm run verify:all` rc=0（模板 29/29、演示 60/60）。
 
+## 166. 人签核包：CMAC / CCM 判据复核（2026-11-23 深夜）
+
+### 166.1 起点
+
+owner 选「手动核对判据仍需人签核」。签核本身只能由人做，机器能做的是两件前事：
+证明**判据自身没有漂移**，并把**每条需要人判断的语义点**摊开，供逐条裁决。
+
+### 166.2 复核脚本
+
+`scripts/p4-signoff-review.mjs`（只读，可重复执行）：
+
+1. 条款指纹与 `src/services/ai-helper/signoff.ts` 的 `clauseFingerprint` 逐字同算法（FNV-1a）；
+2. 锚点：行区间在文件内，切片 `sha256` 等于产物里的 `slice_sha256`；
+3. 步骤：可见性取值合法、点名的块在 `BLOCK-IO-CONTRACT.json` 或原生清单里、按脚本口径重算档位；
+4. 探针：步骤 note 里「探针 X」的引用必须在探针产物里存在（支持 `last-mask-*` 前缀），并统计 pass。
+
+产物：`experiments/ai-helper-2026-11-14/p4/signoff-review-2026-11-23.json`。
+
+### 166.3 结果（本机实跑）
+
+```text
+SIGNOFF_REVIEW problems=0 probeMentionsChecked=9
+12 条款（3 标准）· 10 build · 2 missing
+25 个锚点行区间与切片 sha256 全对
+45 个步骤：可见性合法、块全部在契约（257 键）或原生清单
+档位重算 12/12 与产物一致
+探针 27 例全 pass：CMAC 9（2 blocked / 7 allowed）· CCM 18（5 blocked / 13 allowed）
+notes=2：CCM 01 的 s1/s2 可见性 none 但点名端点块（整段吸收口径）
+```
+
+### 166.4 负向验证
+
+把判据副本改坏四处（锚点行 +1、块名改错、探针名改错、档位改 partial），同一脚本报 4 条问题、rc=1；
+该条款指纹同时由 `42b4af9f` 变为 `df83760d`，证明指纹随内容变化、旧签核会失效。
+
+### 166.5 人签核包
+
+`experiments/ai-helper-2026-11-14/p4/SIGNOFF-REVIEW-2026-11-23.md`：7 条逐条款表（CMAC 3 + CCM 4），
+每步列出标准原文步骤、可见性、块；每条给出**人需判断的语义点**与条款指纹；末尾是待填的签核记录表
+（指纹须与面板显示一致），以及签核也不覆盖的边界。
+
+本轮新确认、并写进包里的三条用法事实：
+
+- `mode_ecb_encrypt` / `mode_cbc_encrypt` 内部会把尾部不足一块的输入**零填充**；CMAC 的正确用法要求末块
+  先经 `cmac_last_mask` 补齐，否则块内零填充会静默改变输入（块的代码在 `modes/helpers.ts`）；
+- `ccm_cbc_mac` 是端点块，内部完成 §A.2 全部格式化（B0、AAD 编码与补零、明文补零）再做 CBC 链；
+- `mode_ctr_encrypt` 的计数器是整块 16 字节大端递增，CCM 标准只递增 L 字节字段，i < 2^(8L) 时等价，
+  超界回绕未验证。
+
+### 166.6 边界
+
+- 本包不改变任何判据，也不产生签核记录（记录只存浏览器 localStorage，可导出 JSON）；
+- 指纹是 FNV-1a，用于漂移提示，不是防篡改；
+- 语义等价仍为 `unverified`；签核只表示「人认为这份判据的能搭/部分/不能判断可以接受」。
+
+

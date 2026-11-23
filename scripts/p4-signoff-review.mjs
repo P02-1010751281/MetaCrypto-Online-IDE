@@ -1,0 +1,268 @@
+#!/usr/bin/env node
+/**
+ * 人签核前的机器复核（只读）。
+ *
+ * 三档判据是构建期机器候选，签核由人做；签核前需要确认「这份判据自身没有漂移」。
+ * 本脚本逐条复核，不重新判定标准语义：
+ *   1. 条款指纹（与 src/services/ai-helper/signoff.ts 的 clauseFingerprint 同算法）；
+ *   2. 锚点：行区间在原文件内，且该切片的 sha256 等于产物记录的 slice_sha256；
+ *   3. 步骤：可见性取值合法、点名的块在 BLOCK-IO-CONTRACT.json 或原生核心块清单里；
+ *      按脚本口径重算档位（全 canvas → build / 全 none → missing / 其余 partial）；
+ *   4. 探针：connect-probe-*.json 全部 pass，并统计 blocked/allowed。
+ *
+ * 输出 JSON 供人签核包引用：--out <path>；--verdicts <path> 可指向一份被改坏的副本做负向验证。
+ */
+import { createHash } from 'node:crypto';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = resolve(HERE, '..');
+
+const VERDICTS = join(ROOT, 'src/services/ai-helper/verdicts-index.json');
+const CONTRACT = join(ROOT, 'docs/blocks/BLOCK-IO-CONTRACT.json');
+const P4_DIR = join(ROOT, 'experiments/ai-helper-2026-11-14/p4');
+
+/** 与 scripts/check-block-contract.mjs 的 NATIVE_BLOCK_TYPES 同口径，另加裁决实际点名的原生块。 */
+const NATIVE_BLOCKS = new Set([
+  'procedures_defreturn',
+  'procedures_defnoreturn',
+  'procedures_callreturn',
+  'procedures_callnoreturn',
+  'procedures_ifreturn',
+  'math_number',
+  'math_arithmetic',
+  'math_round',
+  'math_modulo',
+  'variables_get',
+  'variables_set',
+]);
+
+const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
+const sha256 = (text) => createHash('sha256').update(text).digest('hex');
+
+function fnv1a(text) {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < text.length; i += 1) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return hash.toString(16).padStart(8, '0');
+}
+
+/** 与 src/services/ai-helper/signoff.ts 的 clauseFingerprint 逐字同算法。 */
+function clauseFingerprint(clause) {
+  const canonical = [
+    clause.clauseId,
+    clause.tier,
+    clause.tierReason ?? '',
+    clause.steps.map((step) => `${step.id}:${step.visibility}:${step.text}:${step.blocks.join(',')}`).join(';'),
+    (clause.gaps ?? []).join(';'),
+    (clause.claimBoundaries ?? []).join(';'),
+    clause.anchors
+      .map((anchor) => `${anchor.section}@${anchor.click.line_start}-${anchor.click.line_end ?? anchor.click.line_start}`)
+      .join(';'),
+  ].join('|');
+  return [
+    clause.clauseId,
+    clause.tier,
+    String(clause.steps.length),
+    String(clause.gaps?.length ?? 0),
+    String(clause.anchors.length),
+    fnv1a(canonical),
+  ].join('|');
+}
+
+function checkAnchors(clause) {
+  return clause.anchors.map((anchor) => {
+    const path = join(ROOT, anchor.click.doc);
+    const problems = [];
+    let lines = [];
+    try {
+      lines = readFileSync(path, 'utf8').split('\n');
+    } catch {
+      problems.push('文件不存在');
+    }
+    const start = anchor.click.line_start;
+    const end = anchor.click.line_end ?? start;
+    if (lines.length) {
+      if (start < 1 || end > lines.length || start > end) problems.push(`行区间越界（文件 ${lines.length} 行）`);
+      else {
+        const slice = lines.slice(start - 1, end).join('\n');
+        const got = sha256(slice);
+        if (anchor.slice_sha256 && got !== anchor.slice_sha256) problems.push(`切片 sha256 不符：${got}`);
+        if (anchor.heading) {
+          const window = lines.slice(Math.max(0, start - 4), end + 2).join('\n');
+          if (!window.toLowerCase().includes(anchor.heading.toLowerCase())) problems.push(`邻近文本找不到标题「${anchor.heading}」`);
+        }
+      }
+    }
+    return { section: anchor.section, doc: anchor.click.doc, start, end, heading: anchor.heading ?? null, problems };
+  });
+}
+
+const tiers = (clause) => {
+  const visibilities = clause.steps.map((step) => step.visibility);
+  const allCanvas = visibilities.every((v) => v === 'canvas');
+  const allNone = visibilities.every((v) => v === 'none');
+  return { expected: allCanvas ? 'build' : allNone ? 'missing' : 'partial', allCanvas, allNone };
+};
+
+function checkSteps(clause, contractTypes) {
+  const problems = [];
+  const notes = [];
+  for (const step of clause.steps) {
+    if (!['canvas', 'internal', 'none'].includes(step.visibility)) problems.push(`${step.id}: 未知可见性 ${step.visibility}`);
+    if (step.visibility === 'canvas' && step.blocks.length === 0) problems.push(`${step.id}: canvas 步骤没有块`);
+    if (step.visibility === 'none' && step.blocks.length > 0) {
+      // 组合导航页的写法：整段过程被一个端点块吸收，步骤本身不记画布可见。missing 档允许，
+      // 记成 note 供签核人确认「这个端点块确实覆盖了这一步」；其它档位视为可疑。
+      if (clause.tier === 'missing') notes.push(`${step.id}: none 但点名 ${step.blocks.join(',')}（按「整段被端点吸收」记录）`);
+      else problems.push(`${step.id}: none 步骤却点名了块 ${step.blocks.join(',')}`);
+    }
+    for (const block of step.blocks) {
+      if (!contractTypes.has(block) && !NATIVE_BLOCKS.has(block)) problems.push(`${step.id}: 块 ${block} 不在契约或原生清单`);
+    }
+  }
+  const engine = tiers(clause);
+  if (engine.expected !== clause.tier) problems.push(`档位口径不符：按步骤应为 ${engine.expected}，产物是 ${clause.tier}`);
+  return { problems, notes, expectedTier: engine.expected };
+}
+
+/** 步骤 note 里点名的探针（支持 `last-mask-*` 这种前缀通配），必须真的存在于探针产物。 */
+function checkProbeMentions(clause, probeIds) {
+  const problems = [];
+  let checked = 0;
+  for (const step of clause.steps) {
+    const mentioned = [...(step.note ?? '').matchAll(/探针\s+([A-Za-z0-9*_-]+)/g)].map((match) => match[1]);
+    for (const token of mentioned) {
+      checked += 1;
+      const pattern = new RegExp(`^${token.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`);
+      if (![...probeIds].some((id) => pattern.test(id))) problems.push(`${step.id}: note 点名的探针「${token}」不在探针产物里`);
+    }
+  }
+  return { problems, checked };
+}
+
+function loadProbes() {
+  const files = readdirSync(P4_DIR)
+    .filter((name) => /^connect-probe-.*\.json$/.test(name))
+    .sort();
+  return files.map((name) => {
+    const data = readJson(join(P4_DIR, name));
+    const cases = data.cases ?? [];
+    const pass = cases.filter((item) => item.pass).length;
+    const blocked = cases.filter((item) => item.blocked).length;
+    return {
+      file: `experiments/ai-helper-2026-11-14/p4/${name}`,
+      schemaVersion: data.schemaVersion,
+      generatedBy: data.generatedBy,
+      cases: cases.length,
+      pass,
+      fail: cases.length - pass,
+      blocked,
+      allowed: cases.length - blocked,
+      ids: cases.map((item) => item.id),
+      counts: data.counts ?? null,
+    };
+  });
+}
+
+function argValue(name) {
+  const at = process.argv.indexOf(name);
+  return at > 0 ? process.argv[at + 1] : undefined;
+}
+
+function main() {
+  const verdictsPath = argValue('--verdicts') ? resolve(argValue('--verdicts')) : VERDICTS;
+  const index = readJson(verdictsPath);
+  const contract = readJson(CONTRACT);
+  const contractTypes = new Set(Object.keys(contract.blocks ?? contract));
+  const probes = loadProbes();
+  const probeIds = new Set(probes.flatMap((probe) => probe.ids));
+
+  const standards = index.standards.map((standard) => ({
+    standardId: standard.standard.id,
+    name: standard.standard.name,
+    version: standard.standard.version,
+    sourceCheckedAt: standard.standard.source_checked_at,
+    clauses: standard.clauses.map((clause) => {
+      const anchorChecks = checkAnchors(clause);
+      const stepChecks = checkSteps(clause, contractTypes);
+      const probeMentions = checkProbeMentions(clause, probeIds);
+      return {
+        clauseId: clause.clauseId,
+        title: clause.title,
+        entryPath: clause.entryPath,
+        tier: clause.tier,
+        tierReason: clause.tierReason ?? null,
+        evidenceLayer: clause.evidenceLayer ?? null,
+        steps: clause.steps.length,
+        fingerprint: clauseFingerprint(clause),
+        gaps: clause.gaps ?? [],
+        claimBoundaries: clause.claimBoundaries ?? [],
+        anchors: anchorChecks,
+        notes: stepChecks.notes,
+        problems: [
+          ...anchorChecks.flatMap((a) => a.problems.map((p) => `${a.section}: ${p}`)),
+          ...stepChecks.problems,
+          ...probeMentions.problems,
+        ],
+        probeMentions: probeMentions.checked,
+        expectedTier: stepChecks.expectedTier,
+      };
+    }),
+  }));
+
+  const probeProblems = probes.filter((probe) => probe.fail > 0).map((probe) => `${probe.file}: ${probe.fail} 例失败`);
+
+  const report = {
+    schemaVersion: 1,
+    generatedBy: 'scripts/p4-signoff-review.mjs',
+    purpose: '人签核前的机器复核：判据自身是否漂移；不重新判定标准语义，语义等价仍为 unverified',
+    verdictsSource: {
+      path: relative(ROOT, verdictsPath) || verdictsPath,
+      generatedBy: index.generatedBy,
+      note: index.note,
+      sources: index.generatedFrom ?? [],
+    },
+    standards,
+    probes,
+    probeMentionsChecked: standards.reduce((sum, standard) => sum + standard.clauses.reduce((n, clause) => n + clause.probeMentions, 0), 0),
+    notes: standards.flatMap((standard) =>
+      standard.clauses.flatMap((clause) => clause.notes.map((note) => `${standard.standardId}/${clause.clauseId}: ${note}`)),
+    ),
+    problems: [
+      ...standards.flatMap((standard) =>
+        standard.clauses.flatMap((clause) => clause.problems.map((p) => `${standard.standardId}/${clause.clauseId}: ${p}`)),
+      ),
+      ...probeProblems,
+    ],
+  };
+
+  const outArg = process.argv.indexOf('--out');
+  if (outArg > 0 && process.argv[outArg + 1]) {
+    const out = resolve(process.argv[outArg + 1]);
+    writeFileSync(out, `${JSON.stringify(report, null, 2)}\n`);
+    console.log(`SIGNOFF_REVIEW out=${out}`);
+  }
+
+  for (const standard of standards) {
+    console.log(`== ${standard.standardId} (${standard.name} ${standard.version})`);
+    for (const clause of standard.clauses) {
+      const status = clause.problems.length ? `PROBLEMS ${clause.problems.length}` : 'ok';
+      console.log(
+        `   ${clause.clauseId} tier=${clause.tier} steps=${clause.steps} anchors=${clause.anchors.length} fp=${clause.fingerprint} ${status}`,
+      );
+      for (const problem of clause.problems) console.log(`      - ${problem}`);
+    }
+  }
+  for (const probe of probes) {
+    console.log(`PROBE ${probe.file} cases=${probe.cases} pass=${probe.pass} fail=${probe.fail} blocked=${probe.blocked} allowed=${probe.allowed}`);
+  }
+  console.log(`SIGNOFF_REVIEW problems=${report.problems.length} probeMentionsChecked=${report.probeMentionsChecked}`);
+  if (report.problems.length) process.exitCode = 1;
+}
+
+main();

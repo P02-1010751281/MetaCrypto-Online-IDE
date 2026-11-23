@@ -1,0 +1,608 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "scripts/p4-signoff-review.mjs",
+  "purpose": "人签核前的机器复核：判据自身是否漂移；不重新判定标准语义，语义等价仍为 unverified",
+  "verdictsSource": {
+    "path": "src/services/ai-helper/verdicts-index.json",
+    "generatedBy": "scripts/build-verdicts-index.mjs",
+    "note": "三档判据是构建期机器候选，语义等价未验证；签核在人，界面不得把 tier 说成「已覆盖」。pilot 是把同一份切片用现有块搭出来的工程，打开只是在本机复制，不是「生成工作区」。",
+    "sources": [
+      {
+        "path": "experiments/ai-helper-2026-11-14/p4/verdicts.json",
+        "sha256": "1099a088b9386118986de95cbc61810df84f9147334d28421877b605c46cc130",
+        "standardId": "fips180-4-SHA2",
+        "counts": {
+          "clauses": 5,
+          "build": 4,
+          "partial": 0,
+          "missing": 1,
+          "evidenceLayers": {
+            "L1": 5,
+            "L2": 0,
+            "L3": 0,
+            "none": 0
+          },
+          "gaps": 1
+        }
+      },
+      {
+        "path": "experiments/ai-helper-2026-11-14/p4/verdicts-sp800-38b-cmac.json",
+        "sha256": "5e7b32c0793500761b1d2603451ef0e8227f08c2b68ebd38ad00ac96045ce2a6",
+        "standardId": "sp800-38b-cmac",
+        "counts": {
+          "clauses": 3,
+          "build": 3,
+          "partial": 0,
+          "missing": 0,
+          "evidenceLayers": {
+            "L1": 3,
+            "L2": 0,
+            "L3": 0,
+            "none": 0
+          },
+          "gaps": 0
+        }
+      },
+      {
+        "path": "experiments/ai-helper-2026-11-14/p4/verdicts-sp800-38c-ccm.json",
+        "sha256": "953310531ae818863a54f3e66e3195068b86abdac5d10cf523b61f8aa925a4d0",
+        "standardId": "sp800-38c-ccm",
+        "counts": {
+          "clauses": 4,
+          "build": 3,
+          "partial": 0,
+          "missing": 1,
+          "evidenceLayers": {
+            "L1": 4,
+            "L2": 0,
+            "L3": 0,
+            "none": 0
+          },
+          "gaps": 1
+        }
+      }
+    ]
+  },
+  "standards": [
+    {
+      "standardId": "fips180-4-SHA2",
+      "name": "NIST FIPS 180-4",
+      "version": "180-4",
+      "sourceCheckedAt": "2026-09-12",
+      "clauses": [
+        {
+          "clauseId": "01-SHA2",
+          "title": "NIST FIPS 180-4 — SHA-2 参考",
+          "entryPath": "docs/standards/fips180-4-SHA2/01-SHA2.md",
+          "tier": "missing",
+          "tierReason": "non-executable",
+          "evidenceLayer": "L1",
+          "steps": 1,
+          "fingerprint": "01-SHA2|missing|1|1|7|e0bb036b",
+          "gaps": [
+            "本页是 SHA-2 算法族导航（参数表 + 算法清单），条目页自己写明「没有独立归属的公式或伪代码规范单元」；没有可执行单元，不能判「能搭」"
+          ],
+          "claimBoundaries": [
+            "参数表不是算法步骤；哈希函数的语义由 03/04/05 三页承载"
+          ],
+          "anchors": [
+            {
+              "section": "6.1",
+              "doc": "docs/standards/fips180-4-SHA2/00-Standard-Source.md",
+              "start": 886,
+              "end": 1028,
+              "heading": "SHA-1",
+              "problems": []
+            },
+            {
+              "section": "6.2",
+              "doc": "docs/standards/fips180-4-SHA2/00-Standard-Source.md",
+              "start": 1029,
+              "end": 1115,
+              "heading": "SHA-256",
+              "problems": []
+            },
+            {
+              "section": "6.3",
+              "doc": "docs/standards/fips180-4-SHA2/00-Standard-Source.md",
+              "start": 1116,
+              "end": 1129,
+              "heading": "SHA-224",
+              "problems": []
+            },
+            {
+              "section": "6.4",
+              "doc": "docs/standards/fips180-4-SHA2/00-Standard-Source.md",
+              "start": 1130,
+              "end": 1215,
+              "heading": "SHA-512",
+              "problems": []
+            },
+            {
+              "section": "6.5",
+              "doc": "docs/standards/fips180-4-SHA2/00-Standard-Source.md",
+              "start": 1216,
+              "end": 1226,
+              "heading": "SHA-384",
+              "problems": []
+            },
+            {
+              "section": "6.6",
+              "doc": "docs/standards/fips180-4-SHA2/00-Standard-Source.md",
+              "start": 1227,
+              "end": 1236,
+              "heading": "SHA-512/224",
+              "problems": []
+            },
+            {
+              "section": "6.7",
+              "doc": "docs/standards/fips180-4-SHA2/00-Standard-Source.md",
+              "start": 1237,
+              "end": 1250,
+              "heading": "SHA-512/256",
+              "problems": []
+            }
+          ],
+          "notes": [],
+          "problems": [],
+          "probeMentions": 0,
+          "expectedTier": "missing"
+        },
+        {
+          "clauseId": "02-Padding",
+          "title": "SHA-2 — 消息填充原语",
+          "entryPath": "docs/standards/fips180-4-SHA2/02-Padding.md",
+          "tier": "build",
+          "tierReason": "all-steps-canvas",
+          "evidenceLayer": "L1",
+          "steps": 4,
+          "fingerprint": "02-Padding|build|4|0|2|40ef54a3",
+          "gaps": [],
+          "claimBoundaries": [
+            "标准要求 0 ≤ λ < 2^64；填充块不强制该上限（块模型没有长度域约束）"
+          ],
+          "anchors": [
+            {
+              "section": "5.1",
+              "doc": "docs/standards/fips180-4-SHA2/00-Standard-Source.md",
+              "start": 652,
+              "end": 692,
+              "heading": "Padding the Message",
+              "problems": []
+            },
+            {
+              "section": "5.2",
+              "doc": "docs/standards/fips180-4-SHA2/00-Standard-Source.md",
+              "start": 693,
+              "end": 707,
+              "heading": "Parsing the Message",
+              "problems": []
+            }
+          ],
+          "notes": [],
+          "problems": [],
+          "probeMentions": 0,
+          "expectedTier": "build"
+        },
+        {
+          "clauseId": "03-MessageExpansion",
+          "title": "SHA-2 — 消息扩展原语",
+          "entryPath": "docs/standards/fips180-4-SHA2/03-MessageExpansion.md",
+          "tier": "build",
+          "tierReason": "all-steps-canvas",
+          "evidenceLayer": "L1",
+          "steps": 2,
+          "fingerprint": "03-MessageExpansion|build|2|0|2|b073bf41",
+          "gaps": [],
+          "claimBoundaries": [],
+          "anchors": [
+            {
+              "section": "6.2.2",
+              "doc": "docs/standards/fips180-4-SHA2/00-Standard-Source.md",
+              "start": 1052,
+              "end": 1115,
+              "heading": "SHA-256 Hash Computation",
+              "problems": []
+            },
+            {
+              "section": "6.4.2",
+              "doc": "docs/standards/fips180-4-SHA2/00-Standard-Source.md",
+              "start": 1148,
+              "end": 1215,
+              "heading": "SHA-512 Hash Computation",
+              "problems": []
+            }
+          ],
+          "notes": [],
+          "problems": [],
+          "probeMentions": 0,
+          "expectedTier": "build"
+        },
+        {
+          "clauseId": "04-Compression",
+          "title": "SHA-2 — 压缩函数原语",
+          "entryPath": "docs/standards/fips180-4-SHA2/04-Compression.md",
+          "tier": "build",
+          "tierReason": "all-steps-canvas",
+          "evidenceLayer": "L1",
+          "steps": 4,
+          "fingerprint": "04-Compression|build|4|0|2|ff19147c",
+          "gaps": [],
+          "claimBoundaries": [],
+          "anchors": [
+            {
+              "section": "6.2.2",
+              "doc": "docs/standards/fips180-4-SHA2/00-Standard-Source.md",
+              "start": 1052,
+              "end": 1115,
+              "heading": "SHA-256 Hash Computation",
+              "problems": []
+            },
+            {
+              "section": "6.4.2",
+              "doc": "docs/standards/fips180-4-SHA2/00-Standard-Source.md",
+              "start": 1148,
+              "end": 1215,
+              "heading": "SHA-512 Hash Computation",
+              "problems": []
+            }
+          ],
+          "notes": [],
+          "problems": [],
+          "probeMentions": 0,
+          "expectedTier": "build"
+        },
+        {
+          "clauseId": "05-Digest",
+          "title": "SHA-2 — 摘要输出与变体原语",
+          "entryPath": "docs/standards/fips180-4-SHA2/05-Digest.md",
+          "tier": "build",
+          "tierReason": "all-steps-canvas",
+          "evidenceLayer": "L1",
+          "steps": 3,
+          "fingerprint": "05-Digest|build|3|0|1|866d7a9e",
+          "gaps": [],
+          "claimBoundaries": [],
+          "anchors": [
+            {
+              "section": "6",
+              "doc": "docs/standards/fips180-4-SHA2/00-Standard-Source.md",
+              "start": 874,
+              "end": 1250,
+              "heading": "SECURE HASH ALGORITHMS",
+              "problems": []
+            }
+          ],
+          "notes": [],
+          "problems": [],
+          "probeMentions": 0,
+          "expectedTier": "build"
+        }
+      ]
+    },
+    {
+      "standardId": "sp800-38b-cmac",
+      "name": "NIST SP 800-38B",
+      "version": "38B",
+      "sourceCheckedAt": "2026-09-12",
+      "clauses": [
+        {
+          "clauseId": "01-CMAC",
+          "title": "NIST SP 800-38B — CMAC 参考",
+          "entryPath": "docs/standards/sp800-38b-cmac/01-CMAC.md",
+          "tier": "build",
+          "tierReason": "all-steps-canvas",
+          "evidenceLayer": "L1",
+          "steps": 4,
+          "fingerprint": "01-CMAC|build|4|0|3|49228f38",
+          "gaps": [],
+          "claimBoundaries": [
+            "标准允许 1 ≤ Tlen ≤ b 的任意 bit 长度；块模型按字节切片，bit 级截断不表达"
+          ],
+          "anchors": [
+            {
+              "section": "6.1",
+              "doc": "docs/standards/sp800-38b-cmac/00-Standard-Source.md",
+              "start": 568,
+              "end": 599,
+              "heading": "Subkey Generation",
+              "problems": []
+            },
+            {
+              "section": "6.2",
+              "doc": "docs/standards/sp800-38b-cmac/00-Standard-Source.md",
+              "start": 600,
+              "end": 712,
+              "heading": "MAC Generation",
+              "problems": []
+            },
+            {
+              "section": "6.3",
+              "doc": "docs/standards/sp800-38b-cmac/00-Standard-Source.md",
+              "start": 713,
+              "end": 759,
+              "heading": "MAC Verification",
+              "problems": []
+            }
+          ],
+          "notes": [],
+          "problems": [],
+          "probeMentions": 1,
+          "expectedTier": "build"
+        },
+        {
+          "clauseId": "02-Subkeys",
+          "title": "CMAC — 子密钥生成原语",
+          "entryPath": "docs/standards/sp800-38b-cmac/02-Subkeys.md",
+          "tier": "build",
+          "tierReason": "all-steps-canvas",
+          "evidenceLayer": "L1",
+          "steps": 4,
+          "fingerprint": "02-Subkeys|build|4|0|1|f2356192",
+          "gaps": [],
+          "claimBoundaries": [
+            "Rb 的取值依赖分组长度（128 位为 0x87）；块固定 128 位路径，SM4 同构但 b=128 相同"
+          ],
+          "anchors": [
+            {
+              "section": "6.1",
+              "doc": "docs/standards/sp800-38b-cmac/00-Standard-Source.md",
+              "start": 568,
+              "end": 599,
+              "heading": "Subkey Generation",
+              "problems": []
+            }
+          ],
+          "notes": [],
+          "problems": [],
+          "probeMentions": 2,
+          "expectedTier": "build"
+        },
+        {
+          "clauseId": "03-MAC",
+          "title": "CMAC — CBC-MAC 与标签输出原语",
+          "entryPath": "docs/standards/sp800-38b-cmac/03-MAC.md",
+          "tier": "build",
+          "tierReason": "all-steps-canvas",
+          "evidenceLayer": "L1",
+          "steps": 8,
+          "fingerprint": "03-MAC|build|8|0|1|42b4af9f",
+          "gaps": [],
+          "claimBoundaries": [
+            "块模型不表达 bit 级截断（Tlen 非 8 的倍数）",
+            "没有独立验证块（VER 路径不在块集合里）"
+          ],
+          "anchors": [
+            {
+              "section": "6.2",
+              "doc": "docs/standards/sp800-38b-cmac/00-Standard-Source.md",
+              "start": 600,
+              "end": 712,
+              "heading": "MAC Generation",
+              "problems": []
+            }
+          ],
+          "notes": [],
+          "problems": [],
+          "probeMentions": 0,
+          "expectedTier": "build"
+        }
+      ]
+    },
+    {
+      "standardId": "sp800-38c-ccm",
+      "name": "NIST SP 800-38C",
+      "version": "38C",
+      "sourceCheckedAt": "2026-09-12",
+      "clauses": [
+        {
+          "clauseId": "01-CCM",
+          "title": "NIST SP 800-38C — CCM 参考",
+          "entryPath": "docs/standards/sp800-38c-ccm/01-CCM.md",
+          "tier": "missing",
+          "tierReason": "non-executable",
+          "evidenceLayer": "L1",
+          "steps": 2,
+          "fingerprint": "01-CCM|missing|2|1|2|2890eee2",
+          "gaps": [
+            "本页是 CCM 组合导航页，条目页自己写明「没有独立归属的公式或伪代码规范单元」；§6.1/§6.2 的过程在 02–04 三页拆开判，本页不能重复记「能搭」"
+          ],
+          "claimBoundaries": [
+            "导航页的「能搭」应读成 02–04 三页的并集，不是本页自身可执行"
+          ],
+          "anchors": [
+            {
+              "section": "6.1",
+              "doc": "docs/standards/sp800-38c-ccm/00-Standard-Source.md",
+              "start": 592,
+              "end": 644,
+              "heading": "Generation-Encryption Process",
+              "problems": []
+            },
+            {
+              "section": "6.2",
+              "doc": "docs/standards/sp800-38c-ccm/00-Standard-Source.md",
+              "start": 645,
+              "end": 715,
+              "heading": "Decryption-Verification Process",
+              "problems": []
+            }
+          ],
+          "notes": [
+            "s1: none 但点名 ccm_encrypt（按「整段被端点吸收」记录）",
+            "s2: none 但点名 ccm_decrypt（按「整段被端点吸收」记录）"
+          ],
+          "problems": [],
+          "probeMentions": 0,
+          "expectedTier": "missing"
+        },
+        {
+          "clauseId": "02-Formatting",
+          "title": "CCM — B0、AAD 与计数器编码原语",
+          "entryPath": "docs/standards/sp800-38c-ccm/02-Formatting.md",
+          "tier": "build",
+          "tierReason": "all-steps-canvas",
+          "evidenceLayer": "L1",
+          "steps": 6,
+          "fingerprint": "02-Formatting|build|6|0|2|b65e7140",
+          "gaps": [],
+          "claimBoundaries": [
+            "标准允许 7–13 字节 nonce 与 4–16 偶数 tagLen 的取值域；块模型已固定 AES-128 路径，非 128-bit 分组不表达",
+            "AAD 长度 ≥ 0xFF00 的分支只在 ccm_aad_len_prefix 内表达（a < 2^32）"
+          ],
+          "anchors": [
+            {
+              "section": "6.1",
+              "doc": "docs/standards/sp800-38c-ccm/00-Standard-Source.md",
+              "start": 592,
+              "end": 644,
+              "heading": "Generation-Encryption Process",
+              "problems": []
+            },
+            {
+              "section": "6.2",
+              "doc": "docs/standards/sp800-38c-ccm/00-Standard-Source.md",
+              "start": 645,
+              "end": 715,
+              "heading": "Decryption-Verification Process",
+              "problems": []
+            }
+          ],
+          "notes": [],
+          "problems": [],
+          "probeMentions": 3,
+          "expectedTier": "build"
+        },
+        {
+          "clauseId": "03-CBC-MAC",
+          "title": "CCM — CBC-MAC 认证原语",
+          "entryPath": "docs/standards/sp800-38c-ccm/03-CBC-MAC.md",
+          "tier": "build",
+          "tierReason": "all-steps-canvas",
+          "evidenceLayer": "L1",
+          "steps": 3,
+          "fingerprint": "03-CBC-MAC|build|3|0|1|077c9908",
+          "gaps": [],
+          "claimBoundaries": [
+            "CBC-MAC 的输入编码是 CCM 专用（B0 / AAD 长度编码 / 各自零填充），不能替换成裸 CBC-MAC"
+          ],
+          "anchors": [
+            {
+              "section": "6.1",
+              "doc": "docs/standards/sp800-38c-ccm/00-Standard-Source.md",
+              "start": 592,
+              "end": 644,
+              "heading": "Generation-Encryption Process",
+              "problems": []
+            }
+          ],
+          "notes": [],
+          "problems": [],
+          "probeMentions": 1,
+          "expectedTier": "build"
+        },
+        {
+          "clauseId": "04-CTR",
+          "title": "CCM — CTR 加密原语",
+          "entryPath": "docs/standards/sp800-38c-ccm/04-CTR.md",
+          "tier": "build",
+          "tierReason": "all-steps-canvas",
+          "evidenceLayer": "L1",
+          "steps": 4,
+          "fingerprint": "04-CTR|build|4|0|1|1616fd19",
+          "gaps": [],
+          "claimBoundaries": [
+            "同一 key 下 nonce 重用会破坏 CCM 安全性；块模型没有 nonce 唯一性检查"
+          ],
+          "anchors": [
+            {
+              "section": "6.1",
+              "doc": "docs/standards/sp800-38c-ccm/00-Standard-Source.md",
+              "start": 592,
+              "end": 644,
+              "heading": "Generation-Encryption Process",
+              "problems": []
+            }
+          ],
+          "notes": [],
+          "problems": [],
+          "probeMentions": 2,
+          "expectedTier": "build"
+        }
+      ]
+    }
+  ],
+  "probes": [
+    {
+      "file": "experiments/ai-helper-2026-11-14/p4/connect-probe-sp800-38b.json",
+      "schemaVersion": 1,
+      "generatedBy": "scripts/p4-connect-probe.ts",
+      "cases": 9,
+      "pass": 9,
+      "fail": 0,
+      "blocked": 2,
+      "allowed": 7,
+      "ids": [
+        "subkey-l",
+        "subkey-l-convert",
+        "subkey-double",
+        "subkey-K",
+        "subkey-back",
+        "mask-xor",
+        "last-mask-k1",
+        "last-mask-last",
+        "mac-key"
+      ],
+      "counts": {
+        "cases": 9,
+        "blocked": 2,
+        "allowed": 7,
+        "pass": 9,
+        "fail": 0
+      }
+    },
+    {
+      "file": "experiments/ai-helper-2026-11-14/p4/connect-probe-sp800-38c-ccm.json",
+      "schemaVersion": 1,
+      "generatedBy": "scripts/p4-connect-probe.ts",
+      "cases": 18,
+      "pass": 18,
+      "fail": 0,
+      "blocked": 5,
+      "allowed": 13,
+      "ids": [
+        "nonce-format",
+        "b0-aad",
+        "b0-msg",
+        "aadprefix-msg",
+        "counter-ecb",
+        "counter-convert",
+        "concat-intlist",
+        "concat-bytes",
+        "encode-trap",
+        "state-trap",
+        "concat-carry",
+        "counter-bytes",
+        "bytes-ecb",
+        "mask-xor",
+        "xor-slice",
+        "pad-zero-concat",
+        "pad-zero-msg",
+        "key-cbc"
+      ],
+      "counts": {
+        "cases": 18,
+        "blocked": 5,
+        "allowed": 13,
+        "pass": 18,
+        "fail": 0
+      }
+    }
+  ],
+  "probeMentionsChecked": 9,
+  "notes": [
+    "sp800-38c-ccm/01-CCM: s1: none 但点名 ccm_encrypt（按「整段被端点吸收」记录）",
+    "sp800-38c-ccm/01-CCM: s2: none 但点名 ccm_decrypt（按「整段被端点吸收」记录）"
+  ],
+  "problems": []
+}
