@@ -10133,3 +10133,69 @@ verify:all              → rc=0（模板 29/29、演示 60/60）
 ```
 
 报告：`out/s13-fipsblocks-2026-11-23/REPORT.md` + `commands.log`。
+
+## 161. 摘要装配与 SHA-1 接入：05-Digest 推到 build（2026-11-23 夜，接 §160）
+
+### 161.1 这轮补的是什么
+
+§160 把 05-Digest 判成 partial 的两条缺口都是**块模型层**，不是检索层：
+
+- **状态字 → 摘要字节**：FIPS 180-4 §6 的输出变换（8 个工作字按大端串联）只存在于一次性哈希块的生成器闭包里，画布上拼不出 32/64 字节。
+- **按变体截断**：§7 的「取左起 t bit」同样只在闭包里。
+
+owner 说「all」，三条一起做：摘要装配两块、SHA-1 整族（§6.1）、以及 §160 遗留的 metacrypt 镜像同步。
+
+### 161.2 新增块
+
+| 块 | 输入→输出 | 条款 |
+|---|---|---|
+| `hash_state_to_bytes` | IntList（字数任意，字宽 32/64 可选）→ Bytes | §6 步骤 5–6：状态字按大端串成摘要字节；SHA-1 5 字、SHA-224/256 8 字、SHA-384/512 8 个 64-bit 字 |
+| `hash_truncate` | Bytes → Bytes（左起 t bit，t = 224/256/384/512） | §7：按变体截断；输入短于 t bit 拒绝 |
+| `hash_sha1_schedule` | 512-bit 分组 → W[0..79] | §6.1.2 步骤 1（`ROTL^1(W[t-3]⊕W[t-8]⊕W[t-14]⊕W[t-16])`） |
+| `hash_sha1_compress_w` | (V 5 字, W 80 字) → 5 个状态字 | §6.1.2 步骤 2–4（f/K 四段、80 轮） |
+| `hash_sha1_hash` | 消息 → 20 字节 | §5.1.1 填充、§5.3.1 IV、§6.1.3 端点 |
+
+SHA-1 的状态是 **5 个 32-bit 字（160 bit）**，与 SHA-2 的 8 字不同；`hash_state_to_bytes` 因此按「字数由输入列表决定」设计，不写死 8 字。SHA-1 在项目里只作标准构件，不用于任何安全用途。
+
+### 161.3 证据
+
+- `sha1-block-contract.test.ts`：CAVP SHA1ShortMsg + SHA1LongMsg **全量**双语言逐条比对；另用 `Schedule → CompressW → StateToBytes` 的拆分路径对同一批用例复算，证明「步骤 1」与「步骤 2–4」拆开后与一次性摘要逐字一致（单分组用例）；负向覆盖非文本/字节、越界字节、63 字节分组、4 字状态、空调度。
+- `digest-blocks-contract.test.ts`：32/64 位大端拼接、空状态与越界字拒绝；以 SHA-512/224 的变体 IV 走 `pad → schedule → compress_w → state_to_bytes → truncate`，对 CAVP SHA512_224 ShortMsg 单分组用例与一次性摘要逐字一致（证明截断块不是「截 SHA-512」，而是配合变体 IV 的 §7 步骤）。
+- `p4-verdicts --self-test` 25/25。
+
+### 161.4 结果
+
+| 条目页 | 之前 | 现在 | 说明 |
+|---|---|---|---|
+| 01-SHA2 | missing | missing | 导航页，无独立可执行单元；SHA-1 块只作构件，不改变该页判据 |
+| 05-Digest | partial | **build** | s2 挂 `hash_state_to_bytes`、s3 挂 `hash_truncate`，gaps 2→0 |
+
+`build 3→4 / partial 1→0 / missing 1`，`gaps 3→1`（只剩 01 导航页）。CMAC/CCM 只变 `inputs.blockTypes 249→254`，语义零变化。
+
+### 161.5 结构数字
+
+249→**254** 活动块、275→**280** 合并类型、无 Demo 块 116→**121**、带下拉选项的块 64→**66**（选项文本 298→**304**）；原语索引 72→**75**；块名词表 468→**473**。六处文档同步（README、docs/README、CONFORMANCE-INVENTORY、COVERAGE、PRODUCT-CERTIFICATION-FEASIBILITY、docs/blocks/INDEX），`BLOCK-IO-CONTRACT.json` 由 `npm run block-io:write` 重生成。
+
+### 161.6 metacrypt 镜像
+
+`sync-to-metacrypt.sh --overwrite-local` 同步 blocks/ 与双生成器；镜像区唯一未提交文件 `services/projects/httpProjectStore.ts`（另一条线的 12 行改动）同步前后 sha256 一致，未被覆盖。metacrypt 前端 `vue-tsc --noEmit` 通过。
+
+### 161.7 边界
+
+- 01-SHA2 仍是 missing：该页是算法族导航，条目页自己写明「没有独立归属的公式或伪代码规范单元」；SHA-1 块的存在不改变这一点，其证据在逐块证据行与 CAVP 测试。
+- 拆分链只覆盖单分组（512/1024-bit 一块）；多分组的 `ctrl_iterate` 组合仍属试点工程，不在本轮块契约内。
+- 未做真浏览器点击验证（证据为 `verify:templates` 逐块实例化 + 60 Demo 双语言）。
+
+### 161.8 门禁
+
+```
+p4-verdicts --self-test → 25/25
+verdicts:index:check    → ok
+docs:index:check        → ok
+vue-tsc / eslint        → 0 / 0
+test:unit               → 215 文件 · 2189 通过 | 1 跳过
+verify:all              → rc=0（模板 29/29、演示 60/60）
+metacrypt type-check    → rc=0
+```
+
+报告：`out/s14-digest-sha1-2026-11-23/REPORT.md` + `commands.log`。

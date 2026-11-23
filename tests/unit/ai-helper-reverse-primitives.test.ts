@@ -34,10 +34,11 @@ describe('原语调用索引：真载荷', () => {
 
   // 67 → 68（2026-11-20，C3.20）：u64_from_u32 的模板就是单行 crypto_to_uint32(x)，
   // 进原语索引；其余 64 位块的模板带运算符，不构成单行调用签名。
-  // 68 → 72（2026-11-23，§159/§160）：SHA-2 调度与给定调度压缩四个块的模板都是单行调用签名
+  // 68 → 72（2026-11-23，§159/§160）：SHA-2 调度与给定调度压缩四个块的模板都是单行调用签名；
+  // 72 → 75（同日 §161）：hash_sha1_schedule / hash_sha1_hash / hash_state_to_bytes 同为单行调用签名。
   // （sha256Schedule / sha256CompressWords / sha512Schedule / sha512CompressWords），各进一条。
-  it('索引规模与歧义：72 条、无撞名', () => {
-    expect(index.size).toBe(72);
+  it('索引规模与歧义：75 条、无撞名', () => {
+    expect(index.size).toBe(75);
     expect(index.ambiguous).toEqual([]);
   });
 

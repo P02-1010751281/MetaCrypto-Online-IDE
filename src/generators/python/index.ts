@@ -9,6 +9,7 @@ import './logic';
 import './sbox';
 import './hash';
 import './sha512';
+import './sha1';
 import './numtheory';
 import './ecc';
 import './zuc';

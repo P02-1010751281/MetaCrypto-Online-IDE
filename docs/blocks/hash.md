@@ -105,6 +105,21 @@ HMAC 块的回归对生成的 JavaScript/Python 代码核验 SHA-256 的 RFC 423
 | `hash_sha512_compress_w` | 1 | value(→) | IntList&IntList→IntList | FIPS 180-4 §6.4.2 步骤 2–4：给定已展开的 80 字调度，做初始化、80 轮与加回 |
 | `hash_sha512_hash` | 1 | value(→) | Bytes→Bytes | 独立 SHA-224/256/384/512 封装（SIZE 四档下拉）：内嵌 §5.3.4–§5.3.6 的 IV 与 §6.5–§6.7 截断；CAVP 官方 Short/LongMsg 向量四档双语言全量 PASS |
 
+## 摘要装配（FIPS 180-4 §6 步骤 5–6、§7）
+
+| 块 | 层 | 连接 | 输入→输出 | 说明 |
+|----|----|------|----------|------|
+| `hash_state_to_bytes` | 1 | value(→) | IntList→Bytes | 状态字按大端串成摘要字节；字宽 32/64 bit 可选，字数由输入列表决定（SHA-1 为 5 字、SHA-224/256 为 8 字、SHA-384/512 为 8 个 64-bit 字） |
+| `hash_truncate` | 1 | value(→) | Bytes→Bytes | 按变体取摘要左起 t bit（t = 224/256/384/512，按字节对齐）；输入短于 t bit 时拒绝 |
+
+## SHA-1（FIPS 180-4 §6.1，仅作标准构件）
+
+| 块 | 层 | 连接 | 输入→输出 | 说明 |
+|----|----|------|----------|------|
+| `hash_sha1_schedule` | 1 | value(→) | Bytes/IntList→IntList | FIPS 180-4 §6.1.2 步骤 1：512-bit 分组 → 80 个 32-bit 调度字（`W[t]=ROTL^1(W[t-3]⊕W[t-8]⊕W[t-14]⊕W[t-16])`） |
+| `hash_sha1_compress_w` | 1 | value(→) | IntList&IntList→IntList | FIPS 180-4 §6.1.2 步骤 2–4：5 个 32-bit 状态字、80 轮与 f/K 分段；输出 5 个状态字 |
+| `hash_sha1_hash` | 1 | value(→) | null→Bytes | SHA-1 一次性摘要（§5.1.1 填充、§5.3.1 IV、§6.1.3 端点）：CAVP SHA1 Short/LongMsg 双语言全量 PASS；SHA-1 不用于安全用途 |
+
 ## SHA3-224/256/384/512 封装 (FIPS 202)
 
 | 块 | 层 | 连接 | 输入→输出 | 说明 |

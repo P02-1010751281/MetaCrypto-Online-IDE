@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-11-23T11:59:50.048Z",
+  "generatedAt": "2026-11-23T13:04:20.179Z",
   "stats": {
-    "blocks": 249,
-    "withTemplate": 247,
-    "blocksWithVisibleFields": 73,
-    "blocksWithVariants": 65,
-    "variantCount": 211,
+    "blocks": 254,
+    "withTemplate": 252,
+    "blocksWithVisibleFields": 75,
+    "blocksWithVariants": 67,
+    "variantCount": 215,
     "blocksWithCombos": 4,
     "comboCount": 11,
     "blocksWithWildcardFields": 13,
@@ -2870,6 +2870,57 @@
       "fieldized": "hmac_sha256(zzsigv_KEY,zzsigv_MSG)"
     },
     {
+      "type": "hash_sha1_compress_w",
+      "template": "sha1_compress_w(zzsigv_V, zzsigv_W)",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "sha1_compress_w(zzsigv_V, zzsigv_W)"
+    },
+    {
+      "type": "hash_sha1_hash",
+      "template": "sha1_hash(zzsigv_MSG)",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "sha1_hash(zzsigv_MSG)"
+    },
+    {
+      "type": "hash_sha1_schedule",
+      "template": "sha1_schedule(zzsigv_BLOCK)",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "sha1_schedule(zzsigv_BLOCK)"
+    },
+    {
       "type": "hash_sha224_hash",
       "template": "sha224_hash(zzsigv_MSG)",
       "error": null,
@@ -3210,6 +3261,102 @@
       "constant": [],
       "unprobed": [],
       "fieldized": "sm3_pad_text(zzsigv_INPUT)"
+    },
+    {
+      "type": "hash_state_to_bytes",
+      "template": "state_to_bytes(zzsigv_STATE, 32)",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [
+        {
+          "name": "WORDBITS",
+          "kind": "dropdown",
+          "defaultValue": "32",
+          "options": [
+            "32",
+            "64"
+          ]
+        }
+      ],
+      "probes": [
+        {
+          "name": "WORDBITS",
+          "kind": "dropdown",
+          "visible": true,
+          "constant": false,
+          "emittedDefault": null,
+          "variants": [
+            {
+              "value": "64",
+              "template": "state_to_bytes(zzsigv_STATE, 64)"
+            }
+          ],
+          "wildcard": null,
+          "valueShape": null
+        }
+      ],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "state_to_bytes(zzsigv_STATE, 32)"
+    },
+    {
+      "type": "hash_truncate",
+      "template": "digest_truncate(zzsigv_DIGEST, 224)",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [
+        {
+          "name": "SIZE",
+          "kind": "dropdown",
+          "defaultValue": "224",
+          "options": [
+            "224",
+            "256",
+            "384",
+            "512"
+          ]
+        }
+      ],
+      "probes": [
+        {
+          "name": "SIZE",
+          "kind": "dropdown",
+          "visible": true,
+          "constant": false,
+          "emittedDefault": null,
+          "variants": [
+            {
+              "value": "256",
+              "template": "digest_truncate(zzsigv_DIGEST, 256)"
+            },
+            {
+              "value": "384",
+              "template": "digest_truncate(zzsigv_DIGEST, 384)"
+            },
+            {
+              "value": "512",
+              "template": "digest_truncate(zzsigv_DIGEST, 512)"
+            }
+          ],
+          "wildcard": null,
+          "valueShape": null
+        }
+      ],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "digest_truncate(zzsigv_DIGEST, 224)"
     },
     {
       "type": "hex_to_bytes",

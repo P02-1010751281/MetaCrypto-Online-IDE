@@ -136,8 +136,11 @@ describe('SHA-2 official CAVP vectors', () => {
     });
   });
 
+  // 四档共 8 个子进程（每档 JS + Python 各一次），满载并发下单跑约 8s、整套跑会被挤到 30s 以上；
+  // 显式超时只放宽这条的重型边界，不改变任何断言。
   it.skipIf(!sha384Short || !sha512Short || !sha512Long || !sha512_224Short || !sha512_224Long || !sha512_256Short || !sha512_256Long)(
     'matches every SHA-384 / SHA-512 / SHA-512/224 / SHA-512/256 CAVP byte-oriented case',
+    { timeout: 180_000 },
     () => {
     const groups: Array<[string, ShavsCase[]]> = [
       ['224', [...sha512_224Short!, ...sha512_224Long!]],

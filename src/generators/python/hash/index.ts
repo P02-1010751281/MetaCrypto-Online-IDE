@@ -1,4 +1,5 @@
 import './sha256';
+import './digest';
 import './sha3';
 import './sm3';
 import './shake';

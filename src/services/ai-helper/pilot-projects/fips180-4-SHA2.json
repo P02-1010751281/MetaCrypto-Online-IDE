@@ -387,8 +387,8 @@
       ],
       "coverage": {
         "clauses": 5,
-        "build": 3,
-        "partial": 1,
+        "build": 4,
+        "partial": 0,
         "missing": 1,
         "evidenceLayers": {
           "L1": 5,

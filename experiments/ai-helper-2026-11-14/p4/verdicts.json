@@ -15,10 +15,13 @@
       "sha256": "58d09d35fbc77df80e1bff78351b48d8729ae801824524e606eb0c7b0cfdb6cd"
     },
     "blockIndex": "src/services/ai-helper/block-index.json",
-    "blockTypes": 249,
+    "blockTypes": 254,
     "tooltipStandardPool": {
-      "size": 12,
+      "size": 17,
       "blocks": [
+        "hash_sha1_compress_w",
+        "hash_sha1_hash",
+        "hash_sha1_schedule",
         "hash_sha224_hash",
         "hash_sha256_compress",
         "hash_sha256_compress_w",
@@ -30,7 +33,9 @@
         "hash_sha512_compress_w",
         "hash_sha512_hash",
         "hash_sha512_pad",
-        "hash_sha512_schedule"
+        "hash_sha512_schedule",
+        "hash_state_to_bytes",
+        "hash_truncate"
       ]
     }
   },
@@ -43,8 +48,8 @@
   },
   "counts": {
     "clauses": 5,
-    "build": 3,
-    "partial": 1,
+    "build": 4,
+    "partial": 0,
     "missing": 1,
     "evidenceLayers": {
       "L1": 5,
@@ -53,7 +58,7 @@
       "none": 0
     },
     "clausesWithSameVariantL2": 4,
-    "gaps": 3
+    "gaps": 1
   },
   "clauses": [
     {
@@ -164,11 +169,31 @@
             },
             {
               "blockType": "hash_sha224_hash",
-              "quote": "` / `hash_sha256_compress` 展示 32-bit 路径；`hash_sha224_hash` 和 `hash_sha512_hash` 提供对应一键路径。Demo：`dem"
+              "quote": "` / `hash_sha256_compress` 展示 32-bit 路径；`hash_sha224_hash` 和 `hash_sha512_hash` 提供对应一键路径；`hash_sta"
             },
             {
               "blockType": "hash_sha512_hash",
-              "quote": "ress` 展示 32-bit 路径；`hash_sha224_hash` 和 `hash_sha512_hash` 提供对应一键路径。Demo：`demos/SHA256-Atomic-Hash"
+              "quote": "ress` 展示 32-bit 路径；`hash_sha224_hash` 和 `hash_sha512_hash` 提供对应一键路径；`hash_state_to_bytes` / `hash_"
+            },
+            {
+              "blockType": "hash_state_to_bytes",
+              "quote": "224_hash` 和 `hash_sha512_hash` 提供对应一键路径；`hash_state_to_bytes` / `hash_truncate` 把「状态字→摘要字节→按变体截断」拆到画布"
+            },
+            {
+              "blockType": "hash_truncate",
+              "quote": "_hash` 提供对应一键路径；`hash_state_to_bytes` / `hash_truncate` 把「状态字→摘要字节→按变体截断」拆到画布上；`hash_sha1_sched"
+            },
+            {
+              "blockType": "hash_sha1_schedule",
+              "quote": " `hash_truncate` 把「状态字→摘要字节→按变体截断」拆到画布上；`hash_sha1_schedule` / `hash_sha1_compress_w` / `hash_sha1_h"
+            },
+            {
+              "blockType": "hash_sha1_compress_w",
+              "quote": "摘要字节→按变体截断」拆到画布上；`hash_sha1_schedule` / `hash_sha1_compress_w` / `hash_sha1_hash` 接入 §6.1 的 SHA-1 构件（只"
+            },
+            {
+              "blockType": "hash_sha1_hash",
+              "quote": "a1_schedule` / `hash_sha1_compress_w` / `hash_sha1_hash` 接入 §6.1 的 SHA-1 构件（只作标准构件，不用于安全用途）。Demo"
             }
           ],
           "source": {
@@ -1006,8 +1031,8 @@
       "entryPath": "docs/standards/fips180-4-SHA2/05-Digest.md",
       "title": "SHA-2 — 摘要输出与变体原语",
       "standardPosition": "FIPS 180-4 §6",
-      "tier": "partial",
-      "tierReason": "mixed-steps",
+      "tier": "build",
+      "tierReason": "all-steps-canvas",
       "evidenceLayer": "L1",
       "anchors": [
         {
@@ -1034,6 +1059,14 @@
             {
               "blockType": "hash_sha512_hash",
               "quote": "sha224_hash` 提供 SHA-224 IV 和 28-byte 输出；`hash_sha512_hash` 的 SIZE 下拉提供 SHA-224/256/384/512 四档（§5.3"
+            },
+            {
+              "blockType": "hash_state_to_bytes",
+              "quote": "3.6 的 IV 与 §6.5–§6.7 的截断）。 画布上的输出变换拆成两块：`hash_state_to_bytes`（状态字按大端串成摘要字节，字宽 32/64 bit 可选、字数由输入列表决定）"
+            },
+            {
+              "blockType": "hash_truncate",
+              "quote": "字按大端串成摘要字节，字宽 32/64 bit 可选、字数由输入列表决定） 与 `hash_truncate`（取左起 t bit，t = 224/256/384/512）。消息扩展和压缩分"
             }
           ],
           "source": {
@@ -1108,6 +1141,25 @@
               }
             },
             {
+              "blockType": "hash_sha1_compress_w",
+              "tooltip": "SHA-1 compression given the expanded schedule: v (5 words) + W[0..79] → 5 words — FIPS 180-4 §6.1.2 steps 2–4 SHA-1 compression given the expanded schedule: v (",
+              "sameVariant": false,
+              "clause": {
+                "blockClauses": [
+                  "6.1.2"
+                ],
+                "positionClauses": [
+                  "6"
+                ],
+                "intersection": [
+                  {
+                    "block": "6.1.2",
+                    "position": "6"
+                  }
+                ]
+              }
+            },
+            {
               "blockType": "hash_sha256_compress_w",
               "tooltip": "SHA-256 compression given the expanded schedule: OUT = CF(V, W) — FIPS 180-4 §6.2.2 steps 2–4 SHA-256 compression given the expanded schedule: OUT = CF(V, W) — ",
               "sameVariant": true,
@@ -1122,26 +1174,6 @@
                 "intersection": [
                   {
                     "block": "6.2.2",
-                    "position": "6"
-                  }
-                ]
-              }
-            },
-            {
-              "blockType": "hash_sha512_compress_w",
-              "tooltip": "SHA-512 compression given the expanded schedule: v + W[0..79] → 8 words — FIPS 180-4 §6.4.2 steps 2–4 SHA-512 compression given the expanded schedule: v + W[0..",
-              "sameVariant": false,
-              "variant": "SHA-512",
-              "clause": {
-                "blockClauses": [
-                  "6.4.2"
-                ],
-                "positionClauses": [
-                  "6"
-                ],
-                "intersection": [
-                  {
-                    "block": "6.4.2",
                     "position": "6"
                   }
                 ]
@@ -1170,11 +1202,11 @@
               "score": 52.12
             },
             {
-              "blockType": "hash_sha256_compress_w",
+              "blockType": "hash_sha1_compress_w",
               "score": 45.4
             },
             {
-              "blockType": "hash_sha512_compress_w",
+              "blockType": "hash_sha256_compress_w",
               "score": 45.4
             }
           ],
@@ -1198,34 +1230,29 @@
           "section": "§6",
           "text": "8 个工作字按大端串成摘要字节",
           "blocks": [
-            "hash_sha224_hash",
-            "hash_sha512_hash"
+            "hash_state_to_bytes"
           ],
-          "visibility": "internal",
-          "note": "串接在一次性哈希块的生成器闭包里，画布上没有独立的「状态→字节」块"
+          "visibility": "canvas",
+          "note": "§161 补上 hash_state_to_bytes：状态字→摘要字节在画布上可见（SHA-1 为 5 字、SHA-224/256 为 8 字、SHA-384/512 为 8 个 64-bit 字）"
         },
         {
           "id": "s3",
           "section": "§6",
           "text": "按变体截断输出长度（224/256/384/512）",
           "blocks": [
-            "hash_sha224_hash",
-            "hash_sha512_hash"
+            "hash_truncate"
           ],
           "visibility": "canvas",
-          "note": "§159–§160 起 SHA-512/224 与 SHA-512/256 也由 hash_sha512_hash 的 SIZE 下拉直接产出"
+          "note": "§161 补上 hash_truncate：取左起 t bit（t = 224/256/384/512）；与变体 IV 组合后由 digest-blocks-contract 逐字核对"
         }
       ],
       "stepCounts": {
         "total": 3,
-        "canvas": 2,
-        "internal": 1,
+        "canvas": 3,
+        "internal": 0,
         "none": 0
       },
-      "gaps": [
-        "缺 words→bytes 的大端打包块：8 个 32-bit 字无法在画布上拼成 32 字节（试点由 driver 格式化）",
-        "§6 步骤「8 个工作字按大端串成摘要字节」只在生成器闭包里，画布无法逐步核"
-      ],
+      "gaps": [],
       "claimBoundaries": [],
       "semantic_equivalence": "unverified"
     }

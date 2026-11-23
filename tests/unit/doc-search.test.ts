@@ -179,7 +179,8 @@ describe('doc search', () => {
     );
   });
 
-  it('PDF 页索引：覆盖标准 PDF、与留档一致、命中带 kind', () => {
+  // 合并页索引与 PDF 页索引是重型同步计算，满载并发下会挤过全局 30s；只放宽等待时间，不改断言。
+  it('PDF 页索引：覆盖标准 PDF、与留档一致、命中带 kind', { timeout: 180_000 }, () => {
     expect(pdfIndex.kind).toBe('pdf');
     expect(pdfIndex.docs.length).toBeGreaterThan(40);
     expect(readFileSync(PDF_INDEX)).toEqual(readFileSync(PDF_ARCHIVE));

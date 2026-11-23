@@ -63,8 +63,8 @@ describe('派生规则', () => {
     // （U64 与 BE/LE 已在词表里）。
     // 466 → 467（2026-11-21，C3.33）：16 位那一对带入 u16 一个 token（bytes / offset / load /
     // BE / LE 都已在词表里）。
-    // 468（2026-11-23，§159/§160）：SHA-2 调度块带入 `schedule` 一个 token。
-    expect(blockVocabulary(blockIndex).size).toBe(468);
+    // 468 → 473（2026-11-23，§161）：摘要装配与 SHA-1 五块带入 `state`/`truncate`/`sha1` 等 token。
+    expect(blockVocabulary(blockIndex).size).toBe(473);
     expect(vocabulary.has('sm4')).toBe(true);
     expect(vocabulary.has('addroundkey')).toBe(true);
 

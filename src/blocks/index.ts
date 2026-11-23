@@ -10,6 +10,7 @@ export * from './int64';
 export * from './sbox';
 export * from './hash';
 export * from './sha512';
+export * from './sha1';
 export * from './numtheory';
 export * from './ecc';
 export * from './zuc';
@@ -51,6 +52,7 @@ import {
   type HashBlockType,
 } from './hash';
 import { SHA512_BLOCK_TYPES, type Sha512BlockType } from './sha512';
+import { SHA1_BLOCK_TYPES, type Sha1BlockType } from './sha1';
 import { NT_BLOCK_TYPES, type NtBlockType } from './numtheory';
 import { ECC_BLOCK_TYPES, type EccBlockType } from './ecc';
 import { ZUC_BLOCK_TYPES, type ZucBlockType } from './zuc';
@@ -99,6 +101,7 @@ export const ALL_BLOCK_TYPES = [
   ...ALL_SBOX_BLOCK_TYPES,
   ...HASH_BLOCK_TYPES,
   ...SHA512_BLOCK_TYPES,
+  ...SHA1_BLOCK_TYPES,
   ...NT_BLOCK_TYPES,
   ...ECC_BLOCK_TYPES,
   ...ZUC_BLOCK_TYPES,
@@ -140,6 +143,7 @@ export type AllBlockType =
   | AllSBoxBlockType
   | HashBlockType
   | Sha512BlockType
+  | Sha1BlockType
   | NtBlockType
   | EccBlockType
   | ZucBlockType

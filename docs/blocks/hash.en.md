@@ -105,6 +105,21 @@ Regression coverage for HMAC checks generated JavaScript and Python against RFC 
 | `hash_sha512_compress_w` | 1 | value(→) | IntList&IntList→IntList | FIPS 180-4 §6.4.2 steps 2–4 given the expanded 80-word schedule: initialize, 80 rounds, add back |
 | `hash_sha512_hash` | 1 | value(→) | Bytes→Bytes | SHA-224/256/384/512 one-shot wrapper (four-option `SIZE` dropdown) with the §5.3.4–§5.3.6 IVs and §6.5–§6.7 truncation; every CAVP Short/LongMsg case for all four sizes passes in both languages |
 
+## Digest assembly (FIPS 180-4 §6 steps 5–6, §7)
+
+| Block | Layer | Connection | Input→Output | Notes |
+|----|----|------|----------|------|
+| `hash_state_to_bytes` | 1 | value(→) | IntList→Bytes | Concatenates state words big-endian; the word width is 32 or 64 bits and the word count comes from the input list (5 words for SHA-1, 8 for SHA-224/256, 8 64-bit words for SHA-384/512) |
+| `hash_truncate` | 1 | value(→) | Bytes→Bytes | Takes the leftmost t bits of the digest (t = 224/256/384/512, byte-aligned); rejects an input shorter than t bits |
+
+## SHA-1 (FIPS 180-4 §6.1, standard component only)
+
+| Block | Layer | Connection | Input→Output | Notes |
+|----|----|------|----------|------|
+| `hash_sha1_schedule` | 1 | value(→) | Bytes/IntList→IntList | FIPS 180-4 §6.1.2 step 1: 512-bit block → 80 32-bit schedule words (`W[t]=ROTL^1(W[t-3]⊕W[t-8]⊕W[t-14]⊕W[t-16])`) |
+| `hash_sha1_compress_w` | 1 | value(→) | IntList&IntList→IntList | FIPS 180-4 §6.1.2 steps 2–4 given the expanded 80-word schedule: 5 32-bit state words, 80 rounds, f/K segments |
+| `hash_sha1_hash` | 1 | value(→) | null→Bytes | SHA-1 one-shot digest (§5.1.1 padding, §5.3.1 IV, §6.1.3 endpoint): every CAVP SHA1 Short/LongMsg case passes in both languages; SHA-1 is not used for security |
+
 ## Standalone SHA-3 Wrapper (FIPS 202)
 
 | Block | Layer | Connection | Input→Output | Notes |

@@ -3787,6 +3787,84 @@
     "hasPreviousStatement": false,
     "hasNextStatement": false
   },
+  "hash_sha1_compress_w": {
+    "inputs": [
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      },
+      {
+        "name": "V",
+        "type": 1,
+        "check": null
+      },
+      {
+        "name": "W",
+        "type": 1,
+        "check": [
+          "IntList"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "IntList"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
+  "hash_sha1_hash": {
+    "inputs": [
+      {
+        "name": "MSG",
+        "type": 1,
+        "check": null
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "Bytes"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
+  "hash_sha1_schedule": {
+    "inputs": [
+      {
+        "name": "BLOCK",
+        "type": 1,
+        "check": null
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "IntList"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
   "hash_sha224_hash": {
     "inputs": [
       {
@@ -4213,6 +4291,102 @@
       }
     ],
     "fields": [],
+    "outputCheck": [
+      "Bytes"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
+  "hash_state_to_bytes": {
+    "inputs": [
+      {
+        "name": "STATE",
+        "type": 1,
+        "check": [
+          "IntList"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [
+      {
+        "name": "WORDBITS",
+        "fieldClass": "vd",
+        "options": [
+          [
+            "32-bit",
+            "32"
+          ],
+          [
+            "64-bit",
+            "64"
+          ]
+        ]
+      }
+    ],
+    "outputCheck": [
+      "Bytes"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
+  "hash_truncate": {
+    "inputs": [
+      {
+        "name": "DIGEST",
+        "type": 1,
+        "check": [
+          "Bytes"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [
+      {
+        "name": "SIZE",
+        "fieldClass": "vd",
+        "options": [
+          [
+            "224",
+            "224"
+          ],
+          [
+            "256",
+            "256"
+          ],
+          [
+            "384",
+            "384"
+          ],
+          [
+            "512",
+            "512"
+          ]
+        ]
+      }
+    ],
     "outputCheck": [
       "Bytes"
     ],

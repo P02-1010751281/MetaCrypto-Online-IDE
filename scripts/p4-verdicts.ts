@@ -174,11 +174,11 @@ const CLAUSE_MODELS: ClauseModel[] = [
     entryId: '05-Digest',
     steps: [
       { id: 's1', section: '§6', text: '选变体初值 H(0)（SHA-224 取 §5.3.2；SHA-512/224、SHA-512/256 取 §5.3.6）', blocks: ['data_value', 'hash_sha512_hash'], visibility: 'canvas', note: 'SHA-512 族四档 IV 由 hash_sha512_hash 的 SIZE 下拉内嵌，data_value 只用于手工拼 32-bit 状态' },
-      { id: 's2', section: '§6', text: '8 个工作字按大端串成摘要字节', blocks: ['hash_sha224_hash', 'hash_sha512_hash'], visibility: 'internal', note: '串接在一次性哈希块的生成器闭包里，画布上没有独立的「状态→字节」块' },
-      { id: 's3', section: '§6', text: '按变体截断输出长度（224/256/384/512）', blocks: ['hash_sha224_hash', 'hash_sha512_hash'], visibility: 'canvas', note: '§159–§160 起 SHA-512/224 与 SHA-512/256 也由 hash_sha512_hash 的 SIZE 下拉直接产出' },
+      { id: 's2', section: '§6', text: '8 个工作字按大端串成摘要字节', blocks: ['hash_state_to_bytes'], visibility: 'canvas', note: '§161 补上 hash_state_to_bytes：状态字→摘要字节在画布上可见（SHA-1 为 5 字、SHA-224/256 为 8 字、SHA-384/512 为 8 个 64-bit 字）' },
+      { id: 's3', section: '§6', text: '按变体截断输出长度（224/256/384/512）', blocks: ['hash_truncate'], visibility: 'canvas', note: '§161 补上 hash_truncate：取左起 t bit（t = 224/256/384/512）；与变体 IV 组合后由 digest-blocks-contract 逐字核对' },
     ],
     claimBoundaries: [],
-    extraGaps: ['缺 words→bytes 的大端打包块：8 个 32-bit 字无法在画布上拼成 32 字节（试点由 driver 格式化）'],
+    extraGaps: [],
   },
 ];
 

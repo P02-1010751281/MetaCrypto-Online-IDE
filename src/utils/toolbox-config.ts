@@ -11,6 +11,7 @@ import { INT32_BLOCK_TYPES } from '@/blocks/int32';
 import { INT64_BLOCK_TYPES } from '@/blocks/int64';
 import { ALL_BLOCK_TYPES as HASH_BLOCK_TYPES } from '@/blocks/hash';
 import { SHA512_BLOCK_TYPES } from '@/blocks/sha512';
+import { SHA1_BLOCK_TYPES } from '@/blocks/sha1';
 import { NT_BLOCK_TYPES } from '@/blocks/numtheory';
 import { ECC_BLOCK_TYPES } from '@/blocks/ecc';
 import { ZUC_BLOCK_TYPES } from '@/blocks/zuc';
@@ -183,6 +184,7 @@ export function createToolboxConfig() {
         type,
       })),
       ...SHA512_BLOCK_TYPES.map((type) => ({ kind: 'block' as const, type })),
+      ...SHA1_BLOCK_TYPES.map((type) => ({ kind: 'block' as const, type })),
       ...HKDF_BLOCK_TYPES.map((type) => ({
         kind: 'block' as const,
         type,

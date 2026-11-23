@@ -3,7 +3,7 @@
   "sources": {
     "contract": {
       "path": "docs/blocks/BLOCK-IO-CONTRACT.json",
-      "contentFnv1a64": "6e7a1c93a5ab9692"
+      "contentFnv1a64": "fd95810ab23900ea"
     },
     "signatures": {
       "path": "experiments/ai-helper-2026-11-14/out/code-signatures.json",
@@ -11,17 +11,17 @@
     }
   },
   "stats": {
-    "blockTypes": 249,
+    "blockTypes": 254,
     "localizedZh": 35,
     "creationErrors": [],
     "labelCoverage": {
       "en": {
-        "labeled": 249,
-        "total": 249
+        "labeled": 254,
+        "total": 254
       },
       "zh": {
-        "labeled": 249,
-        "total": 249
+        "labeled": 254,
+        "total": 254
       }
     },
     "unlabeled": {
@@ -5104,6 +5104,127 @@
       }
     },
     {
+      "blockType": "hash_sha1_compress_w",
+      "inputs": [
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        },
+        {
+          "name": "V",
+          "type": 1,
+          "check": null
+        },
+        {
+          "name": "W",
+          "type": 1,
+          "check": [
+            "IntList"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "IntList"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "SHA1-CompressW(",
+          "v:",
+          "w:"
+        ],
+        "zh": [
+          "SHA1-CompressW(",
+          "v:",
+          "w:"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "SHA-1 compression given the expanded schedule: v (5 words) + W[0..79] → 5 words — FIPS 180-4 §6.1.2 steps 2–4",
+        "zh": "SHA-1 compression given the expanded schedule: v (5 words) + W[0..79] → 5 words — FIPS 180-4 §6.1.2 steps 2–4"
+      }
+    },
+    {
+      "blockType": "hash_sha1_hash",
+      "inputs": [
+        {
+          "name": "MSG",
+          "type": 1,
+          "check": null
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "Bytes"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "SHA1-Hash( msg:"
+        ],
+        "zh": [
+          "SHA1-Hash( msg:"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "SHA-1 one-shot hash (FIPS 180-4 §6.1.3, IV per §5.3.1, padding per §5.1.1): 20-byte output",
+        "zh": "SHA-1 one-shot hash (FIPS 180-4 §6.1.3, IV per §5.3.1, padding per §5.1.1): 20-byte output"
+      }
+    },
+    {
+      "blockType": "hash_sha1_schedule",
+      "inputs": [
+        {
+          "name": "BLOCK",
+          "type": 1,
+          "check": null
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "IntList"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "SHA1-Schedule( block:"
+        ],
+        "zh": [
+          "SHA1-Schedule( block:"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "SHA-1 message schedule: 512-bit block → W[0..79] — FIPS 180-4 §6.1.2 step 1",
+        "zh": "SHA-1 message schedule: 512-bit block → W[0..79] — FIPS 180-4 §6.1.2 step 1"
+      }
+    },
+    {
       "blockType": "hash_sha224_hash",
       "inputs": [
         {
@@ -5798,6 +5919,108 @@
       "tooltips": {
         "en": "SM3 text string padding (UTF-8)",
         "zh": "SM3 文本字符串填充(UTF-8)"
+      }
+    },
+    {
+      "blockType": "hash_state_to_bytes",
+      "inputs": [
+        {
+          "name": "STATE",
+          "type": 1,
+          "check": [
+            "IntList"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "Bytes"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "StateToBytes( state:",
+          "word:",
+          "32-bit"
+        ],
+        "zh": [
+          "StateToBytes( state:",
+          "word:",
+          "32-bit"
+        ]
+      },
+      "options": [
+        "32-bit",
+        "64-bit"
+      ],
+      "tooltips": {
+        "en": "Digest output transform: concatenate state words big-endian — FIPS 180-4 §6（每字 32 或 64 bit，字数由输入决定）",
+        "zh": "Digest output transform: concatenate state words big-endian — FIPS 180-4 §6（每字 32 或 64 bit，字数由输入决定）"
+      }
+    },
+    {
+      "blockType": "hash_truncate",
+      "inputs": [
+        {
+          "name": "DIGEST",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "Bytes"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "Truncate( digest:",
+          "size:",
+          "224",
+          "bits"
+        ],
+        "zh": [
+          "Truncate( digest:",
+          "size:",
+          "224",
+          "bits"
+        ]
+      },
+      "options": [
+        "224",
+        "256",
+        "384",
+        "512"
+      ],
+      "tooltips": {
+        "en": "Digest truncation: leftmost t bits (t = 224/256/384/512, byte-aligned) — FIPS 180-4 §7；输入短于 t bit 时拒绝",
+        "zh": "Digest truncation: leftmost t bits (t = 224/256/384/512, byte-aligned) — FIPS 180-4 §7；输入短于 t bit 时拒绝"
       }
     },
     {

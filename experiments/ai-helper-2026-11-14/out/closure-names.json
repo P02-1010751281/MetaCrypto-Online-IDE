@@ -242,7 +242,7 @@
     "zuc_s32"
   ],
   "stats": {
-    "blockTypes": 249,
+    "blockTypes": 254,
     "fromBlocks": 192,
     "fromRaw": 188,
     "fromDemos": 185,
