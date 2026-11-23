@@ -9883,3 +9883,40 @@ verify:all                          → rc=0（模板 29/29、演示 60/60）
 ### 154.6 记录
 
 报告：`out/s7-ccmgate-2026-11-23/REPORT.md` + `commands.log`。提交只含本线路径；他人 5 处（`.gitignore`、`RULES.md`、`eslint.config.js`、`.codestable/audits/…/README.md`、`组会报告-2026-11-19.md`）不入本笔。
+
+## 155. 第五轮：L2 闸门补到步骤级（2026-11-23 下午，接 §154.4 的边界）
+
+### 155.1 动机
+
+§154 打开的是条款级闸门：`§6.1 步骤 5–8` 与 `§6.1 步骤 2–4` 都归约成 `6.1`，于是 04-CTR 页里 CBC-MAC 块仍计命中。这不是错，是粒度不够。
+
+### 155.2 改动
+
+- `scripts/p4-verdicts.ts` 新增 `StepRange` / `stepRanges()` / `stepsIntersect()`：从 `§6.1 步骤 2–4`、`§6.1 步骤 5` 取「条款 + 步骤区间」，单步记成 `a–a`。
+- 闸门在条款号相交后再按步骤收一次；**只有双方对每个共享条款都写了步骤**才收紧，任一侧缺失退回条款级（缺失不等于不相交，不猜）。
+- `l2.rejected` 增 `tooltipSteps` / `positionSteps`，拒因写明两边区间。
+- `--self-test` 14 → 18 条（步骤解析、单步、相交判定、`clauseIntersection` 返回形状）。
+
+### 155.3 一条必记的踩坑
+
+第一版把 `match.intersection` 当字符串数组比较，实际它是 `{block, position}` 对。结果步骤过滤恒不触发，而 self-test 当时 **17/17 全绿**。发现靠产物数字对不上（04-CTR 的 L2 仍为 3），打印 `clause` 字段才看到形状。修后补一条自测钉死形状。**「自测全绿」只能证明自测覆盖到的地方。**
+
+### 155.4 结果
+
+CCM L2：01=4、02=3、03=3、04=**2**；`ccm_cbc_mac` 在 04-CTR 被拒（步骤 2–4 vs 5–8）。`counts` 四项与 gaps 不变。FIPS（`6c43626f…`）与 CMAC（`5c8ef0ae…`）裁决逐字节不变。
+
+### 155.5 边界
+
+01-CCM 与 02-Formatting 的「标准定位」没写步骤号，仍按条款级判；附录号与正文号仍不跨轴。
+
+### 155.6 门禁
+
+```
+p4-verdicts --self-test        → 18/18
+verdicts:index:check           → ok（c8415930a5322b10）
+docs:index:check               → ok
+vue-tsc / eslint               → 0 / 0
+vitest run tests/unit          → 213 文件 · 2176 通过 | 1 跳过
+```
+
+本轮未改 `src/` 与 docs 语料，未跑 `verify:all` 与 standards 三门禁（无输入变化）。报告：`out/s8-stepgate-2026-11-23/REPORT.md` + `commands.log`。

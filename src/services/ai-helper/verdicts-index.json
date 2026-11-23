@@ -41,7 +41,7 @@
     },
     {
       "path": "experiments/ai-helper-2026-11-14/p4/verdicts-sp800-38c-ccm.json",
-      "sha256": "03237002ee7f95efc70982bf7f04299f12fe45511e5159a9d2b3207ad9d24700",
+      "sha256": "1891184b41c987f48c8a755183b8a20adb2c25ec7ace3a39a5f80afdacb86abc",
       "standardId": "sp800-38c-ccm",
       "counts": {
         "clauses": 4,
@@ -2546,29 +2546,39 @@
                       }
                     ]
                   }
-                },
-                {
-                  "blockType": "ccm_cbc_mac",
-                  "tooltip": "CCM CBC-MAC（SP 800-38C §6.1 步骤 2–4，格式化见 §A.2）：对 B0 ‖ 长度编码 AAD ‖ 明文（各段零填充到 16 字节）做整串 CBC-MAC，输出 16 字节 X。实际标签还需与 E_K(A_0) 异或后截断，本块不代替 ccm_encrypt。 CCM CBC-MAC（SP ",
-                  "sameVariant": true,
-                  "clause": {
-                    "blockClauses": [
-                      "6.1"
-                    ],
-                    "positionClauses": [
-                      "6.1"
-                    ],
-                    "intersection": [
-                      {
-                        "block": "6.1",
-                        "position": "6.1"
-                      }
-                    ]
-                  }
                 }
               ],
               "incomparable": [],
-              "rejected": [],
+              "rejected": [
+                {
+                  "blockType": "ccm_cbc_mac",
+                  "tooltip": "CCM CBC-MAC（SP 800-38C §6.1 步骤 2–4，格式化见 §A.2）：对 B0 ‖ 长度编码 AAD ‖ 明文（各段零填充到 16 字节）做整串 CBC-MAC，输出 16 字节 X。实际标签还需与 E_K(A_0) 异或后截断，本块不代替 ccm_encrypt。 CCM CBC-MAC（SP ",
+                  "tooltipClauses": [
+                    "6.1"
+                  ],
+                  "positionClauses": [
+                    "6.1"
+                  ],
+                  "appendixClauses": [
+                    "A.2"
+                  ],
+                  "tooltipSteps": [
+                    {
+                      "clause": "6.1",
+                      "start": 2,
+                      "end": 4
+                    }
+                  ],
+                  "positionSteps": [
+                    {
+                      "clause": "6.1",
+                      "start": 5,
+                      "end": 8
+                    }
+                  ],
+                  "reason": "条款号相交但步骤区间不相交：块自述 §6.1 步骤 2–4，条款标准定位 §6.1 步骤 5–8"
+                }
+              ],
               "appendix": [
                 {
                   "blockType": "ccm_ctr",

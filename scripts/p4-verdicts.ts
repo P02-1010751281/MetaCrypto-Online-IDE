@@ -62,6 +62,8 @@ interface StandardConfig {
    *
    * 打开的意义是把「按标准号全文命中」收紧成「条款级命中」：tooltip 只有标准号、或条款号与
    * 条目「标准定位」无交集的块，进入 `l2.incomparable` / `l2.rejected` 并写明原因，不清空。
+   * 条款号相交之后，若双方对同一小节都写了「步骤 a–b」，再按步骤收一次——SP 800-38C 的
+   * §6.1 用八步细分，「步骤 2–4 的 CBC-MAC」不能算成「步骤 5–8 的 CTR」的证据。
    */
   clauseMatch?: boolean;
   /**
@@ -419,6 +421,35 @@ export function clausesIntersect(a: string, b: string): boolean {
   return a === b || a.startsWith(`${b}.`) || b.startsWith(`${a}.`);
 }
 
+/** 「§条款 步骤 a–b」里的步骤区间。同一小节用步骤编号细分时，块可能只覆盖其中几步。 */
+export interface StepRange {
+  clause: string;
+  start: number;
+  end: number;
+}
+
+/**
+ * 从文本里取步骤区间：`§6.1 步骤 1–8` / `§6.1 步骤 5` / `§6.1 步骤 2–4（格式化见 §A.2）`。
+ *
+ * 只认「§数字条款 步骤」，附录号（§A.x）与「步骤」以外的区间不参与；单步记成 a–a。
+ * SP 800-38C 的 §6.1 用八步细分，光比条款号会把「步骤 2–4 的 CBC-MAC」算成「步骤 5–8 的 CTR」的证据。
+ */
+export function stepRanges(text: string): StepRange[] {
+  const ranges: StepRange[] = [];
+  for (const match of text.matchAll(/§\s*(\d+(?:\.\d+)*)\s*步骤\s*(\d+)(?:\s*[–—-]\s*(\d+))?/g)) {
+    const start = Number(match[2]);
+    const end = match[3] ? Number(match[3]) : start;
+    if (!Number.isInteger(start) || !Number.isInteger(end) || end < start) continue;
+    ranges.push({ clause: match[1], start, end });
+  }
+  return ranges;
+}
+
+/** 两组步骤区间是否至少有一段重叠。 */
+export function stepsIntersect(a: StepRange[], b: StepRange[]): boolean {
+  return a.some((left) => b.some((right) => left.start <= right.end && right.start <= left.end));
+}
+
 /**
  * 从文本里取「附录号」：`§A.2` / `Appendix A.2.1` / `附录 C`，区间 `A.2–A.3` 展开成端点。
  *
@@ -527,6 +558,8 @@ function main(): void {
       tooltipClauses: string[];
       positionClauses: string[];
       appendixClauses?: string[];
+      tooltipSteps?: StepRange[];
+      positionSteps?: StepRange[];
       reason: string;
     }> = [];
     const clausePosition = anchorEntry.standardPosition ?? '';
@@ -568,9 +601,37 @@ function main(): void {
         });
         continue;
       }
+      // 条款号相交后再按步骤收一次：同一小节用「§6.1 步骤 N」细分时，
+      // 「步骤 2–4 的 CBC-MAC」不能算成「步骤 5–8 的 CTR」的证据。
+      // 只有双方对每个共享条款都写了步骤才收紧；任一侧缺失就退回条款级，不猜。
+      const sharedClauses = match.intersection
+        .filter((pair) => pair.block === pair.position)
+        .map((pair) => pair.block);
+      const tooltipSteps = stepRanges(tooltip);
+      const positionSteps = stepRanges(clausePosition);
+      const stepComparable = sharedClauses.length > 0 && sharedClauses.every(
+        (clause) => tooltipSteps.some((item) => item.clause === clause)
+          && positionSteps.some((item) => item.clause === clause),
+      );
+      if (stepComparable) {
+        const tooltipShare = tooltipSteps.filter((item) => sharedClauses.includes(item.clause));
+        const positionShare = positionSteps.filter((item) => sharedClauses.includes(item.clause));
+        if (!stepsIntersect(tooltipShare, positionShare)) {
+          l2Rejected.push({
+            blockType: hit.blockType,
+            tooltip,
+            tooltipClauses: match.blockClauses,
+            positionClauses: match.positionClauses,
+            ...(blockAppendix.length > 0 ? { appendixClauses: blockAppendix } : {}),
+            tooltipSteps: tooltipShare,
+            positionSteps: positionShare,
+            reason: `条款号相交但步骤区间不相交：块自述 ${tooltipShare.map((item) => `§${item.clause} 步骤 ${item.start}–${item.end}`).join('、')}，条款标准定位 ${positionShare.map((item) => `§${item.clause} 步骤 ${item.start}–${item.end}`).join('、')}`,
+          });
+          continue;
+        }
+      }
       l2Blocks.push({ blockType: hit.blockType, tooltip, sameVariant: sameVariant(hit.blockType), clause: match });
-    }
-    const layer: Layer = l1Blocks.length > 0 ? 'L1' : l2Blocks.length > 0 ? 'L2' : top5.length > 0 ? 'L3' : 'none';
+    }    const layer: Layer = l1Blocks.length > 0 ? 'L1' : l2Blocks.length > 0 ? 'L2' : top5.length > 0 ? 'L3' : 'none';
     const { tier, reason } = tierOf(model, layer);
     const sectionUnits = anchors.clauseUnits
       .filter((unit) => unit.entryId === model.entryId)
@@ -722,6 +783,10 @@ export function selfTest(): void {
     { name: '正文号与附录号不跨轴相交', ok: clauseIntersection('SP 800-38C §A.2', 'NIST SP 800-38C §6.1–§6.2').intersection.length === 0 },
     { name: '块自述正文号与附录号并出', ok: clauseNumbers('CCM 首块 B0（SP 800-38C §6.1 步骤 1，布局见 §A.2.1）').join(',') === '6.1' && appendixNumbers('CCM 首块 B0（SP 800-38C §6.1 步骤 1，布局见 §A.2.1）').join(',') === 'A.2.1' },
     { name: '步骤区间不被当成条款区间', ok: clauseNumbers('CCM 认证加密（NIST SP 800-38C §6.1 步骤 1–8）').join(',') === '6.1' },
+    { name: 'stepRanges 解析', ok: JSON.stringify(stepRanges('CCM CBC-MAC（SP 800-38C §6.1 步骤 2–4，格式化见 §A.2）')) === JSON.stringify([{ clause: '6.1', start: 2, end: 4 }]) },
+    { name: '步骤单步记成 a–a', ok: JSON.stringify(stepRanges('§6.1 步骤 1')) === JSON.stringify([{ clause: '6.1', start: 1, end: 1 }]) },
+    { name: '步骤区间相交判定', ok: stepsIntersect([{ clause: '6.1', start: 6, end: 8 }], [{ clause: '6.1', start: 5, end: 8 }]) && !stepsIntersect([{ clause: '6.1', start: 2, end: 4 }], [{ clause: '6.1', start: 5, end: 8 }]) },
+    { name: 'clauseIntersection 返回成对的 block/position', ok: clauseIntersection('SP 800-38C §6.1 步骤 2–4', 'NIST SP 800-38C §6.1 步骤 5–8').intersection[0]?.block === '6.1' },
   ];
   let failed = 0;
   for (const item of cases) {
