@@ -45,9 +45,42 @@ function registerSha512(): string {
     '        temp2 = (s0 + maj) & M64',
     '        h = [(temp1 + temp2) & M64, h[0], h[1], h[2], (h[3] + temp1) & M64, h[4], h[5], h[6]]',
     '    return [(h[i] + v[i]) & M64 for i in range(8)]',
+    'def sha512_schedule(block):',
+    '    if isinstance(block, (bytes, bytearray)): block = list(block)',
+    '    if not isinstance(block, (list, tuple)) or len(block) != 128 or any(isinstance(x, bool) or not isinstance(x, (int, float)) or not 0 <= x <= 255 or int(x) != x for x in block): raise ValueError("SHA-512 schedule input must be a 1024-bit block of 128 bytes")',
+    '    block = [int(x) for x in block]',
+    '    w = [0] * 80',
+    '    for i in range(16):',
+    '        w[i] = int.from_bytes(bytes(block[i*8:(i+1)*8]), "big")',
+    '    for i in range(16, 80):',
+    '        s0 = rotr64(w[i-15], 1) ^ rotr64(w[i-15], 8) ^ (w[i-15] >> 7)',
+    '        s1 = rotr64(w[i-2], 19) ^ rotr64(w[i-2], 61) ^ (w[i-2] >> 6)',
+    '        w[i] = (w[i-16] + s0 + w[i-7] + s1) & M64',
+    '    return w',
+    'def sha512_compress_w(v, w):',
+    '    if not isinstance(w, (list, tuple)) or len(w) != 80 or any(isinstance(x, bool) or not isinstance(x, int) or not 0 <= x <= M64 for x in w): raise ValueError("SHA-512 message schedule must contain 80 unsigned 64-bit words")',
+    '    if not isinstance(v, (list, tuple)) or len(v) != 8: raise ValueError("SHA-512 state must contain 8 words")',
+    '    W = [int(x) for x in w]',
+    '    v0 = [int(x) for x in v]',
+    '    h = list(v0)',
+    '    for i in range(80):',
+    '        s1 = rotr64(h[4], 14) ^ rotr64(h[4], 18) ^ rotr64(h[4], 41)',
+    '        ch = ((h[4] & h[5]) ^ ((~h[4]) & M64) & h[6]) & M64',
+    '        temp1 = (h[7] + s1 + ch + K[i] + W[i]) & M64',
+    '        s0 = rotr64(h[0], 28) ^ rotr64(h[0], 34) ^ rotr64(h[0], 39)',
+    '        maj = ((h[0] & h[1]) ^ (h[0] & h[2]) ^ (h[1] & h[2])) & M64',
+    '        temp2 = (s0 + maj) & M64',
+    '        h = [(temp1 + temp2) & M64, h[0], h[1], h[2], (h[3] + temp1) & M64, h[4], h[5], h[6]]',
+    '    return [(h[i] + v0[i]) & M64 for i in range(8)]',
     'def sha512_hash(msg, size_bits):',
     '    data = sha512_pad(msg)',
-    '    if size_bits == 384:',
+    '    if size_bits == 224:',
+    '        iv = [0x8c3d37c819544da2,0x73e1996689dcd4d6,0x1dfab7ae32ff9c82,0x679dd514582f9fcf,',
+    '              0x0f6d2b697bd44da8,0x77e36f7304c48942,0x3f9d85a86a1d36c8,0x1112e6ad91d692a1]',
+    '    elif size_bits == 256:',
+    '        iv = [0x22312194fc2bf72c,0x9f555fa3c84c64c2,0x2393b86b6f53b151,0x963877195940eabd,',
+    '              0x96283ee2a88effe3,0xbe5e1e2553863992,0x2b0199fc2c85b8aa,0x0eb72ddc81c52ca2]',
+    '    elif size_bits == 384:',
     '        iv = [0xcbbb9d5dc1059ed8,0x629a292a367cd507,0x9159015a3070dd17,0x152fecd8f70e5939,',
     '              0x67332667ffc00b31,0x8eb44a8768581511,0xdb0c2e0d64f98fa7,0x47b5481dbefa4fa4]',
     '    else:',
@@ -86,4 +119,22 @@ pythonGenerator.forBlock['hash_sha512_hash'] = function (
   const size = block.getFieldValue('SIZE') || '512';
   registerSha512();
   return ['sha512_hash(' + msg + ', ' + size + ')', Order.ATOMIC];
+};
+
+pythonGenerator.forBlock['hash_sha512_schedule'] = function (
+  block: Block,
+): [string, number] {
+  const input =
+    pythonGenerator.valueToCode(block, 'BLOCK', Order.ATOMIC) || "b''";
+  registerSha512();
+  return ['sha512_schedule(' + input + ')', Order.ATOMIC];
+};
+
+pythonGenerator.forBlock['hash_sha512_compress_w'] = function (
+  block: Block,
+): [string, number] {
+  const v = pythonGenerator.valueToCode(block, 'V', Order.ATOMIC) || '[]';
+  const w = pythonGenerator.valueToCode(block, 'W', Order.ATOMIC) || '[]';
+  registerSha512();
+  return ['sha512_compress_w(' + v + ', ' + w + ')', Order.ATOMIC];
 };

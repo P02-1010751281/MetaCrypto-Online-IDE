@@ -153,29 +153,29 @@ const CLAUSE_MODELS: ClauseModel[] = [
   {
     entryId: '03-MessageExpansion',
     steps: [
-      { id: 's1', section: '§6.2.2', text: 'W[0..15] ← 分组的 16 个大端 32-bit 字', blocks: ['hash_sha256_compress'], visibility: 'internal', note: '在 compress 生成器闭包内展开' },
-      { id: 's2', section: '§6.2.2', text: 'W[16..63] 递推（σ0/σ1）', blocks: ['hash_sha256_compress'], visibility: 'internal' },
+      { id: 's1', section: '§6.2.2', text: 'W[0..15] ← 分组的 16 个大端 32-bit 字', blocks: ['hash_sha256_schedule'], visibility: 'canvas', note: '§159 补上 hash_sha256_schedule：调度不再只存在于 compress 闭包里' },
+      { id: 's2', section: '§6.2.2', text: 'W[16..63] 递推（σ0/σ1）', blocks: ['hash_sha256_schedule'], visibility: 'canvas' },
     ],
     claimBoundaries: [],
-    extraGaps: ['消息扩展没有独立块：语义在 hash_sha256_compress 的生成器闭包里，画布上无法逐步核'],
+    extraGaps: [],
   },
   {
     entryId: '04-Compression',
     steps: [
-      { id: 's1', section: '§6.2.2', text: '每分组初始化 a..h ← H(i−1)', blocks: ['hash_sha256_compress'], visibility: 'internal' },
-      { id: 's2', section: '§6.2.2', text: '64 轮 T1/T2 与工作字轮转', blocks: ['hash_sha256_compress'], visibility: 'internal' },
-      { id: 's3', section: '§6.2.2', text: '工作字加回链状态 H(i)', blocks: ['hash_sha256_compress'], visibility: 'internal' },
+      { id: 's1', section: '§6.2.2', text: '每分组初始化 a..h ← H(i−1)', blocks: ['hash_sha256_compress_w'], visibility: 'canvas', note: '§159 补上 hash_sha256_compress_w（给定已展开调度）' },
+      { id: 's2', section: '§6.2.2', text: '64 轮 T1/T2 与工作字轮转', blocks: ['hash_sha256_compress_w'], visibility: 'canvas' },
+      { id: 's3', section: '§6.2.2', text: '工作字加回链状态 H(i)', blocks: ['hash_sha256_compress_w'], visibility: 'canvas' },
       { id: 's4', section: '§6.2.2', text: 'For i=1 to N 依次处理全部分组', blocks: ['ctrl_iterate', 'pq_bytes_slice', 'hash_sha256_compress'], visibility: 'canvas', note: 'P4-SCOPE 判 partial 的理由是这段迭代缺块；本切片用 ctrl_iterate 组合出来了（B.2 两分组向量通过）' },
     ],
     claimBoundaries: [],
-    extraGaps: ['64 轮压缩在生成器闭包里，画布无法逐步核；块边界上的输入/输出契约有单测覆盖'],
+    extraGaps: [],
   },
   {
     entryId: '05-Digest',
     steps: [
-      { id: 's1', section: '§6', text: '选变体初值 H(0)（SHA-256 的 8 个 32-bit IV）', blocks: ['data_value'], visibility: 'canvas', note: '用 data_value 字面量表达，可编辑但不是专门块' },
-      { id: 's2', section: '§6', text: '8 个工作字按大端串成 32 字节摘要', blocks: [], visibility: 'none' },
-      { id: 's3', section: '§6', text: '按变体截断输出长度（SHA-512/224、SHA-512/256）', blocks: [], visibility: 'none' },
+      { id: 's1', section: '§6', text: '选变体初值 H(0)（SHA-224 取 §5.3.2；SHA-512/224、SHA-512/256 取 §5.3.6）', blocks: ['data_value', 'hash_sha512_hash'], visibility: 'canvas', note: 'SHA-512 族四档 IV 由 hash_sha512_hash 的 SIZE 下拉内嵌，data_value 只用于手工拼 32-bit 状态' },
+      { id: 's2', section: '§6', text: '8 个工作字按大端串成摘要字节', blocks: ['hash_sha224_hash', 'hash_sha512_hash'], visibility: 'internal', note: '串接在一次性哈希块的生成器闭包里，画布上没有独立的「状态→字节」块' },
+      { id: 's3', section: '§6', text: '按变体截断输出长度（224/256/384/512）', blocks: ['hash_sha224_hash', 'hash_sha512_hash'], visibility: 'canvas', note: '§159–§160 起 SHA-512/224 与 SHA-512/256 也由 hash_sha512_hash 的 SIZE 下拉直接产出' },
     ],
     claimBoundaries: [],
     extraGaps: ['缺 words→bytes 的大端打包块：8 个 32-bit 字无法在画布上拼成 32 字节（试点由 driver 格式化）'],
@@ -559,7 +559,7 @@ function main(): void {
     );
   }
   const sha2Status = config.id === 'fips180-4-SHA2'
-    ? `${sha2Anchored}/${sha2Blocks.length} 个 SHA-2 块 tooltip 带 FIPS 180-4 条款锚点（填充 §5.1.1／§5.1.2、压缩 §6.2.2 与 §6.4.2 步骤 2–4、一次性哈希 §6.3 与 §6.4.2/§6.5）；锚点是块自述，不等于与标准逐行等价`
+    ? `${sha2Anchored}/${sha2Blocks.length} 个 SHA-2 块 tooltip 带 FIPS 180-4 条款锚点（填充 §5.1.1／§5.1.2、压缩 §6.2.2 与 §6.4.2 步骤 1–4，其中调度单列步骤 1、给定调度的压缩列步骤 2–4；一次性哈希 §6.3 与 §6.4.2、§6.5–§6.7）；锚点是块自述，不等于与标准逐行等价`
     : '';
   const clauses = config.models.map((model) => {
     const anchorEntry = anchors.entries.find((entry) => entry.clauseId === model.entryId);

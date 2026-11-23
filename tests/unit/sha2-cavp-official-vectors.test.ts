@@ -5,12 +5,13 @@
  * 数据源：docs/standards/fips180-4-SHA2/vectors/shabytetestvectors.zip
  * （NIST CAVP 的 SHA 字节导向测试向量，CAVS 11.0）。
  *   - SHA-224：`hash_sha224_hash` 对 SHA224ShortMsg + SHA224LongMsg 全量用例
- *   - SHA-384 / SHA-512：`hash_sha512_hash`（SIZE 下拉）对 SHA384/SHA512 的 ShortMsg + LongMsg 全量用例
+ *   - SHA-384 / SHA-512 / SHA-512/224 / SHA-512/256：`hash_sha512_hash`（SIZE 下拉）对
+ *     SHA384/SHA512/SHA512_224/SHA512_256 的 ShortMsg + LongMsg 全量用例（§5.3.6 的 IV 与 §6.6/§6.7 的截断）
  *   - SHA-256：项目只有“单块 pad→compress”路径（无多块 SHA-256 块），因此只取官方 ShortMsg 中
  *     单块可容纳的用例（Len ≤ 440 bit），超过一个分组的官方用例记为未覆盖缺口。
  *
- * 边界：上述范围之外的官方用例（SHA-1、SHA-512/224、SHA-512/256、Monte Carlo 与位导向文件）
- * 不在本测试内；也不构成完整 CAVP 会话或认证。
+ * 边界：上述范围之外的官方用例（SHA-1、Monte Carlo 与位导向文件）不在本测试内；
+ * 也不构成完整 CAVP 会话或认证。
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -119,6 +120,10 @@ describe('SHA-2 official CAVP vectors', () => {
   const sha384Short = loadShavs('SHA384ShortMsg.rsp', () => true);
   const sha512Short = loadShavs('SHA512ShortMsg.rsp', () => true);
   const sha512Long = loadShavs('SHA512LongMsg.rsp', () => true);
+  const sha512_224Short = loadShavs('SHA512_224ShortMsg.rsp', () => true);
+  const sha512_224Long = loadShavs('SHA512_224LongMsg.rsp', () => true);
+  const sha512_256Short = loadShavs('SHA512_256ShortMsg.rsp', () => true);
+  const sha512_256Long = loadShavs('SHA512_256LongMsg.rsp', () => true);
   const sha256SingleBlock = loadShavs('SHA256ShortMsg.rsp', (entry) => entry.len <= 440);
 
   it.skipIf(!sha224Short || !sha224Long)('matches every SHA-224 CAVP byte-oriented case', () => {
@@ -131,8 +136,12 @@ describe('SHA-2 official CAVP vectors', () => {
     });
   });
 
-  it.skipIf(!sha384Short || !sha512Short || !sha512Long)('matches every SHA-384 / SHA-512 CAVP byte-oriented case', () => {
+  it.skipIf(!sha384Short || !sha512Short || !sha512Long || !sha512_224Short || !sha512_224Long || !sha512_256Short || !sha512_256Long)(
+    'matches every SHA-384 / SHA-512 / SHA-512/224 / SHA-512/256 CAVP byte-oriented case',
+    () => {
     const groups: Array<[string, ShavsCase[]]> = [
+      ['224', [...sha512_224Short!, ...sha512_224Long!]],
+      ['256', [...sha512_256Short!, ...sha512_256Long!]],
       ['384', [...sha384Short!]],
       ['512', [...sha512Short!, ...sha512Long!]],
     ];

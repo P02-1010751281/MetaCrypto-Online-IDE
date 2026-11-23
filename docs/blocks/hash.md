@@ -19,7 +19,9 @@
 | `hash_sha256_pad` | 1 | value(→) | null→Bytes | 字节序列填充；字节值限 `0..255`，兼容严格 UTF-8 文本 |
 | `hash_sha256_pad_text` | 1 | value(→) | null→Bytes | 严格 UTF-8 文本填充；拒绝孤立代理项 |
 | `hash_sha256_pad_hex` | 1 | value(→) | null→Bytes | 严格 Hex 填充；需偶数长度连续十六进制字符，不接受空白 |
-| `hash_sha256_compress` | 1 | value(→) | IntList&Bytes→IntList | 输入 8 个 32-bit 链状态字和恰好 64-byte 消息块；内部扩展调度并执行 64 轮 |
+| `hash_sha256_compress` | 1 | value(→) | IntList&Bytes→IntList | 输入 8 个 32-bit 链状态字和恰好 64-byte 消息块；内部扩展调度并执行 64 轮（FIPS 180-4 §6.2.2 步骤 1–4） |
+| `hash_sha256_schedule` | 1 | value(→) | Bytes/IntList→IntList | FIPS 180-4 §6.2.2 步骤 1：512-bit 分组 → 64 个 32-bit 调度字 |
+| `hash_sha256_compress_w` | 1 | value(→) | IntList&IntList→IntList | FIPS 180-4 §6.2.2 步骤 2–4：给定已展开的 64 字调度，做初始化、64 轮与加回 |
 | `hash_sha224_hash` | 1 | value(→) | null→Bytes | SHA-224 一键哈希（FIPS 180-4：sha256 核 + SHA-224 IV，28 字节输出） |
 
 ## SHA-3 / Keccak (FIPS 202)
@@ -98,8 +100,10 @@ HMAC 块的回归对生成的 JavaScript/Python 代码核验 SHA-256 的 RFC 423
 | 块 | 层 | 连接 | 输入→输出 | 说明 |
 |----|----|------|----------|------|
 | `hash_sha512_pad` | 1 | value(→) | Bytes→Bytes | SHA-512 填充：1024-bit 块 + 128-bit 长度字段 |
-| `hash_sha512_compress` | 1 | value(→) | IntList&Bytes→IntList | 64 位字压缩函数（80 轮），W 输入为填充块（内部扩展调度） |
-| `hash_sha512_hash` | 1 | value(→) | Bytes→Bytes | 独立 SHA-384/512 封装（SIZE 下拉）：内嵌正确 IV + 截断；官方向量 FIPS 180-4（"abc"）双语言 PASS |
+| `hash_sha512_compress` | 1 | value(→) | IntList&Bytes→IntList | 64 位字压缩函数（80 轮），W 输入为填充块（内部扩展调度）；FIPS 180-4 §6.4.2 步骤 1–4 |
+| `hash_sha512_schedule` | 1 | value(→) | Bytes/IntList→IntList | FIPS 180-4 §6.4.2 步骤 1：1024-bit 分组 → 80 个 64-bit 调度字 |
+| `hash_sha512_compress_w` | 1 | value(→) | IntList&IntList→IntList | FIPS 180-4 §6.4.2 步骤 2–4：给定已展开的 80 字调度，做初始化、80 轮与加回 |
+| `hash_sha512_hash` | 1 | value(→) | Bytes→Bytes | 独立 SHA-224/256/384/512 封装（SIZE 四档下拉）：内嵌 §5.3.4–§5.3.6 的 IV 与 §6.5–§6.7 截断；CAVP 官方 Short/LongMsg 向量四档双语言全量 PASS |
 
 ## SHA3-224/256/384/512 封装 (FIPS 202)
 

@@ -46,11 +46,43 @@ function registerSha512(): string {
     '  }',
     '  return h.map((x, i) => (x + v[i]) & M64);',
     '}',
+    'function sha512Schedule(block) {',
+    '  if (!(Array.isArray(block) || block instanceof Uint8Array) || block.length !== 128) throw new RangeError("SHA-512 schedule input must be a 1024-bit block of 128 bytes");',
+    '  for (let i = 0; i < 128; i++) if (!Number.isSafeInteger(block[i]) || block[i] < 0 || block[i] > 255) throw new RangeError("SHA-512 block bytes must be integers from 0 to 255");',
+    '  const w = new Array(80).fill(0n);',
+    '  for (let i = 0; i < 16; i++) { let x = 0n; for (let j = 0; j < 8; j++) x = (x << 8n) | BigInt(block[i * 8 + j]); w[i] = x; }',
+    '  for (let i = 16; i < 80; i++) {',
+    '    const s0 = rotr64(w[i - 15], 1n) ^ rotr64(w[i - 15], 8n) ^ (w[i - 15] >> 7n);',
+    '    const s1 = rotr64(w[i - 2], 19n) ^ rotr64(w[i - 2], 61n) ^ (w[i - 2] >> 6n);',
+    '    w[i] = (w[i - 16] + s0 + w[i - 7] + s1) & M64;',
+    '  }',
+    '  return w;',
+    '}',
+    'function sha512CompressWords(v, w) {',
+    '  if (!Array.isArray(v) || v.length !== 8) throw new RangeError("SHA-512 compression state must contain 8 words");',
+    '  if (!Array.isArray(w) || w.length !== 80) throw new RangeError("SHA-512 message schedule must contain 80 words");',
+    '  const W = w.map((x) => { const y = BigInt(x); if (y < 0n || y > M64) throw new RangeError("SHA-512 message schedule words must be unsigned 64-bit integers"); return y; });',
+    '  const v0 = v.map((x) => { const y = BigInt(x); if (y < 0n || y > M64) throw new RangeError("SHA-512 state words must be unsigned 64-bit integers"); return y; });',
+    '  let h = v0.slice();',
+    '  for (let i = 0; i < 80; i++) {',
+    '    const s1 = rotr64(h[4], 14n) ^ rotr64(h[4], 18n) ^ rotr64(h[4], 41n);',
+    '    const ch = (h[4] & h[5]) ^ ((~h[4] & M64) & h[6]);',
+    '    const t1 = (h[7] + s1 + ch + K512[i] + W[i]) & M64;',
+    '    const s0 = rotr64(h[0], 28n) ^ rotr64(h[0], 34n) ^ rotr64(h[0], 39n);',
+    '    const maj = (h[0] & h[1]) ^ (h[0] & h[2]) ^ (h[1] & h[2]);',
+    '    const t2 = (s0 + maj) & M64;',
+    '    h = [(t1 + t2) & M64, h[0], h[1], h[2], (h[3] + t1) & M64, h[4], h[5], h[6]];',
+    '  }',
+    '  return h.map((x, i) => (x + v0[i]) & M64);',
+    '}',
     'function sha512Hash(msg, sizeBits) {',
     '  const data = sha512Pad(msg);',
     '  const iv384 = [0xcbbb9d5dc1059ed8n,0x629a292a367cd507n,0x9159015a3070dd17n,0x152fecd8f70e5939n,0x67332667ffc00b31n,0x8eb44a8768581511n,0xdb0c2e0d64f98fa7n,0x47b5481dbefa4fa4n];',
     '  const iv512 = [0x6a09e667f3bcc908n,0xbb67ae8584caa73bn,0x3c6ef372fe94f82bn,0xa54ff53a5f1d36f1n,0x510e527fade682d1n,0x9b05688c2b3e6c1fn,0x1f83d9abfb41bd6bn,0x5be0cd19137e2179n];',
-    '  let h = (sizeBits === 384 ? iv384 : iv512).slice();',
+    '  const iv224 = [0x8c3d37c819544da2n,0x73e1996689dcd4d6n,0x1dfab7ae32ff9c82n,0x679dd514582f9fcfn,0x0f6d2b697bd44da8n,0x77e36f7304c48942n,0x3f9d85a86a1d36c8n,0x1112e6ad91d692a1n];',
+    '  const iv256 = [0x22312194fc2bf72cn,0x9f555fa3c84c64c2n,0x2393b86b6f53b151n,0x963877195940eabdn,0x96283ee2a88effe3n,0xbe5e1e2553863992n,0x2b0199fc2c85b8aan,0x0eb72ddc81c52ca2n];',
+    '  const ivs = { 224: iv224, 256: iv256, 384: iv384, 512: iv512 };',
+    '  let h = (ivs[sizeBits] || iv512).slice();',
     '  for (let off = 0; off < data.length; off += 128) {',
     '    h = sha512Compress(h, data.slice(off, off + 128));',
     '  }',
@@ -92,4 +124,22 @@ javascriptGenerator.forBlock['hash_sha512_hash'] = function (
   const size = block.getFieldValue('SIZE') || '512';
   registerSha512();
   return ['sha512Hash(' + msg + ', ' + size + ')', Order.ATOMIC];
+};
+
+javascriptGenerator.forBlock['hash_sha512_schedule'] = function (
+  block: Block,
+): [string, number] {
+  const input =
+    javascriptGenerator.valueToCode(block, 'BLOCK', Order.ATOMIC) || '[]';
+  registerSha512();
+  return ['sha512Schedule(' + input + ')', Order.ATOMIC];
+};
+
+javascriptGenerator.forBlock['hash_sha512_compress_w'] = function (
+  block: Block,
+): [string, number] {
+  const v = javascriptGenerator.valueToCode(block, 'V', Order.ATOMIC) || '[]';
+  const w = javascriptGenerator.valueToCode(block, 'W', Order.ATOMIC) || '[]';
+  registerSha512();
+  return ['sha512CompressWords(' + v + ', ' + w + ')', Order.ATOMIC];
 };

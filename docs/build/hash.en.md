@@ -90,7 +90,7 @@ Padding, compression, sponge, and HMAC: this family is the closest thing to asse
 
 **Return value of `SHA384_Hash(msg: message)`**
 
-- `hash_sha512_hash` (SHA-384/512 one-shot wrapper (`SIZE` dropdown), with the standard IV an…): SIZE=384
+- `hash_sha512_hash` (SHA-224/256/384/512 one-shot wrapper (four-option `SIZE` dropdown) with…): SIZE=384
   - `MSG` ←
     - variable `msg`
 
@@ -108,7 +108,7 @@ Padding, compression, sponge, and HMAC: this family is the closest thing to asse
 
 **Return value of `SHA512_Hash(msg: message)`**
 
-- `hash_sha512_hash` (SHA-384/512 one-shot wrapper (`SIZE` dropdown), with the standard IV an…): SIZE=512
+- `hash_sha512_hash` (SHA-224/256/384/512 one-shot wrapper (four-option `SIZE` dropdown) with…): SIZE=512
   - `MSG` ←
     - variable `msg`
 

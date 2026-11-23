@@ -30,7 +30,7 @@
 1. `hash_sha256_pad`（字节序列填充；字节值限 `0..255`，兼容严格 UTF-8 文本）
     - `INPUT` ←
       - 常量 `[0x61,0x62,0x63]`
-2. `hash_sha256_compress`（输入 8 个 32-bit 链状态字和恰好 64-byte 消息块；内部扩展调度并执行 64 轮）
+2. `hash_sha256_compress`（输入 8 个 32-bit 链状态字和恰好 64-byte 消息块；内部扩展调度并执行 64 轮（FIPS 180-4 §6.2.2 步骤 1…）
     - `V` ←
       - 常量 `[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9…`
     - `W` ←
@@ -68,7 +68,7 @@
 
 **函数 `SHA256_Hash(msg: message)` 的返回值**
 
-- `hash_sha256_compress`（输入 8 个 32-bit 链状态字和恰好 64-byte 消息块；内部扩展调度并执行 64 轮）
+- `hash_sha256_compress`（输入 8 个 32-bit 链状态字和恰好 64-byte 消息块；内部扩展调度并执行 64 轮（FIPS 180-4 §6.2.2 步骤 1…）
   - `V` ←
     - 常量 `[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9…`
   - `W` ←
@@ -90,7 +90,7 @@
 
 **函数 `SHA384_Hash(msg: message)` 的返回值**
 
-- `hash_sha512_hash`（独立 SHA-384/512 封装（SIZE 下拉）：内嵌正确 IV + 截断；官方向量 FIPS 180-4（"abc"）双语言 PASS）：SIZE=384
+- `hash_sha512_hash`（独立 SHA-224/256/384/512 封装（SIZE 四档下拉）：内嵌 §5.3.4–§5.3.6 的 IV 与 §6.5–§6.7 …）：SIZE=384
   - `MSG` ←
     - 变量 `msg`
 
@@ -108,7 +108,7 @@
 
 **函数 `SHA512_Hash(msg: message)` 的返回值**
 
-- `hash_sha512_hash`（独立 SHA-384/512 封装（SIZE 下拉）：内嵌正确 IV + 截断；官方向量 FIPS 180-4（"abc"）双语言 PASS）：SIZE=512
+- `hash_sha512_hash`（独立 SHA-224/256/384/512 封装（SIZE 四档下拉）：内嵌 §5.3.4–§5.3.6 的 IV 与 §6.5–§6.7 …）：SIZE=512
   - `MSG` ←
     - 变量 `msg`
 

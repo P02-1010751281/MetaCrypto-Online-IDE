@@ -3836,6 +3836,40 @@
     "hasPreviousStatement": false,
     "hasNextStatement": false
   },
+  "hash_sha256_compress_w": {
+    "inputs": [
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      },
+      {
+        "name": "V",
+        "type": 1,
+        "check": null
+      },
+      {
+        "name": "W",
+        "type": 1,
+        "check": [
+          "IntList"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "IntList"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
   "hash_sha256_pad": {
     "inputs": [
       {
@@ -3881,6 +3915,28 @@
     "fields": [],
     "outputCheck": [
       "Bytes"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
+  "hash_sha256_schedule": {
+    "inputs": [
+      {
+        "name": "BLOCK",
+        "type": 1,
+        "check": null
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "IntList"
     ],
     "previousStatement": null,
     "nextStatement": null,
@@ -3950,6 +4006,40 @@
     "hasPreviousStatement": false,
     "hasNextStatement": false
   },
+  "hash_sha512_compress_w": {
+    "inputs": [
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      },
+      {
+        "name": "V",
+        "type": 1,
+        "check": null
+      },
+      {
+        "name": "W",
+        "type": 1,
+        "check": [
+          "IntList"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "IntList"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
   "hash_sha512_hash": {
     "inputs": [
       {
@@ -3975,6 +4065,14 @@
         "name": "SIZE",
         "fieldClass": "vd",
         "options": [
+          [
+            "224",
+            "224"
+          ],
+          [
+            "256",
+            "256"
+          ],
           [
             "384",
             "384"
@@ -4012,6 +4110,28 @@
     "fields": [],
     "outputCheck": [
       "Bytes"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
+  "hash_sha512_schedule": {
+    "inputs": [
+      {
+        "name": "BLOCK",
+        "type": 1,
+        "check": null
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "IntList"
     ],
     "previousStatement": null,
     "nextStatement": null,

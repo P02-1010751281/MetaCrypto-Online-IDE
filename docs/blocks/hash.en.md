@@ -19,7 +19,9 @@ This is the category detail page under the [block overview](INDEX.en.md). “Has
 | `hash_sha256_pad` | 1 | value(→) | null→Bytes | Byte-sequence padding; byte values must be `0` to `255`; strict UTF-8 text is accepted for compatibility |
 | `hash_sha256_pad_text` | 1 | value(→) | null→Bytes | Strict UTF-8 text padding; rejects unpaired surrogates |
 | `hash_sha256_pad_hex` | 1 | value(→) | null→Bytes | Strict hex padding; requires contiguous, even-length hexadecimal text with no whitespace |
-| `hash_sha256_compress` | 1 | value(→) | IntList&Bytes→IntList | Requires 8 32-bit chaining words and exactly one 64-byte message block; expands the schedule and runs 64 rounds |
+| `hash_sha256_compress` | 1 | value(→) | IntList&Bytes→IntList | Requires 8 32-bit chaining words and exactly one 64-byte message block; expands the schedule and runs 64 rounds (FIPS 180-4 §6.2.2 steps 1–4) |
+| `hash_sha256_schedule` | 1 | value(→) | Bytes/IntList→IntList | FIPS 180-4 §6.2.2 step 1: 512-bit block → 64 32-bit schedule words |
+| `hash_sha256_compress_w` | 1 | value(→) | IntList&IntList→IntList | FIPS 180-4 §6.2.2 steps 2–4 given the expanded 64-word schedule: initialize, 64 rounds, add back |
 | `hash_sha224_hash` | 1 | value(→) | null→Bytes | SHA-224 one-shot hash (FIPS 180-4: sha256 core + SHA-224 IV, 28-byte output) |
 
 ## SHA-3 / Keccak (FIPS 202)
@@ -98,8 +100,10 @@ Regression coverage for HMAC checks generated JavaScript and Python against RFC 
 | Block | Layer | Connection | Input→Output | Notes |
 |----|----|------|----------|------|
 | `hash_sha512_pad` | 1 | value(→) | Bytes→Bytes | SHA-512 padding: 1024-bit blocks and a 128-bit length field |
-| `hash_sha512_compress` | 1 | value(→) | IntList&Bytes→IntList | 64-bit word compression (80 rounds); schedule expansion is performed internally |
-| `hash_sha512_hash` | 1 | value(→) | Bytes→Bytes | SHA-384/512 one-shot wrapper (`SIZE` dropdown), with the standard IV and output truncation; fixed `abc` regression in both languages |
+| `hash_sha512_compress` | 1 | value(→) | IntList&Bytes→IntList | 64-bit word compression (80 rounds); schedule expansion is performed internally (FIPS 180-4 §6.4.2 steps 1–4) |
+| `hash_sha512_schedule` | 1 | value(→) | Bytes/IntList→IntList | FIPS 180-4 §6.4.2 step 1: 1024-bit block → 80 64-bit schedule words |
+| `hash_sha512_compress_w` | 1 | value(→) | IntList&IntList→IntList | FIPS 180-4 §6.4.2 steps 2–4 given the expanded 80-word schedule: initialize, 80 rounds, add back |
+| `hash_sha512_hash` | 1 | value(→) | Bytes→Bytes | SHA-224/256/384/512 one-shot wrapper (four-option `SIZE` dropdown) with the §5.3.4–§5.3.6 IVs and §6.5–§6.7 truncation; every CAVP Short/LongMsg case for all four sizes passes in both languages |
 
 ## Standalone SHA-3 Wrapper (FIPS 202)
 

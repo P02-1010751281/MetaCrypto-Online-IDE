@@ -14,6 +14,8 @@ export const SHA256_BLOCK_TYPES = [
   'hash_sha256_pad_text',
   'hash_sha256_pad_hex',
   'hash_sha256_compress',
+  'hash_sha256_schedule',
+  'hash_sha256_compress_w',
   'hash_sha224_hash',
 ] as const;
 
@@ -79,9 +81,48 @@ Blockly.Blocks['hash_sha256_compress'] = {
     this.setColour(200);
     this.setTooltip(
       Blockly.Msg.CRYPTO_SHA256_COMPRESS_TOOLTIP ||
-        'SHA-256 compression function: OUT = CF(V, W) — FIPS 180-4 §6.2.2 steps 2–4',
+        'SHA-256 compression function, whole block: OUT = CF(V, M) — FIPS 180-4 §6.2.2 steps 1–4（W 输入为填充后的 512-bit 分组，消息调度在内部展开）',
     );
     this.setHelpUrl('');
+  },
+};
+
+// SHA-256 消息扩展（FIPS 180-4 §6.2.2 步骤 1）：512-bit 分组 → W[0..63] 共 64 个 32-bit 字。
+// 与 hash_sha256_compress（步骤 1–4）分开，是为了让标准里的「调度」这一步在画布上可见。
+Blockly.Blocks['hash_sha256_schedule'] = {
+  init: function () {
+    this.appendValueInput('BLOCK')
+      .setCheck(null)
+      .appendField(Blockly.Msg.CRYPTO_SHA256_SCHEDULE || 'SHA256-Schedule( block:');
+    this.appendDummyInput().appendField(')');
+    this.setInputsInline(true);
+    this.setOutput(true, TYPE_INT_LIST);
+    this.setColour(200);
+    this.setTooltip(
+      Blockly.Msg.CRYPTO_SHA256_SCHEDULE_TOOLTIP ||
+        'SHA-256 message schedule: 512-bit block → W[0..63] — FIPS 180-4 §6.2.2 step 1',
+    );
+    this.setHelpUrl('https://csrc.nist.gov/pubs/fips/180-4/final');
+  },
+};
+
+// SHA-256 压缩函数（FIPS 180-4 §6.2.2 步骤 2–4）：给定已展开的 64 字调度。
+Blockly.Blocks['hash_sha256_compress_w'] = {
+  init: function () {
+    this.appendDummyInput().appendField(
+      Blockly.Msg.CRYPTO_SHA256_COMPRESS_W || 'SHA256-CompressW(',
+    );
+    this.appendValueInput('V').setCheck(null).appendField('v:');
+    this.appendValueInput('W').setCheck(TYPE_INT_LIST).appendField(' w:');
+    this.appendDummyInput().appendField(')');
+    this.setInputsInline(true);
+    this.setOutput(true, TYPE_INT_LIST);
+    this.setColour(200);
+    this.setTooltip(
+      Blockly.Msg.CRYPTO_SHA256_COMPRESS_W_TOOLTIP ||
+        'SHA-256 compression given the expanded schedule: OUT = CF(V, W) — FIPS 180-4 §6.2.2 steps 2–4',
+    );
+    this.setHelpUrl('https://csrc.nist.gov/pubs/fips/180-4/final');
   },
 };
 

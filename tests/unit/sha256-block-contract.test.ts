@@ -179,3 +179,33 @@ describe('SHA-224 hash block contract', () => {
     expect(evaluatePythonBytesHex(generateSha224('python'))).toBe(sha224AbcDigest);
   });
 });
+
+
+function generateScheduleThenCompress(language: 'javascript' | 'python'): string {
+  const workspace = new Blockly.Workspace();
+  try {
+    const schedule = workspace.newBlock('hash_sha256_schedule');
+    const block = workspace.newBlock('data_value');
+    block.setFieldValue(`[${paddedAbcBlock.join(', ')}]`, 'NUM');
+    schedule.getInput('BLOCK')!.connection!.connect(block.outputConnection!);
+
+    const compress = workspace.newBlock('hash_sha256_compress_w');
+    const state = workspace.newBlock('data_value');
+    state.setFieldValue(`[${sha256InitialState.map((word) => `0x${word.toString(16)}`).join(', ')}]`, 'NUM');
+    compress.getInput('V')!.connection!.connect(state.outputConnection!);
+    compress.getInput('W')!.connection!.connect(schedule.outputConnection!);
+
+    const generator = language === 'javascript' ? javascriptGenerator : pythonGenerator;
+    return generator.workspaceToCode(workspace);
+  } finally {
+    workspace.dispose();
+  }
+}
+
+describe('SHA-256 schedule + given-schedule compression (FIPS 180-4 §6.2.2 step 1 与 steps 2–4)', () => {
+  it('splits step 1 from steps 2–4 without changing the compressed state', () => {
+    const expected = sha256AbcDigestWords.map((word) => Number.parseInt(word, 16));
+    expect(evaluateJavaScript(generateScheduleThenCompress('javascript'))).toEqual(expected);
+    expect(evaluatePython(generateScheduleThenCompress('python'))).toEqual(expected);
+  });
+});

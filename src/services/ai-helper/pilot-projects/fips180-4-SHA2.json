@@ -387,8 +387,8 @@
       ],
       "coverage": {
         "clauses": 5,
-        "build": 1,
-        "partial": 3,
+        "build": 3,
+        "partial": 1,
         "missing": 1,
         "evidenceLayers": {
           "L1": 5,
@@ -396,7 +396,7 @@
           "L3": 0,
           "none": 0
         },
-        "clausesWithSameVariantL2": 0,
+        "clausesWithSameVariantL2": 4,
         "gaps": [
           {
             "clauseId": "01-SHA2",
@@ -410,27 +410,17 @@
           },
           {
             "clauseId": "03-MessageExpansion",
-            "gaps": [
-              "消息扩展没有独立块：语义在 hash_sha256_compress 的生成器闭包里，画布上无法逐步核",
-              "§6.2.2 步骤「W[0..15] ← 分组的 16 个大端 32-bit 字」只在生成器闭包里，画布无法逐步核",
-              "§6.2.2 步骤「W[16..63] 递推（σ0/σ1）」只在生成器闭包里，画布无法逐步核"
-            ]
+            "gaps": []
           },
           {
             "clauseId": "04-Compression",
-            "gaps": [
-              "64 轮压缩在生成器闭包里，画布无法逐步核；块边界上的输入/输出契约有单测覆盖",
-              "§6.2.2 步骤「每分组初始化 a..h ← H(i−1)」只在生成器闭包里，画布无法逐步核",
-              "§6.2.2 步骤「64 轮 T1/T2 与工作字轮转」只在生成器闭包里，画布无法逐步核",
-              "§6.2.2 步骤「工作字加回链状态 H(i)」只在生成器闭包里，画布无法逐步核"
-            ]
+            "gaps": []
           },
           {
             "clauseId": "05-Digest",
             "gaps": [
               "缺 words→bytes 的大端打包块：8 个 32-bit 字无法在画布上拼成 32 字节（试点由 driver 格式化）",
-              "§6 步骤「8 个工作字按大端串成 32 字节摘要」没有对应块",
-              "§6 步骤「按变体截断输出长度（SHA-512/224、SHA-512/256）」没有对应块"
+              "§6 步骤「8 个工作字按大端串成摘要字节」只在生成器闭包里，画布无法逐步核"
             ]
           }
         ],
@@ -467,38 +457,29 @@
         },
         {
           "clauseId": "03-MessageExpansion",
-          "tier": "partial",
-          "tierReason": "internal-only",
+          "tier": "build",
+          "tierReason": "all-steps-canvas",
           "evidenceLayer": "L1",
           "steps": {
             "total": 2,
-            "canvas": 0,
-            "internal": 2,
+            "canvas": 2,
+            "internal": 0,
             "none": 0
           },
-          "gaps": [
-            "消息扩展没有独立块：语义在 hash_sha256_compress 的生成器闭包里，画布上无法逐步核",
-            "§6.2.2 步骤「W[0..15] ← 分组的 16 个大端 32-bit 字」只在生成器闭包里，画布无法逐步核",
-            "§6.2.2 步骤「W[16..63] 递推（σ0/σ1）」只在生成器闭包里，画布无法逐步核"
-          ]
+          "gaps": []
         },
         {
           "clauseId": "04-Compression",
-          "tier": "partial",
-          "tierReason": "mixed-steps",
+          "tier": "build",
+          "tierReason": "all-steps-canvas",
           "evidenceLayer": "L1",
           "steps": {
             "total": 4,
-            "canvas": 1,
-            "internal": 3,
+            "canvas": 4,
+            "internal": 0,
             "none": 0
           },
-          "gaps": [
-            "64 轮压缩在生成器闭包里，画布无法逐步核；块边界上的输入/输出契约有单测覆盖",
-            "§6.2.2 步骤「每分组初始化 a..h ← H(i−1)」只在生成器闭包里，画布无法逐步核",
-            "§6.2.2 步骤「64 轮 T1/T2 与工作字轮转」只在生成器闭包里，画布无法逐步核",
-            "§6.2.2 步骤「工作字加回链状态 H(i)」只在生成器闭包里，画布无法逐步核"
-          ]
+          "gaps": []
         },
         {
           "clauseId": "05-Digest",
@@ -507,14 +488,13 @@
           "evidenceLayer": "L1",
           "steps": {
             "total": 3,
-            "canvas": 1,
-            "internal": 0,
-            "none": 2
+            "canvas": 2,
+            "internal": 1,
+            "none": 0
           },
           "gaps": [
             "缺 words→bytes 的大端打包块：8 个 32-bit 字无法在画布上拼成 32 字节（试点由 driver 格式化）",
-            "§6 步骤「8 个工作字按大端串成 32 字节摘要」没有对应块",
-            "§6 步骤「按变体截断输出长度（SHA-512/224、SHA-512/256）」没有对应块"
+            "§6 步骤「8 个工作字按大端串成摘要字节」只在生成器闭包里，画布无法逐步核"
           ]
         }
       ],

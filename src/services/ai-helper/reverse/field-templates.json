@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-11-21T04:07:52.622Z",
+  "generatedAt": "2026-11-23T11:59:50.048Z",
   "stats": {
-    "blocks": 245,
-    "withTemplate": 243,
+    "blocks": 249,
+    "withTemplate": 247,
     "blocksWithVisibleFields": 73,
     "blocksWithVariants": 65,
-    "variantCount": 209,
+    "variantCount": 211,
     "blocksWithCombos": 4,
     "comboCount": 11,
     "blocksWithWildcardFields": 13,
@@ -2904,6 +2904,23 @@
       "fieldized": "sha256_compress(zzsigv_V, zzsigv_W)"
     },
     {
+      "type": "hash_sha256_compress_w",
+      "template": "sha256_compress_w(zzsigv_V, zzsigv_W)",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "sha256_compress_w(zzsigv_V, zzsigv_W)"
+    },
+    {
       "type": "hash_sha256_pad",
       "template": "sha256_pad(zzsigv_INPUT)",
       "error": null,
@@ -2953,6 +2970,23 @@
       "constant": [],
       "unprobed": [],
       "fieldized": "sha256_pad_text(zzsigv_INPUT)"
+    },
+    {
+      "type": "hash_sha256_schedule",
+      "template": "sha256_schedule(zzsigv_BLOCK)",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "sha256_schedule(zzsigv_BLOCK)"
     },
     {
       "type": "hash_sha3_pad_hex",
@@ -3006,8 +3040,25 @@
       "fieldized": "sha512_compress(zzsigv_V, zzsigv_W)"
     },
     {
+      "type": "hash_sha512_compress_w",
+      "template": "sha512_compress_w(zzsigv_V, zzsigv_W)",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "sha512_compress_w(zzsigv_V, zzsigv_W)"
+    },
+    {
       "type": "hash_sha512_hash",
-      "template": "sha512_hash(zzsigv_MSG, 384)",
+      "template": "sha512_hash(zzsigv_MSG, 224)",
       "error": null,
       "io": {
         "output": true,
@@ -3018,8 +3069,10 @@
         {
           "name": "SIZE",
           "kind": "dropdown",
-          "defaultValue": "384",
+          "defaultValue": "224",
           "options": [
+            "224",
+            "256",
             "384",
             "512"
           ]
@@ -3034,6 +3087,14 @@
           "emittedDefault": null,
           "variants": [
             {
+              "value": "256",
+              "template": "sha512_hash(zzsigv_MSG, 256)"
+            },
+            {
+              "value": "384",
+              "template": "sha512_hash(zzsigv_MSG, 384)"
+            },
+            {
               "value": "512",
               "template": "sha512_hash(zzsigv_MSG, 512)"
             }
@@ -3046,7 +3107,7 @@
       "invisible": [],
       "constant": [],
       "unprobed": [],
-      "fieldized": "sha512_hash(zzsigv_MSG, 384)"
+      "fieldized": "sha512_hash(zzsigv_MSG, 224)"
     },
     {
       "type": "hash_sha512_pad",
@@ -3064,6 +3125,23 @@
       "constant": [],
       "unprobed": [],
       "fieldized": "sha512_pad(zzsigv_INPUT)"
+    },
+    {
+      "type": "hash_sha512_schedule",
+      "template": "sha512_schedule(zzsigv_BLOCK)",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "sha512_schedule(zzsigv_BLOCK)"
     },
     {
       "type": "hash_sm3_compress",

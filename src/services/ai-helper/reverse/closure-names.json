@@ -155,16 +155,20 @@
     "seed_with_nonce",
     "sha224_hash",
     "sha256_compress",
+    "sha256_compress_w",
     "sha256_pad",
     "sha256_pad_text",
+    "sha256_schedule",
     "sha3_absorb",
     "sha3_hash",
     "sha3_pad",
     "sha3_pad_text",
     "sha3_squeeze",
     "sha512_compress",
+    "sha512_compress_w",
     "sha512_hash",
     "sha512_pad",
+    "sha512_schedule",
     "shake_input_bytes",
     "slh_adrs_full",
     "slh_msg_randomness",
@@ -238,10 +242,10 @@
     "zuc_s32"
   ],
   "stats": {
-    "blockTypes": 245,
-    "fromBlocks": 190,
-    "fromRaw": 186,
-    "fromDemos": 183,
+    "blockTypes": 249,
+    "fromBlocks": 192,
+    "fromRaw": 188,
+    "fromDemos": 185,
     "procedures": 124
   }
 }

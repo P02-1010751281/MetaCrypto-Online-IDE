@@ -60,11 +60,10 @@ return BE_encode(H)[0 : digest_bytes(variant)]
 
 ## 项目映射
 
-`hash_sha224_hash` 提供 SHA-224 IV 和 28-byte 输出；`hash_sha512_hash` 的 HASH 下拉提供
-SHA-384/512。消息扩展和压缩分别见 [03-MessageExpansion.md](./03-MessageExpansion.md) 与
+`hash_sha224_hash` 提供 SHA-224 IV 和 28-byte 输出；`hash_sha512_hash` 的 SIZE 下拉提供
+SHA-224/256/384/512 四档（§5.3.4–§5.3.6 的 IV 与 §6.5–§6.7 的截断）。消息扩展和压缩分别见 [03-MessageExpansion.md](./03-MessageExpansion.md) 与
 [04-Compression.md](./04-Compression.md)。
 
 ## 核验与缺项
 
-使用标准空消息、`abc` 和跨分组消息向量核验输出长度及大端编码。SHA-512/t 两个变体尚未接入，
-项目向量通过不代表 FIPS 140-3 模块认证。
+使用标准空消息、`abc` 和跨分组消息向量核验输出长度及大端编码；SHA-512/224 与 SHA-512/256 由 CAVP SHA512_224/SHA512_256 的 ShortMsg + LongMsg 全量向量双语言核验。项目向量通过不代表 FIPS 140-3 模块认证。

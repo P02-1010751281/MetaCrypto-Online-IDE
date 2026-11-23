@@ -15,7 +15,7 @@
       "sha256": "a1e96171e2c31baaf3338a19f68135c12d67b124ceb9b0aae59430b8130cc0d6"
     },
     "blockIndex": "src/services/ai-helper/block-index.json",
-    "blockTypes": 245,
+    "blockTypes": 249,
     "tooltipStandardPool": {
       "size": 3,
       "blocks": [

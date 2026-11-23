@@ -10074,3 +10074,62 @@ verify:all              → rc=0（模板 29/29、演示 60/60）
 ```
 
 报告：`out/s12-sha2anchor-2026-11-23/REPORT.md` + `commands.log`。
+
+## 160. FIPS 180-4 缺的块：消息调度、给定调度的压缩、SHA-512/224 与 /256（2026-11-23 晚，接 §159）
+
+### 160.1 「真没有还是假没有」
+
+§159.6 把 03-MessageExpansion 的 L2=0 归为「检索层」。逐项回原文后，结论要拆成两半，**两半都成立**：
+
+- **假没有（检索层）**：`hash_sha256_compress` 在仓库里，只是 03 的 top-5 BM25 候选没检索到它。
+- **真没有（块模型层）**：FIPS 180-4 §6.2.2 / §6.4.2 **步骤 1 是「准备消息调度」**，仓库没有独立调度块；调度只在 `hash_sha256_compress` / `hash_sha512_compress` 的生成器闭包里展开，而这两个块的 `W` 插槽实际收 64/128 字节的**消息分组**，不是已展开的调度。
+
+owner 指示「没有块的话注意补充，FIPS 有啥我们看啥」，故按标准逐节补齐。
+
+### 160.2 逐节对照与改动
+
+新增四个块：`hash_sha256_schedule`（§6.2.2 步骤 1）、`hash_sha256_compress_w`（步骤 2–4）、`hash_sha512_schedule`（§6.4.2 步骤 1）、`hash_sha512_compress_w`（步骤 2–4）。原 `hash_sha256_compress` / `hash_sha512_compress` **不改输入语义**（仍收消息分组、内部展开），只把 tooltip 改成诚实的「步骤 1–4」——单测里确实有把 64 个 byte 值当 `data_value` 直喂的用法，改语义会静默改变结果。
+
+`hash_sha512_hash` 的 SIZE 下拉由 384/512 扩到 **224/256/384/512**，按 §5.3.6 的 IV 与 §6.6/§6.7 的截断实现。
+
+### 160.3 证据
+
+- `sha2-cavp-official-vectors.test.ts`：四档 ShortMsg + LongMsg **全量**双语言比对 PASS——此前 224/256 是明写的未覆盖项，CAVP 包里本来就有这两组向量。
+- `sha256-block-contract.test.ts` / `sha512-block-contract.test.ts`：`Schedule → CompressW` 与整块压缩逐字一致；512 族四档 `abc` 摘要双语言一致（224/256 期望值先由 CPython hashlib 独立算出，再由 CAVP 全量向量兜底）。
+- 自测 25/25 不变。
+
+### 160.4 结果
+
+| 条目页 | 之前 | 现在 | L2 |
+|---|---|---|---|
+| 01-SHA2 | missing | missing | 4 |
+| 02-Padding | build | build | 4 |
+| 03-MessageExpansion | partial | **build** | 1 |
+| 04-Compression | partial | **build** | 2 |
+| 05-Digest | partial | partial | 5 |
+
+`build 1→3 / partial 3→1 / missing 1`，`gaps 11→3`。CMAC/CCM 只变 `inputs.blockTypes 245→249`。
+
+### 160.5 整套结构数字
+
+245→249 活动块、271→275 合并类型、无 Demo 块 112→116（README、docs/README、CONFORMANCE-INVENTORY、COVERAGE、PRODUCT-CERTIFICATION-FEASIBILITY、docs/blocks/INDEX 六处同步）；原语索引 68→72；块名词表 467→468（新 token `schedule`）。四条测试断言随计数更新。
+
+### 160.6 边界
+
+- **SHA-1（§6.1）仍无块**：FIPS 180-4 确实包含它，但本切片是 `fips180-4-SHA2`；加 SHA-1 是整族另一切片，须 owner 定。
+- **03 的 L2 命中的不是调度块**：命中的是 `hash_sha512_hash`；`hash_sha256_schedule` 的 tooltip 虽写了 §6.2.2 步骤 1，但标签是英文，中文查询没把它排进 top-5。改候选源口径属判据语义变更。
+- 未做真浏览器点击验证（证据为 verify:templates 逐块实例化 + 60 Demo 双语言）；未同步 metacrypt_server 镜像树。
+
+### 160.7 门禁
+
+```
+p4-verdicts --self-test → 25/25
+verdicts:index:check    → ok（hash 1e008be9c6fdc06f）
+docs:index:check        → ok
+standards:check / split-check / formula-check / inventory → errors=0 / uncovered=0 / pages=239 / entries=229
+vue-tsc / eslint        → 0 / 0
+test:unit               → 213 文件 · 2180 通过 | 1 跳过
+verify:all              → rc=0（模板 29/29、演示 60/60）
+```
+
+报告：`out/s13-fipsblocks-2026-11-23/REPORT.md` + `commands.log`。

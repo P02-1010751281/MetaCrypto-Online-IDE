@@ -10,15 +10,15 @@
 
 | 对象 | 数量 | 权威身份来源 | 当前测试入口 |
 |---|---:|---|---|
-| 唯一自定义 Blockly 块（活动清单） | 245 | [`ALL_BLOCK_TYPES`](../../src/blocks/index.ts) 及各块族导出 | `npm run verify:demos`、`npm run verify:templates`、Vitest |
+| 唯一自定义 Blockly 块（活动清单） | 249 | [`ALL_BLOCK_TYPES`](../../src/blocks/index.ts) 及各块族导出 | `npm run verify:demos`、`npm run verify:templates`、Vitest |
 | 已废弃/兼容注册身份 | 1 | [`COMPAT_BLOCK_TYPES`](../../src/blocks/ctrl/index.ts) | `npm run verify:templates`（登记一致性）；详见下方兼容身份章节 |
 | Procedure 模板注册身份 | 29 | [`TEMPLATE_REGISTRY`](../../src/blocks/procedure/blocks/shared.ts) | `scripts/verify-templates.ts` |
 | 与基础块同名的模板身份 | 3 | `crypto_encrypt_func`、`crypto_decrypt_func`、`crypto_hash_func` | 模板注入与生成测试；计数时不重复加入唯一块数 |
 | Demo 工作区 | 60 | [`demos/tests.json`](../../demos/tests.json) 的键与 `demos/**/*.json` 文件 | `scripts/verify-demos.mjs`；每项登记 Python、JavaScript 用例 |
 
-因此当前对象总数为 **245 个活动块 + 1 个已登记的兼容身份 + 29 个模板身份 + 60 个 Demo**。模板身份是单独的产品对象，即使其中 3 项与基础块同名，也要分别核对其模板参数/预填行为。`verify:demos` 检查工作区文件与测试登记一致并执行双语言用例；它本身不判定测试期望值是否来自完整官方测试集。
+因此当前对象总数为 **249 个活动块 + 1 个已登记的兼容身份 + 29 个模板身份 + 60 个 Demo**。模板身份是单独的产品对象，即使其中 3 项与基础块同名，也要分别核对其模板参数/预填行为。`verify:demos` 检查工作区文件与测试登记一致并执行双语言用例；它本身不判定测试期望值是否来自完整官方测试集。
 
-按身份去重的口径：245 个活动块与 29 个模板身份有 3 项重合（`crypto_encrypt_func`、`crypto_decrypt_func`、`crypto_hash_func`），合并去重后共 **271 个** 类型；`npm run verify:templates` 会重算该数字并核对本行说明。
+按身份去重的口径：249 个活动块与 29 个模板身份有 3 项重合（`crypto_encrypt_func`、`crypto_decrypt_func`、`crypto_hash_func`），合并去重后共 **275 个** 类型；`npm run verify:templates` 会重算该数字并核对本行说明。
 
 ## 工具箱类目口径
 
@@ -42,19 +42,19 @@
 
 ## 兼容与已废弃注册身份
 
-下表列出**不进入 245 项活动清单**、但代码中仍然注册的 Blockly 身份。它们仅为加载存量工作区而保留，不出现在工具箱，也不作为可认证或可独立测试的算法构件；每项必须同时具备 Blockly 定义与 JS/Python 生成器，否则应从仓库删除。门禁 `npm run verify:templates` 会枚举全部已注册类型：既不在 245 项活动清单、也不在本表的类型将直接导致失败，防止出现未登记的“影子身份”。
+下表列出**不进入 249 项活动清单**、但代码中仍然注册的 Blockly 身份。它们仅为加载存量工作区而保留，不出现在工具箱，也不作为可认证或可独立测试的算法构件；每项必须同时具备 Blockly 定义与 JS/Python 生成器，否则应从仓库删除。门禁 `npm run verify:templates` 会枚举全部已注册类型：既不在 249 项活动清单、也不在本表的类型将直接导致失败，防止出现未登记的“影子身份”。
 
 | 身份 | 关系/适用范围 |
 |---|---|
 | `ctrl_assign` | 已废弃赋值块；`src/blocks/ctrl/deprecated.ts` 保留定义，JS/Python 生成器保留以支持 `migration.ts` 对复杂左值的重建（见 `src/utils/migration.ts` 的 `ctrl_assign` 分支）；不进入 `ALL_BLOCK_TYPES`，不在工具箱出现，无独立规范依据 |
 
-`245` 的准确含义是“当前 `ALL_BLOCK_TYPES` 活动身份数”；加上兼容身份后，项目实际注册的自定义 Blockly 类型为 246 个。
+`249` 的准确含义是“当前 `ALL_BLOCK_TYPES` 活动身份数”；加上兼容身份后，项目实际注册的自定义 Blockly 类型为 250 个。
 
 ## Blockly 块清单与适用类别
 
-下表逐项列出当前 `ALL_BLOCK_TYPES` 中的 245 个唯一块类型。类别表示应采用的验证边界：规范算法端点按算法测试；标准内部原语按其规范语义、接口契约和父算法关系测试；通用构件测试接口与组合语义；研究数学块不冒称为标准化算法。规范目录和当前聚合映射见[标准覆盖矩阵](./COVERAGE.md)。矩阵列出资产不等于对应块已获得逐块测试证据。
+下表逐项列出当前 `ALL_BLOCK_TYPES` 中的 249 个唯一块类型。类别表示应采用的验证边界：规范算法端点按算法测试；标准内部原语按其规范语义、接口契约和父算法关系测试；通用构件测试接口与组合语义；研究数学块不冒称为标准化算法。规范目录和当前聚合映射见[标准覆盖矩阵](./COVERAGE.md)。矩阵列出资产不等于对应块已获得逐块测试证据。
 
-每个块的实际端口、字段、连接类型由 `src/blocks/` 中相应类型的 `Blockly.Blocks[type].init` 定义；Python 与 JavaScript 语义分别由 `src/generators/python/`、`src/generators/javascript/` 的同类型生成器定义。为让“输入输出契约”本身可机器复核，仓库从**真实 Blockly 块**生成 [`BLOCK-IO-CONTRACT.json`](../blocks/BLOCK-IO-CONTRACT.json)（245 个活动块的端口名/输入类型/连接检查/输出检查/字段签名），`npm run verify:all` 每次重算并与该文件逐字节比对——代码里的签名一改而契约未同步就会直接失败；有意变更后用 `npm run block-io:write` 重新生成并复核差异。下表保留精确类型 ID，不复制一份可能漂移的 I/O 规格。
+每个块的实际端口、字段、连接类型由 `src/blocks/` 中相应类型的 `Blockly.Blocks[type].init` 定义；Python 与 JavaScript 语义分别由 `src/generators/python/`、`src/generators/javascript/` 的同类型生成器定义。为让“输入输出契约”本身可机器复核，仓库从**真实 Blockly 块**生成 [`BLOCK-IO-CONTRACT.json`](../blocks/BLOCK-IO-CONTRACT.json)（249 个活动块的端口名/输入类型/连接检查/输出检查/字段签名），`npm run verify:all` 每次重算并与该文件逐字节比对——代码里的签名一改而契约未同步就会直接失败；有意变更后用 `npm run block-io:write` 重新生成并复核差异。下表保留精确类型 ID，不复制一份可能漂移的 I/O 规格。
 
 仍待逐项完成的是**规范语义级**比对：确认每个块的签名与其规范条款要求的接口/参数域一致（例如标准规定某参数为固定长度字节串，块是否以该类型/约束表达），而不仅是“有端口、有双语言生成器”。该工作按「已核对的逐块测试证据」的 112 行逐条推进，当前状态见每行的“未由这些测试证明”列；门禁已强制每行的“规范语义范围”**要么给出标准族依据（FIPS/SP 800/GB\/T/GM\/T/RFC/ISO\/IEC/IEEE），要么明确标注为通用/教学/研究/项目构件（无独立规范依据）**，两者皆无即失败（已用负向测试验证）。
 
@@ -71,11 +71,11 @@
 | `INT32_BLOCK_TYPES` | 32 位整数传值与字节序列构件：值域 `[0, 2^32)`，在块模型里是 `Number`（不参与 64 位族的连接检查），加宽经 `u64_from_u32`、取低 32 位经 `u32_from_u64`；字节加载/存储只做无符号方向；无独立密码算法标准身份 | `u32_load` · `u32_store` |
 | `INT64_BLOCK_TYPES` | 64 位整数传值与字节序列构件：位宽与有无符号参与连接检查，32↔64 只走显式转换块；字节加载/存储只做无符号方向；无独立密码算法标准身份 | `u64_number` · `i64_number` · `u64_operation` · `i64_operation` · `u64_not` · `i64_not` · `u64_compare` · `i64_compare` · `u64_from_u32` · `u32_from_u64` · `i64_from_i32` · `i32_from_i64` · `u64_from_i64` · `i64_from_u64` · `u64_load` · `u64_store` |
 | `ALL_SBOX_BLOCK_TYPES` | 参数化查表构件；AES、SM4、ZUC 预置须分别对准其标准参数，通用自定义表不是独立标准算法 | `sbox` · `sbox_sub` · `sbox_variables_get` · `sbox_variables_set` |
-| `HASH_BLOCK_TYPES` — SHA-2 | FIPS 180-4 算法阶段/端点 | `hash_sha256_pad` · `hash_sha256_pad_text` · `hash_sha256_pad_hex` · `hash_sha256_compress` · `hash_sha224_hash` |
+| `HASH_BLOCK_TYPES` — SHA-2 | FIPS 180-4 算法阶段/端点；`hash_sha256_schedule` 是 §6.2.2 步骤 1（消息调度），`hash_sha256_compress_w` 是步骤 2–4（给定已展开调度） | `hash_sha256_pad` · `hash_sha256_pad_text` · `hash_sha256_pad_hex` · `hash_sha256_compress` · `hash_sha256_schedule` · `hash_sha256_compress_w` · `hash_sha224_hash` |
 | `HASH_BLOCK_TYPES` — SM3 | GB/T 32905 算法阶段；HMAC 另见 HMAC 组 | `hash_sm3_pad` · `hash_sm3_pad_text` · `hash_sm3_pad_hex` · `hash_sm3_compress` |
 | `HASH_BLOCK_TYPES` — SHA-3 / SHAKE | FIPS 202 置换、海绵和哈希/XOF 构造；`pq_prf` 的 ML-KEM `PRFη` 归入 FIPS 203 §4.1（式 4.3） | `keccak_state_init` · `keccak_f` · `sponge_pad` · `hash_sha3_pad_text` · `hash_sha3_pad_hex` · `sponge_absorb` · `sponge_squeeze` · `sha3_hash` · `pq_xof` · `pq_prf` |
 | `HASH_BLOCK_TYPES` — 哈希树 / SLH-DSA | FIPS 205 内部结构与端点；仅对参数集和接口实际支持范围作声明 | `slh_sign`（§10.2 SLH-DSA.Sign 端点，SHAKE 参数集，按 ACVP sigGen 向量核对） · `slh_xmss_root`（§7.2 XMSS 树根，SHAKE 变体，按 ACVP keyGen 向量核对） · `slh_msg_randomness`（§10.1/§11.1 消息随机数 R，按 ACVP sigGen 向量核对） · `hash_chain` · `merkle_leaf` · `merkle_node` · `merkle_root` · `merkle_auth_path` · `fors_leaf_index` · `slh_addr` · `fors_root` · `fors_sign` · `fors_verify` · `fors_pk_from_sk` · `slh_adrs_full` · `wots_checksum` |
-| `SHA512_BLOCK_TYPES` | FIPS 180-4 SHA-384/512 阶段和端点；具体变体由块参数决定 | `hash_sha512_pad` · `hash_sha512_compress` · `hash_sha512_hash` |
+| `SHA512_BLOCK_TYPES` | FIPS 180-4 SHA-224/256/384/512 阶段和端点；`hash_sha512_schedule` 是 §6.4.2 步骤 1，`hash_sha512_compress_w` 是步骤 2–4，`hash_sha512_hash` 的 SIZE 下拉选 224/256/384/512 四档变体 | `hash_sha512_pad` · `hash_sha512_compress` · `hash_sha512_schedule` · `hash_sha512_compress_w` · `hash_sha512_hash` |
 | `NT_BLOCK_TYPES` — 格密码原语 | FIPS 203 ML-KEM、FIPS 204 ML-DSA 的标准内部原语；按参数集、模数和调用关系核验 | `pq_ntt` · `pq_intt` · `pq_ntt_mul` · `pq_poly_add` · `pq_poly_sub` |
 | `NT_BLOCK_TYPES` — 通用 NTT 蝶形辅助 | 单步 CT/GS 数学辅助操作；模数选项与标准算法相关，但该块不是完整标准变换或认证声明 | `pq_ntt_butterfly` |
 | `NT_BLOCK_TYPES` — 二元/有限域与 Goppa 研究原语 | 代数/编码数学构件；当前按研究和性质测试处理，不视作获标准认证的 McEliece 实现 | `gf2m_mul` · `gf2m_add` · `gf2m_inv` · `gf2_poly_mul` · `gf2_poly_div` · `gf2_poly_mod` · `gf2_poly_gcd` · `bin_mat_mul` · `bin_mat_inv` · `ham_weight` · `ham_dist` · `goppa_gen_poly` · `syndrome_calc` · `berlekamp_massey` · `gauss_elim` · `gf2m_poly_add` · `gf2m_poly_mul` · `gf2m_poly_mod` · `gf2m_poly_xgcd` · `gf2m_poly_eval` · `goppa_decode` |
@@ -332,7 +332,7 @@ ITEM-2 要求“不能离线分发官方数据时，记录正式验证系统路�
 
 ### 尚未出现在 Demo 工作区的块
 
-静态比对 60 个工作区后，有 **112 个**注册块没有出现在任一 Demo 中。该结果只表示“没有 Demo 直接引用”，不能据此断言没有其他测试；后续须逐项查找单元/模板测试，或新增最小接口、边界、性质测试。当前集合如下：
+静态比对 60 个工作区后，有 **116 个**注册块没有出现在任一 Demo 中。该结果只表示“没有 Demo 直接引用”，不能据此断言没有其他测试；后续须逐项查找单元/模板测试，或新增最小接口、边界、性质测试。当前集合如下：
 
 ```text
 ctrl_iterate
@@ -387,6 +387,8 @@ sbox_variables_get
 sbox_variables_set
 hash_sha256_pad_text
 hash_sha256_pad_hex
+hash_sha256_schedule
+hash_sha256_compress_w
 hash_sm3_pad_text
 hash_sm3_pad_hex
 keccak_f
@@ -395,6 +397,8 @@ hash_sha3_pad_hex
 pq_xof
 hash_sha512_pad
 hash_sha512_compress
+hash_sha512_schedule
+hash_sha512_compress_w
 nt_field_add
 nt_mod_inverse
 pq_ntt_butterfly
@@ -451,7 +455,7 @@ slh_sign
 
 ### 既无 Demo 也无单测字面量命中的块
 
-在上述 112 个无 Demo 直接引用的块中，进一步要求 `tests/unit/**/*.ts` 以字符串字面量引用块类型。两者都没有的共 **0 个**：
+在上述 116 个无 Demo 直接引用的块中，进一步要求 `tests/unit/**/*.ts` 以字符串字面量引用块类型。两者都没有的共 **0 个**：
 
 ```text
 ```
@@ -545,10 +549,14 @@ slh_sign
 | `hash_sm3_pad` / `hash_sm3_pad_text` / `hash_sm3_pad_hex` | GB/T 32905-2016 §5.2；显式字节、严格 UTF-8 文本和严格 Hex 入口；raw 块兼容接受严格 UTF-8 文本，长度字段是 64-bit 大端 | [`sha256-padding-contract.test.ts`](../../tests/unit/sha256-padding-contract.test.ts) 从实际 Blockly 块执行 JavaScript/Python，覆盖 `abc` 填充、`2^32` bit 长度字段、跨 workspace helper 注册、孤立代理项拒绝、严格 Hex 和非法字节拒绝 | 完整 SM3 官方测试向量、所有消息长度、流式接口或正式算法验证；UTF-8/Hex 契约不是标准新增要求 |
 | `hash_sha3_pad_text` / `hash_sha3_pad_hex` / `sponge_pad` | FIPS 202 §5.1 `pad10*1`；SHA-3/SHAKE suffix 由算法路径决定；项目文本、Hex 与字节输入均有显式契约 | 同一 [`sha256-padding-contract.test.ts`](../../tests/unit/sha256-padding-contract.test.ts) 从真实 Blockly 块执行双语言代码，核对 SHA-3 文本/Hex 输出、严格输入拒绝，以及五种受支持 rate 与两种 suffix 组合在 `rate−1`、`rate`、`rate+1` 字节边界上的通用填充行为；这些组合回归不表示所有组合都是标准 SHA-3/SHAKE 参数集 | FIPS 202 完整官方向量集、任意位长/非字节对齐输入、一般消息长度及正式算法验证；项目输入校验不是新增标准要求 |
 | `hash_sha256_compress` | FIPS 180-4 §6.2.2；Blockly 插槽 `W` 为兼容旧工作区保留，实际接收一个原始 64-byte 消息分组并在内部扩展调度 | [`sha256-block-contract.test.ts`](../../tests/unit/sha256-block-contract.test.ts) 通过真实 Blockly 块执行 JS/Python，核对 SHA-256("abc") 单块结果、状态/字节范围、非法值、稀疏数组、整数值浮点输入与无符号输出 | 完整官方测试向量集、长消息端点、其它实现/运行环境及 CAVP/产品认证 |
+| `hash_sha256_schedule` | FIPS 180-4 §6.2.2 步骤 1（Prepare the message schedule Wt）：512-bit 分组的 16 个大端 32-bit 字与 σ0/σ1 递推 | [`sha256-block-contract.test.ts`](../../tests/unit/sha256-block-contract.test.ts) 用真实 Blockly 块连接 `Schedule → CompressW`，与整块压缩路径逐字比对 SHA-256("abc") 单块结果，JS/Python 均一致 | 只覆盖单分组；不覆盖多分组、位级消息、其它实现或正式算法验证 |
+| `hash_sha256_compress_w` | FIPS 180-4 §6.2.2 步骤 2–4（初始化 a..h、64 轮、加回 H(i)）；输入为已展开的 64 字调度 | 同一测试的 `Schedule → CompressW` 路径，JS/Python 都得到 SHA-256("abc") 的 8 个摘要字 | 只覆盖单分组与固定调度；不覆盖任意中间状态、多分组或正式算法验证 |
 | `hash_sha224_hash` | FIPS 180-4 §5.3.2、§6.3；RFC 3874 §3.1 Test Vector #1 | [`sha256-block-contract.test.ts`](../../tests/unit/sha256-block-contract.test.ts) 通过真实 Blockly 高层块生成并运行 JS/Python，核对 `abc` → `23097d223405d8228642a477bda255b32aadbce4bda0b3f7e36c9da7` | 只覆盖一个 24-bit 消息已知答案；不替代 SHAVS 全量测试、其它长度/运行环境或 CAVP/产品验证 |
 | `hash_sha512_pad` | FIPS 180-4 §5.1；1024-bit 分组、128-bit 大端消息长度字段 | [`sha512-block-contract.test.ts`](../../tests/unit/sha512-block-contract.test.ts) 从真实 Blockly 块执行双语言代码，核对 `abc` 固定填充块、0/111/112/127/128/239/240-byte 长度边界、`0x80` 标记和 128-bit 长度字段 | 完整 SHAVS 测试向量集、位级消息、超出当前可驻留内存范围的长度及正式算法验证 |
 | `hash_sha512_compress` | FIPS 180-4 §6.4；8 个 64-bit 初始状态字、单个 1024-bit 分组、内部扩展 80-word 消息调度并执行压缩 | 同一 [`sha512-block-contract.test.ts`](../../tests/unit/sha512-block-contract.test.ts) 以实际 Pad→Compress Blockly 连接，从 SHA-512 IV 得到固定 `abc` 摘要状态，JS/Python 均比对 | 完整 SHAVS 测试向量集、任意中间状态/多分组流程、其它运行环境及正式算法验证 |
-| `hash_sha512_hash` | FIPS 180-4 §6.4/§6.5 SHA-512 与 SHA-384；共用 64-bit 核但使用各自 IV，SHA-384 截断到 384 bit | 同一测试通过实际 Blockly 哈希块核对 SHA-512/384 的 `abc` 固定结果；`procedures/SHA512-Hash.json`、`SHA384-Hash.json` 另由 Demo 双语言驱动执行 | 完整官方向量集、空/多分组消息矩阵、其它运行环境及 CAVP/产品认证 |
+| `hash_sha512_schedule` | FIPS 180-4 §6.4.2 步骤 1：1024-bit 分组的 16 个大端 64-bit 字与 σ 递推，输出 W[0..79] | [`sha512-block-contract.test.ts`](../../tests/unit/sha512-block-contract.test.ts) 用真实 Blockly 块连接 `Schedule → CompressW`，与整块压缩路径逐字比对 SHA-512("abc") 的结果 | 只覆盖单分组；不覆盖多分组、位级消息或正式算法验证 |
+| `hash_sha512_compress_w` | FIPS 180-4 §6.4.2 步骤 2–4：给定已展开的 80 字调度做初始化、80 轮与加回 | 同一测试的 `Schedule → CompressW` 路径，JS（BigInt）/Python 均得到 8 个 64-bit 状态字 | 只覆盖单分组与固定调度；不覆盖任意中间状态、多分组或正式算法验证 |
+| `hash_sha512_hash` | FIPS 180-4 §6.4/§6.5/§6.6/§6.7：SHA-512、SHA-384、SHA-512/224、SHA-512/256 共用 64-bit 核，IV 分别取 §5.3.5、§5.3.4 与 §5.3.6，输出按 t 截断到 224/256/384/512 bit | [`sha2-cavp-official-vectors.test.ts`](../../tests/unit/sha2-cavp-official-vectors.test.ts) 跑 CAVP SHA512_224/SHA512_256/SHA384/SHA512 的 ShortMsg + LongMsg 全量用例（四档尺寸、双语言逐条比对）；`procedures/SHA512-Hash.json`、`SHA384-Hash.json` 另由 Demo 双语言驱动执行 | Monte Carlo 与位导向官方文件、空/多分组自造矩阵、其它运行环境及 CAVP/产品认证 |
 | `hash_hmac` | FIPS 198-1 HMAC；SHA-256 使用批准底层哈希，SM3-HMAC 标为项目扩展，不冒称 NIST 批准选项 | [`hmac-block-contract.test.ts`](../../tests/unit/hmac-block-contract.test.ts) 通过真实 Blockly 块双语执行：RFC 4231 SHA-256 case 1/6、Node/OpenSSL SM3 交叉结果、非法字节与孤立代理项拒绝、合法 Unicode 一致性、公开输出为 JS `Uint8Array` / Python `bytes` 及同步组合；HMAC Demo 59 项回归中的对应工作区也通过 | 完整官方 HMAC 测试集、完整 GB/T/GM/T 符合性、密钥擦除/常量时间、CAVP 或产品认证 |
 | `sha3_hash` | FIPS 202 §6.1 SHA3-224/256/384/512；项目提供四档 SIZE 封装，置换为 KECCAK-f[1600] | [`sha3-block-contract.test.ts`](../../tests/unit/sha3-block-contract.test.ts) 从真实 Blockly 块生成并运行双语言代码，核对 `abc` 和各自 `rate−1` 字节输入的四档固定结果，并与 Node 原生 SHA-3 交叉核验 | 空消息、一般多块消息、更多边界、完整 NIST 官方测试集或算法/模块正式验证 |
 | `sponge_squeeze` | FIPS 202 §4 的输出步骤；项目接口限定于 KECCAK-f[1600] 和可选速率，输出长度须为非负安全整数值 | [`sponge-squeeze-contract.test.ts`](../../tests/unit/sponge-squeeze-contract.test.ts) 从真实 Blockly 块生成并执行双语言代码，检查 lane 字节序、整数值浮点长度接受，以及负数/小数长度拒绝 | 所有 rate、跨置换多块输出、完整官方测试集及模块验证 |
@@ -607,7 +615,7 @@ slh_sign
 
 SM2 验签定向回归最近一次为 1 个文件、13 项通过；SM9 四块定向回归最近一次为 4 个文件、61 项通过。逐块条款到测试来源的全量台账、标准版本/勘误盘点及其它对象仍在 ITEM-1/ITEM-2 中继续核对。
 
-**证据入口覆盖盘点（自动核对）**：245 个活动块**全部**在本表有逐块证据行（本轮补齐后为 **245 个**），其中相当一部分块的直接证据来自其登记的 Demo 而非独立单测；既无逐块证据行、也不被任何登记 Demo 执行的块为 **0 个**。`npm run verify:all` 会用同一口径重算并拒绝出现“零证据块”；该口径只证明“存在可追溯的证据入口”，不证明该证据已达到完整标准测试集，也不改变各行的“未由这些测试证明”边界。
+**证据入口覆盖盘点（自动核对）**：249 个活动块**全部**在本表有逐块证据行（本轮补齐后为 **249 个**），其中相当一部分块的直接证据来自其登记的 Demo 而非独立单测；既无逐块证据行、也不被任何登记 Demo 执行的块为 **0 个**。`npm run verify:all` 会用同一口径重算并拒绝出现“零证据块”；该口径只证明“存在可追溯的证据入口”，不证明该证据已达到完整标准测试集，也不改变各行的“未由这些测试证明”边界。
 | `gcm_gf128_mul` | SP 800-38D Algorithm 1（GF(2¹²⁸) 块乘法） | [`gcm-primitives-contract.test.ts`](../../tests/unit/gcm-primitives-contract.test.ts) 通过真实 Blockly 块在 JS/Python 执行 Test Case 3 派生乘法值 `5e2ec746…`，并核对两语言一致 | 只覆盖单块乘法与该派生向量；不覆盖多块 GHASH 全谱或其他域约定 |
 | `gcm_ghash` | SP 800-38D Algorithm 2（GHASH_H(A, C)） | [`gcm-primitives-contract.test.ts`](../../tests/unit/gcm-primitives-contract.test.ts) 双语言执行单块 GHASH，并与 Test Case 3 标签推导值 `f38cbb1a…` 比对 | 单块输入；不覆盖 AAD/密文长度组合全谱、标签截断或认证流程 |
 | `gcm_gctr` | SP 800-38D Algorithm 3（GCTR_K(ICB, X)） | [`gcm-primitives-contract.test.ts`](../../tests/unit/gcm-primitives-contract.test.ts) 双语言以 ICB = J0+1 复现 Test Case 3 密文块 `0388dace…`，且拒绝非 16 字节密钥 | 一个分组的 AES-128 路径；不覆盖其它密钥长度、调用上限或完整数据集 |

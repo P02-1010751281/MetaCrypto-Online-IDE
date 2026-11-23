@@ -15,18 +15,22 @@
       "sha256": "58d09d35fbc77df80e1bff78351b48d8729ae801824524e606eb0c7b0cfdb6cd"
     },
     "blockIndex": "src/services/ai-helper/block-index.json",
-    "blockTypes": 245,
+    "blockTypes": 249,
     "tooltipStandardPool": {
-      "size": 8,
+      "size": 12,
       "blocks": [
         "hash_sha224_hash",
         "hash_sha256_compress",
+        "hash_sha256_compress_w",
         "hash_sha256_pad",
         "hash_sha256_pad_hex",
         "hash_sha256_pad_text",
+        "hash_sha256_schedule",
         "hash_sha512_compress",
+        "hash_sha512_compress_w",
         "hash_sha512_hash",
-        "hash_sha512_pad"
+        "hash_sha512_pad",
+        "hash_sha512_schedule"
       ]
     }
   },
@@ -39,8 +43,8 @@
   },
   "counts": {
     "clauses": 5,
-    "build": 1,
-    "partial": 3,
+    "build": 3,
+    "partial": 1,
     "missing": 1,
     "evidenceLayers": {
       "L1": 5,
@@ -49,7 +53,7 @@
       "none": 0
     },
     "clausesWithSameVariantL2": 4,
-    "gaps": 11
+    "gaps": 3
   },
   "clauses": [
     {
@@ -232,7 +236,7 @@
             },
             {
               "blockType": "hash_sha512_compress",
-              "tooltip": "SHA-512 round function (64-bit words, 80 rounds): v (8 words) + w (80 words) → 8 words — FIPS 180-4 §6.4.2 steps 2–4 SHA-512 round function (64-bit words, 80 ro",
+              "tooltip": "SHA-512 compression, whole block (64-bit words, 80 rounds): v (8 words) + 1024-bit block → 8 words — FIPS 180-4 §6.4.2 steps 1–4（调度在内部展开） SHA-512 compression, w",
               "sameVariant": false,
               "variant": "SHA-512",
               "clause": {
@@ -258,13 +262,18 @@
             },
             {
               "blockType": "hash_sha512_hash",
-              "tooltip": "SHA-384/512 one-shot hash (FIPS 180-4 §6.4.2, §6.5): 64-bit core, size/8 bytes output SHA-384/512 one-shot hash (FIPS 180-4 §6.4.2, §6.5): 64-bit core, size/8 b",
+              "tooltip": "SHA-224/256/384/512 one-shot hash (FIPS 180-4 §6.4.2、§6.5–§6.7，IV per §5.3.4–§5.3.6): 64-bit core, size/8 bytes output SHA-224/256/384/512 one-shot hash (FIPS 1",
               "sameVariant": false,
               "variant": "SHA-512",
               "clause": {
                 "blockClauses": [
-                  "6.4.2",
-                  "6.5"
+                  "6.5",
+                  "6.6",
+                  "6.7",
+                  "5.3.4",
+                  "5.3.5",
+                  "5.3.6",
+                  "6.4.2"
                 ],
                 "positionClauses": [
                   "6.1",
@@ -277,12 +286,20 @@
                 ],
                 "intersection": [
                   {
-                    "block": "6.4.2",
-                    "position": "6.4"
-                  },
-                  {
                     "block": "6.5",
                     "position": "6.5"
+                  },
+                  {
+                    "block": "6.6",
+                    "position": "6.6"
+                  },
+                  {
+                    "block": "6.7",
+                    "position": "6.7"
+                  },
+                  {
+                    "block": "6.4.2",
+                    "position": "6.4"
                   }
                 ]
               }
@@ -290,7 +307,7 @@
           ],
           "incomparable": [],
           "rejected": [],
-          "sha2Status": "8/8 个 SHA-2 块 tooltip 带 FIPS 180-4 条款锚点（填充 §5.1.1／§5.1.2、压缩 §6.2.2 与 §6.4.2 步骤 2–4、一次性哈希 §6.3 与 §6.4.2/§6.5）；锚点是块自述，不等于与标准逐行等价",
+          "sha2Status": "12/12 个 SHA-2 块 tooltip 带 FIPS 180-4 条款锚点（填充 §5.1.1／§5.1.2、压缩 §6.2.2 与 §6.4.2 步骤 1–4，其中调度单列步骤 1、给定调度的压缩列步骤 2–4；一次性哈希 §6.3 与 §6.4.2、§6.5–§6.7）；锚点是块自述，不等于与标准逐行等价",
           "note": "L2 = tooltip 标准号 ∩ 条款号交集（§5.1 与 §5.1.1 视为相交，§6.1–§6.7 按区间展开）∩ 同一查询的前 5 个 BM25 候选；变体只作描述字段（variant / sameVariant），不单独设闸——FIPS 180-4 的条款号本身已分离变体（§6.2.2 / §6.4.2 / §6.3），标准级变体过滤会与条目页「项目映射」（L1）冲突；tooltip 只有标准号 / 只引附录号的块列入 incomparable，条款号对不上的列入 rejected"
         },
         "l3": {
@@ -392,11 +409,15 @@
             },
             {
               "blockType": "hash_sha256_pad_hex",
-              "quote": "ash_sha256_pad`、`hash_sha256_pad_text`、 `hash_sha256_pad_hex`；SHA-512 路径使用 `hash_sha512_pad`。本原语不负责消息"
+              "quote": "ash_sha256_pad`、`hash_sha256_pad_text`、 `hash_sha256_pad_hex`；SHA-512 路径使用 `hash_sha512_pad`。SHA-384/"
             },
             {
               "blockType": "hash_sha512_pad",
-              "quote": "xt`、 `hash_sha256_pad_hex`；SHA-512 路径使用 `hash_sha512_pad`。本原语不负责消息扩展、压缩或摘要截断。 项目输入契约：字节输入仅接受字节串或"
+              "quote": "xt`、 `hash_sha256_pad_hex`；SHA-512 路径使用 `hash_sha512_pad`。SHA-384/512、SHA-512/224 与 SHA-512/256 共"
+            },
+            {
+              "blockType": "hash_sha512_hash",
+              "quote": "6 共用 §5.1.2 的 1024-bit 填充，变体差异只在初值与截断，由 `hash_sha512_hash` 的 SIZE 下拉承接。本原语不负责消息扩展、压缩或摘要截断。 项目输入契约"
             }
           ],
           "source": {
@@ -496,7 +517,7 @@
           ],
           "incomparable": [],
           "rejected": [],
-          "sha2Status": "8/8 个 SHA-2 块 tooltip 带 FIPS 180-4 条款锚点（填充 §5.1.1／§5.1.2、压缩 §6.2.2 与 §6.4.2 步骤 2–4、一次性哈希 §6.3 与 §6.4.2/§6.5）；锚点是块自述，不等于与标准逐行等价",
+          "sha2Status": "12/12 个 SHA-2 块 tooltip 带 FIPS 180-4 条款锚点（填充 §5.1.1／§5.1.2、压缩 §6.2.2 与 §6.4.2 步骤 1–4，其中调度单列步骤 1、给定调度的压缩列步骤 2–4；一次性哈希 §6.3 与 §6.4.2、§6.5–§6.7）；锚点是块自述，不等于与标准逐行等价",
           "note": "L2 = tooltip 标准号 ∩ 条款号交集（§5.1 与 §5.1.1 视为相交，§6.1–§6.7 按区间展开）∩ 同一查询的前 5 个 BM25 候选；变体只作描述字段（variant / sameVariant），不单独设闸——FIPS 180-4 的条款号本身已分离变体（§6.2.2 / §6.4.2 / §6.3），标准级变体过滤会与条目页「项目映射」（L1）冲突；tooltip 只有标准号 / 只引附录号的块列入 incomparable，条款号对不上的列入 rejected"
         },
         "l3": {
@@ -587,8 +608,8 @@
       "entryPath": "docs/standards/fips180-4-SHA2/03-MessageExpansion.md",
       "title": "SHA-2 — 消息扩展原语",
       "standardPosition": "FIPS 180-4 §6.2.2、§6.4.2",
-      "tier": "partial",
-      "tierReason": "internal-only",
+      "tier": "build",
+      "tierReason": "all-steps-canvas",
       "evidenceLayer": "L1",
       "anchors": [
         {
@@ -621,12 +642,28 @@
           "hit": true,
           "blocks": [
             {
+              "blockType": "hash_sha256_schedule",
+              "quote": "`hash_sha256_schedule` / `hash_sha512_schedule` 按 §6.2.2 / §6."
+            },
+            {
+              "blockType": "hash_sha512_schedule",
+              "quote": "`hash_sha256_schedule` / `hash_sha512_schedule` 按 §6.2.2 / §6.4.2 步骤 1，把填充后的 512-bit / "
+            },
+            {
+              "blockType": "hash_sha256_compress_w",
+              "quote": "it / 1024-bit 分组展开成 W[0..63] / W[0..79]；`hash_sha256_compress_w` / `hash_sha512_compress_w` 接收已展开的调度执行步骤"
+            },
+            {
+              "blockType": "hash_sha512_compress_w",
+              "quote": "] / W[0..79]；`hash_sha256_compress_w` / `hash_sha512_compress_w` 接收已展开的调度执行步骤 2–4。`hash_sha256_compress`"
+            },
+            {
               "blockType": "hash_sha256_compress",
-              "quote": "`hash_sha256_compress` 和 `hash_sha512_compress` 的输入已经是压缩阶段所需的链"
+              "quote": "ash_sha512_compress_w` 接收已展开的调度执行步骤 2–4。`hash_sha256_compress` / `hash_sha512_compress` 仍在一次调用里完成步骤 1–"
             },
             {
               "blockType": "hash_sha512_compress",
-              "quote": "`hash_sha256_compress` 和 `hash_sha512_compress` 的输入已经是压缩阶段所需的链状态/消息字；扩展过程封装在生成器中。若需要逐字验"
+              "quote": "已展开的调度执行步骤 2–4。`hash_sha256_compress` / `hash_sha512_compress` 仍在一次调用里完成步骤 1–4，供不关心中间调度的工程使用。若需要逐字验证，应"
             }
           ],
           "source": {
@@ -636,9 +673,37 @@
           }
         },
         "l2": {
-          "hit": false,
+          "hit": true,
           "clausePosition": "FIPS 180-4 §6.2.2、§6.4.2",
-          "blocks": [],
+          "blocks": [
+            {
+              "blockType": "hash_sha512_hash",
+              "tooltip": "SHA-224/256/384/512 one-shot hash (FIPS 180-4 §6.4.2、§6.5–§6.7，IV per §5.3.4–§5.3.6): 64-bit core, size/8 bytes output SHA-224/256/384/512 one-shot hash (FIPS 1",
+              "sameVariant": false,
+              "variant": "SHA-512",
+              "clause": {
+                "blockClauses": [
+                  "6.5",
+                  "6.6",
+                  "6.7",
+                  "5.3.4",
+                  "5.3.5",
+                  "5.3.6",
+                  "6.4.2"
+                ],
+                "positionClauses": [
+                  "6.2.2",
+                  "6.4.2"
+                ],
+                "intersection": [
+                  {
+                    "block": "6.4.2",
+                    "position": "6.4.2"
+                  }
+                ]
+              }
+            }
+          ],
           "incomparable": [],
           "rejected": [
             {
@@ -654,22 +719,9 @@
               ],
               "variant": "SHA-224",
               "reason": "tooltip 条款号与条款标准定位没有交集"
-            },
-            {
-              "blockType": "hash_sha256_pad_text",
-              "tooltip": "SHA-256 text string padding (UTF-8) — FIPS 180-4 §5.1.1 SHA-256 文本字符串填充（UTF-8）— FIPS 180-4 §5.1.1",
-              "tooltipClauses": [
-                "5.1.1"
-              ],
-              "positionClauses": [
-                "6.2.2",
-                "6.4.2"
-              ],
-              "variant": "SHA-256",
-              "reason": "tooltip 条款号与条款标准定位没有交集"
             }
           ],
-          "sha2Status": "8/8 个 SHA-2 块 tooltip 带 FIPS 180-4 条款锚点（填充 §5.1.1／§5.1.2、压缩 §6.2.2 与 §6.4.2 步骤 2–4、一次性哈希 §6.3 与 §6.4.2/§6.5）；锚点是块自述，不等于与标准逐行等价",
+          "sha2Status": "12/12 个 SHA-2 块 tooltip 带 FIPS 180-4 条款锚点（填充 §5.1.1／§5.1.2、压缩 §6.2.2 与 §6.4.2 步骤 1–4，其中调度单列步骤 1、给定调度的压缩列步骤 2–4；一次性哈希 §6.3 与 §6.4.2、§6.5–§6.7）；锚点是块自述，不等于与标准逐行等价",
           "note": "L2 = tooltip 标准号 ∩ 条款号交集（§5.1 与 §5.1.1 视为相交，§6.1–§6.7 按区间展开）∩ 同一查询的前 5 个 BM25 候选；变体只作描述字段（variant / sameVariant），不单独设闸——FIPS 180-4 的条款号本身已分离变体（§6.2.2 / §6.4.2 / §6.3），标准级变体过滤会与条目页「项目映射」（L1）冲突；tooltip 只有标准号 / 只引附录号的块列入 incomparable，条款号对不上的列入 rejected"
         },
         "l3": {
@@ -693,8 +745,8 @@
               "score": 45.49
             },
             {
-              "blockType": "hash_sha256_pad_text",
-              "score": 42.94
+              "blockType": "hash_sha512_hash",
+              "score": 45.47
             }
           ],
           "note": "L3 只作候选，不单独升级档位"
@@ -706,32 +758,28 @@
           "section": "§6.2.2",
           "text": "W[0..15] ← 分组的 16 个大端 32-bit 字",
           "blocks": [
-            "hash_sha256_compress"
+            "hash_sha256_schedule"
           ],
-          "visibility": "internal",
-          "note": "在 compress 生成器闭包内展开"
+          "visibility": "canvas",
+          "note": "§159 补上 hash_sha256_schedule：调度不再只存在于 compress 闭包里"
         },
         {
           "id": "s2",
           "section": "§6.2.2",
           "text": "W[16..63] 递推（σ0/σ1）",
           "blocks": [
-            "hash_sha256_compress"
+            "hash_sha256_schedule"
           ],
-          "visibility": "internal"
+          "visibility": "canvas"
         }
       ],
       "stepCounts": {
         "total": 2,
-        "canvas": 0,
-        "internal": 2,
+        "canvas": 2,
+        "internal": 0,
         "none": 0
       },
-      "gaps": [
-        "消息扩展没有独立块：语义在 hash_sha256_compress 的生成器闭包里，画布上无法逐步核",
-        "§6.2.2 步骤「W[0..15] ← 分组的 16 个大端 32-bit 字」只在生成器闭包里，画布无法逐步核",
-        "§6.2.2 步骤「W[16..63] 递推（σ0/σ1）」只在生成器闭包里，画布无法逐步核"
-      ],
+      "gaps": [],
       "claimBoundaries": [],
       "semantic_equivalence": "unverified"
     },
@@ -740,8 +788,8 @@
       "entryPath": "docs/standards/fips180-4-SHA2/04-Compression.md",
       "title": "SHA-2 — 压缩函数原语",
       "standardPosition": "FIPS 180-4 §6.2.2、§6.4.2",
-      "tier": "partial",
-      "tierReason": "mixed-steps",
+      "tier": "build",
+      "tierReason": "all-steps-canvas",
       "evidenceLayer": "L1",
       "anchors": [
         {
@@ -778,8 +826,20 @@
               "quote": "SHA-224 复用同一压缩函数，但使用不同初始值并输出前 224 bit。 `hash_sha256_compress(V, W)` 的 `V` 必须是 8 个无符号 32-bit 链状态字；`W` 插槽名为兼容"
             },
             {
+              "blockType": "hash_sha256_compress_w",
+              "quote": "缩后的八字状态。返回数组将每个状态字表示为无符号整数，两种语言的可观察结果一致。`hash_sha256_compress_w(V, W)` 接收已展开的 64 个调度字（§6.2.2 步骤 2–4），与 `hash_s"
+            },
+            {
+              "blockType": "hash_sha256_schedule",
+              "quote": "(V, W)` 接收已展开的 64 个调度字（§6.2.2 步骤 2–4），与 `hash_sha256_schedule` 搭配可把调度与压缩分开核；`hash_sha512_compress_w` 对"
+            },
+            {
+              "blockType": "hash_sha512_compress_w",
+              "quote": "），与 `hash_sha256_schedule` 搭配可把调度与压缩分开核；`hash_sha512_compress_w` 对 64-bit 核同理（80 个调度字）。`hash_sha224_hash"
+            },
+            {
               "blockType": "hash_sha224_hash",
-              "quote": "缩后的八字状态。返回数组将每个状态字表示为无符号整数，两种语言的可观察结果一致。`hash_sha224_hash` 是带 SHA-224 初始值与截断的高层封装。SHA-512 使用对应的 64"
+              "quote": "ha512_compress_w` 对 64-bit 核同理（80 个调度字）。`hash_sha224_hash` 是带 SHA-224 初始值与截断的高层封装。SHA-512 使用对应的 64"
             }
           ],
           "source": {
@@ -815,13 +875,18 @@
             },
             {
               "blockType": "hash_sha512_hash",
-              "tooltip": "SHA-384/512 one-shot hash (FIPS 180-4 §6.4.2, §6.5): 64-bit core, size/8 bytes output SHA-384/512 one-shot hash (FIPS 180-4 §6.4.2, §6.5): 64-bit core, size/8 b",
+              "tooltip": "SHA-224/256/384/512 one-shot hash (FIPS 180-4 §6.4.2、§6.5–§6.7，IV per §5.3.4–§5.3.6): 64-bit core, size/8 bytes output SHA-224/256/384/512 one-shot hash (FIPS 1",
               "sameVariant": false,
               "variant": "SHA-512",
               "clause": {
                 "blockClauses": [
-                  "6.4.2",
-                  "6.5"
+                  "6.5",
+                  "6.6",
+                  "6.7",
+                  "5.3.4",
+                  "5.3.5",
+                  "5.3.6",
+                  "6.4.2"
                 ],
                 "positionClauses": [
                   "6.2.2",
@@ -853,7 +918,7 @@
               "reason": "tooltip 条款号与条款标准定位没有交集"
             }
           ],
-          "sha2Status": "8/8 个 SHA-2 块 tooltip 带 FIPS 180-4 条款锚点（填充 §5.1.1／§5.1.2、压缩 §6.2.2 与 §6.4.2 步骤 2–4、一次性哈希 §6.3 与 §6.4.2/§6.5）；锚点是块自述，不等于与标准逐行等价",
+          "sha2Status": "12/12 个 SHA-2 块 tooltip 带 FIPS 180-4 条款锚点（填充 §5.1.1／§5.1.2、压缩 §6.2.2 与 §6.4.2 步骤 1–4，其中调度单列步骤 1、给定调度的压缩列步骤 2–4；一次性哈希 §6.3 与 §6.4.2、§6.5–§6.7）；锚点是块自述，不等于与标准逐行等价",
           "note": "L2 = tooltip 标准号 ∩ 条款号交集（§5.1 与 §5.1.1 视为相交，§6.1–§6.7 按区间展开）∩ 同一查询的前 5 个 BM25 候选；变体只作描述字段（variant / sameVariant），不单独设闸——FIPS 180-4 的条款号本身已分离变体（§6.2.2 / §6.4.2 / §6.3），标准级变体过滤会与条目页「项目映射」（L1）冲突；tooltip 只有标准号 / 只引附录号的块列入 incomparable，条款号对不上的列入 rejected"
         },
         "l3": {
@@ -873,12 +938,12 @@
               "score": 65.64
             },
             {
-              "blockType": "sha3_hash",
-              "score": 59.38
+              "blockType": "hash_sha512_hash",
+              "score": 61.05
             },
             {
-              "blockType": "hash_sha512_hash",
-              "score": 58.49
+              "blockType": "sha3_hash",
+              "score": 59.38
             }
           ],
           "note": "L3 只作候选，不单独升级档位"
@@ -890,27 +955,28 @@
           "section": "§6.2.2",
           "text": "每分组初始化 a..h ← H(i−1)",
           "blocks": [
-            "hash_sha256_compress"
+            "hash_sha256_compress_w"
           ],
-          "visibility": "internal"
+          "visibility": "canvas",
+          "note": "§159 补上 hash_sha256_compress_w（给定已展开调度）"
         },
         {
           "id": "s2",
           "section": "§6.2.2",
           "text": "64 轮 T1/T2 与工作字轮转",
           "blocks": [
-            "hash_sha256_compress"
+            "hash_sha256_compress_w"
           ],
-          "visibility": "internal"
+          "visibility": "canvas"
         },
         {
           "id": "s3",
           "section": "§6.2.2",
           "text": "工作字加回链状态 H(i)",
           "blocks": [
-            "hash_sha256_compress"
+            "hash_sha256_compress_w"
           ],
-          "visibility": "internal"
+          "visibility": "canvas"
         },
         {
           "id": "s4",
@@ -927,16 +993,11 @@
       ],
       "stepCounts": {
         "total": 4,
-        "canvas": 1,
-        "internal": 3,
+        "canvas": 4,
+        "internal": 0,
         "none": 0
       },
-      "gaps": [
-        "64 轮压缩在生成器闭包里，画布无法逐步核；块边界上的输入/输出契约有单测覆盖",
-        "§6.2.2 步骤「每分组初始化 a..h ← H(i−1)」只在生成器闭包里，画布无法逐步核",
-        "§6.2.2 步骤「64 轮 T1/T2 与工作字轮转」只在生成器闭包里，画布无法逐步核",
-        "§6.2.2 步骤「工作字加回链状态 H(i)」只在生成器闭包里，画布无法逐步核"
-      ],
+      "gaps": [],
       "claimBoundaries": [],
       "semantic_equivalence": "unverified"
     },
@@ -972,7 +1033,7 @@
             },
             {
               "blockType": "hash_sha512_hash",
-              "quote": "sha224_hash` 提供 SHA-224 IV 和 28-byte 输出；`hash_sha512_hash` 的 HASH 下拉提供 SHA-384/512。消息扩展和压缩分别见 [03-"
+              "quote": "sha224_hash` 提供 SHA-224 IV 和 28-byte 输出；`hash_sha512_hash` 的 SIZE 下拉提供 SHA-224/256/384/512 四档（§5.3"
             }
           ],
           "source": {
@@ -1028,7 +1089,47 @@
             },
             {
               "blockType": "hash_sha512_compress",
-              "tooltip": "SHA-512 round function (64-bit words, 80 rounds): v (8 words) + w (80 words) → 8 words — FIPS 180-4 §6.4.2 steps 2–4 SHA-512 round function (64-bit words, 80 ro",
+              "tooltip": "SHA-512 compression, whole block (64-bit words, 80 rounds): v (8 words) + 1024-bit block → 8 words — FIPS 180-4 §6.4.2 steps 1–4（调度在内部展开） SHA-512 compression, w",
+              "sameVariant": false,
+              "variant": "SHA-512",
+              "clause": {
+                "blockClauses": [
+                  "6.4.2"
+                ],
+                "positionClauses": [
+                  "6"
+                ],
+                "intersection": [
+                  {
+                    "block": "6.4.2",
+                    "position": "6"
+                  }
+                ]
+              }
+            },
+            {
+              "blockType": "hash_sha256_compress_w",
+              "tooltip": "SHA-256 compression given the expanded schedule: OUT = CF(V, W) — FIPS 180-4 §6.2.2 steps 2–4 SHA-256 compression given the expanded schedule: OUT = CF(V, W) — ",
+              "sameVariant": true,
+              "variant": "SHA-256",
+              "clause": {
+                "blockClauses": [
+                  "6.2.2"
+                ],
+                "positionClauses": [
+                  "6"
+                ],
+                "intersection": [
+                  {
+                    "block": "6.2.2",
+                    "position": "6"
+                  }
+                ]
+              }
+            },
+            {
+              "blockType": "hash_sha512_compress_w",
+              "tooltip": "SHA-512 compression given the expanded schedule: v + W[0..79] → 8 words — FIPS 180-4 §6.4.2 steps 2–4 SHA-512 compression given the expanded schedule: v + W[0..",
               "sameVariant": false,
               "variant": "SHA-512",
               "clause": {
@@ -1049,7 +1150,7 @@
           ],
           "incomparable": [],
           "rejected": [],
-          "sha2Status": "8/8 个 SHA-2 块 tooltip 带 FIPS 180-4 条款锚点（填充 §5.1.1／§5.1.2、压缩 §6.2.2 与 §6.4.2 步骤 2–4、一次性哈希 §6.3 与 §6.4.2/§6.5）；锚点是块自述，不等于与标准逐行等价",
+          "sha2Status": "12/12 个 SHA-2 块 tooltip 带 FIPS 180-4 条款锚点（填充 §5.1.1／§5.1.2、压缩 §6.2.2 与 §6.4.2 步骤 1–4，其中调度单列步骤 1、给定调度的压缩列步骤 2–4；一次性哈希 §6.3 与 §6.4.2、§6.5–§6.7）；锚点是块自述，不等于与标准逐行等价",
           "note": "L2 = tooltip 标准号 ∩ 条款号交集（§5.1 与 §5.1.1 视为相交，§6.1–§6.7 按区间展开）∩ 同一查询的前 5 个 BM25 候选；变体只作描述字段（variant / sameVariant），不单独设闸——FIPS 180-4 的条款号本身已分离变体（§6.2.2 / §6.4.2 / §6.3），标准级变体过滤会与条目页「项目映射」（L1）冲突；tooltip 只有标准号 / 只引附录号的块列入 incomparable，条款号对不上的列入 rejected"
         },
         "l3": {
@@ -1069,12 +1170,12 @@
               "score": 52.12
             },
             {
-              "blockType": "sha3_hash",
-              "score": 41.26
+              "blockType": "hash_sha256_compress_w",
+              "score": 45.4
             },
             {
-              "blockType": "hash_sm3_compress",
-              "score": 37.88
+              "blockType": "hash_sha512_compress_w",
+              "score": 45.4
             }
           ],
           "note": "L3 只作候选，不单独升级档位"
@@ -1084,38 +1185,46 @@
         {
           "id": "s1",
           "section": "§6",
-          "text": "选变体初值 H(0)（SHA-256 的 8 个 32-bit IV）",
+          "text": "选变体初值 H(0)（SHA-224 取 §5.3.2；SHA-512/224、SHA-512/256 取 §5.3.6）",
           "blocks": [
-            "data_value"
+            "data_value",
+            "hash_sha512_hash"
           ],
           "visibility": "canvas",
-          "note": "用 data_value 字面量表达，可编辑但不是专门块"
+          "note": "SHA-512 族四档 IV 由 hash_sha512_hash 的 SIZE 下拉内嵌，data_value 只用于手工拼 32-bit 状态"
         },
         {
           "id": "s2",
           "section": "§6",
-          "text": "8 个工作字按大端串成 32 字节摘要",
-          "blocks": [],
-          "visibility": "none"
+          "text": "8 个工作字按大端串成摘要字节",
+          "blocks": [
+            "hash_sha224_hash",
+            "hash_sha512_hash"
+          ],
+          "visibility": "internal",
+          "note": "串接在一次性哈希块的生成器闭包里，画布上没有独立的「状态→字节」块"
         },
         {
           "id": "s3",
           "section": "§6",
-          "text": "按变体截断输出长度（SHA-512/224、SHA-512/256）",
-          "blocks": [],
-          "visibility": "none"
+          "text": "按变体截断输出长度（224/256/384/512）",
+          "blocks": [
+            "hash_sha224_hash",
+            "hash_sha512_hash"
+          ],
+          "visibility": "canvas",
+          "note": "§159–§160 起 SHA-512/224 与 SHA-512/256 也由 hash_sha512_hash 的 SIZE 下拉直接产出"
         }
       ],
       "stepCounts": {
         "total": 3,
-        "canvas": 1,
-        "internal": 0,
-        "none": 2
+        "canvas": 2,
+        "internal": 1,
+        "none": 0
       },
       "gaps": [
         "缺 words→bytes 的大端打包块：8 个 32-bit 字无法在画布上拼成 32 字节（试点由 driver 格式化）",
-        "§6 步骤「8 个工作字按大端串成 32 字节摘要」没有对应块",
-        "§6 步骤「按变体截断输出长度（SHA-512/224、SHA-512/256）」没有对应块"
+        "§6 步骤「8 个工作字按大端串成摘要字节」只在生成器闭包里，画布无法逐步核"
       ],
       "claimBoundaries": [],
       "semantic_equivalence": "unverified"

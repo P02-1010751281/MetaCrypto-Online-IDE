@@ -52,7 +52,7 @@ SHA2-PAD(M, blockBits, lengthBits):
 ## 项目映射
 
 原始字节、UTF-8 文本和十六进制输入分别进入 `hash_sha256_pad`、`hash_sha256_pad_text`、
-`hash_sha256_pad_hex`；SHA-512 路径使用 `hash_sha512_pad`。本原语不负责消息扩展、压缩或摘要截断。
+`hash_sha256_pad_hex`；SHA-512 路径使用 `hash_sha512_pad`。SHA-384/512、SHA-512/224 与 SHA-512/256 共用 §5.1.2 的 1024-bit 填充，变体差异只在初值与截断，由 `hash_sha512_hash` 的 SIZE 下拉承接。本原语不负责消息扩展、压缩或摘要截断。
 
 项目输入契约：字节输入仅接受字节串或取值为 `0..255` 的整数序列；文本按严格 UTF-8 编码，
 JavaScript 与 Python 均拒绝孤立 UTF-16 代理项；Hex 输入必须是偶数长度、连续的 ASCII 十六进制字符，
@@ -63,4 +63,4 @@ JavaScript 与 Python 均拒绝孤立 UTF-16 代理项；Hex 输入必须是偶�
 [`sha256-padding-contract.test.ts`](../../../tests/unit/sha256-padding-contract.test.ts) 从实际 Blockly 块生成并执行
 JavaScript/Python，核验 0、1、55、56、63、64、119、120 字节边界、`abc` 固定填充块、严格 UTF-8/Hex
 输入及非法字节拒绝。这是项目回归测试，不是完整 NIST 测试向量集或正式算法验证。SHA-512/224 与
-SHA-512/256 的专用 IV 尚未接入；填充正确不等于完整变体已实现。
+SHA-512/256 的专用 IV（§5.3.6）已接入 `hash_sha512_hash`，并由 CAVP Short/LongMsg 全量向量覆盖；填充正确仍不等于本页证明了完整变体实现。

@@ -3,7 +3,7 @@
   "sources": {
     "contract": {
       "path": "docs/blocks/BLOCK-IO-CONTRACT.json",
-      "contentFnv1a64": "7a9163f4475fd536"
+      "contentFnv1a64": "6e7a1c93a5ab9692"
     },
     "signatures": {
       "path": "experiments/ai-helper-2026-11-14/out/code-signatures.json",
@@ -11,17 +11,17 @@
     }
   },
   "stats": {
-    "blockTypes": 245,
+    "blockTypes": 249,
     "localizedZh": 35,
     "creationErrors": [],
     "labelCoverage": {
       "en": {
-        "labeled": 245,
-        "total": 245
+        "labeled": 249,
+        "total": 249
       },
       "zh": {
-        "labeled": 245,
-        "total": 245
+        "labeled": 249,
+        "total": 249
       }
     },
     "unlabeled": {
@@ -5187,6 +5187,57 @@
       }
     },
     {
+      "blockType": "hash_sha256_compress_w",
+      "inputs": [
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        },
+        {
+          "name": "V",
+          "type": 1,
+          "check": null
+        },
+        {
+          "name": "W",
+          "type": 1,
+          "check": [
+            "IntList"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "IntList"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "SHA256-CompressW(",
+          "v:",
+          "w:"
+        ],
+        "zh": [
+          "SHA256-CompressW(",
+          "v:",
+          "w:"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "SHA-256 compression given the expanded schedule: OUT = CF(V, W) — FIPS 180-4 §6.2.2 steps 2–4",
+        "zh": "SHA-256 compression given the expanded schedule: OUT = CF(V, W) — FIPS 180-4 §6.2.2 steps 2–4"
+      }
+    },
+    {
       "blockType": "hash_sha256_pad",
       "inputs": [
         {
@@ -5278,6 +5329,41 @@
       "tooltips": {
         "en": "SHA-256 text string padding (UTF-8) — FIPS 180-4 §5.1.1",
         "zh": "SHA-256 文本字符串填充（UTF-8）— FIPS 180-4 §5.1.1"
+      }
+    },
+    {
+      "blockType": "hash_sha256_schedule",
+      "inputs": [
+        {
+          "name": "BLOCK",
+          "type": 1,
+          "check": null
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "IntList"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "SHA256-Schedule( block:"
+        ],
+        "zh": [
+          "SHA256-Schedule( block:"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "SHA-256 message schedule: 512-bit block → W[0..63] — FIPS 180-4 §6.2.2 step 1",
+        "zh": "SHA-256 message schedule: 512-bit block → W[0..63] — FIPS 180-4 §6.2.2 step 1"
       }
     },
     {
@@ -5386,8 +5472,59 @@
       },
       "options": [],
       "tooltips": {
-        "en": "SHA-512 round function (64-bit words, 80 rounds): v (8 words) + w (80 words) → 8 words — FIPS 180-4 §6.4.2 steps 2–4",
-        "zh": "SHA-512 round function (64-bit words, 80 rounds): v (8 words) + w (80 words) → 8 words — FIPS 180-4 §6.4.2 steps 2–4"
+        "en": "SHA-512 compression, whole block (64-bit words, 80 rounds): v (8 words) + 1024-bit block → 8 words — FIPS 180-4 §6.4.2 steps 1–4（调度在内部展开）",
+        "zh": "SHA-512 compression, whole block (64-bit words, 80 rounds): v (8 words) + 1024-bit block → 8 words — FIPS 180-4 §6.4.2 steps 1–4（调度在内部展开）"
+      }
+    },
+    {
+      "blockType": "hash_sha512_compress_w",
+      "inputs": [
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        },
+        {
+          "name": "V",
+          "type": 1,
+          "check": null
+        },
+        {
+          "name": "W",
+          "type": 1,
+          "check": [
+            "IntList"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "IntList"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "SHA512-CompressW(",
+          "v:",
+          "w:"
+        ],
+        "zh": [
+          "SHA512-CompressW(",
+          "v:",
+          "w:"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "SHA-512 compression given the expanded schedule: v + W[0..79] → 8 words — FIPS 180-4 §6.4.2 steps 2–4",
+        "zh": "SHA-512 compression given the expanded schedule: v + W[0..79] → 8 words — FIPS 180-4 §6.4.2 steps 2–4"
       }
     },
     {
@@ -5422,23 +5559,25 @@
         "en": [
           "SHA512-Hash( msg:",
           "size:",
-          "384",
+          "224",
           "bits"
         ],
         "zh": [
           "SHA512-Hash( msg:",
           "size:",
-          "384",
+          "224",
           "bits"
         ]
       },
       "options": [
+        "224",
+        "256",
         "384",
         "512"
       ],
       "tooltips": {
-        "en": "SHA-384/512 one-shot hash (FIPS 180-4 §6.4.2, §6.5): 64-bit core, size/8 bytes output",
-        "zh": "SHA-384/512 one-shot hash (FIPS 180-4 §6.4.2, §6.5): 64-bit core, size/8 bytes output"
+        "en": "SHA-224/256/384/512 one-shot hash (FIPS 180-4 §6.4.2、§6.5–§6.7，IV per §5.3.4–§5.3.6): 64-bit core, size/8 bytes output",
+        "zh": "SHA-224/256/384/512 one-shot hash (FIPS 180-4 §6.4.2、§6.5–§6.7，IV per §5.3.4–§5.3.6): 64-bit core, size/8 bytes output"
       }
     },
     {
@@ -5476,6 +5615,41 @@
       "tooltips": {
         "en": "SHA-512 padding (FIPS 180-4 §5.1.2): 0x80 + zeros to 1024-bit blocks, 128-bit big-endian length",
         "zh": "SHA-512 padding (FIPS 180-4 §5.1.2): 0x80 + zeros to 1024-bit blocks, 128-bit big-endian length"
+      }
+    },
+    {
+      "blockType": "hash_sha512_schedule",
+      "inputs": [
+        {
+          "name": "BLOCK",
+          "type": 1,
+          "check": null
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "IntList"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "SHA512-Schedule( block:"
+        ],
+        "zh": [
+          "SHA512-Schedule( block:"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "SHA-512 message schedule: 1024-bit block → W[0..79] — FIPS 180-4 §6.4.2 step 1",
+        "zh": "SHA-512 message schedule: 1024-bit block → W[0..79] — FIPS 180-4 §6.4.2 step 1"
       }
     },
     {
