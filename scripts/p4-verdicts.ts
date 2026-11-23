@@ -50,6 +50,14 @@ interface StandardConfig {
   standardNumberRe: RegExp;
   mappingHeading: RegExp;
   variantRe: RegExp;
+  /**
+   * 变体轴的可读名，写进 `l2.rejected[].expectedVariant` 与拒因。
+   *
+   * 变体轴与条款轴是两条正交的线：FIPS 180-4 的步骤模型只写 SHA-256 路径（`≡ 448 (mod 512)`、
+   * 64 轮、32-bit IV），SHA-224/512 的块即使条款号与条目「标准定位」有交集，也不属于这条路径，
+   * 不能算成该路径的证据。CMAC/CCM 的 `variantRe` 命中全部候选块，变体闸门对它们是空操作。
+   */
+  variantLabel: string;
   models: ClauseModel[];
   /** 是否把步骤的 note（探针/缺口证据）追加进 gaps；默认关闭以保持前两份产物逐字节不变。 */
   stepNotesInGaps?: boolean;
@@ -290,6 +298,7 @@ const CONFIGS: Record<string, StandardConfig> = {
     standardNumberRe: /FIPS\s*180-4|180-4/i,
     mappingHeading: /^## .*映射/,
     variantRe: /^(?!.*(?:224|512)).*256/,
+    variantLabel: 'SHA-256',
     models: CLAUSE_MODELS,
     clauseMatch: true,
   },
@@ -300,6 +309,7 @@ const CONFIGS: Record<string, StandardConfig> = {
     standardNumberRe: /SP\s*800-38B|800-38B/i,
     mappingHeading: /^## .*(映射|边界)/,
     variantRe: /cmac/,
+    variantLabel: 'CMAC',
     models: CMAC_CLAUSE_MODELS,
     clauseMatch: true,
   },
@@ -310,6 +320,7 @@ const CONFIGS: Record<string, StandardConfig> = {
     standardNumberRe: /SP\s*800-38C|800-38C/i,
     mappingHeading: /^## .*(映射|边界)/,
     variantRe: /ccm/,
+    variantLabel: 'CCM',
     models: CCM_CLAUSE_MODELS,
     stepNotesInGaps: true,
     clauseMatch: true,
@@ -480,6 +491,19 @@ export function appendixNumbers(text: string): string[] {
   return [...numbers];
 }
 
+/**
+ * 从块名取变体轴标签：`hash_sha224_hash` → `SHA-224`、`hash_sha512_pad` → `SHA-512`。
+ *
+ * 只认 SHA-2 的三位变体号（224/256/384/512）。块名里没有变体号的（`cmac_*`、`ccm_*`）返回空串——
+ * 那些标准的 `variantRe` 命中全部候选块，变体闸门是空操作，拒因里也不必编一个变体名。
+ */
+export function variantOfBlock(blockType: string): string {
+  // 块名形如 `hash_sha224_hash`：变体号紧跟在 `sha` 后面，前面是字母不是分隔符，
+  // 按 `_<数字>_` 取会全部落空（这条曾被自测抓到）。
+  const match = blockType.match(/sha(224|256|384|512)(?![0-9])/);
+  return match ? `SHA-${match[1]}` : '';
+}
+
 export interface ClauseMatch {
   blockClauses: string[];
   positionClauses: string[];
@@ -558,6 +582,10 @@ function main(): void {
       tooltipClauses: string[];
       positionClauses: string[];
       appendixClauses?: string[];
+      /** 变体轴：块名里的 SHA-2 变体号（块名没有变体号时为空串，不写该字段）。 */
+      variant?: string;
+      /** 变体轴：本条款认的路径（`config.variantLabel`）。 */
+      expectedVariant?: string;
       tooltipSteps?: StepRange[];
       positionSteps?: StepRange[];
       reason: string;
@@ -575,6 +603,28 @@ function main(): void {
       }
       const match = clauseIntersection(tooltip, clausePosition);
       const blockAppendix = appendixNumbers(tooltip);
+      // 变体轴先于条款轴：条款号有交集只说明两边引了同一小节，不说明实现的是同一条路径。
+      // FIPS 180-4 的步骤模型只写 SHA-256 路径（≡448 mod 512、64 轮、32-bit IV），SHA-224/512
+      // 的块必须在这里被拒，否则「§6.2.2 的 SHA-224 整块哈希」会被算成 SHA-256 压缩函数的证据。
+      if (!sameVariant(hit.blockType)) {
+        const blockVariant = variantOfBlock(hit.blockType);
+        const sharedClauses = match.intersection
+          .map((pair) => `§${pair.block}∩§${pair.position}`)
+          .join('、');
+        l2Rejected.push({
+          blockType: hit.blockType,
+          tooltip,
+          tooltipClauses: match.blockClauses,
+          positionClauses: match.positionClauses,
+          ...(blockAppendix.length > 0 ? { appendixClauses: blockAppendix } : {}),
+          ...(blockVariant ? { variant: blockVariant } : {}),
+          expectedVariant: config.variantLabel,
+          reason: `变体不同轴：块属 ${blockVariant || '(块名未标注变体)'} 变体，本条款只认 ${config.variantLabel} 路径；${
+            sharedClauses ? `条款号 ${sharedClauses} 虽有交集，仍不计证据` : '条款号亦无交集'
+          }`,
+        });
+        continue;
+      }
       if (match.blockClauses.length === 0) {
         l2Incomparable.push({
           blockType: hit.blockType,
@@ -679,7 +729,7 @@ function main(): void {
             clauseStatus:
               '已启用条款号闸门（clauseMatch=true）：块 tooltip 先写正文步骤号（§6.1 步骤 N）参与比较；实现细节在附录 A，附录号单列在 appendix 里，两套编号不跨轴比较',
           } : {}),
-          note: 'L2 = tooltip 标准号 ∩ 条款号交集（§5.1 与 §5.1.1 视为相交，§6.1–§6.7 按区间展开）∩ 同一查询的前 5 个 BM25 候选；tooltip 只有标准号的块列入 incomparable、不计命中，条款号对不上的列入 rejected',
+          note: 'L2 = 变体轴（块名须命中 variantRe；FIPS 只认 SHA-256 路径）∩ tooltip 标准号 ∩ 条款号交集（§5.1 与 §5.1.1 视为相交，§6.1–§6.7 按区间展开）∩ 同一查询的前 5 个 BM25 候选；变体不同轴的块列入 rejected 并写明变体（条款号有交集也不计命中），tooltip 只有标准号 / 只引附录号的块列入 incomparable，条款号对不上的列入 rejected',
         } : {
           hit: l2Blocks.length > 0,
           blocks: l2Blocks,
@@ -787,6 +837,11 @@ export function selfTest(): void {
     { name: '步骤单步记成 a–a', ok: JSON.stringify(stepRanges('§6.1 步骤 1')) === JSON.stringify([{ clause: '6.1', start: 1, end: 1 }]) },
     { name: '步骤区间相交判定', ok: stepsIntersect([{ clause: '6.1', start: 6, end: 8 }], [{ clause: '6.1', start: 5, end: 8 }]) && !stepsIntersect([{ clause: '6.1', start: 2, end: 4 }], [{ clause: '6.1', start: 5, end: 8 }]) },
     { name: 'clauseIntersection 返回成对的 block/position', ok: clauseIntersection('SP 800-38C §6.1 步骤 2–4', 'NIST SP 800-38C §6.1 步骤 5–8').intersection[0]?.block === '6.1' },
+    { name: 'variantOfBlock 取 SHA-2 变体号', ok: variantOfBlock('hash_sha224_hash') === 'SHA-224' && variantOfBlock('hash_sha256_pad_text') === 'SHA-256' && variantOfBlock('hash_sha512_pad') === 'SHA-512' },
+    { name: '非 SHA-2 块名无变体号', ok: variantOfBlock('cmac_mac') === '' && variantOfBlock('ccm_b0') === '' },
+    { name: 'FIPS 变体闸门只放行 256 路径', ok: CONFIGS['fips180-4-SHA2'].variantRe.test('hash_sha256_pad') && !CONFIGS['fips180-4-SHA2'].variantRe.test('hash_sha224_hash') && !CONFIGS['fips180-4-SHA2'].variantRe.test('hash_sha512_hash') && !CONFIGS['fips180-4-SHA2'].variantRe.test('hash_sha512_pad') },
+    { name: 'CMAC/CCM 变体闸门是空操作', ok: ['cmac_double', 'cmac_mac', 'cmac_subkeys'].every((type) => CONFIGS['sp800-38b-cmac'].variantRe.test(type)) && ['ccm_b0', 'ccm_ctr', 'ccm_encrypt'].every((type) => CONFIGS['sp800-38c-ccm'].variantRe.test(type)) },
+    { name: '变体不同轴时条款号有交集也拒', ok: clauseIntersection('SHA-512 padding (FIPS 180-4 §5.1.2)', 'FIPS 180-4 §5.1，§5.2').intersection.length > 0 && !CONFIGS['fips180-4-SHA2'].variantRe.test('hash_sha512_pad') },
   ];
   let failed = 0;
   for (const item of cases) {

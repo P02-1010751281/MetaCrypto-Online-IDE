@@ -22,7 +22,7 @@ Blockly.Blocks['hash_sha512_pad'] = {
     this.setColour(180);
     this.setTooltip(
       Blockly.Msg.CRYPTO_SHA512_PAD_TOOLTIP ||
-        'SHA-512 padding (FIPS 180-4): 0x80 + zeros to 1024-bit blocks, 128-bit big-endian length',
+        'SHA-512 padding (FIPS 180-4 §5.1.2): 0x80 + zeros to 1024-bit blocks, 128-bit big-endian length',
     );
     this.setHelpUrl('https://csrc.nist.gov/pubs/fips/180-4/final');
   },
@@ -67,7 +67,7 @@ Blockly.Blocks['hash_sha512_hash'] = {
     this.setColour(180);
     this.setTooltip(
       Blockly.Msg.CRYPTO_SHA512_HASH_TOOLTIP ||
-        'SHA-384/512 one-shot hash (FIPS 180-4): 64-bit core, size/8 bytes output',
+        'SHA-384/512 one-shot hash (FIPS 180-4 §6.4.2, §6.5): 64-bit core, size/8 bytes output',
     );
     this.setHelpUrl('https://csrc.nist.gov/pubs/fips/180-4/final');
   },

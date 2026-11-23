@@ -5138,8 +5138,8 @@
       },
       "options": [],
       "tooltips": {
-        "en": "SHA-224 one-shot hash (FIPS 180-4): sha256 core with SHA-224 IV, 28-byte output",
-        "zh": "SHA-224 one-shot hash (FIPS 180-4): sha256 core with SHA-224 IV, 28-byte output"
+        "en": "SHA-224 one-shot hash (FIPS 180-4 §6.3, IV per §5.3.2): sha256 core with SHA-224 IV, 28-byte output",
+        "zh": "SHA-224 one-shot hash (FIPS 180-4 §6.3, IV per §5.3.2): sha256 core with SHA-224 IV, 28-byte output"
       }
     },
     {
@@ -5437,8 +5437,8 @@
         "512"
       ],
       "tooltips": {
-        "en": "SHA-384/512 one-shot hash (FIPS 180-4): 64-bit core, size/8 bytes output",
-        "zh": "SHA-384/512 one-shot hash (FIPS 180-4): 64-bit core, size/8 bytes output"
+        "en": "SHA-384/512 one-shot hash (FIPS 180-4 §6.4.2, §6.5): 64-bit core, size/8 bytes output",
+        "zh": "SHA-384/512 one-shot hash (FIPS 180-4 §6.4.2, §6.5): 64-bit core, size/8 bytes output"
       }
     },
     {
@@ -5474,8 +5474,8 @@
       },
       "options": [],
       "tooltips": {
-        "en": "SHA-512 padding (FIPS 180-4): 0x80 + zeros to 1024-bit blocks, 128-bit big-endian length",
-        "zh": "SHA-512 padding (FIPS 180-4): 0x80 + zeros to 1024-bit blocks, 128-bit big-endian length"
+        "en": "SHA-512 padding (FIPS 180-4 §5.1.2): 0x80 + zeros to 1024-bit blocks, 128-bit big-endian length",
+        "zh": "SHA-512 padding (FIPS 180-4 §5.1.2): 0x80 + zeros to 1024-bit blocks, 128-bit big-endian length"
       }
     },
     {

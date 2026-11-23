@@ -9950,3 +9950,42 @@ verify:all           → rc=0（模板 29/29、演示 60/60）
 ```
 
 报告：`out/s9-cmacclause-2026-11-23/REPORT.md` + `commands.log`。
+
+## 157. 变体轴成为真闸门（2026-11-23 傍晚，接 §156）
+
+### 157.1 起因
+
+S9 之后产物里只剩 FIPS 三条「不可比」：`hash_sha224_hash`、`hash_sha512_hash`、`hash_sha512_pad`，理由都是「tooltip 只有标准号、没有条款号」。排除本身对，但理由不准确——真实原因是**变体不同轴**。owner 裁决 1+3：改拒因措辞，同时把变体轴从标签变成判据。
+
+### 157.2 为什么「FIPS 只认 256 路径」站得住
+
+五个条目页的标准定位是家族级（01 = §6.1–§6.7 导航、02 = §5.1/§5.2、05 = §6），02/05 的「项目状态」还写着 SHA-384/512 已映射。但脚本的 FIPS 步骤模型是 SHA-256 专属（`≡ 448 (mod 512)`、64 轮、8 个 32-bit IV、32 字节摘要），且纪律第 1 条明确不读「项目状态」。所以 L2 只认 256 路径是**模型口径**，384/512 覆盖属人工备注。
+
+### 157.3 改动
+
+- 三条 tooltip 补条款号：`hash_sha224_hash` → `§6.3, IV per §5.3.2`；`hash_sha512_pad` → `§5.1.2`；`hash_sha512_hash` → `§6.4.2, §6.5`。均回 `00-Standard-Source.md` 逐条核对（§6.3 的两处例外正是初值 + 截断 224 位；§6.3/§6.5 标准里没有 `.1/.2` 子节）。
+- `scripts/p4-verdicts.ts`：新增 `variantOfBlock()` 与 `StandardConfig.variantLabel`；L2 循环**变体轴先于条款轴**，不同变体的块进 `rejected` 并带 `variant` / `expectedVariant`；`l2Rejected` 类型补两字段；L2 口径 `note` 补变体轴；自测 18 → 23 条。
+
+### 157.4 结果
+
+拒因现在写成「变体不同轴：块属 SHA-512 变体，本条款只认 SHA-256 路径；条款号 §6.4.2∩§6.4.2 虽有交集，仍不计证据」。
+
+三份裁决逐字段 diff：FIPS 26 处（5 处 `note` + 21 处 `incomparable` → `rejected`）；CMAC 3 处、CCM 4 处**全部是 `note` 文案**，语义 0 变化（`variantRe` 命中全部候选块，变体闸门空操作）。计数与 L2 命中逐页不变：FIPS `5/1/3/1 · L1 5 · sameVariantL2 4 · gaps 11`，CMAC `3/0/3/0 · L1 3 · 3 · 6`，CCM `4/0/3/1 · L1 4 · 4 · 8`。
+
+### 157.5 自测抓到自己
+
+第一版 `variantOfBlock` 用 `/(?:^|_)(224|256|384|512)(?:_|$)/`，1/23 失败——块名里变体号紧跟 `sha`（`hash_sha224_hash`），前一字符是 `a` 不是 `_`。改成 `/sha(224|256|384|512)(?![0-9])/` 后 23/23。与 S8 那次（自测全绿、产物数字不对）方向相反：**自测绿不等于产物对，产物变也不等于自测覆盖到**，两个方向都要查。
+
+### 157.6 门禁
+
+```
+p4-verdicts --self-test → 23/23
+verdicts:index:check    → ok（hash 1f114d34e0e5a19e）
+docs:index:check        → ok
+standards:check / split-check / formula-check / inventory → errors=0；uncovered=0；pages=239；entries=229
+vue-tsc / eslint        → 0 / 0
+test:unit               → 213 文件 · 2176 通过 | 1 跳过
+verify:all              → rc=0（模板 29/29、演示 60/60）
+```
+
+报告：`out/s10-variantgate-2026-11-23/REPORT.md` + `commands.log`。

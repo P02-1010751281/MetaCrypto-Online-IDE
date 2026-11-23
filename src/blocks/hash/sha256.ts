@@ -98,7 +98,7 @@ Blockly.Blocks['hash_sha224_hash'] = {
     this.setColour(200);
     this.setTooltip(
       Blockly.Msg.CRYPTO_SHA224_HASH_TOOLTIP ||
-        'SHA-224 one-shot hash (FIPS 180-4): sha256 core with SHA-224 IV, 28-byte output',
+        'SHA-224 one-shot hash (FIPS 180-4 §6.3, IV per §5.3.2): sha256 core with SHA-224 IV, 28-byte output',
     );
     this.setHelpUrl('https://csrc.nist.gov/pubs/fips/180-4/final');
   },

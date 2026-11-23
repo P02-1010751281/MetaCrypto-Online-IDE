@@ -163,7 +163,7 @@
           ],
           "incomparable": [],
           "rejected": [],
-          "note": "L2 = tooltip 标准号 ∩ 条款号交集（§5.1 与 §5.1.1 视为相交，§6.1–§6.7 按区间展开）∩ 同一查询的前 5 个 BM25 候选；tooltip 只有标准号的块列入 incomparable、不计命中，条款号对不上的列入 rejected"
+          "note": "L2 = 变体轴（块名须命中 variantRe；FIPS 只认 SHA-256 路径）∩ tooltip 标准号 ∩ 条款号交集（§5.1 与 §5.1.1 视为相交，§6.1–§6.7 按区间展开）∩ 同一查询的前 5 个 BM25 候选；变体不同轴的块列入 rejected 并写明变体（条款号有交集也不计命中），tooltip 只有标准号 / 只引附录号的块列入 incomparable，条款号对不上的列入 rejected"
         },
         "l3": {
           "hit": true,
@@ -342,7 +342,7 @@
           ],
           "incomparable": [],
           "rejected": [],
-          "note": "L2 = tooltip 标准号 ∩ 条款号交集（§5.1 与 §5.1.1 视为相交，§6.1–§6.7 按区间展开）∩ 同一查询的前 5 个 BM25 候选；tooltip 只有标准号的块列入 incomparable、不计命中，条款号对不上的列入 rejected"
+          "note": "L2 = 变体轴（块名须命中 variantRe；FIPS 只认 SHA-256 路径）∩ tooltip 标准号 ∩ 条款号交集（§5.1 与 §5.1.1 视为相交，§6.1–§6.7 按区间展开）∩ 同一查询的前 5 个 BM25 候选；变体不同轴的块列入 rejected 并写明变体（条款号有交集也不计命中），tooltip 只有标准号 / 只引附录号的块列入 incomparable，条款号对不上的列入 rejected"
         },
         "l3": {
           "hit": true,
@@ -509,7 +509,7 @@
               "reason": "tooltip 条款号与条款标准定位没有交集"
             }
           ],
-          "note": "L2 = tooltip 标准号 ∩ 条款号交集（§5.1 与 §5.1.1 视为相交，§6.1–§6.7 按区间展开）∩ 同一查询的前 5 个 BM25 候选；tooltip 只有标准号的块列入 incomparable、不计命中，条款号对不上的列入 rejected"
+          "note": "L2 = 变体轴（块名须命中 variantRe；FIPS 只认 SHA-256 路径）∩ tooltip 标准号 ∩ 条款号交集（§5.1 与 §5.1.1 视为相交，§6.1–§6.7 按区间展开）∩ 同一查询的前 5 个 BM25 候选；变体不同轴的块列入 rejected 并写明变体（条款号有交集也不计命中），tooltip 只有标准号 / 只引附录号的块列入 incomparable，条款号对不上的列入 rejected"
         },
         "l3": {
           "hit": true,

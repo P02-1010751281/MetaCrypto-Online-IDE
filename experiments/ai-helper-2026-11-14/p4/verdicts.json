@@ -202,21 +202,51 @@
               }
             }
           ],
-          "incomparable": [
+          "incomparable": [],
+          "rejected": [
             {
               "blockType": "hash_sha224_hash",
-              "tooltip": "SHA-224 one-shot hash (FIPS 180-4): sha256 core with SHA-224 IV, 28-byte output SHA-224 one-shot hash (FIPS 180-4): sha256 core with SHA-224 IV, 28-byte output",
-              "reason": "tooltip 只有标准号、没有条款号，不可比"
+              "tooltip": "SHA-224 one-shot hash (FIPS 180-4 §6.3, IV per §5.3.2): sha256 core with SHA-224 IV, 28-byte output SHA-224 one-shot hash (FIPS 180-4 §6.3, IV per §5.3.2): sha2",
+              "tooltipClauses": [
+                "6.3",
+                "5.3.2"
+              ],
+              "positionClauses": [
+                "6.1",
+                "6.2",
+                "6.3",
+                "6.4",
+                "6.5",
+                "6.6",
+                "6.7"
+              ],
+              "variant": "SHA-224",
+              "expectedVariant": "SHA-256",
+              "reason": "变体不同轴：块属 SHA-224 变体，本条款只认 SHA-256 路径；条款号 §6.3∩§6.3 虽有交集，仍不计证据"
             },
             {
               "blockType": "hash_sha512_hash",
-              "tooltip": "SHA-384/512 one-shot hash (FIPS 180-4): 64-bit core, size/8 bytes output SHA-384/512 one-shot hash (FIPS 180-4): 64-bit core, size/8 bytes output",
-              "reason": "tooltip 只有标准号、没有条款号，不可比"
+              "tooltip": "SHA-384/512 one-shot hash (FIPS 180-4 §6.4.2, §6.5): 64-bit core, size/8 bytes output SHA-384/512 one-shot hash (FIPS 180-4 §6.4.2, §6.5): 64-bit core, size/8 b",
+              "tooltipClauses": [
+                "6.4.2",
+                "6.5"
+              ],
+              "positionClauses": [
+                "6.1",
+                "6.2",
+                "6.3",
+                "6.4",
+                "6.5",
+                "6.6",
+                "6.7"
+              ],
+              "variant": "SHA-512",
+              "expectedVariant": "SHA-256",
+              "reason": "变体不同轴：块属 SHA-512 变体，本条款只认 SHA-256 路径；条款号 §6.4.2∩§6.4、§6.5∩§6.5 虽有交集，仍不计证据"
             }
           ],
-          "rejected": [],
           "sha256Status": "4/4 个 SHA-256 块 tooltip 带 FIPS 180-4 条款锚点（填充 §5.1.1、压缩 §6.2.2 步骤 2–4）；锚点是块自述，不等于与标准逐行等价",
-          "note": "L2 = tooltip 标准号 ∩ 条款号交集（§5.1 与 §5.1.1 视为相交，§6.1–§6.7 按区间展开）∩ 同一查询的前 5 个 BM25 候选；tooltip 只有标准号的块列入 incomparable、不计命中，条款号对不上的列入 rejected"
+          "note": "L2 = 变体轴（块名须命中 variantRe；FIPS 只认 SHA-256 路径）∩ tooltip 标准号 ∩ 条款号交集（§5.1 与 §5.1.1 视为相交，§6.1–§6.7 按区间展开）∩ 同一查询的前 5 个 BM25 候选；变体不同轴的块列入 rejected 并写明变体（条款号有交集也不计命中），tooltip 只有标准号 / 只引附录号的块列入 incomparable，条款号对不上的列入 rejected"
         },
         "l3": {
           "hit": true,
@@ -395,16 +425,25 @@
               }
             }
           ],
-          "incomparable": [
+          "incomparable": [],
+          "rejected": [
             {
               "blockType": "hash_sha512_pad",
-              "tooltip": "SHA-512 padding (FIPS 180-4): 0x80 + zeros to 1024-bit blocks, 128-bit big-endian length SHA-512 padding (FIPS 180-4): 0x80 + zeros to 1024-bit blocks, 128-bit ",
-              "reason": "tooltip 只有标准号、没有条款号，不可比"
+              "tooltip": "SHA-512 padding (FIPS 180-4 §5.1.2): 0x80 + zeros to 1024-bit blocks, 128-bit big-endian length SHA-512 padding (FIPS 180-4 §5.1.2): 0x80 + zeros to 1024-bit bl",
+              "tooltipClauses": [
+                "5.1.2"
+              ],
+              "positionClauses": [
+                "5.1",
+                "5.2"
+              ],
+              "variant": "SHA-512",
+              "expectedVariant": "SHA-256",
+              "reason": "变体不同轴：块属 SHA-512 变体，本条款只认 SHA-256 路径；条款号 §5.1.2∩§5.1 虽有交集，仍不计证据"
             }
           ],
-          "rejected": [],
           "sha256Status": "4/4 个 SHA-256 块 tooltip 带 FIPS 180-4 条款锚点（填充 §5.1.1、压缩 §6.2.2 步骤 2–4）；锚点是块自述，不等于与标准逐行等价",
-          "note": "L2 = tooltip 标准号 ∩ 条款号交集（§5.1 与 §5.1.1 视为相交，§6.1–§6.7 按区间展开）∩ 同一查询的前 5 个 BM25 候选；tooltip 只有标准号的块列入 incomparable、不计命中，条款号对不上的列入 rejected"
+          "note": "L2 = 变体轴（块名须命中 variantRe；FIPS 只认 SHA-256 路径）∩ tooltip 标准号 ∩ 条款号交集（§5.1 与 §5.1.1 视为相交，§6.1–§6.7 按区间展开）∩ 同一查询的前 5 个 BM25 候选；变体不同轴的块列入 rejected 并写明变体（条款号有交集也不计命中），tooltip 只有标准号 / 只引附录号的块列入 incomparable，条款号对不上的列入 rejected"
         },
         "l3": {
           "hit": true,
@@ -546,14 +585,23 @@
           "hit": false,
           "clausePosition": "FIPS 180-4 §6.2.2、§6.4.2",
           "blocks": [],
-          "incomparable": [
+          "incomparable": [],
+          "rejected": [
             {
               "blockType": "hash_sha224_hash",
-              "tooltip": "SHA-224 one-shot hash (FIPS 180-4): sha256 core with SHA-224 IV, 28-byte output SHA-224 one-shot hash (FIPS 180-4): sha256 core with SHA-224 IV, 28-byte output",
-              "reason": "tooltip 只有标准号、没有条款号，不可比"
-            }
-          ],
-          "rejected": [
+              "tooltip": "SHA-224 one-shot hash (FIPS 180-4 §6.3, IV per §5.3.2): sha256 core with SHA-224 IV, 28-byte output SHA-224 one-shot hash (FIPS 180-4 §6.3, IV per §5.3.2): sha2",
+              "tooltipClauses": [
+                "6.3",
+                "5.3.2"
+              ],
+              "positionClauses": [
+                "6.2.2",
+                "6.4.2"
+              ],
+              "variant": "SHA-224",
+              "expectedVariant": "SHA-256",
+              "reason": "变体不同轴：块属 SHA-224 变体，本条款只认 SHA-256 路径；条款号亦无交集"
+            },
             {
               "blockType": "hash_sha256_pad_text",
               "tooltip": "SHA-256 text string padding (UTF-8) — FIPS 180-4 §5.1.1 SHA-256 文本字符串填充（UTF-8）— FIPS 180-4 §5.1.1",
@@ -568,7 +616,7 @@
             }
           ],
           "sha256Status": "4/4 个 SHA-256 块 tooltip 带 FIPS 180-4 条款锚点（填充 §5.1.1、压缩 §6.2.2 步骤 2–4）；锚点是块自述，不等于与标准逐行等价",
-          "note": "L2 = tooltip 标准号 ∩ 条款号交集（§5.1 与 §5.1.1 视为相交，§6.1–§6.7 按区间展开）∩ 同一查询的前 5 个 BM25 候选；tooltip 只有标准号的块列入 incomparable、不计命中，条款号对不上的列入 rejected"
+          "note": "L2 = 变体轴（块名须命中 variantRe；FIPS 只认 SHA-256 路径）∩ tooltip 标准号 ∩ 条款号交集（§5.1 与 §5.1.1 视为相交，§6.1–§6.7 按区间展开）∩ 同一查询的前 5 个 BM25 候选；变体不同轴的块列入 rejected 并写明变体（条款号有交集也不计命中），tooltip 只有标准号 / 只引附录号的块列入 incomparable，条款号对不上的列入 rejected"
         },
         "l3": {
           "hit": true,
@@ -711,21 +759,41 @@
               }
             }
           ],
-          "incomparable": [
+          "incomparable": [],
+          "rejected": [
             {
               "blockType": "hash_sha224_hash",
-              "tooltip": "SHA-224 one-shot hash (FIPS 180-4): sha256 core with SHA-224 IV, 28-byte output SHA-224 one-shot hash (FIPS 180-4): sha256 core with SHA-224 IV, 28-byte output",
-              "reason": "tooltip 只有标准号、没有条款号，不可比"
+              "tooltip": "SHA-224 one-shot hash (FIPS 180-4 §6.3, IV per §5.3.2): sha256 core with SHA-224 IV, 28-byte output SHA-224 one-shot hash (FIPS 180-4 §6.3, IV per §5.3.2): sha2",
+              "tooltipClauses": [
+                "6.3",
+                "5.3.2"
+              ],
+              "positionClauses": [
+                "6.2.2",
+                "6.4.2"
+              ],
+              "variant": "SHA-224",
+              "expectedVariant": "SHA-256",
+              "reason": "变体不同轴：块属 SHA-224 变体，本条款只认 SHA-256 路径；条款号亦无交集"
             },
             {
               "blockType": "hash_sha512_hash",
-              "tooltip": "SHA-384/512 one-shot hash (FIPS 180-4): 64-bit core, size/8 bytes output SHA-384/512 one-shot hash (FIPS 180-4): 64-bit core, size/8 bytes output",
-              "reason": "tooltip 只有标准号、没有条款号，不可比"
+              "tooltip": "SHA-384/512 one-shot hash (FIPS 180-4 §6.4.2, §6.5): 64-bit core, size/8 bytes output SHA-384/512 one-shot hash (FIPS 180-4 §6.4.2, §6.5): 64-bit core, size/8 b",
+              "tooltipClauses": [
+                "6.4.2",
+                "6.5"
+              ],
+              "positionClauses": [
+                "6.2.2",
+                "6.4.2"
+              ],
+              "variant": "SHA-512",
+              "expectedVariant": "SHA-256",
+              "reason": "变体不同轴：块属 SHA-512 变体，本条款只认 SHA-256 路径；条款号 §6.4.2∩§6.4.2 虽有交集，仍不计证据"
             }
           ],
-          "rejected": [],
           "sha256Status": "4/4 个 SHA-256 块 tooltip 带 FIPS 180-4 条款锚点（填充 §5.1.1、压缩 §6.2.2 步骤 2–4）；锚点是块自述，不等于与标准逐行等价",
-          "note": "L2 = tooltip 标准号 ∩ 条款号交集（§5.1 与 §5.1.1 视为相交，§6.1–§6.7 按区间展开）∩ 同一查询的前 5 个 BM25 候选；tooltip 只有标准号的块列入 incomparable、不计命中，条款号对不上的列入 rejected"
+          "note": "L2 = 变体轴（块名须命中 variantRe；FIPS 只认 SHA-256 路径）∩ tooltip 标准号 ∩ 条款号交集（§5.1 与 §5.1.1 视为相交，§6.1–§6.7 按区间展开）∩ 同一查询的前 5 个 BM25 候选；变体不同轴的块列入 rejected 并写明变体（条款号有交集也不计命中），tooltip 只有标准号 / 只引附录号的块列入 incomparable，条款号对不上的列入 rejected"
         },
         "l3": {
           "hit": true,
@@ -876,16 +944,25 @@
               }
             }
           ],
-          "incomparable": [
+          "incomparable": [],
+          "rejected": [
             {
               "blockType": "hash_sha224_hash",
-              "tooltip": "SHA-224 one-shot hash (FIPS 180-4): sha256 core with SHA-224 IV, 28-byte output SHA-224 one-shot hash (FIPS 180-4): sha256 core with SHA-224 IV, 28-byte output",
-              "reason": "tooltip 只有标准号、没有条款号，不可比"
+              "tooltip": "SHA-224 one-shot hash (FIPS 180-4 §6.3, IV per §5.3.2): sha256 core with SHA-224 IV, 28-byte output SHA-224 one-shot hash (FIPS 180-4 §6.3, IV per §5.3.2): sha2",
+              "tooltipClauses": [
+                "6.3",
+                "5.3.2"
+              ],
+              "positionClauses": [
+                "6"
+              ],
+              "variant": "SHA-224",
+              "expectedVariant": "SHA-256",
+              "reason": "变体不同轴：块属 SHA-224 变体，本条款只认 SHA-256 路径；条款号 §6.3∩§6 虽有交集，仍不计证据"
             }
           ],
-          "rejected": [],
           "sha256Status": "4/4 个 SHA-256 块 tooltip 带 FIPS 180-4 条款锚点（填充 §5.1.1、压缩 §6.2.2 步骤 2–4）；锚点是块自述，不等于与标准逐行等价",
-          "note": "L2 = tooltip 标准号 ∩ 条款号交集（§5.1 与 §5.1.1 视为相交，§6.1–§6.7 按区间展开）∩ 同一查询的前 5 个 BM25 候选；tooltip 只有标准号的块列入 incomparable、不计命中，条款号对不上的列入 rejected"
+          "note": "L2 = 变体轴（块名须命中 variantRe；FIPS 只认 SHA-256 路径）∩ tooltip 标准号 ∩ 条款号交集（§5.1 与 §5.1.1 视为相交，§6.1–§6.7 按区间展开）∩ 同一查询的前 5 个 BM25 候选；变体不同轴的块列入 rejected 并写明变体（条款号有交集也不计命中），tooltip 只有标准号 / 只引附录号的块列入 incomparable，条款号对不上的列入 rejected"
         },
         "l3": {
           "hit": true,
