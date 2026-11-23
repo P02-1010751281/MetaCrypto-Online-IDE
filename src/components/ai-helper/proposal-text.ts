@@ -17,7 +17,6 @@ export const ACTION_LABEL_KEYS: Record<ActionKind, string> = {
   'workspace.deleteBlock': 'actionDeleteBlock',
   'workspace.replace': 'actionReplace',
   'editor.run': 'actionRun',
-  'file.write': 'actionWriteFile',
 };
 
 export const DANGER_LABEL_KEYS: Record<'low' | 'medium' | 'high', string> = {
@@ -51,7 +50,6 @@ export function confirmText(action: Action): string {
     return uiFormat('proposalConfirmReplace', { count: replaceBlockCount(action.state) });
   }
   if (action.kind === 'editor.run') return ui('proposalConfirmRun');
-  if (action.kind === 'file.write') return uiFormat('proposalConfirmWrite', { path: action.path });
   return actionTarget(action);
 }
 

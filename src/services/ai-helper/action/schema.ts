@@ -7,14 +7,19 @@
  *
  * ## 为什么是白名单而不是「动作 DSL」
  *
- * 模型能做的只有 7 件事，每件事都对应编辑器已有的一个写入口。开放的动作集等于把画布的写权限
+ * 模型能做的只有 6 件事，每件事都对应编辑器已有的一个写入口。开放的动作集等于把画布的写权限
  * 整个交出去；白名单让「模型能不能做某件事」变成一次查表，而不是一次解释。任何不在表里的 kind
  * 一律拒绝，不做「尽力理解」。
+ *
+ * 每一条都必须有真实的落地入口：曾有一条 `file.write` 是「写项目内文本文件」，而这个产品的
+ * 项目文件是工作区文档（`ProjectFileRecord.workspace`）而不是任意文本，落地层三层全封死
+ * （行禁用、数据层拦截、端口恒 false），校验层却仍为它维护路径白名单与 6 个问题码。它已于
+ * 2026-11-23 删除（见提案文档 §18）：白名单等于能力表，不能登记做不到的事。
  *
  * ## 危险级不是修辞
  *
  * 低危（插块 / 连线 / 设字段）可单条确认；删除是中危，达到 `BATCH_DELETE_THRESHOLD` 就按批量
- * 处理；整画布替换、运行、写文件是高危，必须二次确认，且**永远不允许自动执行**
+ * 处理；整画布替换、运行是高危，必须二次确认，且**永远不允许自动执行**
  * （见 `isNeverAuto`）。危险级写在数据里而不是界面上，所以同一份提案在单测、真浏览器和审计
  * 记录里得到同一个判定。
  *
@@ -38,7 +43,6 @@ export const ACTION_KINDS = [
   'workspace.deleteBlock',
   'workspace.replace',
   'editor.run',
-  'file.write',
 ] as const;
 
 export type ActionKind = (typeof ACTION_KINDS)[number];
@@ -58,9 +62,6 @@ export const MAX_ACTIONS = 32;
 /** 整画布替换的块数上限与序列化字节上限（都远低于导入上限 5 MiB，留出校验余量）。 */
 export const MAX_STATE_BLOCKS = 2000;
 export const MAX_STATE_BYTES = 2 * 1024 * 1024;
-
-/** `file.write` 的内容上限。 */
-export const MAX_FILE_BYTES = 512 * 1024;
 
 /** 与 `src/utils/workspace/serialization.ts` 的 `MAX_BLOCK_NESTING` 同值：超了就先拒绝再谈迁移。 */
 export const MAX_STATE_NESTING = 256;
@@ -151,20 +152,13 @@ export interface RunAction extends ActionBase {
   readonly kind: 'editor.run';
 }
 
-export interface WriteFileAction extends ActionBase {
-  readonly kind: 'file.write';
-  readonly path: string;
-  readonly content: string;
-}
-
 export type Action =
   | InsertBlockAction
   | ConnectAction
   | SetFieldAction
   | DeleteBlockAction
   | ReplaceAction
-  | RunAction
-  | WriteFileAction;
+  | RunAction;
 
 export interface ActionProposal {
   readonly version: number;
@@ -233,7 +227,6 @@ const DANGER_BY_KIND: Readonly<Record<ActionKind, DangerLevel>> = {
   'workspace.deleteBlock': 'medium',
   'workspace.replace': 'high',
   'editor.run': 'high',
-  'file.write': 'high',
 };
 
 /** 按 kind 查危险级：校验层在动作还没被规范化成 `Action` 时就要判它是否高危。 */
@@ -262,8 +255,8 @@ export function requiresDoubleConfirm(action: Action, proposal: ActionProposal):
   return action.kind === 'workspace.deleteBlock' && isBulkDelete(proposal);
 }
 
-/** 永远不能自动执行的动作：产生不可撤回的副作用（跑代码、覆盖文件）。 */
-export const NEVER_AUTO_KINDS = ['editor.run', 'file.write'] as const;
+/** 永远不能自动执行的动作：产生不可撤回的副作用（跑代码）。 */
+export const NEVER_AUTO_KINDS = ['editor.run'] as const;
 
 const NEVER_AUTO_SET: ReadonlySet<string> = new Set(NEVER_AUTO_KINDS);
 
@@ -271,7 +264,7 @@ const NEVER_AUTO_SET: ReadonlySet<string> = new Set(NEVER_AUTO_KINDS);
  * 该动作是否禁止自动执行。
  *
  * 低危动作也要一次点击（提案卡片默认全不勾），所以这里判的不是「有没有点击」，
- * 而是「是不是那种即使勾了也不许无人值守执行的类型」：运行与写文件。
+ * 而是「是不是那种即使勾了也不许无人值守执行的类型」：运行。
  * 换成数据判定是为了让单测与审计引用同一条规则，而不是各处写临时 if。
  */
 export function isNeverAuto(action: Action): boolean {
@@ -286,25 +279,17 @@ export interface ProposalSummary {
   readonly deleteBlocks: number;
   readonly bulkDelete: boolean;
   readonly runs: number;
-  readonly writes: number;
-  readonly files: readonly string[];
 }
 
 /** 提案摘要：卡片抬头与审计记录共用，避免两处各算一遍。 */
 export function summarizeProposal(proposal: ActionProposal): ProposalSummary {
   const counts: Record<DangerLevel, number> = { low: 0, medium: 0, high: 0 };
-  const files: string[] = [];
   let deleteBlocks = 0;
   let runs = 0;
-  let writes = 0;
   for (const action of proposal.actions) {
     counts[dangerOf(action)] += 1;
     if (action.kind === 'workspace.deleteBlock') deleteBlocks += 1;
     if (action.kind === 'editor.run') runs += 1;
-    if (action.kind === 'file.write') {
-      writes += 1;
-      if (!files.includes(action.path)) files.push(action.path);
-    }
   }
   return {
     actions: proposal.actions.length,
@@ -314,8 +299,6 @@ export function summarizeProposal(proposal: ActionProposal): ProposalSummary {
     deleteBlocks,
     bulkDelete: deleteBlocks >= BATCH_DELETE_THRESHOLD,
     runs,
-    writes,
-    files,
   };
 }
 

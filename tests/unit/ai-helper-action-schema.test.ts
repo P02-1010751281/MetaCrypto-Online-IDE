@@ -40,9 +40,9 @@ const insert = (blockType = 'aes_sub_bytes'): Action => ({ kind: 'workspace.inse
 const remove = (target: string): Action => ({ kind: 'workspace.deleteBlock', target });
 
 describe('D-3 动作白名单', () => {
-  it('只有 7 个动作，且没有重复', () => {
-    expect(ACTION_KINDS).toHaveLength(7);
-    expect(new Set(ACTION_KINDS).size).toBe(7);
+  it('只有 6 个动作，且没有重复', () => {
+    expect(ACTION_KINDS).toHaveLength(6);
+    expect(new Set(ACTION_KINDS).size).toBe(6);
   });
 
   it('白名单外的 kind 一律不认（不做「尽力理解」）', () => {
@@ -52,22 +52,25 @@ describe('D-3 动作白名单', () => {
     expect(isActionKind('')).toBe(false);
     expect(isActionKind(undefined)).toBe(false);
   });
+
+  it('已删除的 file.write 不再被认（它没有真实落地入口，见提案文档 §18）', () => {
+    expect(ACTION_KINDS).not.toContain('file.write');
+    expect(isActionKind('file.write')).toBe(false);
+  });
 });
 
 describe('危险级', () => {
-  it('低危 = 插块 / 连线 / 设字段；中危 = 删块；高危 = 替换 / 运行 / 写文件', () => {
+  it('低危 = 插块 / 连线 / 设字段；中危 = 删块；高危 = 替换 / 运行', () => {
     expect(dangerOfKind('workspace.insertBlock')).toBe('low');
     expect(dangerOfKind('workspace.connect')).toBe('low');
     expect(dangerOfKind('workspace.setField')).toBe('low');
     expect(dangerOfKind('workspace.deleteBlock')).toBe('medium');
     expect(dangerOfKind('workspace.replace')).toBe('high');
     expect(dangerOfKind('editor.run')).toBe('high');
-    expect(dangerOfKind('file.write')).toBe('high');
   });
 
-  it('只有运行与写文件永远不许无人值守执行', () => {
+  it('只有运行永远不许无人值守执行', () => {
     expect(isNeverAuto({ kind: 'editor.run' })).toBe(true);
-    expect(isNeverAuto({ kind: 'file.write', path: 'a.c', content: '' })).toBe(true);
     expect(isNeverAuto(insert())).toBe(false);
     expect(isNeverAuto(remove('b1'))).toBe(false);
   });
@@ -87,7 +90,6 @@ describe('危险级', () => {
     const single = proposalOf([]);
     expect(requiresDoubleConfirm({ kind: 'editor.run' }, single)).toBe(true);
     expect(requiresDoubleConfirm({ kind: 'workspace.replace', state: {} }, single)).toBe(true);
-    expect(requiresDoubleConfirm({ kind: 'file.write', path: 'a.c', content: '' }, single)).toBe(true);
     expect(dangerOf(insert())).toBe('low');
     expect(requiresDoubleConfirm(insert(), single)).toBe(false);
     expect(requiresDoubleConfirm({ kind: 'workspace.setField', target: 'b1', field: 'F', value: 'v' }, single)).toBe(false);
@@ -95,32 +97,29 @@ describe('危险级', () => {
 });
 
 describe('提案摘要', () => {
-  it('按危险级计数，文件去重，运行与写文件单列', () => {
+  it('按危险级计数，运行单列', () => {
     const summary = summarizeProposal(
       proposalOf([
         insert(),
         insert(),
         remove('b1'),
         { kind: 'editor.run' },
-        { kind: 'file.write', path: 'a.c', content: 'x' },
-        { kind: 'file.write', path: 'a.c', content: 'y' },
+        { kind: 'workspace.replace', state: {} },
       ]),
     );
     expect(summary).toEqual({
-      actions: 6,
+      actions: 5,
       low: 2,
       medium: 1,
-      high: 3,
+      high: 2,
       deleteBlocks: 1,
       bulkDelete: false,
       runs: 1,
-      writes: 2,
-      files: ['a.c'],
     });
   });
 
   it('空提案的摘要全是 0', () => {
-    expect(summarizeProposal(proposalOf([]))).toMatchObject({ actions: 0, low: 0, medium: 0, high: 0, files: [] });
+    expect(summarizeProposal(proposalOf([]))).toMatchObject({ actions: 0, low: 0, medium: 0, high: 0, runs: 0 });
   });
 });
 

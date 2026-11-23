@@ -185,11 +185,6 @@ async function runAction(
       case 'editor.run': {
         return (await ports.run.run()) ? { ok: true } : { ok: false, detail: '生成或运行失败' };
       }
-      case 'file.write': {
-        return (await ports.files.write(action.path, action.content))
-          ? { ok: true }
-          : { ok: false, detail: '写入项目文件失败' };
-      }
     }
   } catch (error) {
     return { ok: false, detail: `动作执行抛异常：${messageOf(error)}` };

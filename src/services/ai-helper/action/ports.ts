@@ -1,5 +1,5 @@
 /**
- * 落地层的**端口契约**：画布、运行、文件、快照、审计。全部依赖注入。
+ * 落地层的**端口契约**：画布、运行、快照、审计。全部依赖注入。
  *
  * 为什么落地层不直接 import Blockly / IndexedDB / fetch：
  *
@@ -47,15 +47,9 @@ export interface RunPort {
   run(): boolean | Promise<boolean>;
 }
 
-/** 写项目文件（相对路径由校验层保证合法）。 */
-export interface FilePort {
-  write(path: string, content: string): boolean | Promise<boolean>;
-}
-
 export interface EditorPorts {
   canvas: CanvasPort;
   run: RunPort;
-  files: FilePort;
 }
 
 /** 应用前快照：字节 + 取的时间 + 作用范围，足够在没有画布引用时也能核对来源。 */

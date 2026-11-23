@@ -35,10 +35,11 @@ const SECRET = 'SECRET-CONTENT-9f3c1a';
 const UNUSED_CANONICAL = '落地层递来的串不应被采信';
 
 const insertAction: Action = { kind: 'workspace.insertBlock', blockType: 'aes_sub_bytes' };
-const writeSecretAction: Action = {
-  kind: 'file.write',
-  path: 'src/main.c',
-  content: SECRET,
+const secretFieldAction: Action = {
+  kind: 'workspace.setField',
+  target: 'blk-1',
+  field: 'KEY',
+  value: SECRET,
 };
 
 const snapshot: WorkspaceSnapshot = {
@@ -141,13 +142,13 @@ describe('三态映射', () => {
   it('aborted：rolledBack 以 false 落盘而不是省略', async () => {
     const digest = recordingDigest('sha256:aborted');
     const actions: AppliedAction[] = [
-      { index: 0, kind: 'file.write', status: 'failed', detail: '写入失败' },
+      { index: 0, kind: 'editor.run', status: 'failed', detail: '生成或运行失败' },
     ];
     const result = resultOf({ status: 'aborted', actions, snapshot: null, rolledBack: false });
 
     const record = await buildAuditRecord(
       result,
-      requestOf([writeSecretAction], NOW),
+      requestOf([secretFieldAction], NOW),
       digest.digest,
     );
 
@@ -214,15 +215,15 @@ describe('时间', () => {
 });
 
 describe('不泄露提案正文', () => {
-  it('file.write 的 content 不进入序列化后的记录', async () => {
+  it('动作正文（setField 的 value）不进入序列化后的记录', async () => {
     const digest = recordingDigest('sha256:no-leak');
     const result = resultOf({
       status: 'applied',
-      actions: [{ index: 0, kind: 'file.write', status: 'applied' }],
+      actions: [{ index: 0, kind: 'workspace.setField', status: 'applied' }],
       snapshot,
     });
 
-    const record = await buildAuditRecord(result, requestOf([writeSecretAction]), digest.digest);
+    const record = await buildAuditRecord(result, requestOf([secretFieldAction]), digest.digest);
     const serialized = JSON.stringify(record);
 
     expect(serialized).not.toContain(SECRET);

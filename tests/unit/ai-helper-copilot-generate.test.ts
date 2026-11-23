@@ -124,7 +124,6 @@ describe('generateProposal', () => {
           deleteBlock: () => true,
         },
         run: { run: () => true },
-        files: { write: () => true },
       },
       snapshot: {
         take: (json, scope, now) => ({ takenAt: now ?? 'T', scope, json }),
@@ -132,7 +131,7 @@ describe('generateProposal', () => {
       },
       audit: { append: async () => undefined },
       digest: async () => 'a'.repeat(64),
-      support: { run: true, fileWrite: false },
+      support: { run: true },
       now: () => '2026-11-22T00:00:00.000Z',
     });
     expect(applied.status).toBe('done');

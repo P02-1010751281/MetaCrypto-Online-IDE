@@ -7,15 +7,14 @@
  *
  * 五条防线（对应 `proposals/PROPOSAL-D3-ACTION-COPILOT.md` §5）：
  *
- * 1. 动作白名单：kind 不在 7 个之内 → 拒绝，不猜意图；
- * 2. 范围：提案只作用当前打开的文件；`file.write` 的路径必须是相对路径、不含 `..`、
- *    落在允许清单里（见 `./validate-path`）；
+ * 1. 动作白名单：kind 不在 6 个之内 → 拒绝，不猜意图；
+ * 2. 范围：提案只作用当前打开的文件（`scope` 必须与画布一致）；
  * 3. 类型可证：连线两侧的类型必须相容（`contract.ts` 的 `compatibility`，三值口径）；
- * 4. 证据：高危险动作（替换 / 运行 / 写文件）必须带可回查的 `locator`（见 `./validate-refs`）；
+ * 4. 证据：高危险动作（替换 / 运行）必须带可回查的 `locator`（见 `./validate-refs`）；
  * 5. 数据不当命令：所有字段按字符串核，不 `eval`、不拼字符串成新动作。
  *
  * 文件分工：问题码在 `./problems`，形状判据在 `./guards`，引用与证据在 `./validate-refs`，
- * 写路径在 `./validate-path`，整份替换在 `./validate-state`。这里只做编排与逐动作分派。
+ * 整份替换在 `./validate-state`。这里只做编排与逐动作分派。
  *
  * 三值口径：相容性只判「可证不符」（mismatch）为错误；两侧任一没说类型就是 unknown，放行但
  * 不宣称相容。原生块在契约里没有条目，端口与输出一律 unknown——真正的拦截在落地时由 Blockly
@@ -28,7 +27,6 @@ import {
   ACTION_SCHEMA_VERSION,
   INPUT_TYPE_VALUE,
   MAX_ACTIONS,
-  MAX_FILE_BYTES,
   dangerOfKind,
   isActionKind,
   type Action,
@@ -37,10 +35,9 @@ import {
   type ProposalScope,
 } from './schema';
 import type { ActionState } from './action-state';
-import { isPlainObject, isNonEmptyString, utf8Length } from './guards';
+import { isPlainObject, isNonEmptyString } from './guards';
 import { problem, type ProposalProblem } from './problems';
 import { registerLocalId, resolveRef, validateEvidence, type EvidencePart } from './validate-refs';
-import { readWritePath } from './validate-path';
 import { validateState } from './validate-state';
 
 export { PROPOSAL_PROBLEM_CODES, formatProposalProblem } from './problems';
@@ -58,8 +55,6 @@ export interface ProposalContext {
   catalog: BlockCatalog;
   /** 当前画布的块清单（id + 类型）。 */
   existingBlocks: readonly ExistingBlock[];
-  /** `file.write` 允许写的相对路径；缺省只有 `scope.file`。 */
-  allowedFiles?: readonly string[];
   /** 可回查的定位串集合；给了就要求证据的 locator 在其中。 */
   knownLocators?: readonly string[];
 }
@@ -102,13 +97,11 @@ export function validateProposal(raw: unknown, ctx: ProposalContext): ProposalVe
   const existing = new Map<string, string>();
   for (const block of ctx.existingBlocks) existing.set(block.id, block.blockType);
 
-  const allowedFiles = ctx.allowedFiles && ctx.allowedFiles.length ? ctx.allowedFiles : [ctx.scope.file];
   const state: ActionState = {
     actions: raw.actions,
     localIds: new Map(),
     existing,
     catalog: ctx.catalog,
-    allowedFiles,
     knownLocators: ctx.knownLocators ? new Set(ctx.knownLocators) : null,
     problems,
   };
@@ -221,10 +214,6 @@ function validateAction(raw: unknown, index: number, state: ActionState): Action
     }
     case 'editor.run': {
       action = { kind, ...withEvidence };
-      break;
-    }
-    case 'file.write': {
-      action = validateWriteFile(raw, index, state, withEvidence);
       break;
     }
   }
@@ -413,28 +402,4 @@ function validateSetField(
     }
   }
   return { kind: 'workspace.setField', target: raw.target as string, field, value: raw.value, ...evidence };
-}
-
-function validateWriteFile(
-  raw: Record<string, unknown>,
-  index: number,
-  state: ActionState,
-  evidence: EvidencePart,
-): Action | null {
-  const { problems } = state;
-  const resolved = readWritePath(raw.path, index, state.allowedFiles);
-  if (!resolved.ok) {
-    problems.push(resolved.problem);
-    return null;
-  }
-  if (typeof raw.content !== 'string') {
-    problems.push(problem('content-invalid', 'content', '写文件动作必须给出字符串内容', index));
-    return null;
-  }
-  const bytes = utf8Length(raw.content);
-  if (bytes > MAX_FILE_BYTES) {
-    problems.push(problem('content-too-large', 'content', `内容 ${bytes} 字节超过上限 ${MAX_FILE_BYTES}`, index));
-    return null;
-  }
-  return { kind: 'file.write', path: resolved.path, content: raw.content, ...evidence };
 }

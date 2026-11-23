@@ -64,7 +64,6 @@
               {{ uiFormat('proposalSummary', { actions: summary.actions, low: summary.low, medium: summary.medium, high: summary.high }) }}
             </p>
             <p v-if="summary.deleteBlocks > 0" class="pp-summary-extra">{{ uiFormat('proposalDeleteCount', { count: summary.deleteBlocks }) }}</p>
-            <p v-if="summary.files.length > 0" class="pp-summary-extra">{{ uiFormat('proposalFilesCount', { count: summary.files.length }) }}</p>
           </div>
 
           <!-- 同一份提案应用过就给一句话，但不拦：历史只影响提示，勾选与落地照旧由人决定。 -->
@@ -220,8 +219,8 @@ const unsupported = computed(() => {
 });
 const unsupportedSet = computed(() => new Set(unsupported.value.map((item) => item.index)));
 /** 本会话的端口能力是固定事实：界面禁用与落地层拒绝引用同一份。 */
-function supportFacts(): { run: boolean; fileWrite: boolean } {
-  return { run: Boolean(props.runWorkspace), fileWrite: false };
+function supportFacts(): { run: boolean } {
+  return { run: Boolean(props.runWorkspace) };
 }
 
 const isUnsupported = (index: number): boolean => unsupportedSet.value.has(index);
@@ -229,7 +228,7 @@ const isUnsupported = (index: number): boolean => unsupportedSet.value.has(index
 function unsupportedReason(index: number): string {
   const item = unsupported.value.find((entry) => entry.index === index);
   if (!item) return '';
-  return item.kind === 'editor.run' ? ui('proposalUnsupportedRun') : ui('proposalUnsupportedWrite');
+  return ui('proposalUnsupportedRun');
 }
 
 function rowDisabled(index: number): boolean {
@@ -293,7 +292,7 @@ function buildDeps(workspace: Blockly.Workspace): ApplyDeps {
   const runHandle = props.runWorkspace;
   const runPort = runHandle ? { run: () => runHandle() } : { run: () => false };
   return {
-    ports: { canvas, run: runPort, files: { write: () => false } },
+    ports: { canvas, run: runPort },
     snapshot: createSnapshotPort(canvas, nowIso),
     audit: auditPort,
     digest,

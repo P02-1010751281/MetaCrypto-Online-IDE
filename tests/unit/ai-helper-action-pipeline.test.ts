@@ -32,7 +32,6 @@ import type { ActionProposal } from '@/services/ai-helper/action';
 
 const SCOPE = { projectId: 'p1', file: 'main.mcproj' };
 const NOW = '2026-11-22T08:00:00.000Z';
-const SECRET = '密钥不该进审计';
 
 const context = (): ProposalContext => ({
   scope: SCOPE,
@@ -80,7 +79,7 @@ function createCanvas(initial = '{"blocks":{"blocks":[]}}', failOn: readonly str
 }
 
 function portsOf(canvas: CanvasPort, over: Partial<EditorPorts> = {}): EditorPorts {
-  return { canvas, run: { run: () => true }, files: { write: () => true }, ...over };
+  return { canvas, run: { run: () => true }, ...over };
 }
 
 /** 校验 → 落地 → 审计：三个入口按顺序调，返回三层的结果。 */
@@ -167,7 +166,7 @@ describe('三层集成', () => {
     expect(runs).toBe(1);
   });
 
-  it('端口失败：aborted，审计带 rolledBack，且不含写文件内容', async () => {
+  it('端口失败：aborted，审计带 rolledBack', async () => {
     const fake = createCanvas(undefined, ['connect']);
     const outcome = await pipeline(
       {
@@ -176,11 +175,10 @@ describe('三层集成', () => {
         actions: [
           { kind: 'workspace.insertBlock', id: 'sub', blockType: 'aes_sub_bytes' },
           { kind: 'workspace.connect', link: 'value', from: { ref: '$sub' }, to: { ref: 'old', port: 'STATE' } },
-          { kind: 'file.write', path: 'main.mcproj', content: SECRET, evidence: [{ kind: 'code-ref', locator: 'a.c:1' }] },
+          { kind: 'workspace.insertBlock', id: 'tail', blockType: 'bytes_to_hex' },
         ],
       },
-      // 第 2 条是写文件（高危），必须显式二次确认，否则预检就 refused，测不到 aborted。
-      { doubleConfirmed: [2] },
+      { selection: [0, 1] },
       fake.canvas,
     );
     if ('problems' in outcome) throw new Error(outcome.problems.join(','));
@@ -189,7 +187,6 @@ describe('三层集成', () => {
     expect(outcome.audit.rolledBack).toBe(true);
     expect(outcome.audit.snapshotAt).toBe(NOW);
     expect(outcome.audit.actions.map((item) => item.status)).toEqual(['applied', 'failed', 'skipped']);
-    expect(JSON.stringify(outcome.audit)).not.toContain(SECRET);
   });
 
   it('校验就不过：不进入落地层，也就没有审计记录', async () => {

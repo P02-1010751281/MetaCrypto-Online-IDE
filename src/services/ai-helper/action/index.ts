@@ -23,7 +23,6 @@ export {
   LOCAL_ID_PATTERN,
   LOCAL_REF_PREFIX,
   MAX_ACTIONS,
-  MAX_FILE_BYTES,
   MAX_STATE_BLOCKS,
   MAX_STATE_BYTES,
   MAX_STATE_NESTING,
@@ -55,7 +54,6 @@ export {
   type ReplaceAction,
   type RunAction,
   type SetFieldAction,
-  type WriteFileAction,
 } from './schema';
 
 export {
@@ -81,7 +79,6 @@ export type {
   AuditRecord,
   CanvasPort,
   EditorPorts,
-  FilePort,
   RunPort,
   SnapshotPort,
   WorkspaceSnapshot,

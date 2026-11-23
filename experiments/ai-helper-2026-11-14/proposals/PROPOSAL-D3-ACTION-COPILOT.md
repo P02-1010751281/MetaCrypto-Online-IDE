@@ -1,6 +1,6 @@
 # D-3 提案：提案式工作区 Copilot（形态 B）与权限模型（2026-11-22）
 
-> 状态：**切片 1–6 已落地**（数据形状 + 校验 + 块目录；三态落地 + 整份回滚 + 审计记录；Blockly 真实画布适配；提案卡片 UI；模型生成提案与审计列表；重复导入提示；语句链连线，90 项真浏览器验收，2026-11-22）。模型仍没有直接改工作区的路径：它只产出提案 JSON，人在卡片上逐条勾选、确认后才落地。owner 2026-11-22 裁定「先做到 B；能改工作区，注意权限」，本文是它的可执行切片。
+> 状态：**切片 1–7 已落地**（数据形状 + 校验 + 块目录；三态落地 + 整份回滚 + 审计记录；Blockly 真实画布适配；提案卡片 UI；模型生成提案与审计列表；重复导入提示；语句链连线；收敛动作集（删 `file.write`），90 项真浏览器验收，2026-11-23）。模型仍没有直接改工作区的路径：它只产出提案 JSON，人在卡片上逐条勾选、确认后才落地。owner 2026-11-22 裁定「先做到 B；能改工作区，注意权限」，本文是它的可执行切片。
 > 依据：`docs/guides/AI-HELPER.md`、`AI-HELPER-DIRECTION.md` §6（11 条裁定）、`src/services/ai-helper/**`、`src/components/editor/editor-handles.ts`、`src/utils/workspace/serialization.ts`、本机命令实测。
 > 一句话：**模型不直接改工作区，而是产出一份「动作提案」数据；人逐条确认后，由既有编辑器句柄落地，落地前留快照、落地后留审计。**
 
@@ -45,9 +45,8 @@
 | 4 | `workspace.deleteBlock` | 块 ID | **中** | 单条；≥8 块算批量 | 快照 |
 | 5 | `workspace.replace` | 整份序列化状态 | **高** | 二次确认 + 显示块数差 | 快照 |
 | 6 | `editor.run` | 生成并运行当前画布 | **高**（执行） | 二次确认 | 不适用 |
-| 7 | `file.write` | 项目内相对路径 + 内容 | **高**（覆盖） | 二次确认 + 路径回显 | 快照 |
 
-**禁止**：跨项目路径（含 `..`）、绝对路径、未知块类型、未在 schema 里的动作、没有证据引用的高危险动作。任何一条命中即整份提案拒绝（不做部分应用）。
+**禁止**：跨项目作用范围、未知块类型、未在 schema 里的动作、没有证据引用的高危险动作。任何一条命中即整份提案拒绝（不做部分应用）。
 
 ## 4. 权限模型四层
 
@@ -55,7 +54,7 @@
 |---|---|---|
 | **范围** | 默认只作用「当前打开的文件」；要动别的文件必须显式列出路径并在卡片上回显 | 提案带 `scope: { projectId, file }`，与当前编辑器状态比对，不一致就拒绝 |
 | **粒度** | 单条确认；批量必须显式「全选应用」，并先显示总数与危险项计数 | 卡片按动作逐条勾选，默认全不勾 |
-| **危险动作** | 第 4/5/6/7 类必须二次确认；`editor.run` 与 `file.write` 永远不能自动执行 | 二次确认弹窗列出「将运行什么 / 将覆盖哪个文件」 |
+| **危险动作** | 第 4/5/6 类必须二次确认；`editor.run` 永远不能自动执行 | 二次确认弹窗列出「将运行什么」 |
 | **审计** | 每次提案与应用各落一条记录：时间、动作、目标、来源哈希、结果（applied / rejected / failed） | IndexedDB 新表（不写进用户项目文件，避免污染工作区） |
 
 **模型侧最小权限**：
@@ -70,8 +69,8 @@
 
 | 防线 | 做法 | 阴性对照 |
 |---|---|---|
-| 动作白名单 | 只接受 §3 的 7 个动作，其余一律拒绝 | 伪造 `workspace.exec` 动作 → 拒绝 |
-| 范围校验 | 路径与项目 ID 必须匹配当前编辑器 | `../../etc/passwd` 写文件 → 拒绝 |
+| 动作白名单 | 只接受 §3 的 6 个动作，其余一律拒绝 | 伪造 `workspace.exec` 动作 → 拒绝；已删的 `file.write` → `action-kind-unknown` |
+| 范围校验 | 提案的 `scope` 必须匹配当前编辑器 | 换一个 `projectId` / `file` 的提案 → 拒绝 |
 | 数据不当命令 | 提案字段按字符串渲染，不 `eval`、不拼选择器 | 注释含指令的 C 样本 → 提案里不出现删除动作 |
 | 人确认 | 危险动作无确认不执行 | 无确认点击 → 零副作用（断言画布 JSON 未变） |
 | 证据要求 | 高危险动作必须带 `file:line` 或 `doc anchor` | 无出处的删除提案 → 拒绝 |
@@ -95,12 +94,11 @@ src/services/ai-helper/action/
   catalog.ts        # 块契约 → 块类型目录（245 契约块 + 8 原生块）（已落地）
   validate.ts       # 校验入口：列表/范围/类型/字段/内容（已落地）
   validate-refs.ts  # 引用解析 + 证据校验（已落地）
-  validate-path.ts  # 写文件路径四条闸门（已落地）
   validate-state.ts # 整份替换的结构校验，与 contract 门禁同源（已落地）
   apply.ts          # 提案 → 编辑器句柄调用（依赖注入，测试用假句柄）（已落地）
   snapshot.ts       # 应用前快照与撤销（已落地）
   audit.ts          # 审计记录与内存端口（IndexedDB 适配在 audit-indexeddb.ts）（已落地）
-  ports.ts          # 画布/运行/文件/快照/审计端口（切口，不含 Blockly）（已落地）
+  ports.ts          # 画布/运行/快照/审计端口（切口，不含 Blockly）（已落地）
 src/services/ai-helper/copilot/
   canvas.ts         # Blockly 工作区 → CanvasPort + 校验要的块清单 + 生成用的画布摘要（已落地）
   session.ts        # 读提案 / 能力清单 / 落地 + 审计 / 撤销（已落地）
@@ -610,8 +608,81 @@ npx eslint <本轮全部改动文件>                 → 0 problem
 
 ### 17.4 仍未做
 
-- **`file.write`**：仍然没有项目内文本文件落点；卡片禁用该行并说明原因，不声称可用。
+- **`file.write`**：已不再「仍未做」——它在切片 7 里被删除（理由与清单见 §18）。这一条留在这里是
+  为了让当时的边界可追溯：它当时确实是「没有落点」而不是「实现有 bug」，而正是这个性质说明它
+  不该留在白名单里。
 - **跨设备历史**：审计只在本浏览器的 IndexedDB 里，换设备或清站点数据后提示消失。
 - **语句链的方向校验只到「有没有连接」**：Blockly 允许 `previousConnection` 带 check（例如只接受
   特定块族），契约没记那个 check 的业务含义，所以本切片不按「句式合规」判定，只按存在性放行；
-  要更严得先定义句式约束。
+  要更严得先定义句式约束。**实测（2026-11-23）：245 个块的 `previousStatement` 与
+  `nextStatement` 全部为 `null`**（245/245），所以「句式合规」现在没有可用的数据——更严的判定
+  必须先往契约或块定义里加新的静态事实，不能指望把已有 check 用起来；在加之前，这一项无从实现。
+
+## 18. 切片 7：收敛动作集——删掉 `file.write`（2026-11-23）
+
+### 18.1 病因：白名单里有一条不可能成立的陈述
+
+`schema.ts` 给白名单定的判据是「每件事都对应编辑器已有的一个写入口」。`file.write` 没有这个入口，
+而且它在生产里是**三层独立封死**的，不是「暂时禁用」：
+
+| 层 | 位置 | 当时的状态 |
+|---|---|---|
+| 选择 | `ProposalPanel.vue` 的 `supportFacts()` | `fileWrite: false` 硬编码 → 行永久禁用 |
+| 落地 | `session.ts` 的 `unsupportedActions` → `applySelection` | 同一个布尔在数据层再拦一次 |
+| 端口 | `ProposalPanel.vue` 的 `ports` | `files: { write: () => false }` |
+
+校验层更糟：生产从不传 `allowedFiles`，默认只允许写 `scope.file` 自己——也就是**唯一能通过校验的
+`file.write` 就是「把当前工作区文件写成一段文本」，而那正是 `workspace.replace` 干的事**。同一件事
+两条动作，其中一条永远执行不了。
+
+代价是 55 行 `validate-path.ts`、6 个问题码、4 个 i18n 键、21 处测试断言、7 处文档、1 个浏览器场次，
+全都在描述这个产品结构上不存在的对象；测试是绿的，因为它们测的是一条生产走不到的路。
+
+### 18.2 为什么不是「再加一个 `workspace.addFile`」
+
+这个产品的「文件」是 `ProjectFileRecord`：带 `path` 与 `workspace`（Blockly 序列化文本）的工作区
+文档，不是任意文本。所以任意文本文件无处可落也不该有；而「另一个工作区文件」是 `workspace.replace`
+换个**作用范围**，`ActionScope` 里本来就有 `file` 字段。加新 kind 等于用一个新动作承认作用范围这套
+已有机制没用，方向反了。
+
+### 18.3 删除清单
+
+| 处 | 内容 |
+|---|---|
+| `schema.ts` | `ACTION_KINDS` 7 → 6；`WriteFileAction`；`MAX_FILE_BYTES`；`DANGER_BY_KIND` 一项；`NEVER_AUTO_KINDS` 一项；`ProposalSummary.writes` / `.files` |
+| `problems.ts` | `path-invalid`、`path-traversal`、`path-out-of-scope`、`path-forbidden`、`content-invalid`、`content-too-large` |
+| `validate.ts` / `action-state.ts` / `validate-path.ts` | 写文件分支、`ProposalContext.allowedFiles`、`ActionState.allowedFiles`、`validateWriteFile`（23 行）、整个 `validate-path.ts`（55 行） |
+| `ports.ts` / `apply.ts` / `index.ts` | `FilePort`、`EditorPorts.files`、落地分支、导出 |
+| `session.ts` / `proposal-text.ts` / `ProposalPanel.vue` | `ProposalSupport.fileWrite`、目标列分支、文案映射、`supportFacts` 的第二个事实、摘要的「写 N 个文件」行 |
+| i18n（中英各 4 键） | `actionWriteFile`、`proposalConfirmWrite`、`proposalUnsupportedWrite`、`proposalFilesCount` |
+| `generate.ts` | 提示词里的 `file.write` 写法、高危动作清单 |
+| 测试 6 文件 | 21 处断言改写；新增一条「已删的 kind 不再被认」的阴性对照 |
+| `verify-ai-helper-copilot.mjs` | 「写入类提案标出不支持」场次 → 「`file.write` 整份被拒为未知动作」阴性对照 |
+
+净效果：37 个文件、+96 / −305。
+
+### 18.4 判据实测
+
+```text
+npx vue-tsc --noEmit                     → 0 error
+npx eslint <本轮全部改动目录>              → 0 problem
+npx vitest run tests/unit/ai-helper      → 105 文件，945 通过
+npx vitest run --maxWorkers=6            → 211 文件，2142 通过 | 1 跳过（上轮 2147：删 6 加 1）
+npm run verify:all                       → VERIFY_ALL_RC=0
+  契约 errors=0 · 模板 29/29 · DEMO 60/60 · 文档 453 文件断链 0
+node scripts/verify-ai-helper-copilot.mjs → total=90 pass=90 fail=0（场次总数不变）
+```
+
+浏览器场次 2 的截图 `copilot-02-file-write-rejected.png` 已目检：卡片写「提案被拒绝，共 1 处问题 —
+`action-kind-unknown @ actions[1].kind: 未知动作 file.write`」，并回显新的 6 个 kind；画布块数未变。
+
+**变异验证**：把 `'file.write'` 加回 `ACTION_KINDS` → `schema.test.ts` 2 红（「只有 6 个动作」与
+「已删除的 file.write 不再被认」）；逐字节还原后 `diff -q` 相同。
+
+### 18.5 后果与将来的形状
+
+- 旧提案里若含 `file.write`，现在得到 `action-kind-unknown`（整份拒绝）。这比「解析成功但永远禁用」
+  更准确：那个动作在这个版本里不存在。
+- 不升 `ACTION_SCHEMA_VERSION`：删掉一个永远不可执行的动作，没有任何合法提案会因此失效。
+- 将来真要做「提案能建新文件」，正确形状是给动作加**目标文件**（`workspace.replace` 增一个文件位），
+  而不是恢复文本写入；那需要项目文件列表进界面，另立切片。

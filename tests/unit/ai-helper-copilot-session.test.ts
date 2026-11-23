@@ -33,7 +33,7 @@ import type { ProposalSupport } from '@/services/ai-helper/copilot/session';
 
 const SCOPE: ProposalScope = { projectId: 'demo', file: 'main.block.json' };
 const CLOCK = '2026-11-22T12:00:00.000Z';
-const SUPPORT: ProposalSupport = { run: true, fileWrite: true };
+const SUPPORT: ProposalSupport = { run: true };
 
 function ctx(
   existingBlocks: Array<{ id: string; blockType: string }> = [],
@@ -163,27 +163,20 @@ describe('能力清单：本会话接不了的动作', () => {
     actions: [
       { kind: 'workspace.insertBlock', blockType: 'aes_shift_rows' },
       { kind: 'editor.run', evidence: [{ kind: 'code-ref', locator: 'src/a.ts:1' }] },
-      { kind: 'file.write', path: 'main.block.json', content: '{}', evidence: [{ kind: 'code-ref', locator: 'src/a.ts:2' }] },
     ],
   };
 
-  it('两个端口都没接时，运行与写文件都被列出；插块不受影响', () => {
-    expect(unsupportedActions(proposal, { run: false, fileWrite: false })).toEqual([
-      { index: 1, kind: 'editor.run' },
-      { index: 2, kind: 'file.write' },
-    ]);
+  it('运行端口没接时，运行被列出；插块不受影响', () => {
+    expect(unsupportedActions(proposal, { run: false })).toEqual([{ index: 1, kind: 'editor.run' }]);
   });
 
   it('端口接上后从清单里消失（同一份提案，能力变了结论就变）', () => {
-    expect(unsupportedActions(proposal, { run: true, fileWrite: true })).toEqual([]);
-    expect(unsupportedActions(proposal, { run: true, fileWrite: false })).toEqual([
-      { index: 2, kind: 'file.write' },
-    ]);
+    expect(unsupportedActions(proposal, { run: true })).toEqual([]);
   });
 });
 
 describe('highRiskIndexes', () => {
-  it('只挑高危（替换 / 运行 / 写文件），中危的删除不算', () => {
+  it('只挑高危（替换 / 运行），中危的删除不算', () => {
     const proposal: ActionProposal = {
       version: 1,
       scope: SCOPE,
@@ -208,18 +201,18 @@ describe('applySelection', () => {
       scope: SCOPE,
       actions: [
         { kind: 'workspace.insertBlock', blockType: 'aes_shift_rows' },
-        { kind: 'file.write', path: 'x', content: 'y', evidence: [{ kind: 'code-ref', locator: 'src/a.c:1' }] },
+        { kind: 'editor.run', evidence: [{ kind: 'code-ref', locator: 'src/a.c:1' }] },
       ],
     };
 
     const attempt = await applySelection(proposal, [0, 1], [], {
       ...harness.value,
-      support: { run: false, fileWrite: false },
+      support: { run: false },
     });
 
     expect(attempt.status).toBe('blocked');
     if (attempt.status !== 'blocked') return;
-    expect(attempt.unsupported).toEqual([{ index: 1, kind: 'file.write' }]);
+    expect(attempt.unsupported).toEqual([{ index: 1, kind: 'editor.run' }]);
     expect(canvas.log).toEqual([]);
     expect(harness.audit.list()).toHaveLength(0);
   });
@@ -328,7 +321,6 @@ describe('actionTarget', () => {
       actionTarget({ kind: 'workspace.replace', state: { blocks: { blocks: [{ type: 'a' }, { type: 'b' }] } } }),
     ).toBe('2 blocks');
     expect(actionTarget({ kind: 'editor.run' })).toBe('');
-    expect(actionTarget({ kind: 'file.write', path: 'main.block.json', content: '' })).toBe('main.block.json');
   });
 });
 

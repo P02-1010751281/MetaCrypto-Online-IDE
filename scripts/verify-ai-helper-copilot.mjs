@@ -340,7 +340,7 @@ try {
   check('拒绝后画布块数不变', (await blockCount()) === before, { before, now: await blockCount() });
   await shoot('copilot-01-refused');
 
-  // 2. 本会话接不了的动作：行被禁用，不进选择
+  // 2. 已删除的 file.write：整份拒绝为未知动作（阴性对照：白名单等于能力表）
   await feedProposal({
     version: 1,
     scope,
@@ -354,11 +354,17 @@ try {
       },
     ],
   });
-  check('写入类提案能解析但标出「不支持」', await waitFor(`${CARD} && ${CARD}.querySelectorAll('[data-testid="proposal-unsupported"]').length > 0`, 8000));
+  check(
+    'file.write 已不在白名单：整份被拒为未知动作',
+    await waitFor(`${CARD} && (${CARD}.querySelector('[data-testid="proposal-problems"]')?.textContent ?? '').includes('action-kind-unknown')`, 8000),
+  );
   card = await readCard();
-  check('不支持的行被禁用', (card?.rows ?? []).some((row) => row.disabled), card?.rows);
-  check('不支持的行默认不勾', (card?.rows ?? []).every((row) => !row.checked), card?.rows);
-  await shoot('copilot-02-unsupported');
+  check('未知动作不当成「不支持」的禁用行', (card?.unsupported ?? []).length === 0 && (card?.rows ?? []).length === 0, {
+    unsupported: card?.unsupported,
+    rows: card?.rows,
+  });
+  check('被拒后画布块数不变', (await blockCount()) === before, { before, now: await blockCount() });
+  await shoot('copilot-02-file-write-rejected');
 
   // 3. 合法提案：默认全不勾，未勾选时点应用不产生副作用
   const proposal = {

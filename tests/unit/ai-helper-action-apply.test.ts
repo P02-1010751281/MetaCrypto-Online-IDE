@@ -12,7 +12,6 @@ import { applyProposal } from '@/services/ai-helper/action/apply';
 import type {
   CanvasPort,
   EditorPorts,
-  FilePort,
   RunPort,
   SnapshotPort,
   WorkspaceSnapshot,
@@ -146,17 +145,6 @@ function createFakeRun(result: boolean | Promise<boolean> = true) {
   return { port, calls: (): number => calls };
 }
 
-function createFakeFiles() {
-  const writes: Array<{ path: string; content: string }> = [];
-  const port: FilePort = {
-    write(path: string, content: string): boolean {
-      writes.push({ path, content });
-      return true;
-    },
-  };
-  return { port, writes };
-}
-
 /**
  * 真实快照端口 + 调用计数：回滚是否真的发生既看计数，也看画布 JSON 是否回到快照值。
  *
@@ -185,7 +173,6 @@ function buildPorts(canvas: CanvasPort, over: Partial<EditorPorts> = {}): Editor
   return {
     canvas,
     run: { run: (): boolean => true },
-    files: { write: (): boolean => true },
     ...over,
   };
 }
@@ -382,29 +369,19 @@ describe('执行：按提案顺序落地', () => {
     const fake = createFakeCanvas();
     const snapshot = createSnapshotSpy(fake.canvas);
     const run = createFakeRun(Promise.resolve(true));
-    const files = createFakeFiles();
     const proposal: ActionProposal = {
       version: 1,
       scope: SCOPE,
-      actions: [
-        {
-          kind: 'file.write',
-          path: 'main.mcproj',
-          content: 'v1',
-          evidence: [{ kind: 'code-ref', locator: 'src/a.c:1' }],
-        },
-        { kind: 'editor.run', evidence: [{ kind: 'code-ref', locator: 'src/a.c:1' }] },
-      ],
+      actions: [{ kind: 'editor.run', evidence: [{ kind: 'code-ref', locator: 'src/a.c:1' }] }],
     };
 
     const result = await applyProposal(
-      { proposal, selection: [0, 1], doubleConfirmed: [0, 1] },
-      buildPorts(fake.canvas, { run: run.port, files: files.port }),
+      { proposal, selection: [0], doubleConfirmed: [0] },
+      buildPorts(fake.canvas, { run: run.port }),
       snapshot.port,
     );
 
     expect(result.status).toBe('applied');
-    expect(files.writes).toEqual([{ path: 'main.mcproj', content: 'v1' }]);
     expect(run.calls()).toBe(1);
   });
 

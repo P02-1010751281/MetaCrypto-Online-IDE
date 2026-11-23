@@ -50,12 +50,6 @@ export const PROPOSAL_PROBLEM_CODES = [
   'state-slot-invalid',
   'state-input-unknown',
   'state-type-mismatch',
-  'path-invalid',
-  'path-traversal',
-  'path-out-of-scope',
-  'path-forbidden',
-  'content-invalid',
-  'content-too-large',
 ] as const;
 
 export type ProposalProblemCode = (typeof PROPOSAL_PROBLEM_CODES)[number];

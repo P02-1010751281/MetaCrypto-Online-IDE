@@ -5,7 +5,7 @@
  * 应用后审计有没有落盘）都与渲染无关。把这些判断放进 `.vue` 就只能靠浏览器验收，
  * 而浏览器验收恰好是最贵、最难复跑的一层。
  *
- * 这里不 import Vue、DOM 或 Blockly：画布、运行、文件、快照、审计全部由调用方注入，
+ * 这里不 import Vue、DOM 或 Blockly：画布、运行、快照、审计全部由调用方注入，
  * 单测用假端口即可覆盖「不支持的动作被拦下」「审计失败不改变落地结果」这类分支。
  */
 
@@ -33,8 +33,6 @@ import { validateProposal } from '../action/validate';
 export interface ProposalSupport {
   /** `editor.run`：没有可调用「生成并运行」的句柄时为 false。 */
   readonly run: boolean;
-  /** `file.write`：本仓当前没有项目内文本文件落点，恒为 false（见提案文档 §13.5）。 */
-  readonly fileWrite: boolean;
 }
 
 export type ProposalRead =
@@ -81,7 +79,6 @@ export function unsupportedActions(
   const out: UnsupportedAction[] = [];
   proposal.actions.forEach((action, index) => {
     if (action.kind === 'editor.run' && !support.run) out.push({ index, kind: action.kind });
-    if (action.kind === 'file.write' && !support.fileWrite) out.push({ index, kind: action.kind });
   });
   return out;
 }
@@ -206,8 +203,6 @@ export function actionTarget(action: Action): string {
       return `${replaceBlockCount(action.state)} blocks`;
     case 'editor.run':
       return '';
-    case 'file.write':
-      return action.path;
   }
 }
 

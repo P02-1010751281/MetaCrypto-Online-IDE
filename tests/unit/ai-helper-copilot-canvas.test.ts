@@ -344,7 +344,7 @@ describe('整条链落在真画布上：校验 → 落地 → 撤销', () => {
     const snapshotPort = createSnapshotPort(canvas, () => CLOCK);
     const result = await applyProposal(
       { proposal, selection: [0, 1, 2], now: CLOCK },
-      { canvas, run: { run: () => true }, files: { write: () => true } },
+      { canvas, run: { run: () => true } },
       snapshotPort,
     );
 
