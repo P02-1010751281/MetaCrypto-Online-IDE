@@ -1,0 +1,7 @@
+inputs.blockTypes: 224 -> 245
+clauses.0.evidence.l2.sha256Status: (缺失) -> "未取得原文证据：SHA-256 tooltip 无标准锚点"
+clauses.1.evidence.l2.sha256Status: (缺失) -> "未取得原文证据：SHA-256 tooltip 无标准锚点"
+clauses.2.evidence.l2.sha256Status: (缺失) -> "未取得原文证据：SHA-256 tooltip 无标准锚点"
+clauses.3.evidence.l2.sha256Status: (缺失) -> "未取得原文证据：SHA-256 tooltip 无标准锚点"
+clauses.4.evidence.l2.sha256Status: (缺失) -> "未取得原文证据：SHA-256 tooltip 无标准锚点"
+字段总变化 6：inputs.blockTypes 1，evidence.l2.sha256Status 5；其余深度相等

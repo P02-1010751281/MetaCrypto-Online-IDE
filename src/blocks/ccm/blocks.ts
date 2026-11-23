@@ -46,7 +46,7 @@ Blockly.Blocks['ccm_encrypt'] = {
     this.setOutput(true, TYPE_BYTES);
     this.setColour(190);
     this.setTooltip(
-      'CCM 认证加密 (NIST SP 800-38C)：CBC-MAC 认证标签（B0 标志位含 nonce 长度/明文长度/标签长度）+ CTR 加密，输出 密文‖标签。AES-128 官方向量（附录 C Example 1-3）验证通过。',
+      'CCM 认证加密（NIST SP 800-38C §6.1 步骤 1–8）：CBC-MAC 认证标签（B0 标志位含 nonce 长度/明文长度/标签长度）+ CTR 加密，输出 密文‖标签。AES-128 官方向量（附录 C Example 1-3）验证通过。',
     );
     this.setHelpUrl('https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-38C.pdf');
   },
@@ -105,7 +105,7 @@ Blockly.Blocks['ccm_decrypt'] = {
     this.setOutput(true, TYPE_INT_LIST);
     this.setColour(190);
     this.setTooltip(
-      'CCM 首块 B0（SP 800-38C §A.2）：flags（Adata 位 + (M−2)/2 + L−1）‖ nonce ‖ 明文长度（L 字节大端）。输出 16 字节，是 CBC-MAC 的起始块。',
+      'CCM 首块 B0（SP 800-38C §6.1 步骤 1，布局见 §A.2.1）：flags（Adata 位 + (M−2)/2 + L−1）‖ nonce ‖ 明文长度（L 字节大端）。输出 16 字节，是 CBC-MAC 的起始块。',
     );
     this.setHelpUrl('https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-38C.pdf');
   },
@@ -134,7 +134,7 @@ Blockly.Blocks['ccm_counter_block'] = {
     this.setOutput(true, TYPE_INT_LIST);
     this.setColour(190);
     this.setTooltip(
-      'CCM 计数器块 A_i（SP 800-38C §A.3）：flags（仅 L−1，无 Adata/标签位）‖ nonce ‖ i（L 字节大端）。A_0 用于掩码标签，A_1… 用于 CTR 加密。',
+      'CCM 计数器块 A_i（SP 800-38C §6.1 步骤 5，布局见 §A.3）：flags（仅 L−1，无 Adata/标签位）‖ nonce ‖ i（L 字节大端）。A_0 用于掩码标签，A_1… 用于 CTR 加密。',
     );
     this.setHelpUrl('https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-38C.pdf');
   },
@@ -165,7 +165,7 @@ Blockly.Blocks['ccm_cbc_mac'] = {
     this.setOutput(true, TYPE_BYTES);
     this.setColour(190);
     this.setTooltip(
-      'CCM CBC-MAC（SP 800-38C §A.2）：对 B0 ‖ 长度编码 AAD ‖ 明文（各段零填充到 16 字节）做整串 CBC-MAC，输出 16 字节 X。实际标签还需与 E_K(A_0) 异或后截断，本块不代替 ccm_encrypt。',
+      'CCM CBC-MAC（SP 800-38C §6.1 步骤 2–4，格式化见 §A.2）：对 B0 ‖ 长度编码 AAD ‖ 明文（各段零填充到 16 字节）做整串 CBC-MAC，输出 16 字节 X。实际标签还需与 E_K(A_0) 异或后截断，本块不代替 ccm_encrypt。',
     );
     this.setHelpUrl('https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-38C.pdf');
   },
@@ -195,7 +195,7 @@ Blockly.Blocks['ccm_ctr'] = {
     this.setOutput(true, TYPE_BYTES);
     this.setColour(190);
     this.setTooltip(
-      'CCM 计数器模式（SP 800-38C §A.3）：用 A_1… 生成密钥流并与明文异或，只输出密文，不含认证标签。认证与标签由 ccm_cbc_mac / ccm_encrypt 负责。',
+      'CCM 计数器模式（SP 800-38C §6.1 步骤 6–8，计数器块见 §A.3）：用 A_1… 生成密钥流并与明文异或，只输出密文，不含认证标签。认证与标签由 ccm_cbc_mac / ccm_encrypt 负责。',
     );
     this.setHelpUrl('https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-38C.pdf');
   },
@@ -209,7 +209,7 @@ Blockly.Blocks['ccm_aad_len_prefix'] = {
     this.setOutput(true, TYPE_INT_LIST);
     this.setColour(190);
     this.setTooltip(
-      'CCM AAD 长度编码（SP 800-38C §A.2.2）：aadLen < 0xFF00 时用 2 字节大端；否则输出 0xFFFE ‖ 4 字节大端（aadLen 必须 < 2³²）。',
+      'CCM AAD 长度编码（SP 800-38C §6.1 步骤 1，编码见 §A.2.2）：aadLen < 0xFF00 时用 2 字节大端；否则输出 0xFFFE ‖ 4 字节大端（aadLen 必须 < 2³²）。',
     );
     this.setHelpUrl('https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-38C.pdf');
   },

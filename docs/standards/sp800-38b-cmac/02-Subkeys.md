@@ -5,7 +5,7 @@
 | 字段 | 内容 |
 |---|---|
 | 类型 | 原语 / 函数 |
-| 标准定位 | CMAC — 子密钥生成原语 |
+| 标准定位 | NIST SP 800-38B §6.1 |
 | 原文证据 | [source 提取稿](./00-Standard-Source.md)（本目录 PDF 清单见 source 页） |
 | 原文位置 | [提取稿 §6.1，行 568–598](./00-Standard-Source.md#L568-L598)；PDF 第 7 页 |
 | 项目状态 | 已映射为 `cmac_subkeys` / `cmac_double`（不代表完整标准覆盖） |

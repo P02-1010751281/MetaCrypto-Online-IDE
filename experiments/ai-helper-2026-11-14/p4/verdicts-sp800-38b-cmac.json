@@ -15,7 +15,7 @@
       "sha256": "a1e96171e2c31baaf3338a19f68135c12d67b124ceb9b0aae59430b8130cc0d6"
     },
     "blockIndex": "src/services/ai-helper/block-index.json",
-    "blockTypes": 224,
+    "blockTypes": 245,
     "tooltipStandardPool": {
       "size": 3,
       "blocks": [
@@ -28,7 +28,8 @@
   "rules": {
     "noProjectStatusField": true,
     "tiers": "build = 全部步骤 canvas 且有 L1/L2；partial = 混合或仅内部；missing = 无可执行单元 / 全无块",
-    "evidence": "L1 映射块名 > L2 tooltip 标准号 ∩ BM25 候选 > L3 BM25 候选（只作候选）",
+    "evidence": "L1 映射块名 > L2 tooltip 标准号 ∩ 条款号交集 ∩ BM25 候选 > L3 BM25 候选（只作候选）",
+    "l2Clause": "L2 命中还须 tooltip 引用的条款号与条款「标准定位」有交集（点分段前缀）：§5.1 与 §5.1.1、§6 与 §6.2.2 视为相交，区间 §6.1–§6.7 展开后再比；tooltip 只有标准号时该块标为不可比、不计命中",
     "semanticEquivalence": "unverified"
   },
   "counts": {
@@ -42,7 +43,7 @@
       "L3": 0,
       "none": 0
     },
-    "clausesWithSameVariantL2": 3,
+    "clausesWithSameVariantL2": 2,
     "gaps": 6
   },
   "clauses": [
@@ -50,22 +51,46 @@
       "clauseId": "01-CMAC",
       "entryPath": "docs/standards/sp800-38b-cmac/01-CMAC.md",
       "title": "NIST SP 800-38B — CMAC 参考",
-      "standardPosition": "NIST SP 800-38B — CMAC 参考",
+      "standardPosition": "NIST SP 800-38B §6.1–§6.3",
       "tier": "partial",
       "tierReason": "mixed-steps",
       "evidenceLayer": "L1",
       "anchors": [
         {
-          "section": "6",
+          "section": "6.1",
           "click": {
             "doc": "docs/standards/sp800-38b-cmac/00-Standard-Source.md",
-            "line_start": 552,
+            "line_start": 568,
+            "line_end": 599
+          },
+          "anchorLevel": "line",
+          "matchesDeclared": true,
+          "slice_sha256": "05f5166ec6443dd59cc3349770f58b307ef7b65f7774b26278a1c35fd1d39bb8",
+          "heading": "Subkey Generation"
+        },
+        {
+          "section": "6.2",
+          "click": {
+            "doc": "docs/standards/sp800-38b-cmac/00-Standard-Source.md",
+            "line_start": 600,
+            "line_end": 712
+          },
+          "anchorLevel": "line",
+          "matchesDeclared": true,
+          "slice_sha256": "bb819847428c2c89ca20d2e7e8b98d0b0611301517df6ea09e93ff29584975fe",
+          "heading": "MAC Generation"
+        },
+        {
+          "section": "6.3",
+          "click": {
+            "doc": "docs/standards/sp800-38b-cmac/00-Standard-Source.md",
+            "line_start": 713,
             "line_end": 759
           },
           "anchorLevel": "line",
-          "matchesDeclared": false,
-          "slice_sha256": "43430801b9f315abd0d4aa592f67dbe440d9308d8374d7f2248816001f8c2d5d",
-          "heading": "CMAC Specification"
+          "matchesDeclared": true,
+          "slice_sha256": "8fb0e7d49c96a1c072edbb8206fb0896d479d48b7310606de36066b8022f0430",
+          "heading": "MAC Verification"
         }
       ],
       "evidence": {
@@ -85,19 +110,40 @@
         },
         "l2": {
           "hit": true,
+          "clausePosition": "NIST SP 800-38B §6.1–§6.3",
           "blocks": [
-            {
-              "blockType": "cmac_mac",
-              "tooltip": "CMAC 认证标签 (NIST SP 800-38B)：子密钥生成（GF(2^128) 加倍）+ CBC-MAC。已核对 SP 800-38B / RFC 4493 的 AES-128 向量（0/16/40/64 字节）与 SM4 同类结构路径；不是完整 CMAC 测试集或认证。 CMAC 认证标签 (NIST SP ",
-              "sameVariant": true
-            },
             {
               "blockType": "cmac_subkeys",
               "tooltip": "CMAC 子密钥 K1‖K2（SP 800-38B §6.1，AES-128）：L = AES_K(0¹²⁸)，K1 = 2·L，K2 = 2·K1。输出 32 字节；RFC 4493 §4 给出示例密钥的 L/K1/K2。 CMAC 子密钥 K1‖K2（SP 800-38B §6.1，AES-128）：L = AES",
-              "sameVariant": true
+              "sameVariant": true,
+              "clause": {
+                "blockClauses": [
+                  "6.1",
+                  "4"
+                ],
+                "positionClauses": [
+                  "6.1",
+                  "6.2",
+                  "6.3"
+                ],
+                "intersection": [
+                  {
+                    "block": "6.1",
+                    "position": "6.1"
+                  }
+                ]
+              }
             }
           ],
-          "note": "标准号取自块 tooltip，且该块须出现在同一查询的前 5 个 BM25 候选里；sameVariant 标出是否就是本条路径的变体"
+          "incomparable": [
+            {
+              "blockType": "cmac_mac",
+              "tooltip": "CMAC 认证标签 (NIST SP 800-38B)：子密钥生成（GF(2^128) 加倍）+ CBC-MAC。已核对 SP 800-38B / RFC 4493 的 AES-128 向量（0/16/40/64 字节）与 SM4 同类结构路径；不是完整 CMAC 测试集或认证。 CMAC 认证标签 (NIST SP ",
+              "reason": "tooltip 只有标准号、没有条款号，不可比"
+            }
+          ],
+          "rejected": [],
+          "note": "L2 = tooltip 标准号 ∩ 条款号交集（§5.1 与 §5.1.1 视为相交，§6.1–§6.7 按区间展开）∩ 同一查询的前 5 个 BM25 候选；tooltip 只有标准号的块列入 incomparable、不计命中，条款号对不上的列入 rejected"
         },
         "l3": {
           "hit": true,
@@ -188,7 +234,7 @@
       "clauseId": "02-Subkeys",
       "entryPath": "docs/standards/sp800-38b-cmac/02-Subkeys.md",
       "title": "CMAC — 子密钥生成原语",
-      "standardPosition": "CMAC — 子密钥生成原语",
+      "standardPosition": "NIST SP 800-38B §6.1",
       "tier": "partial",
       "tierReason": "mixed-steps",
       "evidenceLayer": "L1",
@@ -231,19 +277,38 @@
         },
         "l2": {
           "hit": true,
+          "clausePosition": "NIST SP 800-38B §6.1",
           "blocks": [
-            {
-              "blockType": "cmac_mac",
-              "tooltip": "CMAC 认证标签 (NIST SP 800-38B)：子密钥生成（GF(2^128) 加倍）+ CBC-MAC。已核对 SP 800-38B / RFC 4493 的 AES-128 向量（0/16/40/64 字节）与 SM4 同类结构路径；不是完整 CMAC 测试集或认证。 CMAC 认证标签 (NIST SP ",
-              "sameVariant": true
-            },
             {
               "blockType": "cmac_subkeys",
               "tooltip": "CMAC 子密钥 K1‖K2（SP 800-38B §6.1，AES-128）：L = AES_K(0¹²⁸)，K1 = 2·L，K2 = 2·K1。输出 32 字节；RFC 4493 §4 给出示例密钥的 L/K1/K2。 CMAC 子密钥 K1‖K2（SP 800-38B §6.1，AES-128）：L = AES",
-              "sameVariant": true
+              "sameVariant": true,
+              "clause": {
+                "blockClauses": [
+                  "6.1",
+                  "4"
+                ],
+                "positionClauses": [
+                  "6.1"
+                ],
+                "intersection": [
+                  {
+                    "block": "6.1",
+                    "position": "6.1"
+                  }
+                ]
+              }
             }
           ],
-          "note": "标准号取自块 tooltip，且该块须出现在同一查询的前 5 个 BM25 候选里；sameVariant 标出是否就是本条路径的变体"
+          "incomparable": [
+            {
+              "blockType": "cmac_mac",
+              "tooltip": "CMAC 认证标签 (NIST SP 800-38B)：子密钥生成（GF(2^128) 加倍）+ CBC-MAC。已核对 SP 800-38B / RFC 4493 的 AES-128 向量（0/16/40/64 字节）与 SM4 同类结构路径；不是完整 CMAC 测试集或认证。 CMAC 认证标签 (NIST SP ",
+              "reason": "tooltip 只有标准号、没有条款号，不可比"
+            }
+          ],
+          "rejected": [],
+          "note": "L2 = tooltip 标准号 ∩ 条款号交集（§5.1 与 §5.1.1 视为相交，§6.1–§6.7 按区间展开）∩ 同一查询的前 5 个 BM25 候选；tooltip 只有标准号的块列入 incomparable、不计命中，条款号对不上的列入 rejected"
         },
         "l3": {
           "hit": true,
@@ -337,7 +402,7 @@
       "clauseId": "03-MAC",
       "entryPath": "docs/standards/sp800-38b-cmac/03-MAC.md",
       "title": "CMAC — CBC-MAC 与标签输出原语",
-      "standardPosition": "CMAC — CBC-MAC 与标签输出原语",
+      "standardPosition": "NIST SP 800-38B §6.2",
       "tier": "partial",
       "tierReason": "mixed-steps",
       "evidenceLayer": "L1",
@@ -371,20 +436,31 @@
           }
         },
         "l2": {
-          "hit": true,
-          "blocks": [
+          "hit": false,
+          "clausePosition": "NIST SP 800-38B §6.2",
+          "blocks": [],
+          "incomparable": [
             {
               "blockType": "cmac_mac",
               "tooltip": "CMAC 认证标签 (NIST SP 800-38B)：子密钥生成（GF(2^128) 加倍）+ CBC-MAC。已核对 SP 800-38B / RFC 4493 的 AES-128 向量（0/16/40/64 字节）与 SM4 同类结构路径；不是完整 CMAC 测试集或认证。 CMAC 认证标签 (NIST SP ",
-              "sameVariant": true
-            },
+              "reason": "tooltip 只有标准号、没有条款号，不可比"
+            }
+          ],
+          "rejected": [
             {
               "blockType": "cmac_subkeys",
               "tooltip": "CMAC 子密钥 K1‖K2（SP 800-38B §6.1，AES-128）：L = AES_K(0¹²⁸)，K1 = 2·L，K2 = 2·K1。输出 32 字节；RFC 4493 §4 给出示例密钥的 L/K1/K2。 CMAC 子密钥 K1‖K2（SP 800-38B §6.1，AES-128）：L = AES",
-              "sameVariant": true
+              "tooltipClauses": [
+                "6.1",
+                "4"
+              ],
+              "positionClauses": [
+                "6.2"
+              ],
+              "reason": "tooltip 条款号与条款标准定位没有交集"
             }
           ],
-          "note": "标准号取自块 tooltip，且该块须出现在同一查询的前 5 个 BM25 候选里；sameVariant 标出是否就是本条路径的变体"
+          "note": "L2 = tooltip 标准号 ∩ 条款号交集（§5.1 与 §5.1.1 视为相交，§6.1–§6.7 按区间展开）∩ 同一查询的前 5 个 BM25 候选；tooltip 只有标准号的块列入 incomparable、不计命中，条款号对不上的列入 rejected"
         },
         "l3": {
           "hit": true,

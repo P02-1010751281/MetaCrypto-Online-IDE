@@ -1,0 +1,65 @@
+Cannot set the dropdown's value to an unavailable option. Block type: procedures_callreturn, Field name: NAME, Value: SHA256_Multiblock
+SHA-256 {"pairs":24,"ok":0,"mismatch":2,"unknown":22,"bothMissing":18,"inputMissing":4,"outputMissing":0}
+  1 data_bit_length.X <- variables_get expected=null actual=null
+  1 hash_sha256_compress.V <- variables_get expected=null actual=null
+  1 hash_sha256_compress.W <- pq_bytes_slice expected=null actual=["Bytes"]
+  1 hash_sha256_pad.INPUT <- variables_get expected=null actual=null
+  1 math_arithmetic.A <- data_bit_length expected=null actual=["Number"]
+  2 math_arithmetic.A <- variables_get expected=null actual=null
+  3 math_arithmetic.B <- data_value expected=null actual=null
+  1 math_round.NUM <- math_arithmetic expected=null actual=null
+  1 pq_bytes_slice.END <- math_arithmetic expected=null actual=null
+  1 pq_bytes_slice.START <- variables_get expected=null actual=null
+  1 procedures_callreturn.ARG0 <- variables_get expected=null actual=null
+  1 procedures_defreturn.RETURN <- variables_get expected=null actual=null
+  2 variables_set.VALUE <- data_value expected=null actual=null
+  1 variables_set.VALUE <- hash_sha256_compress expected=null actual=["IntList"]
+  1 variables_set.VALUE <- hash_sha256_pad expected=null actual=["Bytes"]
+  1 variables_set.VALUE <- math_arithmetic expected=null actual=null
+  1 variables_set.VALUE <- math_round expected=null actual=null
+  1 variables_set.VALUE <- procedures_callreturn expected=null actual=null
+Cannot set the dropdown's value to an unavailable option. Block type: procedures_callreturn, Field name: NAME, Value: CMAC_AES
+Cannot set the dropdown's value to an unavailable option. Block type: procedures_callreturn, Field name: NAME, Value: CMAC_AES
+Cannot set the dropdown's value to an unavailable option. Block type: procedures_callreturn, Field name: NAME, Value: CMAC_AES
+Cannot set the dropdown's value to an unavailable option. Block type: procedures_callreturn, Field name: NAME, Value: CMAC_AES
+Cannot set the dropdown's value to an unavailable option. Block type: procedures_callreturn, Field name: NAME, Value: CMAC_SUBKEYS
+CMAC {"pairs":32,"ok":0,"mismatch":8,"unknown":24,"bothMissing":17,"inputMissing":7,"outputMissing":0}
+  3 pq_bytes_slice.END <- data_value expected=null actual=null
+  3 pq_bytes_slice.START <- data_value expected=null actual=null
+  5 procedures_callreturn.ARG0 <- variables_get expected=null actual=null
+  3 procedures_callreturn.ARG1 <- pq_bytes_slice expected=null actual=["Bytes"]
+  1 procedures_callreturn.ARG1 <- variables_get expected=null actual=null
+  1 procedures_defreturn.RETURN <- cmac_mac expected=null actual=["Bytes"]
+  1 procedures_defreturn.RETURN <- cmac_subkeys expected=null actual=["Bytes"]
+  2 variables_set.VALUE <- hex_to_bytes expected=null actual=["Bytes"]
+  5 variables_set.VALUE <- procedures_callreturn expected=null actual=null
+Cannot set the dropdown's value to an unavailable option. Block type: procedures_callreturn, Field name: NAME, Value: CCM_ENCRYPT_EX1
+Cannot set the dropdown's value to an unavailable option. Block type: procedures_callreturn, Field name: NAME, Value: CCM_DECRYPT_EX1
+Cannot set the dropdown's value to an unavailable option. Block type: procedures_callreturn, Field name: NAME, Value: CCM_B0
+Cannot set the dropdown's value to an unavailable option. Block type: procedures_callreturn, Field name: NAME, Value: CCM_COUNTER_BLOCK
+Cannot set the dropdown's value to an unavailable option. Block type: procedures_callreturn, Field name: NAME, Value: CCM_COUNTER_BLOCK
+Cannot set the dropdown's value to an unavailable option. Block type: procedures_callreturn, Field name: NAME, Value: CCM_AAD_PREFIX
+Cannot set the dropdown's value to an unavailable option. Block type: procedures_callreturn, Field name: NAME, Value: CCM_AAD_PREFIX
+Cannot set the dropdown's value to an unavailable option. Block type: procedures_callreturn, Field name: NAME, Value: CCM_CBC_MAC
+Cannot set the dropdown's value to an unavailable option. Block type: procedures_callreturn, Field name: NAME, Value: CCM_CTR
+CCM {"pairs":85,"ok":13,"mismatch":20,"unknown":52,"bothMissing":33,"inputMissing":19,"outputMissing":0}
+  2 procedures_callreturn.ARG0 <- data_value expected=null actual=null
+  7 procedures_callreturn.ARG0 <- variables_get expected=null actual=null
+  3 procedures_callreturn.ARG1 <- data_value expected=null actual=null
+  4 procedures_callreturn.ARG1 <- variables_get expected=null actual=null
+  1 procedures_callreturn.ARG2 <- data_value expected=null actual=null
+  4 procedures_callreturn.ARG2 <- variables_get expected=null actual=null
+  3 procedures_callreturn.ARG3 <- variables_get expected=null actual=null
+  1 procedures_defreturn.RETURN <- ccm_aad_len_prefix expected=null actual=["IntList"]
+  1 procedures_defreturn.RETURN <- ccm_b0 expected=null actual=["IntList"]
+  1 procedures_defreturn.RETURN <- ccm_cbc_mac expected=null actual=["Bytes"]
+  1 procedures_defreturn.RETURN <- ccm_counter_block expected=null actual=["IntList"]
+  1 procedures_defreturn.RETURN <- ccm_ctr expected=null actual=["Bytes"]
+  1 procedures_defreturn.RETURN <- ccm_decrypt expected=null actual=["Bytes"]
+  1 procedures_defreturn.RETURN <- ccm_encrypt expected=null actual=["Bytes"]
+  2 variables_set.VALUE <- ccm_encrypt expected=null actual=["Bytes"]
+  6 variables_set.VALUE <- data_int_list expected=null actual=["IntList"]
+  4 variables_set.VALUE <- hex_to_bytes expected=null actual=["Bytes"]
+  9 variables_set.VALUE <- procedures_callreturn expected=null actual=null
+Error: P4 类型判据失败：连接缺失、可判定类型冲突、未知分类不守恒或比较器失效
+    at d (file:///run/media/user/6b058d20-a617-484d-b7c6-cd7146baf77c/Projects/CipherCat/.tmp-build/s3-acriteria/mutant/p4-typecheck.js:6984:107)

@@ -1,6 +1,6 @@
 # 标准原文到结构化条目清单
 
-核对日期：2026-11-18
+核对日期：2026-11-23
 
 > 本清单由所有结构化条目的元数据块生成，是证据索引，不代表每一份标准的全部条款都已逐字转录。
 
@@ -398,18 +398,18 @@
 
 | 条目 | 标准定位 | 原文位置 | 证据状态 |
 |---|---|---|---|
-| [sp800-38b-cmac/01-CMAC.md](../../standards/sp800-38b-cmac/01-CMAC.md) | NIST SP 800-38B — CMAC 参考 | [提取稿 §6，行 550–752](../../standards/sp800-38b-cmac/00-Standard-Source.md#L550-L752)；PDF 物理页需结合同目录 PDF 核对 | `source line anchor` |
-| [sp800-38b-cmac/02-Subkeys.md](../../standards/sp800-38b-cmac/02-Subkeys.md) | CMAC — 子密钥生成原语 | [提取稿 §6.1，行 568–598](../../standards/sp800-38b-cmac/00-Standard-Source.md#L568-L598)；PDF 第 7 页 | `source line anchor` |
-| [sp800-38b-cmac/03-MAC.md](../../standards/sp800-38b-cmac/03-MAC.md) | CMAC — CBC-MAC 与标签输出原语 | [提取稿 §6.2，行 600–666](../../standards/sp800-38b-cmac/00-Standard-Source.md#L600-L666)；PDF 第 7–8 页 | `source line anchor` |
+| [sp800-38b-cmac/01-CMAC.md](../../standards/sp800-38b-cmac/01-CMAC.md) | NIST SP 800-38B §6.1–§6.3 | [提取稿 §6.1，行 568–599](../../standards/sp800-38b-cmac/00-Standard-Source.md#L568-L599)；[§6.2，行 600–712](../../standards/sp800-38b-cmac/00-Standard-Source.md#L600-L712)；[§6.3，行 713–759](../../standards/sp800-38b-cmac/00-Standard-Source.md#L713-L759) | `source line anchor` |
+| [sp800-38b-cmac/02-Subkeys.md](../../standards/sp800-38b-cmac/02-Subkeys.md) | NIST SP 800-38B §6.1 | [提取稿 §6.1，行 568–598](../../standards/sp800-38b-cmac/00-Standard-Source.md#L568-L598)；PDF 第 7 页 | `source line anchor` |
+| [sp800-38b-cmac/03-MAC.md](../../standards/sp800-38b-cmac/03-MAC.md) | NIST SP 800-38B §6.2 | [提取稿 §6.2，行 600–666](../../standards/sp800-38b-cmac/00-Standard-Source.md#L600-L666)；PDF 第 7–8 页 | `source line anchor` |
 
 ### `sp800-38c-ccm` — 有标准原文提取层
 
 | 条目 | 标准定位 | 原文位置 | 证据状态 |
 |---|---|---|---|
-| [sp800-38c-ccm/01-CCM.md](../../standards/sp800-38c-ccm/01-CCM.md) | NIST SP 800-38C — CCM 参考 | [提取稿 §6.1，行 580–644](../../standards/sp800-38c-ccm/00-Standard-Source.md#L580-L644) · [§6.2，行 645–695](../../standards/sp800-38c-ccm/00-Standard-Source.md#L645-L695)；PDF 物理页见 SPEC-CARD 锚点 | `source line anchor` |
-| [sp800-38c-ccm/02-Formatting.md](../../standards/sp800-38c-ccm/02-Formatting.md) | NIST SP 800-38C §6.1–§6.2 | PDF 物理第 15–16 页（标准页 9–10）；[提取稿 §6.1](../../standards/sp800-38c-ccm/00-Standard-Source.md#L592) | `source PDF page anchor` |
-| [sp800-38c-ccm/03-CBC-MAC.md](../../standards/sp800-38c-ccm/03-CBC-MAC.md) | NIST SP 800-38C §6.3 | PDF 物理第 15–17 页（标准页 9–11）；[提取稿 §6.1 步骤 1–4](../../standards/sp800-38c-ccm/00-Standard-Source.md#L592) | `source PDF page anchor` |
-| [sp800-38c-ccm/04-CTR.md](../../standards/sp800-38c-ccm/04-CTR.md) | CCM — CTR 加密原语 | [提取稿 §5.5、§6，行 554–715](../../standards/sp800-38c-ccm/00-Standard-Source.md#L554-L715)；PDF 物理页需结合同目录 PDF 核对 | `source line anchor` |
+| [sp800-38c-ccm/01-CCM.md](../../standards/sp800-38c-ccm/01-CCM.md) | NIST SP 800-38C §6.1–§6.2 | [提取稿 §6.1，行 580–644](../../standards/sp800-38c-ccm/00-Standard-Source.md#L580-L644) · [§6.2，行 645–695](../../standards/sp800-38c-ccm/00-Standard-Source.md#L645-L695)；PDF 物理页见 SPEC-CARD 锚点 | `source line anchor` |
+| [sp800-38c-ccm/02-Formatting.md](../../standards/sp800-38c-ccm/02-Formatting.md) | NIST SP 800-38C §6.1–§6.2（格式化与计数器块函数见 Appendix A.2–A.3） | PDF 物理第 15–16 页（标准页 9–10）；[提取稿 §6.1](../../standards/sp800-38c-ccm/00-Standard-Source.md#L592) | `source PDF page anchor` |
+| [sp800-38c-ccm/03-CBC-MAC.md](../../standards/sp800-38c-ccm/03-CBC-MAC.md) | NIST SP 800-38C §6.1 步骤 1–4（CBC-MAC 与标签） | PDF 物理第 15–17 页（标准页 9–11）；[提取稿 §6.1 步骤 1–4](../../standards/sp800-38c-ccm/00-Standard-Source.md#L592) | `source PDF page anchor` |
+| [sp800-38c-ccm/04-CTR.md](../../standards/sp800-38c-ccm/04-CTR.md) | NIST SP 800-38C §6.1 步骤 5–8（计数器模式加密） | [提取稿 §5.5、§6，行 554–715](../../standards/sp800-38c-ccm/00-Standard-Source.md#L554-L715)；PDF 物理页需结合同目录 PDF 核对 | `source line anchor` |
 
 ### `sp800-38d-gcm` — 有标准原文提取层
 

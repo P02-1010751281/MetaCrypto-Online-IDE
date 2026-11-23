@@ -10,14 +10,16 @@
  * 边界（宁可留诊断，不猜）：
  *   - 函数式宏按调用点展开；对象式宏替换**整数字面量**（`#define Nk 4`）与
  *     **整数常量表达式**（`#define BUFLEN (ETA * N / 4)`，C3.40：求值后换成数字，
- *     不搬宏体原文，因此不必背优先级与括号）；其余对象式宏（引用变量、浮点、字符串）
- *     仍保留为变量名，交回解析器按未定义标识符处理，不猜一个常数；
+ *     不搬宏体原文，因此不必背优先级与括号）；单个浮点字面量（C3.60：可带正负号与
+ *     `f` / `F` / `l` / `L` 后缀）原样替换以产生与直接书写同源的诊断，
+ *     其余对象式宏（引用变量、浮点表达式、字符串）仍保留为变量名；
  *   - 宏体必须在一行内（含续行符的体直接跳过），展开不新增、不删除换行，行号与原文一一对应；
  *   - 参数按原文替换（不做括号包裹），与 C 预处理一致；参数个数不匹配、变参、`#`/`##`、
  *     递归自引用都只记一条诊断并保留原调用文本，交回解析器按未定义调用处理。
  */
 
 import { evalIntegerConstantExpression } from './constant-expr';
+import { lex } from './lexer';
 import type { MacroRecord } from './preprocess';
 
 export interface MacroExpansionDiagnostic {
@@ -39,6 +41,28 @@ const MAX_DEPTH = 16;
 
 /** 可替换的对象式宏体：单个整数字面量（十进制/十六进制，允许正负号）。 */
 const LITERAL_BODY_RE = /^[+-]?(?:0[xX][0-9a-fA-F]+|[0-9]+)$/;
+
+/**
+ * C3.60：宏体是不是**一个完整的浮点字面量**——可带正负号，可带 `f` / `F` / `l` / `L` 后缀。
+ *
+ * `-2.5` 在词法层是 `-` 与 `2.5` 两个 token（C 里符号是一元运算符，不属于常量），这里按
+ * 「符号紧贴字面量」把原文拼回去再判定，词法层的 token 边界不动。多 token 表达式
+ * （`2.5 + 1`、`(2.5)`）、`- 2.5` 这类符号与字面量之间带空格的写法与非法宏体都返回
+ * false，交回原来的整数常量表达式判据（求不出来就保留变量名，不猜）。
+ */
+function isFloatLiteralBody(body: string): boolean {
+  try {
+    const tokens = lex(body).filter((token) => token.type !== 'eof');
+    if (tokens.length === 1) return tokens[0].type === 'floatnum' && tokens[0].value === body;
+    return tokens.length === 2
+      && tokens[0].type === 'punct'
+      && (tokens[0].value === '+' || tokens[0].value === '-')
+      && tokens[1].type === 'floatnum'
+      && `${tokens[0].value}${tokens[1].value}` === body;
+  } catch {
+    return false;
+  }
+}
 
 interface Invocation {
   args: string[];
@@ -209,7 +233,9 @@ function expandText(text: string, ctx: ExpandContext): string {
       // 对象式宏：字面量原样换（`Nk` → `4`、`0xFF` 保宽度写法），块模型里循环边界与数组
       // 长度因此是具体数，生成代码不再出现 `Nk = None` 这类没有初值的变量。
       const literal = macro.value.trim();
-      if (LITERAL_BODY_RE.test(literal)) {
+      // C3.59/C3.60：宏体是完整的浮点字面量时按原文替换，交给解析层报同一条
+      // `float-literal`（带符号时 `-` 仍是一元运算符，与直接书写走同一条路径）。
+      if (LITERAL_BODY_RE.test(literal) || isFloatLiteralBody(literal)) {
         out += literal;
         ctx.expanded.add(name);
         i += name.length;

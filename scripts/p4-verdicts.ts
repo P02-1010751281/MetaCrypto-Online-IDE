@@ -8,8 +8,9 @@
  * 纪律（P4-SCOPE.md §3.2/§3.3/§2.3）：
  *   1. **不读「项目状态」字段**——语料里 39 处状态与映射互相矛盾，状态只作人工备注，不进判据。
  *   2. 三级证据：L1 = 条目「项目映射」点名的真实块（条款→块）；L2 = 块 tooltip 引标准号（块→条款，
- *      须与同条款的检索候选相交，避免把全库提到标准的块都算进来）；L3 = block-search BM25 候选。
- *      L3 只作候选，永不单独升级为「能搭」。
+ *      须与同条款的检索候选相交，避免把全库提到标准的块都算进来；开启 `clauseMatch` 的标准还须
+ *      tooltip 条款号与条款「标准定位」有交集，tooltip 只有标准号的块显式记为不可比）；
+ *      L3 = block-search BM25 候选。L3 只作候选，永不单独升级为「能搭」。
  *   3. 档位由**步骤表**算：每一步标 canvas（画布上可见的块/块组合）、internal（只在生成器闭包里）
  *      或 none（没有块）。全 canvas → build；全 none 或不可执行 → missing；其余 → partial。
  *      步骤表是人工语义分解（依据条目页的「公式或伪代码」与「标准定义」），档位是机器按规则算的。
@@ -52,6 +53,24 @@ interface StandardConfig {
   models: ClauseModel[];
   /** 是否把步骤的 note（探针/缺口证据）追加进 gaps；默认关闭以保持前两份产物逐字节不变。 */
   stepNotesInGaps?: boolean;
+  /**
+   * 是否把 L2 命中收紧为「tooltip 条款号 ∩ 条款标准定位 ≠ ∅」。
+   *
+   * 前提是条目页「标准定位」与块 tooltip 写的都是**正文条款号**（§x.y）。三份标准都已满足：
+   * FIPS 180-4 与 SP 800-38B 的条目页由描述性文字补成条款号；SP 800-38C 的块 tooltip 补了
+   * 正文步骤号（§6.1 步骤 N），附录号（§A.x）改为并列记录而不是唯一依据。三份都打开。
+   *
+   * 打开的意义是把「按标准号全文命中」收紧成「条款级命中」：tooltip 只有标准号、或条款号与
+   * 条目「标准定位」无交集的块，进入 `l2.incomparable` / `l2.rejected` 并写明原因，不清空。
+   */
+  clauseMatch?: boolean;
+  /**
+   * 是否在 L2 产物里逐块记录「块自述引用的附录号」（`l2.appendix`）与口径说明（`l2.clauseStatus`）。
+   *
+   * SP 800-38C 的块实现在附录 A（格式化函数、计数器块），正文 §6.1 的步骤只是调用它们；
+   * 正文号用于闸门比较，附录号另记一份，避免「看着是正文命中、其实是附录」被静默吞掉。
+   */
+  recordAppendix?: boolean;
 }
 
 function selectStandard(argv: string[]): StandardConfig {
@@ -270,6 +289,7 @@ const CONFIGS: Record<string, StandardConfig> = {
     mappingHeading: /^## .*映射/,
     variantRe: /^(?!.*(?:224|512)).*256/,
     models: CLAUSE_MODELS,
+    clauseMatch: true,
   },
   'sp800-38b-cmac': {
     id: 'sp800-38b-cmac',
@@ -279,6 +299,7 @@ const CONFIGS: Record<string, StandardConfig> = {
     mappingHeading: /^## .*(映射|边界)/,
     variantRe: /cmac/,
     models: CMAC_CLAUSE_MODELS,
+    clauseMatch: true,
   },
   'sp800-38c-ccm': {
     id: 'sp800-38c-ccm',
@@ -289,6 +310,8 @@ const CONFIGS: Record<string, StandardConfig> = {
     variantRe: /ccm/,
     models: CCM_CLAUSE_MODELS,
     stepNotesInGaps: true,
+    clauseMatch: true,
+    recordAppendix: true,
   },
 };
 
@@ -364,6 +387,88 @@ function tooltipStandardBlocks(index: BlockIndex, standardNumberRe: RegExp): Map
   return out;
 }
 
+/**
+ * 从文本里取「§ 条款号」，`§6.1–§6.7` 这类区间展开成端点。
+ *
+ * 只认 `§` 前缀：标准号（FIPS 180-4、SP 800-38B）与附录编号（A.2）不会误入；
+ * 所以 tooltip 只写标准号、没写条款号的块会得到空数组——这正是「不可比」的判据。
+ */
+export function clauseNumbers(text: string): string[] {
+  const numbers = new Set<string>();
+  const addRange = (from: string, to: string): void => {
+    const fromParts = from.split('.');
+    const toParts = to.split('.');
+    const sameDepth = fromParts.length === toParts.length;
+    const samePrefix = fromParts.slice(0, -1).join('.') === toParts.slice(0, -1).join('.');
+    const start = Number(fromParts[fromParts.length - 1]);
+    const end = Number(toParts[toParts.length - 1]);
+    if (!sameDepth || !samePrefix || !Number.isInteger(start) || !Number.isInteger(end) || end < start) return;
+    for (let index = start; index <= end; index += 1) {
+      numbers.add([...fromParts.slice(0, -1), String(index)].join('.'));
+    }
+  };
+  for (const match of text.matchAll(/§\s*(\d+(?:\.\d+)*)\s*[–—-]\s*§\s*(\d+(?:\.\d+)*)/g)) {
+    addRange(match[1], match[2]);
+  }
+  for (const match of text.matchAll(/§\s*(\d+(?:\.\d+)*)/g)) numbers.add(match[1]);
+  return [...numbers];
+}
+
+/** 两个条款号是否有交集：相等，或一方是另一方的点分段前缀（§5.1 与 §5.1.1 有交集）。 */
+export function clausesIntersect(a: string, b: string): boolean {
+  return a === b || a.startsWith(`${b}.`) || b.startsWith(`${a}.`);
+}
+
+/**
+ * 从文本里取「附录号」：`§A.2` / `Appendix A.2.1` / `附录 C`，区间 `A.2–A.3` 展开成端点。
+ *
+ * 附录号与正文章节号是**两套编号**（`§A.2` 的 2 不是 `§6.2` 的 2），不能交叉比大小或前缀。
+ * 本函数只用于把「块自述指向附录」这件事显式记进产物，不参与 `clauseNumbers` 的正文交集。
+ */
+export function appendixNumbers(text: string): string[] {
+  const numbers = new Set<string>();
+  const prefix = String.raw`(?:Appendix|附录|§)`;
+  const rangeRe = new RegExp(
+    String.raw`${prefix}\s*([A-Z](?:\.\d+)*)\s*[–—-]\s*(?:Appendix\s*|附录\s*|§\s*)?([A-Z](?:\.\d+)*)`,
+    'g',
+  );
+  const singleRe = new RegExp(String.raw`${prefix}\s*([A-Z](?:\.\d+)*)`, 'g');
+  for (const match of text.matchAll(rangeRe)) {
+    const fromParts = match[1].split('.');
+    const toParts = match[2].split('.');
+    const start = Number(fromParts[fromParts.length - 1]);
+    const end = Number(toParts[toParts.length - 1]);
+    const sameDepth = fromParts.length === toParts.length;
+    const samePrefix = fromParts.slice(0, -1).join('.') === toParts.slice(0, -1).join('.');
+    if (!sameDepth || !samePrefix || !Number.isInteger(start) || !Number.isInteger(end) || end < start) continue;
+    for (let index = start; index <= end; index += 1) {
+      numbers.add([...fromParts.slice(0, -1), String(index)].join('.'));
+    }
+  }
+  for (const match of text.matchAll(singleRe)) numbers.add(match[1]);
+  return [...numbers];
+}
+
+export interface ClauseMatch {
+  blockClauses: string[];
+  positionClauses: string[];
+  /** 逐对的交集（用于报告里写清「哪个条款号对上了哪个定位」）。 */
+  intersection: Array<{ block: string; position: string }>;
+}
+
+/** L2 的条款比对：tooltip 的条款号 ∩ 条款「标准定位」的条款号。任一侧为空即不可比。 */
+export function clauseIntersection(blockText: string, positionText: string): ClauseMatch {
+  const blockClauses = clauseNumbers(blockText);
+  const positionClauses = clauseNumbers(positionText);
+  const intersection: Array<{ block: string; position: string }> = [];
+  for (const block of blockClauses) {
+    for (const position of positionClauses) {
+      if (clausesIntersect(block, position)) intersection.push({ block, position });
+    }
+  }
+  return { blockClauses, positionClauses, intersection };
+}
+
 /** L3 查询：页面标题 + 标准定义首句（不含映射小节的块名，避免把 L1 信息灌进候选）。 */
 function queryFor(page: EntryPage, standardName: string): string {
   const firstSentence = page.definition.split(/[。\n]/).find((part) => part.trim().length > 4) || page.definition;
@@ -389,6 +494,17 @@ function main(): void {
   if (anchors.standard.id !== standard.id) throw new Error('anchors 与 manifest 的标准 id 不一致，先重跑第 1 段');
 
   const standardBlocks = tooltipStandardBlocks(index, config.standardNumberRe);
+  // SHA-256 的 L2 靠块 tooltip 自带标准锚点（§148 补齐）：四块必须齐全，
+  // 少一块就说明有人把文案改回旧写法，L2 会静默变干，故这里 fail-closed。
+  const sha256Blocks = index.blocks.filter((block) => /^hash_sha256_/.test(block.blockType));
+  const sha256Anchored = sha256Blocks.filter((block) => config.standardNumberRe.test(`${block.tooltips.en}\n${block.tooltips.zh}`));
+  if (config.id === 'fips180-4-SHA2' && sha256Blocks.length === 0) throw new Error('索引缺 SHA-256 块，无法复核 L2');
+  if (config.id === 'fips180-4-SHA2' && sha256Anchored.length !== sha256Blocks.length) {
+    throw new Error(`SHA-256 tooltip 锚点不全（${sha256Anchored.length}/${sha256Blocks.length}）：缺锚点的块进不了 L2，先补 FIPS 180-4 条款号`);
+  }
+  const sha256Status = config.id === 'fips180-4-SHA2'
+    ? `${sha256Anchored.length}/${sha256Blocks.length} 个 SHA-256 块 tooltip 带 FIPS 180-4 条款锚点（填充 §5.1.1、压缩 §6.2.2 步骤 2–4）；锚点是块自述，不等于与标准逐行等价`
+    : '';
   const clauses = config.models.map((model) => {
     const anchorEntry = anchors.entries.find((entry) => entry.clauseId === model.entryId);
     if (!anchorEntry) throw new Error(`anchors 缺条目 ${model.entryId}`);
@@ -401,14 +517,59 @@ function main(): void {
       limit: 10,
     });
     const top5 = hits.slice(0, 5).map((hit) => ({ blockType: hit.blockType, score: Math.round(hit.score * 100) / 100 }));
-    const l2Blocks = hits.slice(0, 5)
-      .filter((hit) => standardBlocks.has(hit.blockType))
-      .map((hit) => ({
-        blockType: hit.blockType,
-        tooltip: standardBlocks.get(hit.blockType) || '',
-        /** 是否就是本条路径的变体：FIPS 的条款只认 256 路径；CMAC 的条款只认 cmac_* 块。 */
-        sameVariant: config.variantRe.test(hit.blockType),
-      }));
+    const l2Candidates = hits.slice(0, 5).filter((hit) => standardBlocks.has(hit.blockType));
+    const sameVariant = (blockType: string): boolean => config.variantRe.test(blockType);
+    const l2Blocks: Array<{ blockType: string; tooltip: string; sameVariant: boolean; clause?: ClauseMatch }> = [];
+    const l2Incomparable: Array<{ blockType: string; tooltip: string; appendixClauses?: string[]; reason: string }> = [];
+    const l2Rejected: Array<{
+      blockType: string;
+      tooltip: string;
+      tooltipClauses: string[];
+      positionClauses: string[];
+      appendixClauses?: string[];
+      reason: string;
+    }> = [];
+    const clausePosition = anchorEntry.standardPosition ?? '';
+    if (config.clauseMatch && clauseNumbers(clausePosition).length === 0) {
+      // fail-closed：开了条款比对却没有条款号，说明条目页「标准定位」被改回描述性文字，不能静默放行。
+      throw new Error(`${model.entryId}: 条款标准定位没有条款号（${JSON.stringify(anchorEntry.standardPosition)}），L2 无法做条款比对`);
+    }
+    for (const hit of l2Candidates) {
+      const tooltip = standardBlocks.get(hit.blockType) || '';
+      if (!config.clauseMatch) {
+        l2Blocks.push({ blockType: hit.blockType, tooltip, sameVariant: sameVariant(hit.blockType) });
+        continue;
+      }
+      const match = clauseIntersection(tooltip, clausePosition);
+      const blockAppendix = appendixNumbers(tooltip);
+      if (match.blockClauses.length === 0) {
+        l2Incomparable.push({
+          blockType: hit.blockType,
+          tooltip,
+          ...(blockAppendix.length > 0 ? { appendixClauses: blockAppendix } : {}),
+          reason:
+            blockAppendix.length > 0
+              ? `tooltip 只引附录号（${blockAppendix.map((item) => `§${item}`).join('、')}）：附录号与条款标准定位的正文号是两套编号，不可比`
+              : 'tooltip 只有标准号、没有条款号，不可比',
+        });
+        continue;
+      }
+      if (match.intersection.length === 0) {
+        l2Rejected.push({
+          blockType: hit.blockType,
+          tooltip,
+          tooltipClauses: match.blockClauses,
+          positionClauses: match.positionClauses,
+          ...(blockAppendix.length > 0 ? { appendixClauses: blockAppendix } : {}),
+          reason:
+            blockAppendix.length > 0
+              ? `tooltip 正文条款号与条款标准定位没有交集（另引附录号 ${blockAppendix.map((item) => `§${item}`).join('、')}，不同轴不比）`
+              : 'tooltip 条款号与条款标准定位没有交集',
+        });
+        continue;
+      }
+      l2Blocks.push({ blockType: hit.blockType, tooltip, sameVariant: sameVariant(hit.blockType), clause: match });
+    }
     const layer: Layer = l1Blocks.length > 0 ? 'L1' : l2Blocks.length > 0 ? 'L2' : top5.length > 0 ? 'L3' : 'none';
     const { tier, reason } = tierOf(model, layer);
     const sectionUnits = anchors.clauseUnits
@@ -443,9 +604,31 @@ function main(): void {
           blocks: l1Blocks,
           source: { path: page.entryPath, line: page.mappingLine, heading: '项目映射' },
         },
-        l2: {
+        l2: config.clauseMatch ? {
+          hit: l2Blocks.length > 0,
+          clausePosition,
+          blocks: l2Blocks,
+          incomparable: l2Incomparable,
+          rejected: l2Rejected,
+          ...(config.id === 'fips180-4-SHA2' ? { sha256Status } : {}),
+          ...(config.recordAppendix ? {
+            appendix: [...l2Blocks, ...l2Incomparable, ...l2Rejected]
+              .map((block) => ({ blockType: block.blockType, appendixClauses: appendixNumbers(block.tooltip) }))
+              .filter((item) => item.appendixClauses.length > 0),
+            clauseStatus:
+              '已启用条款号闸门（clauseMatch=true）：块 tooltip 先写正文步骤号（§6.1 步骤 N）参与比较；实现细节在附录 A，附录号单列在 appendix 里，两套编号不跨轴比较',
+          } : {}),
+          note: 'L2 = tooltip 标准号 ∩ 条款号交集（§5.1 与 §5.1.1 视为相交，§6.1–§6.7 按区间展开）∩ 同一查询的前 5 个 BM25 候选；tooltip 只有标准号的块列入 incomparable、不计命中，条款号对不上的列入 rejected',
+        } : {
           hit: l2Blocks.length > 0,
           blocks: l2Blocks,
+          // 附录号与正文条款号不同轴（§A.2 的 2 不是 §6.2 的 2），套用条款号闸门只会把证据清空
+          // 而不是变准；这里逐块把附录号记下来并给一句口径说明，避免「看着是命中、其实是附录」。
+          appendix: l2Blocks
+            .map((block) => ({ blockType: block.blockType, appendixClauses: appendixNumbers(block.tooltip) }))
+            .filter((item) => item.appendixClauses.length > 0),
+          clauseStatus:
+            '未启用条款号闸门（clauseMatch=false）：本标准的块自述引附录号（§A.x），条目「标准定位」是正文条款号（§6.x），两套编号不同轴，交集恒为空',
           note: '标准号取自块 tooltip，且该块须出现在同一查询的前 5 个 BM25 候选里；sameVariant 标出是否就是本条路径的变体',
         },
         l3: {
@@ -486,7 +669,14 @@ function main(): void {
     rules: {
       noProjectStatusField: true,
       tiers: 'build = 全部步骤 canvas 且有 L1/L2；partial = 混合或仅内部；missing = 无可执行单元 / 全无块',
-      evidence: 'L1 映射块名 > L2 tooltip 标准号 ∩ BM25 候选 > L3 BM25 候选（只作候选）',
+      evidence: config.clauseMatch
+        ? 'L1 映射块名 > L2 tooltip 标准号 ∩ 条款号交集 ∩ BM25 候选 > L3 BM25 候选（只作候选）'
+        : 'L1 映射块名 > L2 tooltip 标准号 ∩ BM25 候选 > L3 BM25 候选（只作候选）',
+      ...(config.clauseMatch
+        ? {
+            l2Clause: 'L2 命中还须 tooltip 引用的条款号与条款「标准定位」有交集（点分段前缀）：§5.1 与 §5.1.1、§6 与 §6.2.2 视为相交，区间 §6.1–§6.7 展开后再比；tooltip 只有标准号时该块标为不可比、不计命中',
+          }
+        : {}),
       semanticEquivalence: 'unverified',
     },
     counts: {
@@ -512,4 +702,35 @@ function main(): void {
   console.log(`VERDICTS out=${config.out.replace(`${ROOT}/`, '')}`);
 }
 
-main();
+/**
+ * 纯函数自检：条款号解析与交集判定是 L2 判据的核心，单独跑一遍，
+ * 免得只能靠产物反推（`node dist-verify/p4/p4-verdicts.js --self-test`）。
+ */
+export function selfTest(): void {
+  const cases: Array<{ name: string; ok: boolean }> = [
+    { name: 'clauseNumbers 单点', ok: JSON.stringify(clauseNumbers('FIPS 180-4 §5.1.1')) === JSON.stringify(['5.1.1']) },
+    { name: 'clauseNumbers 区间展开', ok: clauseNumbers('§6.1–§6.7').join(',') === '6.1,6.2,6.3,6.4,6.5,6.6,6.7' },
+    { name: 'clauseNumbers 列表', ok: clauseNumbers('FIPS 180-4 §6.2.2、§6.4.2').join(',') === '6.2.2,6.4.2' },
+    { name: 'clauseNumbers 无条款号', ok: clauseNumbers('SHA-224 one-shot hash (FIPS 180-4): sha256 core').length === 0 },
+    { name: '§5.1 与 §5.1.1 相交', ok: clauseIntersection('— §5.1.1', 'FIPS 180-4 §5.1，§5.2').intersection.length === 1 },
+    { name: '§6.2.2 与 §6.1–§6.7 相交', ok: clauseIntersection('— §6.2.2 steps 2–4', '§6.1–§6.7').intersection.length > 0 },
+    { name: '§5.1.1 与 §6.2.2 不相交', ok: clauseIntersection('— §5.1.1', 'FIPS 180-4 §6.2.2、§6.4.2').intersection.length === 0 },
+    { name: 'appendixNumbers 取附录号', ok: appendixNumbers('CCM 首块 B0（SP 800-38C §A.2）').join(',') === 'A.2' },
+    { name: 'appendixNumbers 附录区间展开', ok: appendixNumbers('NIST SP 800-38C Appendix A.2–A.3').join(',') === 'A.2,A.3' },
+    { name: 'appendixNumbers 中文附录', ok: appendixNumbers('AES-128 官方向量（附录 C Example 1-3）').join(',') === 'C' },
+    { name: 'clauseNumbers 不把附录号当条款号', ok: clauseNumbers('SP 800-38C §A.2.2').length === 0 },
+    { name: '正文号与附录号不跨轴相交', ok: clauseIntersection('SP 800-38C §A.2', 'NIST SP 800-38C §6.1–§6.2').intersection.length === 0 },
+    { name: '块自述正文号与附录号并出', ok: clauseNumbers('CCM 首块 B0（SP 800-38C §6.1 步骤 1，布局见 §A.2.1）').join(',') === '6.1' && appendixNumbers('CCM 首块 B0（SP 800-38C §6.1 步骤 1，布局见 §A.2.1）').join(',') === 'A.2.1' },
+    { name: '步骤区间不被当成条款区间', ok: clauseNumbers('CCM 认证加密（NIST SP 800-38C §6.1 步骤 1–8）').join(',') === '6.1' },
+  ];
+  let failed = 0;
+  for (const item of cases) {
+    console.log(`SELFTEST ${item.ok ? 'ok  ' : 'FAIL'} ${item.name}`);
+    if (!item.ok) failed += 1;
+  }
+  if (failed > 0) throw new Error(`clause self-test failed: ${failed}/${cases.length}`);
+  console.log(`SELFTEST ${cases.length}/${cases.length} passed`);
+}
+
+if (process.argv.includes('--self-test')) selfTest();
+else main();

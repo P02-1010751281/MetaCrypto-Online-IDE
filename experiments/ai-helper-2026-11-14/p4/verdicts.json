@@ -15,11 +15,15 @@
       "sha256": "58d09d35fbc77df80e1bff78351b48d8729ae801824524e606eb0c7b0cfdb6cd"
     },
     "blockIndex": "src/services/ai-helper/block-index.json",
-    "blockTypes": 224,
+    "blockTypes": 245,
     "tooltipStandardPool": {
-      "size": 3,
+      "size": 7,
       "blocks": [
         "hash_sha224_hash",
+        "hash_sha256_compress",
+        "hash_sha256_pad",
+        "hash_sha256_pad_hex",
+        "hash_sha256_pad_text",
         "hash_sha512_hash",
         "hash_sha512_pad"
       ]
@@ -28,7 +32,8 @@
   "rules": {
     "noProjectStatusField": true,
     "tiers": "build = 全部步骤 canvas 且有 L1/L2；partial = 混合或仅内部；missing = 无可执行单元 / 全无块",
-    "evidence": "L1 映射块名 > L2 tooltip 标准号 ∩ BM25 候选 > L3 BM25 候选（只作候选）",
+    "evidence": "L1 映射块名 > L2 tooltip 标准号 ∩ 条款号交集 ∩ BM25 候选 > L3 BM25 候选（只作候选）",
+    "l2Clause": "L2 命中还须 tooltip 引用的条款号与条款「标准定位」有交集（点分段前缀）：§5.1 与 §5.1.1、§6 与 §6.2.2 视为相交，区间 §6.1–§6.7 展开后再比；tooltip 只有标准号时该块标为不可比、不计命中",
     "semanticEquivalence": "unverified"
   },
   "counts": {
@@ -42,7 +47,7 @@
       "L3": 0,
       "none": 0
     },
-    "clausesWithSameVariantL2": 0,
+    "clausesWithSameVariantL2": 4,
     "gaps": 11
   },
   "clauses": [
@@ -169,19 +174,49 @@
         },
         "l2": {
           "hit": true,
+          "clausePosition": "§6.1–§6.7",
           "blocks": [
+            {
+              "blockType": "hash_sha256_compress",
+              "tooltip": "SHA-256 compression function: OUT = CF(V, W) — FIPS 180-4 §6.2.2 steps 2–4 SHA-256 压缩函数：OUT = CF(V, W) — FIPS 180-4 §6.2.2 步骤 2–4",
+              "sameVariant": true,
+              "clause": {
+                "blockClauses": [
+                  "6.2.2"
+                ],
+                "positionClauses": [
+                  "6.1",
+                  "6.2",
+                  "6.3",
+                  "6.4",
+                  "6.5",
+                  "6.6",
+                  "6.7"
+                ],
+                "intersection": [
+                  {
+                    "block": "6.2.2",
+                    "position": "6.2"
+                  }
+                ]
+              }
+            }
+          ],
+          "incomparable": [
             {
               "blockType": "hash_sha224_hash",
               "tooltip": "SHA-224 one-shot hash (FIPS 180-4): sha256 core with SHA-224 IV, 28-byte output SHA-224 one-shot hash (FIPS 180-4): sha256 core with SHA-224 IV, 28-byte output",
-              "sameVariant": false
+              "reason": "tooltip 只有标准号、没有条款号，不可比"
             },
             {
               "blockType": "hash_sha512_hash",
               "tooltip": "SHA-384/512 one-shot hash (FIPS 180-4): 64-bit core, size/8 bytes output SHA-384/512 one-shot hash (FIPS 180-4): 64-bit core, size/8 bytes output",
-              "sameVariant": false
+              "reason": "tooltip 只有标准号、没有条款号，不可比"
             }
           ],
-          "note": "标准号取自块 tooltip，且该块须出现在同一查询的前 5 个 BM25 候选里；sameVariant 标出是否就是本条路径的变体"
+          "rejected": [],
+          "sha256Status": "4/4 个 SHA-256 块 tooltip 带 FIPS 180-4 条款锚点（填充 §5.1.1、压缩 §6.2.2 步骤 2–4）；锚点是块自述，不等于与标准逐行等价",
+          "note": "L2 = tooltip 标准号 ∩ 条款号交集（§5.1 与 §5.1.1 视为相交，§6.1–§6.7 按区间展开）∩ 同一查询的前 5 个 BM25 候选；tooltip 只有标准号的块列入 incomparable、不计命中，条款号对不上的列入 rejected"
         },
         "l3": {
           "hit": true,
@@ -297,14 +332,79 @@
         },
         "l2": {
           "hit": true,
+          "clausePosition": "FIPS 180-4 §5.1，§5.2",
           "blocks": [
+            {
+              "blockType": "hash_sha256_pad_text",
+              "tooltip": "SHA-256 text string padding (UTF-8) — FIPS 180-4 §5.1.1 SHA-256 文本字符串填充（UTF-8）— FIPS 180-4 §5.1.1",
+              "sameVariant": true,
+              "clause": {
+                "blockClauses": [
+                  "5.1.1"
+                ],
+                "positionClauses": [
+                  "5.1",
+                  "5.2"
+                ],
+                "intersection": [
+                  {
+                    "block": "5.1.1",
+                    "position": "5.1"
+                  }
+                ]
+              }
+            },
+            {
+              "blockType": "hash_sha256_pad",
+              "tooltip": "SHA-256 message padding (1 || 0* || len) — FIPS 180-4 §5.1.1 SHA-256 消息填充（1 ‖ 0* ‖ 长度）— FIPS 180-4 §5.1.1",
+              "sameVariant": true,
+              "clause": {
+                "blockClauses": [
+                  "5.1.1"
+                ],
+                "positionClauses": [
+                  "5.1",
+                  "5.2"
+                ],
+                "intersection": [
+                  {
+                    "block": "5.1.1",
+                    "position": "5.1"
+                  }
+                ]
+              }
+            },
+            {
+              "blockType": "hash_sha256_pad_hex",
+              "tooltip": "SHA-256 hex string padding — FIPS 180-4 §5.1.1 SHA-256 十六进制字符串填充 — FIPS 180-4 §5.1.1",
+              "sameVariant": true,
+              "clause": {
+                "blockClauses": [
+                  "5.1.1"
+                ],
+                "positionClauses": [
+                  "5.1",
+                  "5.2"
+                ],
+                "intersection": [
+                  {
+                    "block": "5.1.1",
+                    "position": "5.1"
+                  }
+                ]
+              }
+            }
+          ],
+          "incomparable": [
             {
               "blockType": "hash_sha512_pad",
               "tooltip": "SHA-512 padding (FIPS 180-4): 0x80 + zeros to 1024-bit blocks, 128-bit big-endian length SHA-512 padding (FIPS 180-4): 0x80 + zeros to 1024-bit blocks, 128-bit ",
-              "sameVariant": false
+              "reason": "tooltip 只有标准号、没有条款号，不可比"
             }
           ],
-          "note": "标准号取自块 tooltip，且该块须出现在同一查询的前 5 个 BM25 候选里；sameVariant 标出是否就是本条路径的变体"
+          "rejected": [],
+          "sha256Status": "4/4 个 SHA-256 块 tooltip 带 FIPS 180-4 条款锚点（填充 §5.1.1、压缩 §6.2.2 步骤 2–4）；锚点是块自述，不等于与标准逐行等价",
+          "note": "L2 = tooltip 标准号 ∩ 条款号交集（§5.1 与 §5.1.1 视为相交，§6.1–§6.7 按区间展开）∩ 同一查询的前 5 个 BM25 候选；tooltip 只有标准号的块列入 incomparable、不计命中，条款号对不上的列入 rejected"
         },
         "l3": {
           "hit": true,
@@ -443,15 +543,32 @@
           }
         },
         "l2": {
-          "hit": true,
-          "blocks": [
+          "hit": false,
+          "clausePosition": "FIPS 180-4 §6.2.2、§6.4.2",
+          "blocks": [],
+          "incomparable": [
             {
               "blockType": "hash_sha224_hash",
               "tooltip": "SHA-224 one-shot hash (FIPS 180-4): sha256 core with SHA-224 IV, 28-byte output SHA-224 one-shot hash (FIPS 180-4): sha256 core with SHA-224 IV, 28-byte output",
-              "sameVariant": false
+              "reason": "tooltip 只有标准号、没有条款号，不可比"
             }
           ],
-          "note": "标准号取自块 tooltip，且该块须出现在同一查询的前 5 个 BM25 候选里；sameVariant 标出是否就是本条路径的变体"
+          "rejected": [
+            {
+              "blockType": "hash_sha256_pad_text",
+              "tooltip": "SHA-256 text string padding (UTF-8) — FIPS 180-4 §5.1.1 SHA-256 文本字符串填充（UTF-8）— FIPS 180-4 §5.1.1",
+              "tooltipClauses": [
+                "5.1.1"
+              ],
+              "positionClauses": [
+                "6.2.2",
+                "6.4.2"
+              ],
+              "reason": "tooltip 条款号与条款标准定位没有交集"
+            }
+          ],
+          "sha256Status": "4/4 个 SHA-256 块 tooltip 带 FIPS 180-4 条款锚点（填充 §5.1.1、压缩 §6.2.2 步骤 2–4）；锚点是块自述，不等于与标准逐行等价",
+          "note": "L2 = tooltip 标准号 ∩ 条款号交集（§5.1 与 §5.1.1 视为相交，§6.1–§6.7 按区间展开）∩ 同一查询的前 5 个 BM25 候选；tooltip 只有标准号的块列入 incomparable、不计命中，条款号对不上的列入 rejected"
         },
         "l3": {
           "hit": true,
@@ -571,19 +688,44 @@
         },
         "l2": {
           "hit": true,
+          "clausePosition": "FIPS 180-4 §6.2.2、§6.4.2",
           "blocks": [
+            {
+              "blockType": "hash_sha256_compress",
+              "tooltip": "SHA-256 compression function: OUT = CF(V, W) — FIPS 180-4 §6.2.2 steps 2–4 SHA-256 压缩函数：OUT = CF(V, W) — FIPS 180-4 §6.2.2 步骤 2–4",
+              "sameVariant": true,
+              "clause": {
+                "blockClauses": [
+                  "6.2.2"
+                ],
+                "positionClauses": [
+                  "6.2.2",
+                  "6.4.2"
+                ],
+                "intersection": [
+                  {
+                    "block": "6.2.2",
+                    "position": "6.2.2"
+                  }
+                ]
+              }
+            }
+          ],
+          "incomparable": [
             {
               "blockType": "hash_sha224_hash",
               "tooltip": "SHA-224 one-shot hash (FIPS 180-4): sha256 core with SHA-224 IV, 28-byte output SHA-224 one-shot hash (FIPS 180-4): sha256 core with SHA-224 IV, 28-byte output",
-              "sameVariant": false
+              "reason": "tooltip 只有标准号、没有条款号，不可比"
             },
             {
               "blockType": "hash_sha512_hash",
               "tooltip": "SHA-384/512 one-shot hash (FIPS 180-4): 64-bit core, size/8 bytes output SHA-384/512 one-shot hash (FIPS 180-4): 64-bit core, size/8 bytes output",
-              "sameVariant": false
+              "reason": "tooltip 只有标准号、没有条款号，不可比"
             }
           ],
-          "note": "标准号取自块 tooltip，且该块须出现在同一查询的前 5 个 BM25 候选里；sameVariant 标出是否就是本条路径的变体"
+          "rejected": [],
+          "sha256Status": "4/4 个 SHA-256 块 tooltip 带 FIPS 180-4 条款锚点（填充 §5.1.1、压缩 §6.2.2 步骤 2–4）；锚点是块自述，不等于与标准逐行等价",
+          "note": "L2 = tooltip 标准号 ∩ 条款号交集（§5.1 与 §5.1.1 视为相交，§6.1–§6.7 按区间展开）∩ 同一查询的前 5 个 BM25 候选；tooltip 只有标准号的块列入 incomparable、不计命中，条款号对不上的列入 rejected"
         },
         "l3": {
           "hit": true,
@@ -712,14 +854,38 @@
         },
         "l2": {
           "hit": true,
+          "clausePosition": "FIPS 180-4 §6",
           "blocks": [
+            {
+              "blockType": "hash_sha256_compress",
+              "tooltip": "SHA-256 compression function: OUT = CF(V, W) — FIPS 180-4 §6.2.2 steps 2–4 SHA-256 压缩函数：OUT = CF(V, W) — FIPS 180-4 §6.2.2 步骤 2–4",
+              "sameVariant": true,
+              "clause": {
+                "blockClauses": [
+                  "6.2.2"
+                ],
+                "positionClauses": [
+                  "6"
+                ],
+                "intersection": [
+                  {
+                    "block": "6.2.2",
+                    "position": "6"
+                  }
+                ]
+              }
+            }
+          ],
+          "incomparable": [
             {
               "blockType": "hash_sha224_hash",
               "tooltip": "SHA-224 one-shot hash (FIPS 180-4): sha256 core with SHA-224 IV, 28-byte output SHA-224 one-shot hash (FIPS 180-4): sha256 core with SHA-224 IV, 28-byte output",
-              "sameVariant": false
+              "reason": "tooltip 只有标准号、没有条款号，不可比"
             }
           ],
-          "note": "标准号取自块 tooltip，且该块须出现在同一查询的前 5 个 BM25 候选里；sameVariant 标出是否就是本条路径的变体"
+          "rejected": [],
+          "sha256Status": "4/4 个 SHA-256 块 tooltip 带 FIPS 180-4 条款锚点（填充 §5.1.1、压缩 §6.2.2 步骤 2–4）；锚点是块自述，不等于与标准逐行等价",
+          "note": "L2 = tooltip 标准号 ∩ 条款号交集（§5.1 与 §5.1.1 视为相交，§6.1–§6.7 按区间展开）∩ 同一查询的前 5 个 BM25 候选；tooltip 只有标准号的块列入 incomparable、不计命中，条款号对不上的列入 rejected"
         },
         "l3": {
           "hit": true,

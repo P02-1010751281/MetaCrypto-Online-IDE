@@ -27,72 +27,88 @@
   "counts": {
     "entries": 3,
     "declaredLineStart": 0,
-    "declaredLineRange": 3,
+    "declaredLineRange": 5,
     "declaredHeadingOnly": 0,
-    "clauseUnits": 3,
-    "clauseUnitsClickable": 3,
+    "clauseUnits": 5,
+    "clauseUnitsClickable": 5,
     "clauseUnitsSectionLevel": 0,
     "clauseUnitsWithoutHeading": 0,
-    "entryAnchorMismatch": 1,
-    "declaredOutsideSections": 1
+    "entryAnchorMismatch": 0,
+    "declaredOutsideSections": 0
   },
   "entries": [
     {
       "clauseId": "01-CMAC",
       "entryPath": "docs/standards/sp800-38b-cmac/01-CMAC.md",
-      "standardPosition": "NIST SP 800-38B — CMAC 参考",
-      "declaredPosition": "[提取稿 §6，行 550–752](./00-Standard-Source.md#L550-L752)；PDF 物理页需结合同目录 PDF 核对",
+      "standardPosition": "NIST SP 800-38B §6.1–§6.3",
+      "declaredPosition": "[提取稿 §6.1，行 568–599](./00-Standard-Source.md#L568-L599)；[§6.2，行 600–712](./00-Standard-Source.md#L600-L712)；[§6.3，行 713–759](./00-Standard-Source.md#L713-L759)",
       "declaredAnchors": [
         {
           "kind": "line-range",
-          "line_start": 550,
-          "line_end": 752
+          "line_start": 568,
+          "line_end": 599
+        },
+        {
+          "kind": "line-range",
+          "line_start": 600,
+          "line_end": 712
+        },
+        {
+          "kind": "line-range",
+          "line_start": 713,
+          "line_end": 759
         }
       ],
       "resolvedSections": [
         {
-          "section": "6",
-          "expandedFrom": null,
+          "section": "6.1",
+          "expandedFrom": "§6.1–§6.3",
           "anchorLevel": "line",
           "clickable": true,
-          "line_start": 552,
+          "line_start": 568,
+          "line_end": 599,
+          "heading": "Subkey Generation",
+          "firstLine": "                                                                                             6.1    Subkey Generation",
+          "slice_sha256": "05f5166ec6443dd59cc3349770f58b307ef7b65f7774b26278a1c35fd1d39bb8",
+          "matchesDeclared": true
+        },
+        {
+          "section": "6.2",
+          "expandedFrom": "§6.1–§6.3",
+          "anchorLevel": "line",
+          "clickable": true,
+          "line_start": 600,
+          "line_end": 712,
+          "heading": "MAC Generation",
+          "firstLine": "                                                                                             6.2    MAC Generation",
+          "slice_sha256": "bb819847428c2c89ca20d2e7e8b98d0b0611301517df6ea09e93ff29584975fe",
+          "matchesDeclared": true
+        },
+        {
+          "section": "6.3",
+          "expandedFrom": "§6.1–§6.3",
+          "anchorLevel": "line",
+          "clickable": true,
+          "line_start": 713,
           "line_end": 759,
-          "heading": "CMAC Specification",
-          "firstLine": "                                                                                             6     CMAC Specification",
-          "slice_sha256": "43430801b9f315abd0d4aa592f67dbe440d9308d8374d7f2248816001f8c2d5d",
-          "matchesDeclared": false
+          "heading": "MAC Verification",
+          "firstLine": "                                                                                             6.3   MAC Verification",
+          "slice_sha256": "8fb0e7d49c96a1c072edbb8206fb0896d479d48b7310606de36066b8022f0430",
+          "matchesDeclared": true
         }
       ],
-      "anchorMismatch": [
-        {
-          "declared": {
-            "kind": "line-range",
-            "line_start": 550,
-            "line_end": 752
-          },
-          "detail": "第 550 行不是小节标题行：\"                                                            \""
-        }
-      ],
-      "declaredOutsideSections": [
-        {
-          "declared": {
-            "kind": "line-range",
-            "line_start": 550,
-            "line_end": 752
-          },
-          "lineText": "key. The requirements for the selection of Tlen are given in Appendix A."
-        }
-      ],
+      "anchorMismatch": [],
+      "declaredOutsideSections": [],
       "entryLevelAnchor": {
         "kind": "line-range",
-        "line_start": 550,
-        "line_end": 752
+        "line_start": 568,
+        "line_end": 599
       }
     },
     {
       "clauseId": "02-Subkeys",
       "entryPath": "docs/standards/sp800-38b-cmac/02-Subkeys.md",
-      "standardPosition": "CMAC — 子密钥生成原语",
+      "standardPosition": "NIST SP 800-38B §6.1",
       "declaredPosition": "[提取稿 §6.1，行 568–598](./00-Standard-Source.md#L568-L598)；PDF 第 7 页",
       "declaredAnchors": [
         {
@@ -126,7 +142,7 @@
     {
       "clauseId": "03-MAC",
       "entryPath": "docs/standards/sp800-38b-cmac/03-MAC.md",
-      "standardPosition": "CMAC — CBC-MAC 与标签输出原语",
+      "standardPosition": "NIST SP 800-38B §6.2",
       "declaredPosition": "[提取稿 §6.2，行 600–666](./00-Standard-Source.md#L600-L666)；PDF 第 7–8 页",
       "declaredAnchors": [
         {
@@ -160,26 +176,74 @@
   ],
   "clauseUnits": [
     {
-      "clauseId": "01-CMAC#§6",
+      "clauseId": "01-CMAC#§6.1",
       "entryId": "01-CMAC",
       "entryPath": "docs/standards/sp800-38b-cmac/01-CMAC.md",
-      "section": "6",
-      "expandedFrom": null,
+      "section": "6.1",
+      "expandedFrom": "§6.1–§6.3",
       "anchorLevel": "line",
       "clickable": true,
-      "matchesDeclared": false,
+      "matchesDeclared": true,
       "click": {
         "doc": "docs/standards/sp800-38b-cmac/00-Standard-Source.md",
-        "line_start": 552,
+        "line_start": 568,
+        "line_end": 599
+      },
+      "source": {
+        "path": "docs/standards/sp800-38b-cmac/00-Standard-Source.md",
+        "line_start": 568,
+        "line_end": 599,
+        "heading": "Subkey Generation",
+        "firstLine": "                                                                                             6.1    Subkey Generation",
+        "slice_sha256": "05f5166ec6443dd59cc3349770f58b307ef7b65f7774b26278a1c35fd1d39bb8"
+      },
+      "reason": null
+    },
+    {
+      "clauseId": "01-CMAC#§6.2",
+      "entryId": "01-CMAC",
+      "entryPath": "docs/standards/sp800-38b-cmac/01-CMAC.md",
+      "section": "6.2",
+      "expandedFrom": "§6.1–§6.3",
+      "anchorLevel": "line",
+      "clickable": true,
+      "matchesDeclared": true,
+      "click": {
+        "doc": "docs/standards/sp800-38b-cmac/00-Standard-Source.md",
+        "line_start": 600,
+        "line_end": 712
+      },
+      "source": {
+        "path": "docs/standards/sp800-38b-cmac/00-Standard-Source.md",
+        "line_start": 600,
+        "line_end": 712,
+        "heading": "MAC Generation",
+        "firstLine": "                                                                                             6.2    MAC Generation",
+        "slice_sha256": "bb819847428c2c89ca20d2e7e8b98d0b0611301517df6ea09e93ff29584975fe"
+      },
+      "reason": null
+    },
+    {
+      "clauseId": "01-CMAC#§6.3",
+      "entryId": "01-CMAC",
+      "entryPath": "docs/standards/sp800-38b-cmac/01-CMAC.md",
+      "section": "6.3",
+      "expandedFrom": "§6.1–§6.3",
+      "anchorLevel": "line",
+      "clickable": true,
+      "matchesDeclared": true,
+      "click": {
+        "doc": "docs/standards/sp800-38b-cmac/00-Standard-Source.md",
+        "line_start": 713,
         "line_end": 759
       },
       "source": {
         "path": "docs/standards/sp800-38b-cmac/00-Standard-Source.md",
-        "line_start": 552,
+        "line_start": 713,
         "line_end": 759,
-        "heading": "CMAC Specification",
-        "firstLine": "                                                                                             6     CMAC Specification",
-        "slice_sha256": "43430801b9f315abd0d4aa592f67dbe440d9308d8374d7f2248816001f8c2d5d"
+        "heading": "MAC Verification",
+        "firstLine": "                                                                                             6.3   MAC Verification",
+        "slice_sha256": "8fb0e7d49c96a1c072edbb8206fb0896d479d48b7310606de36066b8022f0430"
       },
       "reason": null
     },

@@ -29,20 +29,20 @@
     "declaredLineStart": 2,
     "declaredLineRange": 3,
     "declaredHeadingOnly": 0,
-    "clauseUnits": 7,
-    "clauseUnitsClickable": 7,
+    "clauseUnits": 6,
+    "clauseUnitsClickable": 6,
     "clauseUnitsSectionLevel": 0,
     "clauseUnitsWithoutHeading": 0,
     "entryAnchorMismatch": 0,
-    "declaredOutsideSections": 1,
-    "entriesSectionRefFallback": 1,
-    "entriesDeclaredSectionMissing": 1
+    "declaredOutsideSections": 2,
+    "entriesSectionRefFallback": 0,
+    "entriesDeclaredSectionMissing": 0
   },
   "entries": [
     {
       "clauseId": "01-CCM",
       "entryPath": "docs/standards/sp800-38c-ccm/01-CCM.md",
-      "standardPosition": "NIST SP 800-38C — CCM 参考",
+      "standardPosition": "NIST SP 800-38C §6.1–§6.2",
       "declaredPosition": "[提取稿 §6.1，行 580–644](./00-Standard-Source.md#L580-L644) · [§6.2，行 645–695](./00-Standard-Source.md#L645-L695)；PDF 物理页见 SPEC-CARD 锚点",
       "declaredAnchors": [
         {
@@ -59,7 +59,7 @@
       "resolvedSections": [
         {
           "section": "6.1",
-          "expandedFrom": null,
+          "expandedFrom": "§6.1–§6.2",
           "anchorLevel": "line",
           "clickable": true,
           "line_start": 592,
@@ -71,7 +71,7 @@
         },
         {
           "section": "6.2",
-          "expandedFrom": null,
+          "expandedFrom": "§6.1–§6.2",
           "anchorLevel": "line",
           "clickable": true,
           "line_start": 645,
@@ -98,13 +98,13 @@
         "line_start": 580,
         "line_end": 644
       },
-      "sectionRefSource": "position-fallback",
+      "sectionRefSource": "standard-position",
       "declaredSectionsMissing": []
     },
     {
       "clauseId": "02-Formatting",
       "entryPath": "docs/standards/sp800-38c-ccm/02-Formatting.md",
-      "standardPosition": "NIST SP 800-38C §6.1–§6.2",
+      "standardPosition": "NIST SP 800-38C §6.1–§6.2（格式化与计数器块函数见 Appendix A.2–A.3）",
       "declaredPosition": "PDF 物理第 15–16 页（标准页 9–10）；[提取稿 §6.1](./00-Standard-Source.md#L592)",
       "declaredAnchors": [
         {
@@ -152,7 +152,7 @@
     {
       "clauseId": "03-CBC-MAC",
       "entryPath": "docs/standards/sp800-38c-ccm/03-CBC-MAC.md",
-      "standardPosition": "NIST SP 800-38C §6.3",
+      "standardPosition": "NIST SP 800-38C §6.1 步骤 1–4（CBC-MAC 与标签）",
       "declaredPosition": "PDF 物理第 15–17 页（标准页 9–11）；[提取稿 §6.1 步骤 1–4](./00-Standard-Source.md#L592)",
       "declaredAnchors": [
         {
@@ -182,15 +182,13 @@
         "line_start": 592,
         "line_end": null
       },
-      "sectionRefSource": "position-fallback-unresolved",
-      "declaredSectionsMissing": [
-        "6.3"
-      ]
+      "sectionRefSource": "standard-position",
+      "declaredSectionsMissing": []
     },
     {
       "clauseId": "04-CTR",
       "entryPath": "docs/standards/sp800-38c-ccm/04-CTR.md",
-      "standardPosition": "CCM — CTR 加密原语",
+      "standardPosition": "NIST SP 800-38C §6.1 步骤 5–8（计数器模式加密）",
       "declaredPosition": "[提取稿 §5.5、§6，行 554–715](./00-Standard-Source.md#L554-L715)；PDF 物理页需结合同目录 PDF 核对",
       "declaredAnchors": [
         {
@@ -201,38 +199,35 @@
       ],
       "resolvedSections": [
         {
-          "section": "5.5",
+          "section": "6.1",
           "expandedFrom": null,
           "anchorLevel": "line",
           "clickable": true,
-          "line_start": 554,
-          "line_end": 579,
-          "heading": "Examples of Operations and Functions",
-          "firstLine": "5.5     Examples of Operations and Functions",
-          "slice_sha256": "fcb9e933e4c8ee396a11ffc48b66102ed54f71185ea1b3e00bf9b4dcd74d7d28",
-          "matchesDeclared": true
-        },
-        {
-          "section": "6",
-          "expandedFrom": null,
-          "anchorLevel": "line",
-          "clickable": true,
-          "line_start": 580,
-          "line_end": 715,
-          "heading": "CCM Specification",
-          "firstLine": "6 CCM Specification",
-          "slice_sha256": "b8363835d7651e12e6f1ffa4c24c31c125a635790918a99539b328eda7807402",
+          "line_start": 592,
+          "line_end": 644,
+          "heading": "Generation-Encryption Process",
+          "firstLine": "6.1   Generation-Encryption Process",
+          "slice_sha256": "d8705e129958f17c163161439808c9c93afc87c80be2f18b5dc769c07390c214",
           "matchesDeclared": false
         }
       ],
       "anchorMismatch": [],
-      "declaredOutsideSections": [],
+      "declaredOutsideSections": [
+        {
+          "declared": {
+            "kind": "line-range",
+            "line_start": 554,
+            "line_end": 715
+          },
+          "lineText": "5.5     Examples of Operations and Functions"
+        }
+      ],
       "entryLevelAnchor": {
         "kind": "line-range",
         "line_start": 554,
         "line_end": 715
       },
-      "sectionRefSource": "position-fallback",
+      "sectionRefSource": "standard-position",
       "declaredSectionsMissing": []
     }
   ],
@@ -242,7 +237,7 @@
       "entryId": "01-CCM",
       "entryPath": "docs/standards/sp800-38c-ccm/01-CCM.md",
       "section": "6.1",
-      "expandedFrom": null,
+      "expandedFrom": "§6.1–§6.2",
       "anchorLevel": "line",
       "clickable": true,
       "matchesDeclared": false,
@@ -266,7 +261,7 @@
       "entryId": "01-CCM",
       "entryPath": "docs/standards/sp800-38c-ccm/01-CCM.md",
       "section": "6.2",
-      "expandedFrom": null,
+      "expandedFrom": "§6.1–§6.2",
       "anchorLevel": "line",
       "clickable": true,
       "matchesDeclared": true,
@@ -358,50 +353,26 @@
       "reason": null
     },
     {
-      "clauseId": "04-CTR#§5.5",
+      "clauseId": "04-CTR#§6.1",
       "entryId": "04-CTR",
       "entryPath": "docs/standards/sp800-38c-ccm/04-CTR.md",
-      "section": "5.5",
-      "expandedFrom": null,
-      "anchorLevel": "line",
-      "clickable": true,
-      "matchesDeclared": true,
-      "click": {
-        "doc": "docs/standards/sp800-38c-ccm/00-Standard-Source.md",
-        "line_start": 554,
-        "line_end": 579
-      },
-      "source": {
-        "path": "docs/standards/sp800-38c-ccm/00-Standard-Source.md",
-        "line_start": 554,
-        "line_end": 579,
-        "heading": "Examples of Operations and Functions",
-        "firstLine": "5.5     Examples of Operations and Functions",
-        "slice_sha256": "fcb9e933e4c8ee396a11ffc48b66102ed54f71185ea1b3e00bf9b4dcd74d7d28"
-      },
-      "reason": null
-    },
-    {
-      "clauseId": "04-CTR#§6",
-      "entryId": "04-CTR",
-      "entryPath": "docs/standards/sp800-38c-ccm/04-CTR.md",
-      "section": "6",
+      "section": "6.1",
       "expandedFrom": null,
       "anchorLevel": "line",
       "clickable": true,
       "matchesDeclared": false,
       "click": {
         "doc": "docs/standards/sp800-38c-ccm/00-Standard-Source.md",
-        "line_start": 580,
-        "line_end": 715
+        "line_start": 592,
+        "line_end": 644
       },
       "source": {
         "path": "docs/standards/sp800-38c-ccm/00-Standard-Source.md",
-        "line_start": 580,
-        "line_end": 715,
-        "heading": "CCM Specification",
-        "firstLine": "6 CCM Specification",
-        "slice_sha256": "b8363835d7651e12e6f1ffa4c24c31c125a635790918a99539b328eda7807402"
+        "line_start": 592,
+        "line_end": 644,
+        "heading": "Generation-Encryption Process",
+        "firstLine": "6.1   Generation-Encryption Process",
+        "slice_sha256": "d8705e129958f17c163161439808c9c93afc87c80be2f18b5dc769c07390c214"
       },
       "reason": null
     }

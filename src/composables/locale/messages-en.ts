@@ -126,14 +126,14 @@ export const MESSAGES_EN: Record<string, string> = {
     "SM3 compression function: OUT = CF(V, B) with expanded message W, W'",
 
   CRYPTO_SHA256_PAD: 'SHA-256 Pad',
-  CRYPTO_SHA256_PAD_TOOLTIP: 'SHA-256 text padding',
+  CRYPTO_SHA256_PAD_TOOLTIP: 'SHA-256 message padding (1 || 0* || len) — FIPS 180-4 §5.1.1',
   CRYPTO_SHA256_PAD_HEX: 'SHA-256 Hex Pad',
-  CRYPTO_SHA256_PAD_HEX_TOOLTIP: 'SHA-256 hex string padding',
+  CRYPTO_SHA256_PAD_HEX_TOOLTIP: 'SHA-256 hex string padding — FIPS 180-4 §5.1.1',
   CRYPTO_SHA256_PAD_TEXT: 'SHA-256 Text Pad',
-  CRYPTO_SHA256_PAD_TEXT_TOOLTIP: 'SHA-256 text string padding (UTF-8)',
+  CRYPTO_SHA256_PAD_TEXT_TOOLTIP: 'SHA-256 text string padding (UTF-8) — FIPS 180-4 §5.1.1',
   CRYPTO_SHA256_COMPRESS: 'SHA-256 Compress',
   CRYPTO_SHA256_COMPRESS_TOOLTIP:
-    'SHA-256 compression function: OUT = CF(V, B)',
+    'SHA-256 compression function: OUT = CF(V, W) — FIPS 180-4 §6.2.2 steps 2–4',
 
   CRYPTO_SHA3_PAD_TEXT: 'SHA-3 Text Pad',
   CRYPTO_SHA3_PAD_TEXT_TOOLTIP:

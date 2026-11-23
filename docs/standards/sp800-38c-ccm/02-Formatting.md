@@ -5,7 +5,7 @@
 | 字段 | 内容 |
 |---|---|
 | 类型 | 原语族 / 分组编码 |
-| 标准定位 | NIST SP 800-38C §6.1–§6.2 |
+| 标准定位 | NIST SP 800-38C §6.1–§6.2（格式化与计数器块函数见 Appendix A.2–A.3） |
 | 原文证据 | [CCM 原文提取](./00-Standard-Source.md) · [PDF](./NIST.SP.800-38C.pdf) |
 | 原文位置 | PDF 物理第 15–16 页（标准页 9–10）；[提取稿 §6.1](./00-Standard-Source.md#L592) |
 | 项目状态 | 已映射为 `ccm_b0` / `ccm_aad_len_prefix` / `ccm_counter_block`（不代表完整标准覆盖） |

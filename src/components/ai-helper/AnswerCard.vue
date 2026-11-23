@@ -9,7 +9,7 @@
     <template v-if="answered && result?.best">
       <ol class="ac-list">
         <li v-for="(sentence, index) in result.best.sentences" :key="`${sentence.line}:${index}`" class="ac-item">
-          <span class="ac-mark">[{{ index + 1 }}]</span>
+          <button type="button" class="ac-link ac-mark" :title="ui('answerOpenSource')" @click="emit('open', evidenceTarget(sentence.line))">[{{ index + 1 }}]</button>
           <span class="ac-text">{{ sentence.text }}</span>
         </li>
       </ol>
@@ -18,7 +18,7 @@
           type="button"
           class="ac-link"
           :title="ui('answerOpenSource')"
-          @click="emit('open', evidenceTarget)"
+          @click="emit('open', evidenceTarget(result.best.sentences[0]?.line ?? result.best.evidence.sectionLine))"
         >
           {{ ui('answerSource') }} {{ result.best.evidence.path }}:{{ result.best.sentences[0]?.line ?? result.best.evidence.sectionLine }}
         </button>
@@ -65,18 +65,18 @@ const emit = defineEmits<{
 
 const answered = computed(() => Boolean(props.result?.best));
 
-/** 出处：优先用第一句的行号（能直接落到那一行），段落起始行只作兜底。 */
-const evidenceTarget = computed(() => {
+/** 每句使用自己的来源行。 */
+function evidenceTarget(line: number) {
   const best = props.result?.best;
   if (!best) return { path: '', line: 1, title: '', heading: '', kind: 'md' as const };
   return {
     path: best.evidence.path,
-    line: best.sentences[0]?.line ?? best.evidence.sectionLine,
+    line,
     title: best.evidence.title,
     heading: best.evidence.heading,
     kind: best.evidence.kind,
   };
-});
+}
 </script>
 
 <style scoped>

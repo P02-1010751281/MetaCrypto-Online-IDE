@@ -29,7 +29,7 @@ Blockly.Blocks['hash_sha256_pad'] = {
     this.setColour(200);
     this.setTooltip(
       Blockly.Msg.CRYPTO_SHA256_PAD_TOOLTIP ||
-        'SHA-256 message padding (1 || 0* || len)',
+        'SHA-256 message padding (1 || 0* || len) — FIPS 180-4 §5.1.1',
     );
     this.setHelpUrl('');
   },
@@ -45,7 +45,7 @@ Blockly.Blocks['hash_sha256_pad_text'] = {
     this.setColour(200);
     this.setTooltip(
       Blockly.Msg.CRYPTO_SHA256_PAD_TEXT_TOOLTIP ||
-        'SHA-256 text string padding (UTF-8)',
+        'SHA-256 text string padding (UTF-8) — FIPS 180-4 §5.1.1',
     );
     this.setHelpUrl('');
   },
@@ -60,7 +60,7 @@ Blockly.Blocks['hash_sha256_pad_hex'] = {
     this.setOutput(true, TYPE_BYTES);
     this.setColour(200);
     this.setTooltip(
-      Blockly.Msg.CRYPTO_SHA256_PAD_HEX_TOOLTIP || 'SHA-256 hex string padding',
+      Blockly.Msg.CRYPTO_SHA256_PAD_HEX_TOOLTIP || 'SHA-256 hex string padding — FIPS 180-4 §5.1.1',
     );
     this.setHelpUrl('');
   },
@@ -79,7 +79,7 @@ Blockly.Blocks['hash_sha256_compress'] = {
     this.setColour(200);
     this.setTooltip(
       Blockly.Msg.CRYPTO_SHA256_COMPRESS_TOOLTIP ||
-        'SHA-256 compression function: CF(V, W)',
+        'SHA-256 compression function: OUT = CF(V, W) — FIPS 180-4 §6.2.2 steps 2–4',
     );
     this.setHelpUrl('');
   },

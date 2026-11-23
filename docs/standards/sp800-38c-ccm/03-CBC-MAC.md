@@ -5,7 +5,7 @@
 | 字段 | 内容 |
 |---|---|
 | 类型 | 原语 / 认证链 |
-| 标准定位 | NIST SP 800-38C §6.3 |
+| 标准定位 | NIST SP 800-38C §6.1 步骤 1–4（CBC-MAC 与标签） |
 | 原文证据 | [CCM 原文提取](./00-Standard-Source.md) · [PDF](./NIST.SP.800-38C.pdf) |
 | 原文位置 | PDF 物理第 15–17 页（标准页 9–11）；[提取稿 §6.1 步骤 1–4](./00-Standard-Source.md#L592) |
 | 项目状态 | 已映射为 `ccm_cbc_mac`；标签掩码与端点组装仍由 `ccm_encrypt` 完成 |

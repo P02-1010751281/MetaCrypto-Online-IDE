@@ -1,0 +1,7 @@
+VERDICT 01-SHA2                missing  layer=L1 steps=0/1 canvas, L1=4 L2=2 L3top5=hash_sha256_compress,hash_sha224_hash,hash_sha512_compress
+VERDICT 02-Padding             build    layer=L1 steps=4/4 canvas, L1=4 L2=1 L3top5=hash_sha256_pad_text,hash_sha256_pad,hash_sha256_pad_hex
+VERDICT 03-MessageExpansion    partial  layer=L1 steps=0/2 canvas, L1=2 L2=1 L3top5=hash_hmac,pbkdf2,pbkdf2_f
+VERDICT 04-Compression         partial  layer=L1 steps=1/4 canvas, L1=2 L2=2 L3top5=hash_sha256_compress,hash_sha224_hash,hash_hmac
+VERDICT 05-Digest              partial  layer=L1 steps=1/3 canvas, L1=2 L2=1 L3top5=hash_sha256_compress,hash_sha224_hash,hash_sha512_compress
+VERDICTS build=1 partial=3 missing=1 layers={"L1":5,"L2":0,"L3":0,"none":0} gaps=11
+VERDICTS out=experiments/ai-helper-2026-11-14/p4/verdicts.json

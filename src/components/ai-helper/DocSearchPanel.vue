@@ -98,6 +98,7 @@ import { computed, nextTick, onUnmounted, ref, watch } from 'vue';
 import { ui } from '@/composables/locale';
 import { useDocAnswer } from '@/composables/useDocAnswer';
 import AnswerSection from './AnswerSection.vue';
+import { answerHits, indexTermStats } from '@/services/ai-helper/doc-answer';
 import { mergeIndexes, parseDocIndex, searchDocs } from '@/services/ai-helper/doc-search';
 import type { DocHit, DocIndex } from '@/services/ai-helper/doc-search';
 import { createDocLinkResolver } from '@/services/ai-helper/linkage';
@@ -223,7 +224,12 @@ async function run(): Promise<void> {
     hits.value = searchDocs(index, text, { limit: 12 });
     active.value = 0;
     answeredQuery.value = text;
-    void runAnswer(text, index, hits.value);
+    if (hits.value.length) {
+      void runAnswer(text, index, hits.value);
+    } else {
+      clearAnswer();
+      answerResult.value = await answerHits(text, [], async () => null, { stats: indexTermStats(index) });
+    }
   } finally {
     loading.value = false;
   }

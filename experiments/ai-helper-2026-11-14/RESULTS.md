@@ -9359,3 +9359,527 @@ C3.57 只认 `num . num` 这一种写法（`2.5` / `2.` / `1.5f`）。其余浮�
 - 下一步候选：① 对象式宏体是浮点字面量时（`#define HALF 0.5`）给出同一条 `float-literal`，
   而不是留成未定义变量；② §139.3 留下的 `workspace` 单文件字段与入口文件清单冲突时以哪份为准
   （仍待 owner 裁）。
+
+## 143. 并行批次第一轮：三线同时推进（2026-11-23）
+
+按 `proposals/PARALLEL-BATCH-2026-11-23.md` 开出三条互不重叠的写作用域（D 线验收 / C 线 C3.59 / A 线既有判据）。口径沿用 owner 2026-11-22 裁定：三线并行、A/B 不扩面、模型不进判据。
+
+**交付方式必须先写清**：三路子代理都在收口前后失败（S1 两任、S2 一任、S3 一任），代码、单测、报告由子代理落盘，**验收由 lead 逐条复跑**，下述三节的读数都标了出处。
+
+### 143.1 串行点与一次真实的共享面故障
+
+- 整树 `verify:all` 是唯一串行点，S1–S3 期间只跑本域单测，收口由 lead 一人跑。
+- 并行期出过一次共享面故障：S1 改 `src/components/ai-helper/AnswerCard.vue` 时删掉了 `import { computed } from 'vue';`，第 64 行仍在用，整树 `vue-tsc` 立刻红（`TS2304 Cannot find name 'computed'`），S2 与 S3 的完成条件同时卡住。**教训**：`.vue` 的类型面是三条线共享的，改完 `.vue` 的人要立刻跑一次 `vue-tsc` 再往下走。
+- 子代理通道本身也不稳：三轮共 4 次「启动或收口中途退出、无收尾消息」，所以本批最终由 lead 接管收口。
+
+## 144. D 线验收闭环：真浏览器 14/14（2026-11-23）
+
+owner 2026-11-22 裁定第 9 条把 D 线验收改为「AI 助手形态完成（能在浏览器里完成问答）」，且「答不出就明说 + 每句可回链」。本节把这条验收真的跑出来。
+
+### 144.1 做法
+
+| 位置 | 改动 | 为什么 |
+|---|---|---|
+| `src/components/ai-helper/AnswerCard.vue` | 每句的 `[n]` 由静态 `<span>` 改成可点按钮，各自带自己的来源行 | 原来只有一条汇总出处、恒取第一句行号，「每句可回链」做不到 |
+| `src/components/ai-helper/DocSearchPanel.vue` | 零命中分支不再 `clearAnswer()`，改为产出一条显式拒答 | 「答不出就明说」在零命中路径上没有落地 |
+| `scripts/verify-ai-helper-doc.mjs` | 新增 CDP 驱动的 D 线验收脚本（用 Playwright 缓存里的 Chromium，不引入 playwright 依赖） | D 线原来没有可复跑的浏览器验收 |
+
+### 144.2 证据（lead 实跑）
+
+```text
+$ BASE_URL=http://localhost:5268 node scripts/verify-ai-helper-doc.mjs
+PASS 编辑器就绪 / 打开助手 / 文档输入就绪 / 文档有答案
+PASS 每句有独立可点击引用 / 出处含路径行号 / 模型默认关闭
+PASS 无依据明说拒答 / 拒答未冒充答案 / 零命中也明确拒答
+PASS 文献 PDF 命中有页码 / 积木输入就绪 / 积木检索有结果
+PASS 无外部网络请求
+RESULT 14 passed, 0 failed        # SCRIPT_RC=0
+```
+
+截图：`out/s1-daccept-2026-11-23/{doc-answer,refusal,literature,blocks}.png`；报告：同目录 `REPORT.md`。
+
+### 144.3 两个会骗人的坑（都记下来）
+
+1. **页面没起来，报的却是输入框类型错**：本机 vite 只监听 `[::1]`，脚本默认 `BASE_URL=http://127.0.0.1:5268` 拿到 `ERR_CONNECTION_REFUSED`；随后 `query()` 在 `null` 上取 `HTMLInputElement.prototype.value` 的 setter，抛 `TypeError: Illegal invocation`。用 `http://localhost:5268` 即恢复。
+2. **断言自己写错**：`/^\\[\\d+\\]$/` 在 Node 源码里是「字面反斜杠 + `[`」，永远匹配不上 `[1]`，造成 13/14 的假红；改成 `/^\[\d+\]$/` 后 14/14。假红比假绿更该记——它差一点让人去改正确的产品代码。
+
+### 144.4 边界
+
+- 模型路径未覆盖：断言只证明「模型默认关闭」，真实 provider 调用仓库内无 key 可测。
+- 证据详情不在卡内展开原文，点开出处在编辑器里落行（S3 在 A 线独立发现同一事实）。
+- 未覆盖窄屏浮层、内嵌检索与中途切换等中断路径。
+
+## 145. C 线 C3.59：对象式宏体的浮点字面量（2026-11-23）
+
+接 §142.3 候选①：`#define HALF 0.5` 原先按「浮点宏体保留为变量名」不展开，用户看到的是一个来历不明的未定义变量，而不是「这个值不在子集」。
+
+### 145.1 做法
+
+只改对象式宏的可替换判据（`reverse/c/macros.ts`）：复用 `lex`，当去边空白的宏体恰为一个**无后缀** `floatnum` token 时，按原文替换；替换文本走已有的 `floatLiteralMessage`，与直接写字面量同源。词法/解析/IR 一律不动，浮点仍为 unsupported，不假装承接其值。
+
+### 145.2 证据（lead 复跑）
+
+```text
+$ npx vitest run tests/unit/ai-helper-reverse-c-macro-float.test.ts
+Test Files 1 passed (1) · Tests 13 passed (13)
+
+$ gcc -std=c11 -O1 tests/fixtures/ai-helper-reverse-c/c359/sample.c \
+      tests/fixtures/ai-helper-reverse-c/c359/driver.c -o .tmp-build/c359-check && ./.tmp-build/c359-check
+7        # GCC_RC=0
+
+$ npx vitest run tests/unit/ai-helper-reverse-c-*.test.ts
+Test Files 55 passed (55) · Tests 407 passed (407)    # 基线 §142 为 52/388，本片 +3 文件 +19 例
+```
+
+阴性对照覆盖：整数宏零诊断、`.5`/`1e3`/`0x1p3` 各一条、多 token 宏体与函数式宏不误伤、带后缀写法行为不变；面板 `reason`/`detail` 与解析层同源（同一测试内断言）。中英指南各补一句。
+
+### 145.3 边界
+
+- 这是**诊断**不是浮点运算支持：gcc 与 Python 的值比较只对样本里未受影响的整数函数 `plain(3, 4)` 做，不声称浮点函数等价。
+- 面板证据来自服务入口 + Blockly 载入 + 生成器的自动化路径，**不是真实浏览器操作**。
+- 十六进制无指数形式（`0x1.8`）仍只是词法层判定，不声称其为合法 C（沿用 §142.3 的口径）。
+- 浮点后缀、带符号宏体的扩面另立切片。
+
+## 146. A 线判据：typecheck 改为可复算、SHA-256 的 L2 写成显式死状（2026-11-23）
+
+两处既有判据的缺陷（`AI-HELPER-DIRECTION.md` §1 事实 3 与 `P4-SCOPE.md:238`）：`typecheck` 的「0 unknown」不可达；L2 的 tooltip 证据对 SHA-256 是死的。
+
+### 146.1 typecheck：从「0 unknown」改成三值比较 + 分类计数
+
+新判据按每个已连接值输入做三值比较（ok / mismatch / unknown），**可判定者必须 0 mismatch**，unknown 逐条输出两端与计数，并按下表按「契约 check 缺失位置」做互斥分类：
+
+| 工程 | 值连接 | ok | mismatch | unknown | 两端缺 | 仅输入缺 | 仅输出缺 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| SHA-256 | 24 | 0 | 0 | 24 | 18 | 4 | 2 |
+| CMAC | 32 | 0 | 0 | 32 | 17 | 7 | 8 |
+| CCM | 85 | 0 | 0 | 85 | 33 | 19 | 33 |
+
+关键诚实点：**三个样本的可判定子集都是 0 条**，所以「0 mismatch」在这些样本上不能证明类型相容，只能说明「现有契约对这批连接全部不可判定」。判据之所以不是恒真，靠正负对照与消费点变异证明（见 §146.3）。
+
+### 146.2 SHA-256 的 L2：不是词表问题，是数据里没有
+
+四个 `hash_sha256_*` 块的 tooltip 原文都不含标准号；严格标准号匹配为 0。旧产物显示的 `l2.hit=true` 命中的是 SHA-224/SHA-512 其它变体，`sameVariant=false`。所以本次**不改定义、不补文案**，而是：新增 `sha256Status` 字段明说「未取得原文证据：SHA-256 tooltip 无标准锚点」，并在判据脚本里锁死当前锚点数 0——将来谁给 tooltip 补上标准锚点，这条断言会红并提示升级 L2。两条升级路径（产品级 tooltip 补锚点 / L2 接受登记映射）都改变判据语义，留 owner 裁决。
+
+### 146.3 产物差异与变异验证（lead 复算）
+
+```text
+$ node scripts/p4-compare-baseline.mjs
+inputs.blockTypes: 224 -> 245
+clauses.0..4.evidence.l2.sha256Status: (缺失) -> "未取得原文证据：SHA-256 tooltip 无标准锚点"
+字段总变化 6：inputs.blockTypes 1，evidence.l2.sha256Status 5；其余深度相等
+```
+
+- 224→245 是**输入漂移**不是结论变化：索引在 `467ac72`(224) → `4d90341`(225) → `b43ac13`(245) 之间长出来的 20 个整数块；三份标准的档位、计数、步骤、锚点与缺口都没变。为保住 224 而钉死基线输入等于伪造可复算性，故按当前树重生并显式记账。
+- 确定性：类型检查与裁决脚本各连跑两次，`diff -q` 无输出。
+- 变异：在消费点把 `compatibility(expected, actual)` 临时换成 `compatibility(expected, actual ?? ['IntList'])`，重建后 `mutation rc=1`（SHA mismatch 2 / CMAC 8 / CCM 20），还原后与备份 `diff -q` 相同、正对照复跑与原输出 `diff -q` 相同。**证明这套判据不是恒返回 unknown 的摆设。**
+- `npm run verdicts:index:check` → `VERDICTS_INDEX_CHECK ok（3 份标准 / 12 个条款 / 3 份试点工程 / hash 6f6247fac6b47af3）`。
+
+### 146.4 边界
+
+- 三个样本的可判定子集为 0，所以本片**没有**让 typecheck 变成「能证明类型相容」，只让它变成「不可判定就明确说不可判定」。
+- L2 对 SHA-256 仍不可点原文；面板也不渲染证据详情。
+- 未扩面：不新增标准目录、不改块 tooltip、不动语料。
+
+## 147. 并行批次收口：整树门禁 + 两处脚本修复（2026-11-23 中午，接 §143–§146）
+
+三路子代理的产物由 lead 逐条复跑后，本节做整树收口。§1.2 记过的「并行作业抢 TMPDIR 互相清目录」在这里靠两套独立 TMPDIR 规避（`.tmp-build/unit`、`.tmp-build/verify`）。
+
+### 147.1 门禁读数
+
+```text
+$ npx vue-tsc --noEmit                 → TSC_RC=0
+$ npm run lint                         → LINT_RC=0（0 error / 0 warning）
+$ npm run test:unit                    → Test Files 212 passed · Tests 2155 passed | 1 skipped (2156) · 162.75s · UNIT_RC=0
+$ npm run verify:all                   → VERIFY_ALL_RC=0
+    FIELD_CHECK ok blocks=245 · FIELD_SUMMARY errors=2（与基线同类）· CLOSURE_CHECK ok names=235
+    模板 29/29 PASS · DEMO_SUMMARY total=60 pass=60 fail=0
+$ npm run verdicts:index:check         → ok（3 份标准 / 12 条款 / 3 份试点工程 / hash 6f6247fac6b47af3）
+$ node scripts/p4-compare-baseline.mjs → 6 处字段变化，其余深度相等（§146.3）
+```
+
+`verify:all` 内含 `docs:index:check` 与 `docs:check-links`，两条随整包一起绿，故文档与索引无需额外动作。
+
+### 147.2 lint 抓到的两处真问题（都在本轮新脚本上）
+
+1. `scripts/verify-ai-helper-doc.mjs` 用了裸 `fetch` / `WebSocket` / `Buffer` → `no-undef` 3 条。改法照仓库既有脚本：`import { Buffer } from 'node:buffer'` + `globalThis.fetch` / `globalThis.WebSocket`，不放宽 ESLint 规则、不加 disable 注释。
+2. **Chrome 的进程单例 socket 路径由 `TMPDIR` 拼出**：`TMPDIR=$PWD/.tmp-build` 时路径到 108+ 字符，超过 unix socket 107 上限，Chrome `FATAL` 退出；脚本 `stdio: 'ignore'`，所以外面只看得到「Chrome CDP unavailable」，失败信息完全不指向 TMPDIR。修法是给 Chrome 单独指定短 TMPDIR（`/tmp/cc-cdp-*`，只放 socket 与崩溃转储）。
+
+```text
+# 复现（修复前必死）
+$ TMPDIR=$PWD/.tmp-build chrome --headless=new ... --remote-debugging-port=9390
+FATAL:chrome/browser/process_singleton_posix.cc:315] Socket path too long:
+  /run/media/.../Projects/CipherCat/.tmp-build/org.chromium.Chromium.kigFum/SingletonSocket
+Received signal 6
+
+# 修复后同一条件
+$ TMPDIR=$PWD/.tmp-build BASE_URL=http://localhost:5268 node scripts/verify-ai-helper-doc.mjs
+RESULT 14 passed, 0 failed    # DOC_ACCEPT_RC=0
+```
+
+两次 `lint` 后都复跑过验收（14/14），证明这两处改动没有动到验收行为。
+
+### 147.3 文档对账（判据改了，文档不能继续写旧口径）
+
+| 文件 | 旧内容 | 改为 |
+|---|---|---|
+| `proposals/P4-SCOPE.md`（档位表） | 「能搭：每一步都有块；typecheck 0 unknown/0 mismatch」 | 「typecheck 在**可判定子集上** 0 mismatch（unknown 逐条归因，不当作已证明相容）」 |
+| `proposals/P4-SCOPE.md`（L1/L2/L3 说明后） | 无 | 补一段：SHA-256 四个块的 tooltip 无标准号，该工程的 L2 是**数据空白**不是「没查到」；产物以 `l2.sha256Status` 显式标出，判据锁死锚点数 0，解锁须 owner 裁决 |
+| `PLAN.md:70` | 「两处判据须改：typecheck「0 unknown」不可达、L2 对 SHA-256 是死的」 | 「两处判据已于 §146 改定」+ 结论摘要（可判定子集 0 条，故不称已证明相容） |
+| `scripts/p4-typecheck.ts` 头部 | 只有一句职责说明 | 补三值比较口径 + 复跑命令；按该命令实跑复现 SHA 24/0/0/24（18/4/2）、CMAC 32/0/0/32（17/7/8）、CCM 85/0/0/85（33/19/33），`P4_TYPECHECK_RC=0` |
+
+### 147.4 仍未做
+
+- **L2 三选一等 owner 裁决**：①给 SHA-256 四个块补准确的「标准号+条款」tooltip（改数据，不动判据定义）；②L2 接受人工登记映射（改判据语义）；③保持空白并长期记账。裁决前不动块文案、不改 L2 定义、不伪造关联。
+- 三个试点工程的可判定子集仍是 0 条，所以 typecheck 现在只做到「不可判定就明确说不可判定」，不等于类型相容已被证明。
+- `p4-typecheck.ts` 与 `p4-verdicts.ts` 一样靠 `AIVERIFY_ENTRY` 一行命令复跑，未进 `package.json`（沿用既有约定）；若要让 CI 常驻，需要另立切片把它接进门禁。
+
+## 148. A 线 L2 补锚点：SHA-256 四块的 tooltip 带上 FIPS 180-4 条款（2026-11-23 中午，接 §146.2）
+
+§146.2 把 SHA-256 的 L2 写成显式空白，并留了三条路。owner 选 **A（补数据、不改判据定义）**：给四个 `hash_sha256_*` 块的 tooltip 补上可核查的标准锚点。
+
+### 148.1 条款号从哪来（不许凭记忆）
+
+| 块 | 锚点 | 原文依据 |
+|---|---|---|
+| `hash_sha256_pad` / `_pad_text` / `_pad_hex` | `FIPS 180-4 §5.1.1` | `docs/standards/fips180-4-SHA2/00-Standard-Source.md` §5.1.1「SHA-1, SHA-224 and SHA-256」追加 `1` 后补 `k` 个零；条目页 `02-Padding.md:8` 记 §5.1、§5.2 |
+| `hash_sha256_compress` | `FIPS 180-4 §6.2.2 步骤 2–4` | 同文件 §6.2.2：步骤 1 是消息扩展（本块由调用方给 `W`），步骤 2 装载工作变量、步骤 3 跑 64 轮、步骤 4 算中间哈希；条目页 `03-MessageExpansion.md:7`、`04-Compression.md:7` 记 §6.2.2 |
+
+同时修掉两处**文案与事实不符**（都在同一批字符串里，顺手对齐，非扩面）：
+
+- 通用填充块原本写「text padding／文本填充」，但它吃的是字节（`pad_text` 才是 UTF-8 文本），改为「message padding／消息填充」；
+- 压缩块原本写 `OUT = CF(V, B)`，实际输入是 `V` 与 `W`（消息调度），改为 `OUT = CF(V, W)`。
+
+### 148.2 判据从「锁死 0 锚点」改为 fail-closed
+
+`scripts/p4-verdicts.ts` 原来的守卫是「若 SHA-256 块出现锚点就报错」（§146 的临时态）。现在反过来：**四块必须全带锚点，缺一即报错**，理由与之前相同——少一块则 L2 静默变干，宁可让门禁红。`l2.sha256Status` 由固定文案改为实算：
+
+```text
+4/4 个 SHA-256 块 tooltip 带 FIPS 180-4 条款锚点（填充 §5.1.1、压缩 §6.2.2 步骤 2–4）；
+锚点是块自述，不等于与标准逐行等价
+```
+
+### 148.3 读数（lead 实跑）
+
+```text
+$ node dist-verify/track-blocksearch/ai-helper-blocksearch.js index
+块类型 245；有显示文本 en 245/245，zh 245/245；带 tooltip 的块 245 个
+
+$ node dist-verify/p4/p4-verdicts.js          # fips180-4-SHA2
+VERDICTS build=1 partial=3 missing=1 layers={"L1":5,"L2":0,"L3":0,"none":0} gaps=11
+
+# verdicts.json 里 L2 侧的变化
+standardBlocks.size          3 → 7      # 四个 SHA-256 块进入「tooltip 带标准号」集合
+clausesWithSameVariantL2     0 → 5      # 五条条款都命中同变体块
+每条条款 l2.hit              true（01/02/03/04/05）
+$ node scripts/build-verdicts-index.mjs && npm run verdicts:index:check
+VERDICTS_INDEX_CHECK ok（3 份标准 / 12 个条款 / 3 份试点工程 / hash bbeb9477b8a09e56）
+```
+
+门禁：`vue-tsc` 0、`lint` 0 error / 0 warning、单测 212 文件 / 2155 通过 / 1 跳过、`verify:all` rc=0（FIELD_CHECK ok blocks=245、CLOSURE_CHECK ok names=235、模板 29/29、演示 60/60）。
+
+### 148.4 一条必须记下的不精确（不粉饰）
+
+L2 的定义没动，仍是「块 tooltip 带标准号」∩「同一查询的前 5 个 BM25 候选」。补锚点后五条条款都 `l2.hit=true`，但**其中一条命中的块与条款不对应**：
+
+| 条款 | L2 命中的同变体块 | 判断 |
+|---|---|---|
+| 01-SHA2 | `hash_sha256_compress` | 对得上（§6.2.2） |
+| 02-Padding | `hash_sha256_pad` / `pad_text` / `pad_hex` | 对得上（§5.1.1） |
+| 03-MessageExpansion | `hash_sha256_pad_text` | **对不上**：消息扩展该指压缩块的步骤 1，命中的是填充块 |
+| 04-Compression | `hash_sha256_compress` | 对得上 |
+| 05-Digest | `hash_sha256_compress` | 对得上 |
+
+原因很直白：L2 只比「标准号」和文本相似度，不比对条款号。要让 03 只认 §6.2.2 的块，得在判据里加「tooltip 条款号 ∩ 条款的标准定位」这一步——那是**改判据语义**，按 §146.2 的边界须 owner 点头，本轮不做，记为下一片候选。
+
+所以本轮的结论只能是：**L2 从「数据里没有」变成「有指向、且大部分对得上」，仍不是「每句可回链」的证明**；个别命中会指错块，认读时要看 `sameVariant` 与条款号。
+
+## 149. C 线 C3.60：带符号 / 带后缀的浮点宏体（2026-11-23 下午，接 §145.3）
+
+C3.59 只放宽到「宏体恰为一个无后缀 floatnum」。`#define NEG -2.5`、`#define F 2.5f`、`#define E 1e3` 仍保留成变量名，用户看到的是来历不明的未定义变量。
+
+### 149.1 做法
+
+只改 `reverse/c/macros.ts` 的可替换判据，新增 `isFloatLiteralBody`：复用 `lex`，接受「1 个 `floatnum` 且 `value === 原文`」或「`+`/`-` 标点 + `floatnum` 且拼接**正好等于**原文」。`-2.5` 在词法层是两个 token（C 里符号是一元运算符），因此在宏展开层拼回原文，`lexer.ts` / `parser.ts` / `types.ts` 一行未动。
+
+多 token 表达式（`2.5 + 1`、`(2.5)`）、符号与字面量间带空格的 `- 2.5`、非法宏体都返回 false，交回原判据（求不出来就保留变量名，不猜）。
+
+### 149.2 证据（lead 复跑）
+
+```text
+$ npx vitest run tests/unit/ai-helper-reverse-c-*.test.ts
+Test Files  55 passed (55) · Tests 417 passed (417)        # 基线 §145 为 55/407，本片 +10 例
+
+$ npx vitest run tests/unit/ai-helper-reverse-c-macro-float.test.ts
+Test Files 1 passed (1) · Tests 23 passed (23)             # C3.59 的 13 例保留 + 本片 10 例
+
+$ gcc -std=c11 -O1 tests/fixtures/ai-helper-reverse-c/c360/sample.c .../driver.c -o .tmp-build/c360/c360-check && $_
+7        # GCC_RC=0，与生成 Python 同值
+
+$ npx eslint src/services/ai-helper/reverse/c tests/unit
+ESLINT_RC=0（0 error / 0 warning）
+```
+
+阳性 8 种写法（`-2.5` / `+2.5` / `2.5f` / `2.5L` / `1e3` / `-1.5e-3f` / `.5F` / `-0x1p3`）各 1 条 `float-literal`，且 `macro.message === direct.message`；阴性 `#define N 5`、`BIG` 零诊断，`(2.5)` / `2.5 + 1` / `- 2.5` / `1e` / `2.5 xyz` 不展开，`FN(x) 2.5` 定义处零诊断。
+
+### 149.3 边界
+
+- 仍是**诊断**不是浮点运算支持：浮点值不承接，gcc 与生成代码的值比较只对样本里未受影响的整数函数 `plain(3, 4)` 做。
+- `-2.5` 的文案是常量原文 `2.5`（符号在 C 里是一元运算符，与直接书写 `-2.5` 走同一条路径）；要让文案含符号须改解析层，属本片禁区。
+
+### 149.4 一处配送事故（记下来）
+
+改 `docs/guides/AI-HELPER.md` 后 `docs:index:check` 变红（`语料 447 篇摘要 61cef324f7b435ee ≠ 索引 fa4b221a08ad3456`）。子代理正确判断 `npm run docs:index` 会写自己写作用域外的 `doc-index.json`，没有擅自跑，只把红报上来；由 lead 执行后恢复：
+
+```text
+$ npm run docs:index
+DOC_INDEX files=447 sections=4115 hash=61cef324f7b435ee
+$ npm run docs:index:check
+DOC_INDEX_CHECK ok（Markdown 语料摘要一致，副索引无更新）
+```
+
+这条规则值得固定：**子代理的报告可以红，但不许越界去修别人的数据文件；红报给 lead 修**。
+
+## 150. A 线 L2 加条款号匹配：03 的假阳性被拦下（2026-11-23 下午，接 §148.4）
+
+§148.4 记了一条不精确：L2 只比「tooltip 含标准号」∩「同查询 top5 BM25」，不看条款号，于是 `03-MessageExpansion`（标准定位 §6.2.2）命中了填充块 `hash_sha256_pad_text`（tooltip 引 §5.1.1）。owner 同意本轮改这条判据语义。
+
+### 150.1 做法
+
+`scripts/p4-verdicts.ts` 新增导出纯函数 `clauseNumbers` / `clausesIntersect` / `clauseIntersection`（`§` 前缀、区间 `§6.1–§6.7` 展开、点分段按前缀判交集），L2 收紧为：
+
+```text
+tooltip 含该标准号  ∩  tooltip 的条款号与条款「标准定位」有交集  ∩  同查询 top5 BM25
+```
+
+产物里三条去路分开记，不再混成「命中/未命中」：
+
+- `l2.blocks`：真命中；
+- `l2.rejected`：标准号对得上但条款号不相交（本次就是 `03` ← `hash_sha256_pad_text`）；
+- `l2.incomparable`：tooltip 只有标准号、没有条款号可比（`hash_sha224_hash`、`hash_sha512_*` 等），**不计命中**。
+
+另加 `--self-test`（7 条断言，含「§6.2.2 与 §6.1–§6.7 相交」「§5.1.1 与 §6.2.2 不相交」）。
+
+### 150.2 读数（lead 复跑）
+
+```text
+$ node dist-verify/p4/p4-verdicts.js --self-test
+SELFTEST 7/7 passed
+
+$ node dist-verify/p4/p4-verdicts.js --standard fips180-4-SHA2
+VERDICTS build=1 partial=3 missing=1 layers={"L1":5,"L2":0,"L3":0,"none":0} gaps=11
+
+条款               l2.hit  命中块                                                  被拒                                    不可比
+01-SHA2            true    hash_sha256_compress                                    -                                       2
+02-Padding         true    hash_sha256_pad_text, pad, pad_hex                      -                                       1
+03-MessageExpansion false  -                                                       hash_sha256_pad_text                    1
+04-Compression     true    hash_sha256_compress                                    -                                       2
+05-Digest          true    hash_sha256_compress                                    -                                       1
+```
+
+`clausesWithSameVariantL2` 5 → **4**（03 失去唯一同变体命中）；三档档位与 `evidenceLayers` 未变，`semantic_equivalence` 仍是 `unverified`。
+
+### 150.3 一处我改回去的地方（与子代理报告的差异）
+
+子代理为证明「CMAC / CCM 产物逐字节不变」，跑完这两份后用 `git checkout --` 恢复成 HEAD 字节（`inputs.blockTypes` 回到 224）。这保住了「相对 HEAD 不变」，却让三份产物**输入口径不一致**：同一份索引是 245，fips 写 245、另两份写 224。
+
+我改成统一重建：
+
+```text
+$ node dist-verify/p4/p4-verdicts.js --standard sp800-38b-cmac   → blockTypes 245
+$ node dist-verify/p4/p4-verdicts.js --standard sp800-38c-ccm    → blockTypes 245
+$ git diff --stat 两份产物 → 各 1 行：blockTypes 224 → 245
+$ node scripts/build-verdicts-index.mjs && npm run verdicts:index:check
+VERDICTS_INDEX_CHECK ok（3 份标准 / 12 个条款 / 3 份试点工程 / hash 6c362d7b45d3f658）
+```
+
+判断依据：`inputs.blockTypes` 是**输入快照**，它的价值是「这份裁决由多大索引算出」，不是「与 HEAD 一致」。§146.3 已记过同一漂移（224→245 是索引长出来的 20 个整数块），三份产物必须同口径，否则读者会以为 CMAC/CCM 是用另一份索引算的。CMAC/CCM 的裁决内容仍逐字节相同——diff 只有这一行。
+
+### 150.4 已知缺口：条款号匹配只对 FIPS 打开
+
+`clauseMatch` 按标准开关：FIPS 180-4 打开；CMAC / CCM 关闭，产物里显式记「不可比」。理由（**2026-11-23 回盘更正**：原记「CMAC 的 tooltip 只有标准号，没有条款号」与索引现场不符，缺条款号的是条目页一侧）：
+
+- **CMAC 缺在条款侧，不在块侧。** 三条条目页的「标准定位」全是描述性文字（`NIST SP 800-38B — CMAC 参考`、`CMAC — 子密钥生成原语`、`CMAC — CBC-MAC 与标签输出原语`），0/3 带条款号；块侧 3 个里有 2 个带（`cmac_double`、`cmac_subkeys` 均引 `§6.1`，另引 `§4` 对应 RFC 4493）。交集算不出来是「条款侧没有可比的号」，不是「块没写号」。
+- **CCM 不是整体不相交，是附录号与正文号不能直接比大小。** 条目页 2/4 带条款号（`02-Formatting` = `§6.1–§6.2`、`03-CBC-MAC` = `§6.3`）；块侧 `ccm_decrypt` 引的 `§6.2` 与前者**有交集**，而 `ccm_b0` / `ccm_cbc_mac`（`§A.2`）、`ccm_counter_block` / `ccm_ctr`（`§A.3`）、`ccm_aad_len_prefix`（`§A.2.2`）引的是附录号。直接套用会把附录号块全判「被拒」，但它们不是错块——这是**附录号不在正文章节号区间内**的结构事实，改语料也消不掉。
+
+取证：`grep -h '^| 标准定位' docs/standards/{sp800-38b-cmac,sp800-38c-ccm}/*.md`；块侧从 `experiments/ai-helper-2026-11-14/out/block-index.json` 的 `tooltips.en` + `tooltips.zh` 提 `§[A-Z0-9.]+`。
+
+所以本片只把**能比的**比对了。下一步候选因此要分开：CMAC 是把条款号写进三条「标准定位」（改语料，须回 SP 800-38B 原文核对条款编号，不能凭块 tooltip 反推）；CCM 是附录↔正文的映射口径（**语义决定**，不是补数据）。两者都须 owner 点头。
+
+### 150.5 边界
+
+- L2 仍是「块自述」，只是多了一道条款号闸门；它证明的是「这块自称对应这一条，且条款号对得上」，**不是**与标准逐行等价。
+- 03 现在的 L2 是空的，档位仍由 L1 支撑为 `partial`——没有为凑数放宽。
+
+### 150.6 第二轮整树收口（lead 单点跑）
+
+两片（§149 C3.60、§150 L2 条款号）合并后：
+
+```text
+$ npx vue-tsc --noEmit                 → TSC_RC=0
+$ npm run lint                         → LINT_RC=0（0 error / 0 warning）
+$ npm run test:unit                    → 212 files · 2165 passed | 1 skipped (2166) · 149.16s
+$ npm run verify:all                   → VERIFY_ALL_RC=0（模板 29/29、演示 60/60、FIELD_CHECK ok blocks=245、CLOSURE_CHECK ok names=235）
+$ npm run docs:index:check             → ok（hash 61cef324f7b435ee）
+$ npm run verdicts:index:check         → ok（3 标准 / 12 条款 / 3 工程 / hash 6c362d7b45d3f658）
+$ node dist-verify/p4/p4-verdicts.js --self-test → 7/7 passed
+```
+
+单测从 2155 → 2165（C3.60 的 +10），C 线 55 文件 / 417 例。两片的写作用域没有重叠，唯一的共享面是 `vue-tsc` 与 `lint`，都绿。
+
+## 151. A 线 S6：七处「标准定位」补条款号，CMAC 开闸门、CCM 显式记附录（2026-11-23 下午，接 §150.4）
+
+### 151.1 谁做的
+
+子代理 `s6-clause` 起手即中断（只建了 `baseline/` 快照，零代码零文档改动），lead 接管完成。报告：`out/s5-clause-2026-11-23/REPORT.md`。
+
+### 151.2 两处原文事实错误
+
+| 页 | 原写法 | 实际 |
+|---|---|---|
+| `sp800-38b-cmac/03-MAC.md` | `CMAC — CBC-MAC 与标签输出原语`（无条款号） | §6.2 MAC Generation（PDF 目录：6.1 子密钥 / 6.2 MAC 生成 / 6.3 MAC 验证） |
+| `sp800-38c-ccm/03-CBC-MAC.md` | `NIST SP 800-38C §6.3` | §6.1 步骤 1–4；**SP 800-38C 没有 §6.3**（目录只有 6.1 生成加密、6.2 解密验证） |
+
+`§6.3` 不是笔误，是指向了不存在的小节：重跑 anchors 后 `entriesDeclaredSectionMissing` 由 **1 变 0**。
+
+### 151.3 读数（lead 实跑）
+
+```
+SELFTEST 12/12 passed（原 7 条，新增附录取号/区间/中文附录/附录不当正文号/跨轴不相交）
+ANCHORS cmac: entries=3 clauseUnits=3→5 mismatch=1（既有）outsideSections=1
+ANCHORS ccm : entries=4 clauseUnits=7→6 mismatch=0 entriesDeclaredSectionMissing 1→0
+VERDICTS_INDEX_CHECK ok（3 份标准 / 12 个条款 / 3 份试点工程 / hash 73563b40aa82c77e）
+standards:check errors=0 / split-check / formula-check 无错 / docs:index:check ok
+vue-tsc 0 / eslint 0 error 0 warning
+```
+
+FIPS 180-4 的 `anchors.json` 与 `verdicts.json` **逐字节不变**（`sha256sum -c` 成功）。
+
+### 151.4 字段级变化
+
+- CMAC：01 的 L2 2→1（收掉 `cmac_mac`，其 tooltip 无条款号）、02 同样 2→1、03 的 L2 **2→0**（`cmac_subkeys` 引 §6.1 与 03 的 §6.2 不同条，进 `rejected`）；三档计数与 `evidenceLayers` 全不变，`clausesWithSameVariantL2` 3→2。
+- CCM：只有 `standardPosition` 与新增 `l2.appendix`（每页 3 条）变；L2 命中 4/3/4/3 与 tier 全不变。04 的 anchors 单元 2→1（改按「标准定位」的 §6.1 展开，不再按「原文位置」的 §5.5+§6）。
+
+### 151.5 CCM 不开闸门是实测结论，不是推理
+
+把 `sp800-38c-ccm` 的 `clauseMatch` 临时置真（`MUTATION-PROBE`），重建后 L2 变成 **1/0/0/0**（现状 4/3/4/3）：11 条命中只剩 1 条。原因是 CCM 的块自述引 `§A.2` / `§A.3` / `§A.2.2`（附录 A 的格式化与计数器块函数），条目定位是正文 `§6.1` / `§6.2`，两套编号交集恒空。清空不等于更准，故保持关闭并在产物 `l2.appendix` + `l2.clauseStatus` 里写清。探针已回退（`grep -c MUTATION-PROBE` = 0），回退后复跑回到 4/3/4/3。
+
+### 151.6 边界与候选
+
+- L2 仍是「块自述 + 闸门」，不是逐行等价；CMAC 03 的 L2 空着没补，档位由 L1 支撑 `partial`。
+- 候选一：给 `ccm_*` 块 tooltip 补正文条款号（如「§6.1 步骤 1」）后才能对 CCM 用同一闸门——改块文案，须 owner 点头。
+- 候选二：01-CMAC 的 `原文位置` 行范围 550–752 起点不是标题行（既有 `anchorMismatch=1`），可改 section 级或 568–759。
+- 候选三：CCM 若要做「附录↔正文」双轴比对，得先在判据里定义「附录 A 服务 §6.1 的哪一步」，属判据语义变更。
+
+## 152. C 线 S7：五类「不支持」构造的诊断完备性取证（2026-11-23 下午）
+
+### 152.1 做法
+
+子代理 `s7-cguard` 按 `C-ASSEMBLER-SLICE.md` §4 的承诺取证：解引用 `*p`、取址 `&x`、多级指针 `**`、多维数组 `b[2][2]`、struct 成员访问 `.` / `->` 是否真的「逐条诊断」。5 组最小夹具 + 5 份可编译 driver 进 `tests/fixtures/ai-helper-reverse-c/c361/`。
+
+### 152.2 对照表（lead 复核）
+
+| 类别 | 子集 `parseC` | 工作区 `cSourceToWorkspace` | 判定 |
+|---|---|---|---|
+| `*p` | `pointer@3` 不支持指针运算 | 诊断@3 + 1 块 | 成立 |
+| `&x`（标量） | `pointer@6` | 诊断@6 + 3 块 | 成立（列表型 `&st`/`&a[i]` 由 C3.43 承接） |
+| `**` | `pointer@2` + `pointer@3` | 诊断@2、@3 | 成立 |
+| `b[2][2]` | `multi-dim-array@3` | **无诊断、38 块**，生成代码 `dims_sum()=10` | **文档过期**（C3.10/C3.16 已承接） |
+| `s.f` / `p->f` | `aggregate-type@2` + `member-access@9,10,11` | **无诊断、20 块**，`member_sum()=3` | **文档过期**（C3.38/C3.43 已承接） |
+
+lead 独立复核：C 线 **56 文件 / 428 例**全绿；`gcc` 差分 `multidim=10`、`member-access=3`，与生成 Python 同值。
+
+### 152.3 变异验证
+
+M1 删 `parser.ts:141` 的「不支持指针运算」→ **6 failed / 5 passed**；M2 删 `parser-param.ts:33` 的多级指针形参诊断 → **3 failed / 8 passed**；两次均 `cp -p` 还原，`parser.ts` / `parser-param.ts` 的 sha256 与变异前逐字节一致，还原后 11 passed。
+
+### 152.4 文档漂移（本轮改正）
+
+`C-ASSEMBLER-SLICE.md` §4 原句「多维数组、struct 成员访问仍不支持并逐条诊断」已过期（那是子集层口径，工作区入口早已承接）。改为分别陈述「子集层仍诊断」与「工作区入口已由 C3.10/C3.16、C3.38/C3.43 承接」，并注明取证读数。`docs/guides/AI-HELPER{,.en}.md` 与实测一致，未改。
+
+### 152.5 边界与候选
+
+- `src/services/ai-helper/reverse/c/` **零改动**——五类在子集层都已正确诊断，本片只补夹具、单测与文档。
+- 候选一：`member-access` 默认口径下 `pair p;`（typedef 被拒）落通用 `parse-error@8`，可在使用处记 `aggregate-type` 带别名行号。
+- 候选二：标量成员取址 `&st.a` 与标量 `*p` 仍只诊断，边界与文档一致。
+
+## 153. 第三轮整树收口（2026-11-23 下午，接 §151–§152）
+
+### 153.1 门禁（lead 单点跑，两片合并后）
+
+```
+vue-tsc --noEmit        → 0
+eslint .                → 0 error / 0 warning
+npm run test:unit       → 213 文件 · 2176 通过 | 1 跳过（212/2165 → +1 文件 +11 例，全部来自 S7 的 c361 单测）
+npm run verify:all      → rc=0（模板 29/29 PASS、演示 60/60）
+npm run docs:index:check    → ok
+npm run verdicts:index:check → ok（hash 73563b40aa82c77e）
+p4-verdicts --self-test     → 12/12
+standards:check / split-check / formula-check → errors=0
+```
+
+### 153.2 本轮改动归属
+
+- S6（A 线）：7 处「标准定位」+ `scripts/p4-verdicts.ts` + 两份 anchors + 三份 verdicts + `verdicts-index.json` + 两份 SOURCE-SPLIT-INVENTORY + 两份 doc-index。
+- S7（C 线）：`tests/fixtures/ai-helper-reverse-c/c361/`（5 组）、`tests/unit/ai-helper-reverse-c-c361-unsupported.test.ts`、`proposals/C-ASSEMBLER-SLICE.md` §4 口径改正。`src/services/ai-helper/reverse/c/` 零改动。
+- 两份报告：`out/s5-clause-2026-11-23/REPORT.md`、`out/s6-cguard-2026-11-23/REPORT.md`；批次 spec `proposals/PARALLEL-BATCH-3-2026-11-23.md`。
+
+### 153.3 一处流程事实（记下来）
+
+`S6` 的子代理起手即中断：只建了 `baseline/` 三个快照文件，`scripts/p4-verdicts.ts` 与 `docs/standards/*` 一行未改（mtime 全是上一片 S4 的 14:44 / 14:51）。由 lead 接管完成。
+这已是本轮并行里第二个「派出去但收不了口」的通道（上一个在第一轮）。**判据：子代理的完成消息不等于交付——以磁盘上的 mtime、`git status` 与报告文件是否存在为准。**
+
+### 153.4 一条判据教训
+
+「附录号」与「正文章节号」是两套编号，不能跨轴比大小。写进 `appendixNumbers` 并把 CCM 的关闭理由改成实测（打开后 L2 由 4/3/4/3 掉到 1/0/0/0），比上一轮写在文档里的「CMAC 的 tooltip 只有标准号」这种凭印象的理由可靠。
+
+### 153.5 未做（等 owner）
+
+- **未提交**：工作区现有本轮 40+ 处改动，与他人 5 处（`.gitignore` / `RULES.md` / `eslint.config.js` / `.codestable/audits/…/README.md` / `组会报告-2026-11-19.md`）分开。
+- 未改块 tooltip（CCM 要开闸门的前置）——须 owner 点头。
+
+## 154. 第四轮：CCM 闸门打开 + CMAC 锚点精确化（2026-11-23 下午，接 §153.5 的三项待定）
+
+### 154.1 owner 裁决
+
+- 提交范围：**只提交本线**（他人 5 处不入本笔）。
+- CCM 条款号闸门：**开**。
+- 01-CMAC 锚点：按「最精准」方案修（问的是二选一里的精准度）。
+
+### 154.2 改动
+
+- `src/blocks/ccm/blocks.ts`：5 个工具块 tooltip 补正文步骤号——`ccm_encrypt` §6.1 步骤 1–8、`ccm_b0` §6.1 步骤 1（布局 §A.2.1）、`ccm_counter_block` §6.1 步骤 5（布局 §A.3）、`ccm_cbc_mac` §6.1 步骤 2–4（格式化 §A.2）、`ccm_ctr` §6.1 步骤 6–8（计数器块 §A.3）、`ccm_aad_len_prefix` §6.1 步骤 1（编码 §A.2.2）。正文号与附录号并列，不互相替代。
+- `scripts/p4-verdicts.ts`：`sp800-38c-ccm` 加 `clauseMatch: true`；新增 `recordAppendix`（闸门打开时仍逐块记 `l2.appendix` 与 `clauseStatus`）；`--self-test` 12 → 14 条（新增「块自述正文号与附录号并出」「步骤区间不被当成条款区间」）。
+- `docs/standards/sp800-38b-cmac/01-CMAC.md`：原文位置由 `§6，行 550–752` 改为 `§6.1 568–599 / §6.2 600–712 / §6.3 713–759` 三段行锚。
+
+### 154.3 证据
+
+| 产物 | 改前 | 改后 |
+|---|---|---|
+| `anchors-sp800-38b-cmac.json` | mismatch=1 outsideSections=1 | mismatch=0 outsideSections=0 |
+| CMAC 裁决 | — | 差异字段数 3（三处 `matchesDeclared` false→true） |
+| `anchors-sp800-38c-ccm.json` / `anchors.json` | — | 逐字节不变 |
+| FIPS 裁决 `verdicts.json` | — | 逐字节不变（sha `6c43626f…`） |
+| CCM L2（01/02/03/04） | 4/3/4/3 | 4/3/3/3 |
+
+03-CBC-MAC 掉的那条是 `ccm_decrypt`：它的 tooltip 是 §6.2，本页定位是 §6.1 步骤 1–4，属跨条款误命中，被闸门拒绝并写入 `rejected` 原因。三档计数与 evidenceLayers 前后完全一致。
+
+### 154.4 边界：条款级不是步骤级
+
+`§6.1 步骤 5–8` 与 `§6.1 步骤 2–4` 的条款号都是 `6.1`，交集非空——所以 04-CTR 页里 `ccm_cbc_mac` 仍计命中。这是条款级判据的固有粒度；收紧到步骤级等于重新定义判据，本轮未做，已在报告里写清。
+
+### 154.5 门禁
+
+```
+anchors（CMAC / CCM / FIPS）        → 见 154.3
+p4-verdicts --self-test             → 14/14
+standards:check / split / formula   → errors=0
+standards:inventory                 → CHECK_OK
+docs:index:check / verdicts:index:check → ok（6160d176744150d4）
+vue-tsc / eslint                    → 0 / 0
+test:unit                           → 213 文件 · 2176 通过 | 1 跳过
+verify:all                          → rc=0（模板 29/29、演示 60/60）
+```
+
+### 154.6 记录
+
+报告：`out/s7-ccmgate-2026-11-23/REPORT.md` + `commands.log`。提交只含本线路径；他人 5 处（`.gitignore`、`RULES.md`、`eslint.config.js`、`.codestable/audits/…/README.md`、`组会报告-2026-11-19.md`）不入本笔。
