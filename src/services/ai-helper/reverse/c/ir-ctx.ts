@@ -8,7 +8,7 @@
 
 import type { IrDiag, IrExpr } from '../ast/ir';
 import type { ConstructCounts } from './types';
-import type { Wide } from './wide';
+import type { Wide } from './types-ir';
 
 export interface MappingCtx {
   diagnostics: IrDiag[];

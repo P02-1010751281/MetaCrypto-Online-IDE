@@ -24,6 +24,9 @@
 import { reportDiag } from './ir-ctx';
 import type { MappingCtx } from './ir-ctx';
 import type { CExpr } from './types';
+import type { Wide } from './types-ir';
+
+export type { Wide };
 
 /**
  * 判据声明的目标 ABI：LP64。
@@ -36,9 +39,6 @@ export const C_TARGET_ABI = 'lp64' as const;
 
 /** 诊断里点名的 ABI 文案：与常量同源，避免两处写法漂移。 */
 const ABI_LABEL = C_TARGET_ABI.toUpperCase();
-
-/** 表达式/声明的 64 位类型。`u64` 无符号，`i64` 有符号二补数。 */
-export type Wide = 'u64' | 'i64';
 
 /** 32 位值的符号性。 */
 export type Sign32 = 'unsigned' | 'signed';

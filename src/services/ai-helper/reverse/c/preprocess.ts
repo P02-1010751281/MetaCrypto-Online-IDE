@@ -23,12 +23,10 @@
  */
 
 import { evalConditional, stripComments } from './constant-expr';
-import type { ConditionalRecord, DefineRecord } from './types';
+import type { ConditionalRecord } from './types';
+import type { MacroRecord } from './types-ir';
 
-export interface MacroRecord extends DefineRecord {
-  /** 宏体原文（去掉注释后的 trim 结果），条件求值时按整数表达式递归求值。 */
-  value: string;
-}
+export type { MacroRecord };
 
 /** 条件求值降级时留下的一条诊断（行号是原文件行号；被裁掉的分支已按假处理）。 */
 export interface PreprocessDiagnostic {

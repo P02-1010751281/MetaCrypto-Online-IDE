@@ -13,7 +13,7 @@
  * 两份都不抛异常：除零、位移越界、成环、层数过深一律返回 `undefined`，由调用方记诊断。
  */
 
-import type { MacroRecord } from './preprocess';
+import type { MacroRecord } from './types-ir';
 
 type DirectiveToken =
   | { t: 'defined' }
