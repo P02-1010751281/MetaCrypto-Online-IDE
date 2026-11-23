@@ -14,6 +14,8 @@
  *     mac-key:    mode_ecb_encrypt.Bytes  → cmac_mac.KEY(Bytes)       预期通过（正对照）
  *     subkey-back: data_int_list_to_bytes.IntList → cmac_subkeys.KEY  预期通过（§164 的新反向转换）
  *     mask-xor:   mode_ecb_encrypt.Bytes  → data_bytes_xor.A(Bytes)    预期通过（§164 的字节异或）
+ *     last-mask-k1: pq_bytes_slice.Bytes  → cmac_last_mask.K1(Bytes)   预期通过（§165 的最后块掩码块）
+ *     last-mask-last: data_bytes_xor.Bytes → cmac_last_mask.LAST(Bytes) 预期通过
  *   - sp800-38c-ccm（分解链：格式化 → CBC-MAC / CTR）：
  *     nonce-format: data_int_list.IntList → ccm_b0.NONCE              预期通过
  *     b0-aad:       ccm_b0.IntList        → ccm_cbc_mac.AAD(IntList)  预期通过（同类型门正对照）
@@ -33,6 +35,8 @@
  *     bytes-ecb:    data_int_list_to_bytes.Bytes → mode_ecb_encrypt.DATA        预期通过（两步合成 S_i）
  *     mask-xor:     ccm_cbc_mac.Bytes → data_bytes_xor.A(Bytes)       预期通过（标签掩码的异或）
  *     xor-slice:    data_bytes_xor.Bytes → pq_bytes_slice.INPUT(Bytes) 预期通过（T = MSB_t(...)）
+ *     pad-zero-concat: pq_byte_concat.Bytes → pad_zero.DATA(Bytes)     预期通过（§165 修好对齐语义后）
+ *     pad-zero-msg:  pad_zero.Bytes      → ccm_cbc_mac.MSG(Bytes)      预期通过
  *
  * 后四条是同一件事的两面：**类型门放行不等于语义成立**。CCM 缺的是「逐字节」的 IntList→Bytes，
  * 而画布上两个 IntList→Bytes 块（pq_byte_encode / hash_state_to_bytes）类型对得上、取值域对不上，
@@ -140,6 +144,22 @@ const PROBES: Record<string, ProbeConfig> = {
         source: 'mode_ecb_encrypt',
         target: 'data_bytes_xor',
         targetInput: 'A',
+        expect: 'allowed',
+      },
+      {
+        id: 'last-mask-k1',
+        note: '§165 新块：cmac_subkeys（32 字节）经 pq_bytes_slice 拆出的 K1 接 cmac_last_mask.K1，预期通过',
+        source: 'pq_bytes_slice',
+        target: 'cmac_last_mask',
+        targetInput: 'K1',
+        expect: 'allowed',
+      },
+      {
+        id: 'last-mask-last',
+        note: '§165 新块：最后块（Bytes）接 cmac_last_mask.LAST，预期通过',
+        source: 'data_bytes_xor',
+        target: 'cmac_last_mask',
+        targetInput: 'LAST',
         expect: 'allowed',
       },
       {
@@ -274,6 +294,22 @@ const PROBES: Record<string, ProbeConfig> = {
         source: 'data_bytes_xor',
         target: 'pq_bytes_slice',
         targetInput: 'INPUT',
+        expect: 'allowed',
+      },
+      {
+        id: 'pad-zero-concat',
+        note: '§165：拼接产物（Bytes）接 pad_zero.DATA——pad_zero 现在补到整数倍、已对齐不补，两步合成 §A.2 的 Pad',
+        source: 'pq_byte_concat',
+        target: 'pad_zero',
+        targetInput: 'DATA',
+        expect: 'allowed',
+      },
+      {
+        id: 'pad-zero-msg',
+        note: '§165：补零后的明文块（Bytes）接 ccm_cbc_mac.MSG，预期通过',
+        source: 'pad_zero',
+        target: 'ccm_cbc_mac',
+        targetInput: 'MSG',
         expect: 'allowed',
       },
       {

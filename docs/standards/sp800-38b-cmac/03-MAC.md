@@ -8,7 +8,7 @@
 | 标准定位 | NIST SP 800-38B §6.2 |
 | 原文证据 | [source 提取稿](./00-Standard-Source.md)（本目录 PDF 清单见 source 页） |
 | 原文位置 | [提取稿 §6.2，行 600–666](./00-Standard-Source.md#L600-L666)；PDF 第 7–8 页 |
-| 项目状态 | 已映射为 `cmac_mac`（AES-128 与 SM4 路径；不代表完整标准覆盖） |
+| 项目状态 | 已映射为 `cmac_mac`（AES-128 与 SM4 路径）与 `cmac_last_mask`（§6.2 步骤 2–4；不代表完整标准覆盖） |
 
 ## 原文定位与引用
 
@@ -58,4 +58,4 @@ Tag = Xn
 
 ## MetaCrypto Online IDE 边界
 
-`cmac_mac` 当前输出完整 16-byte 标签，已有 AES-CMAC 向量和 SM4 同构路径；没有独立验证、截断策略或失败拒绝块。
+`cmac_mac` 当前输出完整 16-byte 标签，已有 AES-CMAC 向量和 SM4 同构路径；没有独立验证、截断策略或失败拒绝块。最后块掩码由 `cmac_last_mask` 单独表达：LAST 恰好一个分组时 ⊕ K1，空消息或不完整块先补 10^j 再 ⊕ K2；单测用 RFC 4493 §4 的 K1/K2 与空消息/16 字节消息的官方标签核对，连接由 `p4-connect-probe` 的 `last-mask-*` 实测。

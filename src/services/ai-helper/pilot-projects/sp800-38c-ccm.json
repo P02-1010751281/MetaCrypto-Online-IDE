@@ -190,8 +190,8 @@
       ],
       "coverage": {
         "clauses": 4,
-        "build": 2,
-        "partial": 1,
+        "build": 3,
+        "partial": 0,
         "missing": 1,
         "evidenceLayers": {
           "L1": 4,
@@ -209,10 +209,7 @@
           },
           {
             "clauseId": "02-Formatting",
-            "gaps": [
-              "§6.1 步骤「AAD 正文拼接与零填充到 16 字节边界」只在生成器闭包里，画布无法逐步核（拼接与转换都齐了（pq_byte_concat、data_int_list_to_bytes），卡在零填充语义：CCM 只补到下一个 16 字节边界，pad_zero 在已对齐时还会多补一整块（生成器 pad_len = block_size − len % block_size），两者不等价）",
-              "§6.1 步骤「B = B0 ‖ A 编码块 ‖ Pad(P) 的整串组装」只在生成器闭包里，画布无法逐步核（三段都能转成 Bytes 并用 pq_byte_concat 拼起来，卡点同 s3：对齐零填充语义（pad_zero 会多补一整块），整串仍在 ccm_formatted 闭包内）"
-            ]
+            "gaps": []
           },
           {
             "clauseId": "03-CBC-MAC",
@@ -243,19 +240,16 @@
         },
         {
           "clauseId": "02-Formatting",
-          "tier": "partial",
-          "tierReason": "mixed-steps",
+          "tier": "build",
+          "tierReason": "all-steps-canvas",
           "evidenceLayer": "L1",
           "steps": {
             "total": 6,
-            "canvas": 4,
-            "internal": 2,
+            "canvas": 6,
+            "internal": 0,
             "none": 0
           },
-          "gaps": [
-            "§6.1 步骤「AAD 正文拼接与零填充到 16 字节边界」只在生成器闭包里，画布无法逐步核（拼接与转换都齐了（pq_byte_concat、data_int_list_to_bytes），卡在零填充语义：CCM 只补到下一个 16 字节边界，pad_zero 在已对齐时还会多补一整块（生成器 pad_len = block_size − len % block_size），两者不等价）",
-            "§6.1 步骤「B = B0 ‖ A 编码块 ‖ Pad(P) 的整串组装」只在生成器闭包里，画布无法逐步核（三段都能转成 Bytes 并用 pq_byte_concat 拼起来，卡点同 s3：对齐零填充语义（pad_zero 会多补一整块），整串仍在 ccm_formatted 闭包内）"
-          ]
+          "gaps": []
         },
         {
           "clauseId": "03-CBC-MAC",

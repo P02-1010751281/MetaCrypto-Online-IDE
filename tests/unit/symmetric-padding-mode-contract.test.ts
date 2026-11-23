@@ -136,9 +136,12 @@ describe('symmetric padding and ECB decryption block contracts', () => {
     expect(() => evaluatePython(generatePadding('python', 'pad_pkcs7', [], blockSize))).toThrow();
   });
 
-  it.each([1, 16])('zero-pads a %i-byte input using the documented project contract', (length) => {
+  // 零填充 = 补到分组整数倍；已对齐时原样返回（不做「总是追加整块」）。
+  // 之所以按这个口径：块的名字与 tooltip 都是「至 blockSize 的整数倍」，CCM §A.2 的
+  // Pad 也是「已对齐不补」；旧实现两者不一致，且 pad_pkcs7 已覆盖可恢复的「总是补」。
+  it.each([0, 1, 15, 16, 17])('zero-pads a %i-byte input to the next block boundary', (length) => {
     const data = Array(length).fill(0x41);
-    const padLength = 16 - (length % 16);
+    const padLength = (16 - (length % 16)) % 16;
     const expected = [...data, ...Array(padLength).fill(0)]
       .map((byte) => byte.toString(16).padStart(2, '0')).join('');
 

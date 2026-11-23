@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-11-23T14:30:02.551Z",
+  "generatedAt": "2026-11-23T15:03:51.010Z",
   "stats": {
-    "total": 256,
-    "pythonOk": 254,
-    "javascriptOk": 254,
+    "total": 257,
+    "pythonOk": 255,
+    "javascriptOk": 255,
     "leafPython": 11,
-    "withDefinitionsPython": 136,
-    "withDefinitionsJavascript": 125,
+    "withDefinitionsPython": 137,
+    "withDefinitionsJavascript": 126,
     "errors": 2
   },
   "collisions": [
@@ -736,6 +736,25 @@
         "order": null,
         "definitions": [
           "cmacDouble"
+        ],
+        "error": null
+      }
+    },
+    {
+      "type": "cmac_last_mask",
+      "python": {
+        "template": "bytes(cmac_last_mask(zzsigv_LAST, zzsigv_K1, zzsigv_K2))",
+        "order": null,
+        "definitions": [
+          "cmac_last_mask"
+        ],
+        "error": null
+      },
+      "javascript": {
+        "template": "cryptoCmacLastMask(zzsigv_LAST, zzsigv_K1, zzsigv_K2)",
+        "order": null,
+        "definitions": [
+          "cryptoCmacLastMask"
         ],
         "error": null
       }

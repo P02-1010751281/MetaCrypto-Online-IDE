@@ -40,6 +40,7 @@
     "ccm_formatted",
     "cmac_cbc",
     "cmac_double",
+    "cmac_last_mask",
     "cmac_subkeys",
     "cmac_subkeys_aes",
     "code_based",
@@ -244,9 +245,9 @@
     "zuc_s32"
   ],
   "stats": {
-    "blockTypes": 256,
-    "fromBlocks": 194,
-    "fromRaw": 190,
+    "blockTypes": 257,
+    "fromBlocks": 195,
+    "fromRaw": 191,
     "fromDemos": 185,
     "procedures": 124
   }

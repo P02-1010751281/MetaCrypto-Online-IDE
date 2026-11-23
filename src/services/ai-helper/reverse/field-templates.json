@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-11-23T14:30:28.968Z",
+  "generatedAt": "2026-11-23T15:04:05.182Z",
   "stats": {
-    "blocks": 256,
-    "withTemplate": 254,
+    "blocks": 257,
+    "withTemplate": 255,
     "blocksWithVisibleFields": 75,
     "blocksWithVariants": 67,
     "variantCount": 215,
@@ -1334,6 +1334,23 @@
       "constant": [],
       "unprobed": [],
       "fieldized": "cmac_double(zzsigv_X)"
+    },
+    {
+      "type": "cmac_last_mask",
+      "template": "bytes(cmac_last_mask(zzsigv_LAST, zzsigv_K1, zzsigv_K2))",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "bytes(cmac_last_mask(zzsigv_LAST, zzsigv_K1, zzsigv_K2))"
     },
     {
       "type": "cmac_mac",

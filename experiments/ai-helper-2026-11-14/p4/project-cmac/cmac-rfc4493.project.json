@@ -167,8 +167,8 @@
       ],
       "coverage": {
         "clauses": 3,
-        "build": 1,
-        "partial": 2,
+        "build": 3,
+        "partial": 0,
         "missing": 0,
         "evidenceLayers": {
           "L1": 3,
@@ -180,9 +180,7 @@
         "gaps": [
           {
             "clauseId": "01-CMAC",
-            "gaps": [
-              "§6 步骤「最后块掩码（整块 xor K1；空消息/不完整块 pad 后 xor K2）」只在生成器闭包里，画布无法逐步核"
-            ]
+            "gaps": []
           },
           {
             "clauseId": "02-Subkeys",
@@ -190,9 +188,7 @@
           },
           {
             "clauseId": "03-MAC",
-            "gaps": [
-              "§6.2 步骤「Mn* 整块 → Mn=K1 xor Mn*；否则 Mn=K2 xor (Mn*‖1‖0^j)」只在生成器闭包里，画布无法逐步核"
-            ]
+            "gaps": []
           }
         ],
         "semantic_equivalence": "unverified"
@@ -200,18 +196,16 @@
       "verdicts": [
         {
           "clauseId": "01-CMAC",
-          "tier": "partial",
-          "tierReason": "mixed-steps",
+          "tier": "build",
+          "tierReason": "all-steps-canvas",
           "evidenceLayer": "L1",
           "steps": {
             "total": 4,
-            "canvas": 3,
-            "internal": 1,
+            "canvas": 4,
+            "internal": 0,
             "none": 0
           },
-          "gaps": [
-            "§6 步骤「最后块掩码（整块 xor K1；空消息/不完整块 pad 后 xor K2）」只在生成器闭包里，画布无法逐步核"
-          ]
+          "gaps": []
         },
         {
           "clauseId": "02-Subkeys",
@@ -228,18 +222,16 @@
         },
         {
           "clauseId": "03-MAC",
-          "tier": "partial",
-          "tierReason": "mixed-steps",
+          "tier": "build",
+          "tierReason": "all-steps-canvas",
           "evidenceLayer": "L1",
           "steps": {
             "total": 8,
-            "canvas": 7,
-            "internal": 1,
+            "canvas": 8,
+            "internal": 0,
             "none": 0
           },
-          "gaps": [
-            "§6.2 步骤「Mn* 整块 → Mn=K1 xor Mn*；否则 Mn=K2 xor (Mn*‖1‖0^j)」只在生成器闭包里，画布无法逐步核"
-          ]
+          "gaps": []
         }
       ],
       "tests": {

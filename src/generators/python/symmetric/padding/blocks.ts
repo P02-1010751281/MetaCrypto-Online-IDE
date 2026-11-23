@@ -22,7 +22,8 @@ pythonGenerator.forBlock['pad_zero'] = function (block: Block): [string, number]
   const fn = pythonGenerator.provideFunction_('pad_zero', [
     'def ' + pythonGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(data, block_size):',
     '    if type(block_size) is not int or block_size < 1: raise ValueError("Zero-padding block size must be a positive integer")',
-    '    pad_len = block_size - (len(data) % block_size)',
+    '    # 零填充到分组的整数倍：已对齐时不补（与 PKCS#7 的「总是补」不同）。',
+    '    pad_len = (block_size - (len(data) % block_size)) % block_size',
     '    return data + b\'\\x00\' * pad_len',
   ]);
   return [fn + '(' + data + ', ' + blockSize + ')', Order.ATOMIC];

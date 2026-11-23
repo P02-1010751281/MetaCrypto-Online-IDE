@@ -34,7 +34,9 @@ Blockly.Blocks['pad_zero'] = {
     this.setInputsInline(true);
     this.setOutput(true, TYPE_BYTES);
     this.setColour(180);
-    this.setTooltip('零填充：填充 0x00 字节至 blockSize 的整数倍  [Bytes & Number → Bytes]');
+    this.setTooltip(
+      '零填充（SP 800-38C §A.2 一类格式化填充）：补 0x00 字节至 blockSize 的整数倍；已对齐时原样返回，不追加整块。不可从结果恢复原文长度  [Bytes & Number → Bytes]',
+    );
     this.setHelpUrl('');
   },
 };

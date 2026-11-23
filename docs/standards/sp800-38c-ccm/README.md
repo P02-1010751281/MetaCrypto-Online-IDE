@@ -35,8 +35,8 @@
 | 结构化条目 | 内容 | 项目状态 |
 |---|---|---|
 | [NIST SP 800-38C — CCM 参考](./01-CCM.md) | NIST SP 800-38C — CCM 参考 | 部分实现：生成-加密与解密-验证两条路径均已映射为原子块，未覆盖全部参数组合（不代表完整标准覆盖） |
-| [CCM — B0、AAD 与计数器编码原语](./02-Formatting.md) | NIST SP 800-38C §6.1–§6.2 | 已映射为 `ccm_b0` / `ccm_aad_len_prefix` / `ccm_counter_block`（不代表完整标准覆盖） |
-| [CCM — CBC-MAC 认证原语](./03-CBC-MAC.md) | NIST SP 800-38C §6.3 | 已映射为 `ccm_cbc_mac`；标签掩码可用 `data_bytes_xor` + `pq_bytes_slice` 组合 |
+| [CCM — B0、AAD 与计数器编码原语](./02-Formatting.md) | NIST SP 800-38C §6.1–§6.2 | 已映射为 `ccm_b0` / `ccm_aad_len_prefix` / `ccm_counter_block`；AAD 与明文的补零用 `pad_zero`（补到 16 字节整数倍，已对齐不补） |
+| [CCM — CBC-MAC 认证原语](./03-CBC-MAC.md) | NIST SP 800-38C §6.3 | 已映射为 `ccm_cbc_mac`；标签掩码可用 `data_bytes_xor` + `pq_bytes_slice` 组合，整串组装可用 `pq_byte_concat` + `pad_zero` 组合 |
 | [CCM — CTR 加密原语](./04-CTR.md) | CCM — CTR 加密原语 | 已映射为 `ccm_ctr`（只输出密文段）；密钥流与标签掩码可逐步组合 |
 
 ## 实现与验证映射

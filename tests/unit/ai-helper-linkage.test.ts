@@ -64,7 +64,8 @@ describe('派生规则', () => {
     // 466 → 467（2026-11-21，C3.33）：16 位那一对带入 u16 一个 token（bytes / offset / load /
     // BE / LE 都已在词表里）。
     // 468 → 473（2026-11-23，§161）：摘要装配与 SHA-1 五块带入 `state`/`truncate`/`sha1` 等 token。
-    expect(blockVocabulary(blockIndex).size).toBe(473);
+    // 473 → 477（2026-11-23，§165）：cmac_last_mask 带入 last / mask / k1 / k2 四个新 token。
+    expect(blockVocabulary(blockIndex).size).toBe(477);
     expect(vocabulary.has('sm4')).toBe(true);
     expect(vocabulary.has('addroundkey')).toBe(true);
 
@@ -139,13 +140,13 @@ describe('文档 → 积木（真实索引）', () => {
 });
 
 describe('积木 → 文档（真实索引）', () => {
-  it('224 个块里 202 个能查到 ≥1 篇文档；没命中的 22 个是共享数学原语', () => {
+  it('257 个块里 236 个能查到 ≥1 篇文档；没命中的 21 个是共享数学原语或缺页面的块', () => {
     const missing: string[] = [];
     for (const block of blockIndex.blocks) {
       const query = blockToDocQuery(block);
       if (!searchDocs(docIndex, query, { limit: 3 }).length) missing.push(block.blockType);
     }
-    expect(missing.length).toBe(22);
+    expect(missing.length).toBe(21);
     // 共享数学原语在 docs/ 里本来就没有单独页面（它们在标准页的公式段里出现）。
     expect(missing).toContain('berlekamp_massey');
     expect(missing).toContain('gauss_elim');

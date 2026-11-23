@@ -203,3 +203,37 @@ javascriptGenerator.forBlock['cmac_subkeys'] = function (block: Block): [string,
   const fn = registerCmacSubkeysAes();
   return ['Uint8Array.from(' + fn + '(' + key + '))', Order.ATOMIC];
 };
+
+/**
+ * 最后块掩码（SP 800-38B §6.2 步骤 2–4）：整块 ⊕K1；不完整块（含空消息）先补 10^j 再 ⊕K2。
+ * 与 cmac_mac 闭包内的同一段判定逐字同口径，但独立成函数便于在画布上逐步核对。
+ */
+function registerCmacLastMask(): string {
+  return javascriptGenerator.provideFunction_('cryptoCmacLastMask', [
+    'function ' + javascriptGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(last, k1, k2) {',
+    '  if (last instanceof ArrayBuffer) last = new Uint8Array(last);',
+    '  if (!(last instanceof Uint8Array) && !Array.isArray(last)) throw new TypeError("CMAC last block must be a byte sequence");',
+    '  if (!(k1 instanceof Uint8Array) && !Array.isArray(k1)) throw new TypeError("CMAC K1 must be a byte sequence");',
+    '  if (!(k2 instanceof Uint8Array) && !Array.isArray(k2)) throw new TypeError("CMAC K2 must be a byte sequence");',
+    '  if (k1.length !== 16 || k2.length !== 16) throw new RangeError("CMAC subkeys must be 16 bytes");',
+    '  if (last.length > 16) throw new RangeError("CMAC last block must be at most 16 bytes");',
+    '  var out = new Uint8Array(16);',
+    '  if (last.length === 16) {',
+    '    for (var i = 0; i < 16; i++) out[i] = last[i] ^ k1[i];',
+    '  } else {',
+    '    for (var j = 0; j < last.length; j++) out[j] = last[j];',
+    '    out[last.length] = 0x80;',
+    '    for (var k = 0; k < 16; k++) out[k] ^= k2[k];',
+    '  }',
+    '  return out;',
+    '}',
+  ]);
+}
+
+javascriptGenerator.forBlock['cmac_last_mask'] = function (block: Block): [string, number] {
+  const last = javascriptGenerator.valueToCode(block, 'LAST', Order.ATOMIC) || 'new Uint8Array(0)';
+  const k1 = javascriptGenerator.valueToCode(block, 'K1', Order.ATOMIC) || 'new Uint8Array(0)';
+  const k2 = javascriptGenerator.valueToCode(block, 'K2', Order.ATOMIC) || 'new Uint8Array(0)';
+  const fn = registerCmacLastMask();
+  return [fn + '(' + last + ', ' + k1 + ', ' + k2 + ')', Order.ATOMIC];
+};

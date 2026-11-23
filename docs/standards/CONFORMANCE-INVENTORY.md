@@ -10,15 +10,15 @@
 
 | 对象 | 数量 | 权威身份来源 | 当前测试入口 |
 |---|---:|---|---|
-| 唯一自定义 Blockly 块（活动清单） | 256 | [`ALL_BLOCK_TYPES`](../../src/blocks/index.ts) 及各块族导出 | `npm run verify:demos`、`npm run verify:templates`、Vitest |
+| 唯一自定义 Blockly 块（活动清单） | 257 | [`ALL_BLOCK_TYPES`](../../src/blocks/index.ts) 及各块族导出 | `npm run verify:demos`、`npm run verify:templates`、Vitest |
 | 已废弃/兼容注册身份 | 1 | [`COMPAT_BLOCK_TYPES`](../../src/blocks/ctrl/index.ts) | `npm run verify:templates`（登记一致性）；详见下方兼容身份章节 |
 | Procedure 模板注册身份 | 29 | [`TEMPLATE_REGISTRY`](../../src/blocks/procedure/blocks/shared.ts) | `scripts/verify-templates.ts` |
 | 与基础块同名的模板身份 | 3 | `crypto_encrypt_func`、`crypto_decrypt_func`、`crypto_hash_func` | 模板注入与生成测试；计数时不重复加入唯一块数 |
 | Demo 工作区 | 60 | [`demos/tests.json`](../../demos/tests.json) 的键与 `demos/**/*.json` 文件 | `scripts/verify-demos.mjs`；每项登记 Python、JavaScript 用例 |
 
-因此当前对象总数为 **256 个活动块 + 1 个已登记的兼容身份 + 29 个模板身份 + 60 个 Demo**。模板身份是单独的产品对象，即使其中 3 项与基础块同名，也要分别核对其模板参数/预填行为。`verify:demos` 检查工作区文件与测试登记一致并执行双语言用例；它本身不判定测试期望值是否来自完整官方测试集。
+因此当前对象总数为 **257 个活动块 + 1 个已登记的兼容身份 + 29 个模板身份 + 60 个 Demo**。模板身份是单独的产品对象，即使其中 3 项与基础块同名，也要分别核对其模板参数/预填行为。`verify:demos` 检查工作区文件与测试登记一致并执行双语言用例；它本身不判定测试期望值是否来自完整官方测试集。
 
-按身份去重的口径：256 个活动块与 29 个模板身份有 3 项重合（`crypto_encrypt_func`、`crypto_decrypt_func`、`crypto_hash_func`），合并去重后共 **282 个** 类型；`npm run verify:templates` 会重算该数字并核对本行说明。
+按身份去重的口径：257 个活动块与 29 个模板身份有 3 项重合（`crypto_encrypt_func`、`crypto_decrypt_func`、`crypto_hash_func`），合并去重后共 **283 个** 类型；`npm run verify:templates` 会重算该数字并核对本行说明。
 
 ## 工具箱类目口径
 
@@ -42,21 +42,21 @@
 
 ## 兼容与已废弃注册身份
 
-下表列出**不进入 256 项活动清单**、但代码中仍然注册的 Blockly 身份。它们仅为加载存量工作区而保留，不出现在工具箱，也不作为可认证或可独立测试的算法构件；每项必须同时具备 Blockly 定义与 JS/Python 生成器，否则应从仓库删除。门禁 `npm run verify:templates` 会枚举全部已注册类型：既不在 254 项活动清单、也不在本表的类型将直接导致失败，防止出现未登记的“影子身份”。
+下表列出**不进入 257 项活动清单**、但代码中仍然注册的 Blockly 身份。它们仅为加载存量工作区而保留，不出现在工具箱，也不作为可认证或可独立测试的算法构件；每项必须同时具备 Blockly 定义与 JS/Python 生成器，否则应从仓库删除。门禁 `npm run verify:templates` 会枚举全部已注册类型：既不在 257 项活动清单、也不在本表的类型将直接导致失败，防止出现未登记的“影子身份”。
 
 | 身份 | 关系/适用范围 |
 |---|---|
 | `ctrl_assign` | 已废弃赋值块；`src/blocks/ctrl/deprecated.ts` 保留定义，JS/Python 生成器保留以支持 `migration.ts` 对复杂左值的重建（见 `src/utils/migration.ts` 的 `ctrl_assign` 分支）；不进入 `ALL_BLOCK_TYPES`，不在工具箱出现，无独立规范依据 |
 
-`256` 的准确含义是“当前 `ALL_BLOCK_TYPES` 活动身份数”；加上兼容身份后，项目实际注册的自定义 Blockly 类型为 257 个。
+`257` 的准确含义是“当前 `ALL_BLOCK_TYPES` 活动身份数”；加上兼容身份后，项目实际注册的自定义 Blockly 类型为 258 个。
 
 ## Blockly 块清单与适用类别
 
-下表逐项列出当前 `ALL_BLOCK_TYPES` 中的 256 个唯一块类型。类别表示应采用的验证边界：规范算法端点按算法测试；标准内部原语按其规范语义、接口契约和父算法关系测试；通用构件测试接口与组合语义；研究数学块不冒称为标准化算法。规范目录和当前聚合映射见[标准覆盖矩阵](./COVERAGE.md)。矩阵列出资产不等于对应块已获得逐块测试证据。
+下表逐项列出当前 `ALL_BLOCK_TYPES` 中的 257 个唯一块类型。类别表示应采用的验证边界：规范算法端点按算法测试；标准内部原语按其规范语义、接口契约和父算法关系测试；通用构件测试接口与组合语义；研究数学块不冒称为标准化算法。规范目录和当前聚合映射见[标准覆盖矩阵](./COVERAGE.md)。矩阵列出资产不等于对应块已获得逐块测试证据。
 
-每个块的实际端口、字段、连接类型由 `src/blocks/` 中相应类型的 `Blockly.Blocks[type].init` 定义；Python 与 JavaScript 语义分别由 `src/generators/python/`、`src/generators/javascript/` 的同类型生成器定义。为让“输入输出契约”本身可机器复核，仓库从**真实 Blockly 块**生成 [`BLOCK-IO-CONTRACT.json`](../blocks/BLOCK-IO-CONTRACT.json)（256 个活动块的端口名/输入类型/连接检查/输出检查/字段签名），`npm run verify:all` 每次重算并与该文件逐字节比对——代码里的签名一改而契约未同步就会直接失败；有意变更后用 `npm run block-io:write` 重新生成并复核差异。下表保留精确类型 ID，不复制一份可能漂移的 I/O 规格。
+每个块的实际端口、字段、连接类型由 `src/blocks/` 中相应类型的 `Blockly.Blocks[type].init` 定义；Python 与 JavaScript 语义分别由 `src/generators/python/`、`src/generators/javascript/` 的同类型生成器定义。为让“输入输出契约”本身可机器复核，仓库从**真实 Blockly 块**生成 [`BLOCK-IO-CONTRACT.json`](../blocks/BLOCK-IO-CONTRACT.json)（257 个活动块的端口名/输入类型/连接检查/输出检查/字段签名），`npm run verify:all` 每次重算并与该文件逐字节比对——代码里的签名一改而契约未同步就会直接失败；有意变更后用 `npm run block-io:write` 重新生成并复核差异。下表保留精确类型 ID，不复制一份可能漂移的 I/O 规格。
 
-仍待逐项完成的是**规范语义级**比对：确认每个块的签名与其规范条款要求的接口/参数域一致（例如标准规定某参数为固定长度字节串，块是否以该类型/约束表达），而不仅是“有端口、有双语言生成器”。该工作按「已核对的逐块测试证据」的 157 行逐条推进，当前状态见每行的“未由这些测试证明”列；门禁已强制每行的“规范语义范围”**要么给出标准族依据（FIPS/SP 800/GB\/T/GM\/T/RFC/ISO\/IEC/IEEE），要么明确标注为通用/教学/研究/项目构件（无独立规范依据）**，两者皆无即失败（已用负向测试验证）。
+仍待逐项完成的是**规范语义级**比对：确认每个块的签名与其规范条款要求的接口/参数域一致（例如标准规定某参数为固定长度字节串，块是否以该类型/约束表达），而不仅是“有端口、有双语言生成器”。该工作按「已核对的逐块测试证据」的 158 行逐条推进，当前状态见每行的“未由这些测试证明”列；门禁已强制每行的“规范语义范围”**要么给出标准族依据（FIPS/SP 800/GB\/T/GM\/T/RFC/ISO\/IEC/IEEE），要么明确标注为通用/教学/研究/项目构件（无独立规范依据）**，两者皆无即失败（已用负向测试验证）。
 
 端点级的“测试来源 + 参数范围 + 缺口”汇总见自动生成的 [`ENDPOINT-MATRIX.md`](../demos/ENDPOINT-MATRIX.md)：它由本文件的 Demo↔块映射表与 `demos/evidence.json` 生成，`npm run verify:all` 逐字节比对（`npm run endpoint-matrix:write` 重新生成），因此不存在手写漂移。
 
@@ -84,7 +84,7 @@
 | `NT_BLOCK_TYPES` — 其他研究/通用数学 | 无单独密码标准算法身份；可作父算法数学辅助，但须验证数学定义、输入域、边界和组合性质 | `nt_field_add` · `nt_mod_inverse` · `mv_quad_eval` · `comb` · `vec_dot` · `poly_scale` · `lll_reduce` · `gauss_pmf` · `pq_poly_mul` · `pq_mat_vec_mul` |
 | `ECC_BLOCK_TYPES` | 曲线运算是 ECDSA、ECDH、SM2 等端点的前置原语；须按所选曲线及父算法规范验证 | `ecc_load_curve_params` · `ecc_load_point` · `ecc_point_double` · `ecc_add` · `ecc_multiply` |
 | `ZUC_BLOCK_TYPES` | GB/T 33133 / 对应 EEA3、EIA3 算法条款；内部步骤与端点分开核验 | `zuc_s0` · `zuc_s1` · `zuc_l1` · `zuc_l2` · `zuc_f` · `zuc_keystream` · `zuc_eia3` |
-| `CMAC_BLOCK_TYPES` | SP 800-38B；子密钥与端点分别核验，同时核验实际支持的 AES/SM4 变体，不从一个变体外推另一个 | `cmac_double` · `cmac_subkeys` · `cmac_mac` |
+| `CMAC_BLOCK_TYPES` | SP 800-38B；子密钥、最后块掩码与端点分别核验，同时核验实际支持的 AES/SM4 变体，不从一个变体外推另一个 | `cmac_double` · `cmac_subkeys` · `cmac_last_mask` · `cmac_mac` |
 | `CCM_BLOCK_TYPES` | SP 800-38C 参数、编码和 AEAD 行为；B0、计数器块与 CBC-MAC 逐项核验，解密方向按 §6.2 校验标签 | `ccm_b0` · `ccm_counter_block` · `ccm_cbc_mac` · `ccm_ctr` · `ccm_aad_len_prefix` · `ccm_encrypt` · `ccm_decrypt` |
 | `XTS_BLOCK_TYPES` | SP 800-38E / IEEE 1619 约定的 XTS 行为及输入限制；tweak 推进与端点分别核验 | `xts_tweak_mul` · `xts_encrypt` |
 | `X25519_BLOCK_TYPES` | RFC 7748 X25519 函数 | `x25519` |
@@ -334,7 +334,7 @@ ITEM-2 要求“不能离线分发官方数据时，记录正式验证系统路�
 
 ### 尚未出现在 Demo 工作区的块
 
-静态比对 60 个工作区后，有 **123 个**注册块没有出现在任一 Demo 中。该结果只表示“没有 Demo 直接引用”，不能据此断言没有其他测试；后续须逐项查找单元/模板测试，或新增最小接口、边界、性质测试。当前集合如下：
+静态比对 60 个工作区后，有 **124 个**注册块没有出现在任一 Demo 中。该结果只表示“没有 Demo 直接引用”，不能据此断言没有其他测试；后续须逐项查找单元/模板测试，或新增最小接口、边界、性质测试。当前集合如下：
 
 ```text
 ctrl_iterate
@@ -450,6 +450,7 @@ gcm_j0
 hkdf_extract
 hkdf_expand
 cmac_double
+cmac_last_mask
 pbkdf2_f
 drbg_update
 ecdsa_k_rfc6979
@@ -464,7 +465,7 @@ slh_sign
 
 ### 既无 Demo 也无单测字面量命中的块
 
-在上述 123 个无 Demo 直接引用的块中，进一步要求 `tests/unit/**/*.ts` 以字符串字面量引用块类型。两者都没有的共 **0 个**：
+在上述 124 个无 Demo 直接引用的块中，进一步要求 `tests/unit/**/*.ts` 以字符串字面量引用块类型。两者都没有的共 **0 个**：
 
 ```text
 ```
@@ -581,7 +582,7 @@ slh_sign
 | `cmac_mac`（AES-128） | [RFC 4493 §4](https://datatracker.ietf.org/doc/html/rfc4493#section-4) AES-CMAC；也与 NIST SP 800-38B 的 CMAC 语义对应 | [`cmac-block-contract.test.ts`](../../tests/unit/cmac-block-contract.test.ts) 通过真实 Blockly 块在 JS/Python 执行 RFC 4493 空消息、16/40/64-byte 消息四个向量，并拒绝 15/17-byte 密钥；[`symmetric-bytes-output-contract.test.ts`](../../tests/unit/symmetric-bytes-output-contract.test.ts) 另核验 AES/SM4 选项的 JS `Uint8Array` / Python `bytes` 输出容器 | 仅验证 AES-128 这些向量和密钥长度及两种选项的容器类型；未覆盖完整 SP 800-38B 向量集、截断标签接口、SM4-CMAC 的 GB/T 专用向量、其它运行环境或正式算法/模块验证 |
 | `sm4_linear_transform` | GB/T 32907-2016 轮函数式（3）的线性变换 `L`；详见[标准拆分页](./gbt32907-SM4/02-RoundFunction.md) | [`sm4-linear-transform.test.ts`](../../tests/unit/sm4-linear-transform.test.ts) 通过真实 Blockly 块执行 JS/Python，核验 `L(0x00000001)=0x01040405` | 仅一个固定输入，不覆盖全部输入域、完整 SM4 轮函数/密钥扩展向量或正式验证 |
 | `pad_pkcs7` | RFC 2315 §10.3：填充块长须为 1–255 bytes，填充值编码长度；整块输入仍追加完整填充块 | [`symmetric-padding-mode-contract.test.ts`](../../tests/unit/symmetric-padding-mode-contract.test.ts) 真实 Blockly 双语测试覆盖 0/1/15/16/17-byte 输入、JS `Uint8Array` / Python `bytes` 输出及 0、负数、非整数、256 的拒绝 | 完整 RFC/实现测试集、对所有块长及超大输入的资源行为 |
-| `pad_zero` | 项目定义的零填充扩展，不声称由 PKCS#7 或单一通用标准规定；整块输入按当前接口追加一个完整块，必须由调用方保留原始长度 | 同一测试通过真实 Blockly 双语核验非整块和整块输入、JS `Uint8Array` / Python `bytes` 输出，并拒绝非正/非整数块长 | 零填充不可从结果唯一恢复原文长度；未定义通用反填充算法，也不应将其当作标准认证证据 |
+| `pad_zero` | SP 800-38C §A.2 一类「补到分组整数倍」的零填充（项目扩展，不声称由 PKCS#7 或单一通用标准规定）；已对齐时不追加整块，不可从结果恢复原文长度 | 同一测试通过真实 Blockly 双语核验 0/1/15/16/17 字节输入（16 字节保持不变）、JS `Uint8Array` / Python `bytes` 输出，并拒绝非正/非整数块长 | 零填充不可从结果唯一恢复原文长度；未定义通用反填充算法，也不应将其当作标准认证证据 |
 | `mode_ecb_decrypt` | SP 800-38A §6.1 AES-ECB 解密；输入必须为完整 16-byte 密文块，输出保留块内字节，不移除填充 | 同一测试用 FIPS 197 Appendix C.1 AES-128 逆变换向量在 JS/Python 核验明文，并拒绝 1/15/17-byte 非整块密文；同时修复 JS typed-array `concat` 未扁平化导致的错误输出。另见下方跨切面的公开输出容器断言 | 未覆盖完整 CAVP/ECB 向量集、其它 AES key 长度、填充移除/认证解密（ECB 本身不提供认证） |
 | `sm2_verify` | GB/T 32918.2-2016 §7.1；公钥检查依 GB/T 32918.1-2016 §6.2.1，详见[SM2 签名条目](./gbt32918-SM2/03-Signature.md) | [`sm2-verification.test.ts`](../../tests/unit/sm2-verification.test.ts) 中的验签块双语端到端用例覆盖附录 A 向量、`r/s` 边界、`r+s=n`、身份/消息篡改及非规范公钥坐标；同文件的 helper 级测试检查公钥域外/离曲线输入和子群拒绝分支。子群分支通过替换阶参数触发，未构造真实非平凡余因子点 | 完整官方测试集、额外曲线/运行环境、密钥生命周期及正式算法验证 |
 | `sm9_master_key` | GB/T 38635.2-2020 §6.1：计算签名主公钥 `Ppub=[ks]P2`；见[原文定位](./gbt38635-SM9/00-Standard-Source.md#L2032)及[参数条目](./gbt38635-SM9/02-H1-H2-and-Parameters.md) | [`sm9-keygen-range.test.ts`](../../tests/unit/sm9-keygen-range.test.ts) 双语言检查输出长度、`ks` 边界和精确 `Uint8Array` / `bytes` 容器；[`demos/tests.json`](../../demos/tests.json) 的 SM9 附录 A 驱动还覆盖其在签名流程中的组合使用 | 独立主公钥已知答案集、完整系统参数生成/发布流程 |
@@ -631,7 +632,7 @@ slh_sign
 
 SM2 验签定向回归最近一次为 1 个文件、13 项通过；SM9 四块定向回归最近一次为 4 个文件、61 项通过。逐块条款到测试来源的全量台账、标准版本/勘误盘点及其它对象仍在 ITEM-1/ITEM-2 中继续核对。
 
-**证据入口覆盖盘点（自动核对）**：256 个活动块**全部**在本表有逐块证据行（本轮补齐后为 **256 个**），其中相当一部分块的直接证据来自其登记的 Demo 而非独立单测；既无逐块证据行、也不被任何登记 Demo 执行的块为 **0 个**。`npm run verify:all` 会用同一口径重算并拒绝出现“零证据块”；该口径只证明“存在可追溯的证据入口”，不证明该证据已达到完整标准测试集，也不改变各行的“未由这些测试证明”边界。
+**证据入口覆盖盘点（自动核对）**：257 个活动块**全部**在本表有逐块证据行（本轮补齐后为 **257 个**），其中相当一部分块的直接证据来自其登记的 Demo 而非独立单测；既无逐块证据行、也不被任何登记 Demo 执行的块为 **0 个**。`npm run verify:all` 会用同一口径重算并拒绝出现“零证据块”；该口径只证明“存在可追溯的证据入口”，不证明该证据已达到完整标准测试集，也不改变各行的“未由这些测试证明”边界。
 | `gcm_gf128_mul` | SP 800-38D Algorithm 1（GF(2¹²⁸) 块乘法） | [`gcm-primitives-contract.test.ts`](../../tests/unit/gcm-primitives-contract.test.ts) 通过真实 Blockly 块在 JS/Python 执行 Test Case 3 派生乘法值 `5e2ec746…`，并核对两语言一致 | 只覆盖单块乘法与该派生向量；不覆盖多块 GHASH 全谱或其他域约定 |
 | `gcm_ghash` | SP 800-38D Algorithm 2（GHASH_H(A, C)） | [`gcm-primitives-contract.test.ts`](../../tests/unit/gcm-primitives-contract.test.ts) 双语言执行单块 GHASH，并与 Test Case 3 标签推导值 `f38cbb1a…` 比对 | 单块输入；不覆盖 AAD/密文长度组合全谱、标签截断或认证流程 |
 | `gcm_gctr` | SP 800-38D Algorithm 3（GCTR_K(ICB, X)） | [`gcm-primitives-contract.test.ts`](../../tests/unit/gcm-primitives-contract.test.ts) 双语言以 ICB = J0+1 复现 Test Case 3 密文块 `0388dace…`，且拒绝非 16 字节密钥 | 一个分组的 AES-128 路径；不覆盖其它密钥长度、调用上限或完整数据集 |
@@ -645,6 +646,7 @@ SM2 验签定向回归最近一次为 1 个文件、13 项通过；SM9 四块定
 | `ccm_decrypt` | SP 800-38C §6.2 decryption-verification：Clen ≤ Tlen 返回 INVALID，CTR 解出 P 后对 (N, A, P) 重算标签并比对 | [`ccm-decrypt-contract.test.ts`](../../tests/unit/ccm-decrypt-contract.test.ts) 通过真实 Blockly 块双语言执行附录 C.1 Example 1 与 C.2 Example 2（6 字节标签、L=7），核对明文恢复、篡改标签/篡改 AAD/Clen≤Tlen 三类拒绝；[`demos/procedures/CCM-Encrypt.json`](../../demos/procedures/CCM-Encrypt.json) 的 `CCM_Decrypt` 过程另行回归 | 只覆盖两个附录示例与列明的三类拒绝；不覆盖全部 nonce/tag 长度组合、计数器回绕，抛出错误只保证调用方拿不到明文，不构成常量时间或认证安全的证明 |
 | `cmac_double` | SP 800-38B §6.1 子密钥加倍 | [`cmac-xts-primitives-contract.test.ts`](../../tests/unit/cmac-xts-primitives-contract.test.ts) 双语言执行 RFC 4493 §4 的 L→K1→K2 | 单次加倍链；不覆盖其它密钥或 SM4 分支 |
 | `cmac_subkeys` | SP 800-38B §6.1 子密钥生成（AES-128） | [`cmac-xts-primitives-contract.test.ts`](../../tests/unit/cmac-xts-primitives-contract.test.ts) 双语言复现 RFC 4493 §4 的 K1‖K2；[`demos/procedures/CMAC-AES.json`](../../demos/procedures/CMAC-AES.json) 的 `CMAC_SUBKEYS` 过程由 `verify:demos` 双语言执行同一 K1‖K2 | 仅 AES-128；SM4-CMAC 子密钥不在本块范围 |
+| `cmac_last_mask` | SP 800-38B §6.2 步骤 2–4：整块 ⊕ K1；空消息/不完整块补 10^j 后 ⊕ K2 | [`cmac-block-contract.test.ts`](../../tests/unit/cmac-block-contract.test.ts) 通过真实 Blockly 块双语执行 RFC 4493 §4 的 K1/K2：空、16（整块）、15、8 字节四组掩码值，并用 AES-ECB 组合复现空消息与 16 字节消息的官方标签；另拒绝超过 16 字节的最后块与非 16 字节子密钥 | 只覆盖 AES-128 分组与列出的输入；不证明 Tlen 截断、SM4 路径或完整 SP 800-38B 测试集 |
 | `xts_tweak_mul` | SP 800-38E / IEEE 1619 tweak ×α | [`cmac-xts-primitives-contract.test.ts`](../../tests/unit/cmac-xts-primitives-contract.test.ts) 双语言核对 0、低位 1 与最高位进位（0x87 约化）三个手算样例 | 三个样例的接口契约；不覆盖多块 tweak 序列或 XTS 端点到其它向量 |
 | `pbkdf2_f` | RFC 8018 §5.2 单块函数 F | [`pbkdf2-f-contract.test.ts`](../../tests/unit/pbkdf2-f-contract.test.ts) 双语言执行 RFC 7914 §11 向量的首块（c=1），并以 Python `hashlib.pbkdf2_hmac` 独立复算 c=4096、i=1 的结果 | 仅 HMAC-SHA256 与两档迭代数；不覆盖 SM3 变体、其它 i 或整条 DK 组合 |
 | `hkdf_expand` | RFC 5869 §2.3（HKDF-Expand） | [`hkdf-primitives-contract.test.ts`](../../tests/unit/hkdf-primitives-contract.test.ts) 双语言执行附录 A.1 的 OKM（L=42），并核对与 Extract 组合后的完整 HKDF 值、拒绝 L>8160 | 单实例、单 info 长度；不覆盖其它 Hash、任意 info 长度或正式算法验证 |

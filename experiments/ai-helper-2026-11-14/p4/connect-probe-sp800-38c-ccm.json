@@ -275,6 +275,42 @@
       "pass": true
     },
     {
+      "id": "pad-zero-concat",
+      "note": "§165：拼接产物（Bytes）接 pad_zero.DATA——pad_zero 现在补到整数倍、已对齐不补，两步合成 §A.2 的 Pad",
+      "source": "pq_byte_concat",
+      "target": "pad_zero.DATA",
+      "sourceOutputCheck": [
+        "Bytes"
+      ],
+      "targetInputCheck": [
+        "Bytes"
+      ],
+      "contractVerdict": "ok",
+      "connected": true,
+      "blocked": false,
+      "error": "",
+      "expect": "allowed",
+      "pass": true
+    },
+    {
+      "id": "pad-zero-msg",
+      "note": "§165：补零后的明文块（Bytes）接 ccm_cbc_mac.MSG，预期通过",
+      "source": "pad_zero",
+      "target": "ccm_cbc_mac.MSG",
+      "sourceOutputCheck": [
+        "Bytes"
+      ],
+      "targetInputCheck": [
+        "Bytes"
+      ],
+      "contractVerdict": "ok",
+      "connected": true,
+      "blocked": false,
+      "error": "",
+      "expect": "allowed",
+      "pass": true
+    },
+    {
       "id": "key-cbc",
       "note": "正对照：AES 块的 Bytes 输出接 ccm_cbc_mac.KEY（Bytes→Bytes）必须连得上",
       "source": "mode_ecb_encrypt",
@@ -294,10 +330,10 @@
     }
   ],
   "counts": {
-    "cases": 16,
+    "cases": 18,
     "blocked": 5,
-    "allowed": 11,
-    "pass": 16,
+    "allowed": 13,
+    "pass": 18,
     "fail": 0
   }
 }

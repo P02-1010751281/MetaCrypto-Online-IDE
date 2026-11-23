@@ -68,7 +68,7 @@ S_i = AES_K(Ctr(i))
 
 拆分判据只有类型门是不够的：`pq_byte_encode`（固定 256 个系数、d 位打包）与 `hash_state_to_bytes`
 （32/64 位状态字串接）同为 `IntList → Bytes`，都能连上格式化产物，取值域却不对——「连得上」本身
-不构成能搭的证据。逐字节转换现由 `data_int_list_to_bytes` 承担，拼接由 `pq_byte_concat` 承担；
-本页仍判「部分」的原因是**零填充语义**：CCM 只补到下一个 16 字节边界，而零填充块 `pad_zero` 在输入
-已对齐时还会多补一整块（`pad_len = block_size − len % block_size`），两者不等价。
+不构成能搭的证据。逐字节转换由 `data_int_list_to_bytes` 承担，拼接由 `pq_byte_concat` 承担；
+零填充由 `pad_zero` 承担，其口径已与 §A.2 的 Pad 对齐：补 0x00 到 16 字节的整数倍，输入已对齐时
+原样返回。连接由 `p4-connect-probe` 的 `pad-zero-concat` / `pad-zero-msg` 实测。
 

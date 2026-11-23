@@ -166,3 +166,34 @@ pythonGenerator.forBlock['cmac_subkeys'] = function (block: Block): [string, num
   const fn = registerCmacSubkeysAes();
   return ['bytes(' + fn + '(' + key + '))', Order.ATOMIC];
 };
+
+/** 最后块掩码（SP 800-38B §6.2 步骤 2–4）：整块 ⊕K1；不完整块（含空消息）先补 10^j 再 ⊕K2。 */
+function registerCmacLastMask(): string {
+  return pythonGenerator.provideFunction_('cmac_last_mask', [
+    'def ' + pythonGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(last, k1, k2):',
+    '    if isinstance(last, (bytes, bytearray)):',
+    '        last = bytes(last)',
+    '    elif isinstance(last, list):',
+    '        last = bytes(last)',
+    '    else:',
+    '        raise TypeError("CMAC last block must be a byte sequence")',
+    '    if not isinstance(k1, (bytes, bytearray)) or not isinstance(k2, (bytes, bytearray)):',
+    '        raise TypeError("CMAC subkeys must be byte sequences")',
+    '    if len(k1) != 16 or len(k2) != 16:',
+    '        raise ValueError("CMAC subkeys must be 16 bytes")',
+    '    if len(last) > 16:',
+    '        raise ValueError("CMAC last block must be at most 16 bytes")',
+    '    if len(last) == 16:',
+    '        return bytes(a ^ b for a, b in zip(last, k1))',
+    '    padded = bytearray(last) + b"\\x80" + bytes(15 - len(last))',
+    '    return bytes(a ^ b for a, b in zip(padded, k2))',
+  ]);
+}
+
+pythonGenerator.forBlock['cmac_last_mask'] = function (block: Block): [string, number] {
+  const last = pythonGenerator.valueToCode(block, 'LAST', Order.ATOMIC) || "b''";
+  const k1 = pythonGenerator.valueToCode(block, 'K1', Order.ATOMIC) || "b''";
+  const k2 = pythonGenerator.valueToCode(block, 'K2', Order.ATOMIC) || "b''";
+  const fn = registerCmacLastMask();
+  return ['bytes(' + fn + '(' + last + ', ' + k1 + ', ' + k2 + '))', Order.ATOMIC];
+};

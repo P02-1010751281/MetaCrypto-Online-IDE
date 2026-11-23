@@ -23,12 +23,12 @@
     },
     {
       "path": "experiments/ai-helper-2026-11-14/p4/verdicts-sp800-38b-cmac.json",
-      "sha256": "77e314ed21607ca738d81b52f34b1032863a02431171c1ae4f6210155936d832",
+      "sha256": "5e7b32c0793500761b1d2603451ef0e8227f08c2b68ebd38ad00ac96045ce2a6",
       "standardId": "sp800-38b-cmac",
       "counts": {
         "clauses": 3,
-        "build": 1,
-        "partial": 2,
+        "build": 3,
+        "partial": 0,
         "missing": 0,
         "evidenceLayers": {
           "L1": 3,
@@ -36,17 +36,17 @@
           "L3": 0,
           "none": 0
         },
-        "gaps": 2
+        "gaps": 0
       }
     },
     {
       "path": "experiments/ai-helper-2026-11-14/p4/verdicts-sp800-38c-ccm.json",
-      "sha256": "a16fee018be5489713603294165ba437ddf7659ff807eb21acda29ea4c2411c9",
+      "sha256": "953310531ae818863a54f3e66e3195068b86abdac5d10cf523b61f8aa925a4d0",
       "standardId": "sp800-38c-ccm",
       "counts": {
         "clauses": 4,
-        "build": 2,
-        "partial": 1,
+        "build": 3,
+        "partial": 0,
         "missing": 1,
         "evidenceLayers": {
           "L1": 4,
@@ -54,17 +54,17 @@
           "L3": 0,
           "none": 0
         },
-        "gaps": 3
+        "gaps": 1
       }
     }
   ],
   "totals": {
     "standards": 3,
     "clauses": 12,
-    "build": 7,
-    "partial": 3,
+    "build": 10,
+    "partial": 0,
     "missing": 2,
-    "gaps": 6
+    "gaps": 2
   },
   "standards": [
     {
@@ -1383,8 +1383,8 @@
       },
       "counts": {
         "clauses": 3,
-        "build": 1,
-        "partial": 2,
+        "build": 3,
+        "partial": 0,
         "missing": 0,
         "evidenceLayers": {
           "L1": 3,
@@ -1393,7 +1393,7 @@
           "none": 0
         },
         "clausesWithSameVariantL2": 3,
-        "gaps": 2
+        "gaps": 0
       },
       "clauses": [
         {
@@ -1401,8 +1401,8 @@
           "entryPath": "docs/standards/sp800-38b-cmac/01-CMAC.md",
           "title": "NIST SP 800-38B — CMAC 参考",
           "standardPosition": "NIST SP 800-38B §6.1–§6.3",
-          "tier": "partial",
-          "tierReason": "mixed-steps",
+          "tier": "build",
+          "tierReason": "all-steps-canvas",
           "evidenceLayer": "L1",
           "anchors": [
             {
@@ -1558,10 +1558,11 @@
               "section": "§6",
               "text": "最后块掩码（整块 xor K1；空消息/不完整块 pad 后 xor K2）",
               "blocks": [
-                "cmac_mac"
+                "cmac_last_mask",
+                "cmac_subkeys"
               ],
-              "visibility": "internal",
-              "note": "只在 cmac_mac 闭包里；字节异或块已在画布上（data_bytes_xor，探针 mask-xor），缺的是「按是否整块选 K1/K2 + 10^j 填充」这段分支，且现有 pad_zero 在已对齐时会多补一整块"
+              "visibility": "canvas",
+              "note": "cmac_last_mask（SP 800-38B §6.2 步骤 2–4）把「整块 ⊕ K1 / 补齐 10^j 后 ⊕ K2」收成一个块；K1/K2 由 cmac_subkeys 经 pq_bytes_slice 拆包，探针 last-mask-* 证实三条 Bytes 边都能接上"
             },
             {
               "id": "s3",
@@ -1587,13 +1588,11 @@
           ],
           "stepCounts": {
             "total": 4,
-            "canvas": 3,
-            "internal": 1,
+            "canvas": 4,
+            "internal": 0,
             "none": 0
           },
-          "gaps": [
-            "§6 步骤「最后块掩码（整块 xor K1；空消息/不完整块 pad 后 xor K2）」只在生成器闭包里，画布无法逐步核"
-          ],
+          "gaps": [],
           "claimBoundaries": [
             "标准允许 1 ≤ Tlen ≤ b 的任意 bit 长度；块模型按字节切片，bit 级截断不表达"
           ],
@@ -1794,8 +1793,8 @@
           "entryPath": "docs/standards/sp800-38b-cmac/03-MAC.md",
           "title": "CMAC — CBC-MAC 与标签输出原语",
           "standardPosition": "NIST SP 800-38B §6.2",
-          "tier": "partial",
-          "tierReason": "mixed-steps",
+          "tier": "build",
+          "tierReason": "all-steps-canvas",
           "evidenceLayer": "L1",
           "anchors": [
             {
@@ -1932,10 +1931,10 @@
               "section": "§6.2",
               "text": "Mn* 整块 → Mn=K1 xor Mn*；否则 Mn=K2 xor (Mn*‖1‖0^j)",
               "blocks": [
-                "cmac_mac"
+                "cmac_last_mask"
               ],
-              "visibility": "internal",
-              "note": "只在 cmac_mac 闭包里；异或段有 data_bytes_xor（探针 mask-xor），缺的是按整块/不完整块选 K1 或 K2 的分支与 10^j 填充（pad_zero 的已对齐行为不同）"
+              "visibility": "canvas",
+              "note": "cmac_last_mask 直接实现这条分支：LAST 恰好 16 字节时 ⊕ K1，否则先补 0x80 与零再 ⊕ K2；单测用 RFC 4493 §4 的 K1/K2 与官方标签核对"
             },
             {
               "id": "s5",
@@ -1979,13 +1978,11 @@
           ],
           "stepCounts": {
             "total": 8,
-            "canvas": 7,
-            "internal": 1,
+            "canvas": 8,
+            "internal": 0,
             "none": 0
           },
-          "gaps": [
-            "§6.2 步骤「Mn* 整块 → Mn=K1 xor Mn*；否则 Mn=K2 xor (Mn*‖1‖0^j)」只在生成器闭包里，画布无法逐步核"
-          ],
+          "gaps": [],
           "claimBoundaries": [
             "块模型不表达 bit 级截断（Tlen 非 8 的倍数）",
             "没有独立验证块（VER 路径不在块集合里）"
@@ -2021,12 +2018,12 @@
           "02-Subkeys",
           "03-MAC"
         ],
-        "bytes": 26969,
-        "sha256": "1cec905244046232498853c0d0cfa5fd186c25fc9a052b3173d6ecb909b7f564",
+        "bytes": 26329,
+        "sha256": "a25174c596201a4703ab0cf0fd3f56c47c264cc696cc61d85f1ce7f864a4745b",
         "source": {
           "path": "experiments/ai-helper-2026-11-14/p4/project-cmac/cmac-rfc4493.project.json",
-          "sha256": "d492bb13df8cc9e29a491722f723ed5180e915f532221f2d40e24ce3cc0a060c",
-          "bytes": 27006
+          "sha256": "4a682c6eba11df4b087df6dff50b9c8dc3f51230be2b0d0e8e40a230d983ab26",
+          "bytes": 26366
         }
       }
     },
@@ -2070,8 +2067,8 @@
       },
       "counts": {
         "clauses": 4,
-        "build": 2,
-        "partial": 1,
+        "build": 3,
+        "partial": 0,
         "missing": 1,
         "evidenceLayers": {
           "L1": 4,
@@ -2080,7 +2077,7 @@
           "none": 0
         },
         "clausesWithSameVariantL2": 4,
-        "gaps": 3
+        "gaps": 1
       },
       "clauses": [
         {
@@ -2293,8 +2290,8 @@
           "entryPath": "docs/standards/sp800-38c-ccm/02-Formatting.md",
           "title": "CCM — B0、AAD 与计数器编码原语",
           "standardPosition": "NIST SP 800-38C §6.1–§6.2（格式化与计数器块函数见 Appendix A.2–A.3）",
-          "tier": "partial",
-          "tierReason": "mixed-steps",
+          "tier": "build",
+          "tierReason": "all-steps-canvas",
           "evidenceLayer": "L1",
           "anchors": [
             {
@@ -2493,11 +2490,11 @@
               "section": "§6.1",
               "text": "AAD 正文拼接与零填充到 16 字节边界",
               "blocks": [
-                "ccm_cbc_mac",
-                "ccm_encrypt"
+                "pq_byte_concat",
+                "pad_zero"
               ],
-              "visibility": "internal",
-              "note": "拼接与转换都齐了（pq_byte_concat、data_int_list_to_bytes），卡在零填充语义：CCM 只补到下一个 16 字节边界，pad_zero 在已对齐时还会多补一整块（生成器 pad_len = block_size − len % block_size），两者不等价"
+              "visibility": "canvas",
+              "note": "§165 把 pad_zero 修成「补到整数倍、已对齐不补」（与 §A.2 Pad 同口径）后，拼接（pq_byte_concat）+ 补零（pad_zero）两步在画布上等价；探针 pad-zero-concat 通过"
             },
             {
               "id": "s4",
@@ -2525,23 +2522,21 @@
               "section": "§6.1",
               "text": "B = B0 ‖ A 编码块 ‖ Pad(P) 的整串组装",
               "blocks": [
-                "ccm_cbc_mac",
-                "ccm_encrypt"
+                "pq_byte_concat",
+                "pad_zero",
+                "ccm_b0"
               ],
-              "visibility": "internal",
-              "note": "三段都能转成 Bytes 并用 pq_byte_concat 拼起来，卡点同 s3：对齐零填充语义（pad_zero 会多补一整块），整串仍在 ccm_formatted 闭包内"
+              "visibility": "canvas",
+              "note": "同 s3：三段都已是 Bytes，pq_byte_concat 拼接、pad_zero 补到边界；探针 pad-zero-concat / pad-zero-msg 通过"
             }
           ],
           "stepCounts": {
             "total": 6,
-            "canvas": 4,
-            "internal": 2,
+            "canvas": 6,
+            "internal": 0,
             "none": 0
           },
-          "gaps": [
-            "§6.1 步骤「AAD 正文拼接与零填充到 16 字节边界」只在生成器闭包里，画布无法逐步核（拼接与转换都齐了（pq_byte_concat、data_int_list_to_bytes），卡在零填充语义：CCM 只补到下一个 16 字节边界，pad_zero 在已对齐时还会多补一整块（生成器 pad_len = block_size − len % block_size），两者不等价）",
-            "§6.1 步骤「B = B0 ‖ A 编码块 ‖ Pad(P) 的整串组装」只在生成器闭包里，画布无法逐步核（三段都能转成 Bytes 并用 pq_byte_concat 拼起来，卡点同 s3：对齐零填充语义（pad_zero 会多补一整块），整串仍在 ccm_formatted 闭包内）"
-          ],
+          "gaps": [],
           "claimBoundaries": [
             "标准允许 7–13 字节 nonce 与 4–16 偶数 tagLen 的取值域；块模型已固定 AES-128 路径，非 128-bit 分组不表达",
             "AAD 长度 ≥ 0xFF00 的分支只在 ccm_aad_len_prefix 内表达（a < 2^32）"
@@ -2576,11 +2571,31 @@
               "blocks": [
                 {
                   "blockType": "ccm_cbc_mac",
-                  "quote": "`ccm_cbc_mac` 完成从 `B0` 起的 CBC-MAC 链并输出 16 字节链终值；标签掩码 "
+                  "quote": "`ccm_cbc_mac` 完成从 `B0` 起的 CBC-MAC 链并输出 16 字节链终值。标签掩码 "
+                },
+                {
+                  "blockType": "ccm_counter_block",
+                  "quote": "T = MSB_t(X_last ⊕ S0)` 不再是闭包独占：`S0` 可由 `ccm_counter_block` → `data_int_list_to_bytes` → `mode_ecb_"
+                },
+                {
+                  "blockType": "data_int_list_to_bytes",
+                  "quote": "` 不再是闭包独占：`S0` 可由 `ccm_counter_block` → `data_int_list_to_bytes` → `mode_ecb_encrypt` 算出，异或用 `data_bytes"
+                },
+                {
+                  "blockType": "mode_ecb_encrypt",
+                  "quote": "ter_block` → `data_int_list_to_bytes` → `mode_ecb_encrypt` 算出，异或用 `data_bytes_xor`，`MSB_t` 用 `pq_b"
+                },
+                {
+                  "blockType": "data_bytes_xor",
+                  "quote": "t_to_bytes` → `mode_ecb_encrypt` 算出，异或用 `data_bytes_xor`，`MSB_t` 用 `pq_bytes_slice` 取 `[0, t)`（t"
+                },
+                {
+                  "blockType": "pq_bytes_slice",
+                  "quote": "rypt` 算出，异或用 `data_bytes_xor`，`MSB_t` 用 `pq_bytes_slice` 取 `[0, t)`（t 以 字节计）；连接结果由 `p4-connect-p"
                 },
                 {
                   "blockType": "ccm_encrypt",
-                  "quote": "MSB_t(X_last xor S0)` 与 B0/AAD/明文块的拼接仍由 `ccm_encrypt` 组装，没有独立的 标签掩码块，也没有解密后先验标签再释放明文的路径。完整流程见"
+                  "quote": "k-xor` / `xor-slice` 实测。B0/AAD/明文块的拼接仍由 `ccm_encrypt` 组装（对齐零填充没有等价块），也没有解密后先验标签再释放明文的路径。完整流程见"
                 }
               ],
               "source": {
@@ -2794,11 +2809,27 @@
               "blocks": [
                 {
                   "blockType": "ccm_ctr",
-                  "quote": "`ccm_ctr` 只做密钥流异或，输出密文段 `C`，不含认证标签；`S0` 的标签掩码与 `C"
+                  "quote": "`ccm_ctr` 只做密钥流异或，输出密文段 `C`，不含认证标签。密钥流块 `S_j = AE"
+                },
+                {
+                  "blockType": "data_int_list_to_bytes",
+                  "quote": "码 `T = MSB_t(X ⊕ S0)` 都能在画布上逐步拼出：计数器块 → `data_int_list_to_bytes` → `mode_ecb_encrypt` 得 `S_j`，`data_byte"
+                },
+                {
+                  "blockType": "mode_ecb_encrypt",
+                  "quote": "上逐步拼出：计数器块 → `data_int_list_to_bytes` → `mode_ecb_encrypt` 得 `S_j`，`data_bytes_xor` 异或、`pq_bytes_s"
+                },
+                {
+                  "blockType": "data_bytes_xor",
+                  "quote": "_to_bytes` → `mode_ecb_encrypt` 得 `S_j`，`data_bytes_xor` 异或、`pq_bytes_slice` 取 `MSB_t`（探针 `count"
+                },
+                {
+                  "blockType": "pq_bytes_slice",
+                  "quote": "cb_encrypt` 得 `S_j`，`data_bytes_xor` 异或、`pq_bytes_slice` 取 `MSB_t`（探针 `counter-bytes` / `bytes-e"
                 },
                 {
                   "blockType": "ccm_encrypt",
-                  "quote": " `C`，不含认证标签；`S0` 的标签掩码与 `C ‖ T` 的拼装仍封装在 `ccm_encrypt` 内。解密后先验标签再释放明文的完整路径仍未开放。"
+                  "quote": "ask-xor` / `xor-slice`）。`C ‖ T` 的拼装仍封装在 `ccm_encrypt` 内。解密后先验标签再释放明文的 完整路径仍未开放。"
                 }
               ],
               "source": {
@@ -3028,12 +3059,12 @@
           "03-CBC-MAC",
           "04-CTR"
         ],
-        "bytes": 78406,
-        "sha256": "264bd1da56752c8fb5324b9ce84f43e7838b5664e6ea2f6c4a449aeaaa369cd0",
+        "bytes": 76991,
+        "sha256": "6f6fe4a53eb301df060e8ec56a55abdf4b3fe49129b139e2c7234962419c9efa",
         "source": {
           "path": "experiments/ai-helper-2026-11-14/p4/project-ccm/ccm-appendix-c.project.json",
-          "sha256": "e54988102ee316c58bb814c8ff3373b69edcb9469a808840ff221af2321081c3",
-          "bytes": 78445
+          "sha256": "e9b7485b36addb2b573178ccf6304f471c80f2c13f1df37ac50e2d8044f788c0",
+          "bytes": 77030
         }
       }
     }

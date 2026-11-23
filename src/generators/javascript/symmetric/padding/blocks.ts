@@ -26,7 +26,8 @@ javascriptGenerator.forBlock['pad_zero'] = function (block: Block): [string, num
   const fn = javascriptGenerator.provideFunction_('padZero', [
     'function ' + javascriptGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(data, blockSize) {',
     '  if (!Number.isInteger(blockSize) || blockSize < 1) throw new RangeError("Zero-padding block size must be a positive integer");',
-    '  var padLen = blockSize - (data.length % blockSize);',
+    '  // 零填充到分组的整数倍：已对齐时不补（与 PKCS#7 的「总是补」不同）。',
+    '  var padLen = (blockSize - (data.length % blockSize)) % blockSize;',
     '  var result = new Uint8Array(data.length + padLen);',
     '  result.set(data);',
     '  // zero padding already fills with 0 by default',

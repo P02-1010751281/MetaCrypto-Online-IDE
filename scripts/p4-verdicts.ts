@@ -194,7 +194,7 @@ const CMAC_CLAUSE_MODELS: ClauseModel[] = [
     entryId: '01-CMAC',
     steps: [
       { id: 's1', section: '§6', text: '子密钥生成（L=E_K(0^b)，K1/K2 加倍）', blocks: ['cmac_subkeys', 'cmac_double'], visibility: 'canvas' },
-      { id: 's2', section: '§6', text: '最后块掩码（整块 xor K1；空消息/不完整块 pad 后 xor K2）', blocks: ['cmac_mac'], visibility: 'internal', note: '只在 cmac_mac 闭包里；字节异或块已在画布上（data_bytes_xor，探针 mask-xor），缺的是「按是否整块选 K1/K2 + 10^j 填充」这段分支，且现有 pad_zero 在已对齐时会多补一整块' },
+      { id: 's2', section: '§6', text: '最后块掩码（整块 xor K1；空消息/不完整块 pad 后 xor K2）', blocks: ['cmac_last_mask', 'cmac_subkeys'], visibility: 'canvas', note: 'cmac_last_mask（SP 800-38B §6.2 步骤 2–4）把「整块 ⊕ K1 / 补齐 10^j 后 ⊕ K2」收成一个块；K1/K2 由 cmac_subkeys 经 pq_bytes_slice 拆包，探针 last-mask-* 证实三条 Bytes 边都能接上' },
       { id: 's3', section: '§6', text: '以 X0=0 做 CBC-MAC：Xi=E_K(X(i−1) xor Mi)', blocks: ['mode_cbc_encrypt', 'ctrl_iterate'], visibility: 'canvas', note: '用零 IV 的 mode_cbc_encrypt 组合；不是专门的 CMAC 链块' },
       { id: 's4', section: '§6', text: '输出 Xn，必要时按协议指定长度截断', blocks: ['arr_slice'], visibility: 'canvas', note: '按字节切片；标准允许任意 bit 长度 Tlen' },
     ],
@@ -220,7 +220,7 @@ const CMAC_CLAUSE_MODELS: ClauseModel[] = [
       { id: 's1', section: '§6.2', text: 'Apply SUBK(K) from §6.1 to produce K1 and K2', blocks: ['cmac_subkeys'], visibility: 'canvas' },
       { id: 's2', section: '§6.2', text: 'Mlen=0 → n=1，否则 n=ceil(Mlen/b)', blocks: ['data_bit_length', 'math_arithmetic', 'math_round'], visibility: 'canvas' },
       { id: 's3', section: '§6.2', text: '把 M 切成 M1..M(n-1), Mn*', blocks: ['arr_partition_to_array', 'ctrl_iterate'], visibility: 'canvas' },
-      { id: 's4', section: '§6.2', text: 'Mn* 整块 → Mn=K1 xor Mn*；否则 Mn=K2 xor (Mn*‖1‖0^j)', blocks: ['cmac_mac'], visibility: 'internal', note: '只在 cmac_mac 闭包里；异或段有 data_bytes_xor（探针 mask-xor），缺的是按整块/不完整块选 K1 或 K2 的分支与 10^j 填充（pad_zero 的已对齐行为不同）' },
+      { id: 's4', section: '§6.2', text: 'Mn* 整块 → Mn=K1 xor Mn*；否则 Mn=K2 xor (Mn*‖1‖0^j)', blocks: ['cmac_last_mask'], visibility: 'canvas', note: 'cmac_last_mask 直接实现这条分支：LAST 恰好 16 字节时 ⊕ K1，否则先补 0x80 与零再 ⊕ K2；单测用 RFC 4493 §4 的 K1/K2 与官方标签核对' },
       { id: 's5', section: '§6.2', text: 'C0 = 0^b', blocks: ['data_value'], visibility: 'canvas' },
       { id: 's6', section: '§6.2', text: 'for i=1..n: Ci = CIPH_K(C(i−1) xor Mi)', blocks: ['mode_cbc_encrypt', 'ctrl_iterate'], visibility: 'canvas', note: '零 IV 的 CBC 链；单分组加密走同块的 ECB/AES 路径' },
       { id: 's7', section: '§6.2', text: 'T = MSB_Tlen(Cn)', blocks: ['arr_slice'], visibility: 'canvas', note: '按字节切片；bit 级 Tlen 不表达' },
@@ -238,8 +238,8 @@ const CMAC_CLAUSE_MODELS: ClauseModel[] = [
  * CCM 的分解链比 CMAC 长（格式化 → CBC-MAC → CTR → 标签掩码）。§164 补上逐字节的
  * IntList→Bytes（data_int_list_to_bytes）与字节异或（data_bytes_xor）之后，计数器→AES、
  * 标签掩码这两段能在画布上拼出来了（探针 counter-bytes / bytes-ecb / mask-xor / xor-slice）；
- * 剩下的卡点是零填充语义：CCM 只补到下一个分组边界，而 pad_zero 在已对齐时会多补一整块，
- * 所以 02 的 AAD 拼接与 B 串组装仍记 internal。
+ * §165 又把 pad_zero 修成「补到分组整数倍、已对齐不补」，与 §A.2 的 Pad 同口径，所以 02 的
+ * AAD 拼接与 B 串组装也改判 canvas（探针 pad-zero-concat / pad-zero-msg）。
  */
 const CCM_CLAUSE_MODELS: ClauseModel[] = [
   {
@@ -257,10 +257,10 @@ const CCM_CLAUSE_MODELS: ClauseModel[] = [
     steps: [
       { id: 's1', section: '§6.1', text: 'L = 15 − len(nonce)；B0 = Flags(hasAAD, tagLen, L) ‖ nonce ‖ BE(len(M), L)', blocks: ['ccm_b0'], visibility: 'canvas', note: 'ccm_b0 一个块吸收 L 与 flags 编码（Appendix A.2）' },
       { id: 's2', section: '§6.1', text: 'AAD 长度前缀：a < 0xFF00 用 2 字节，否则 0xFFFE ‖ 4 字节', blocks: ['ccm_aad_len_prefix'], visibility: 'canvas' },
-      { id: 's3', section: '§6.1', text: 'AAD 正文拼接与零填充到 16 字节边界', blocks: ['ccm_cbc_mac', 'ccm_encrypt'], visibility: 'internal', note: '拼接与转换都齐了（pq_byte_concat、data_int_list_to_bytes），卡在零填充语义：CCM 只补到下一个 16 字节边界，pad_zero 在已对齐时还会多补一整块（生成器 pad_len = block_size − len % block_size），两者不等价' },
+      { id: 's3', section: '§6.1', text: 'AAD 正文拼接与零填充到 16 字节边界', blocks: ['pq_byte_concat', 'pad_zero'], visibility: 'canvas', note: '§165 把 pad_zero 修成「补到整数倍、已对齐不补」（与 §A.2 Pad 同口径）后，拼接（pq_byte_concat）+ 补零（pad_zero）两步在画布上等价；探针 pad-zero-concat 通过' },
       { id: 's4', section: '§6.1', text: 'Ctr(i) = Flags(0, 0, L) ‖ nonce ‖ BE(i, L)', blocks: ['ccm_counter_block'], visibility: 'canvas' },
       { id: 's5', section: '§6.1', text: 'S_i = AES_K(Ctr(i))', blocks: ['ccm_counter_block', 'data_int_list_to_bytes', 'mode_ecb_encrypt'], visibility: 'canvas', note: '两步合成：计数器块 IntList → data_int_list_to_bytes → mode_ecb_encrypt.DATA（探针 counter-bytes / bytes-ecb）；与 ccm_ctr 闭包内的同一步等价' },
-      { id: 's6', section: '§6.1', text: 'B = B0 ‖ A 编码块 ‖ Pad(P) 的整串组装', blocks: ['ccm_cbc_mac', 'ccm_encrypt'], visibility: 'internal', note: '三段都能转成 Bytes 并用 pq_byte_concat 拼起来，卡点同 s3：对齐零填充语义（pad_zero 会多补一整块），整串仍在 ccm_formatted 闭包内' },
+      { id: 's6', section: '§6.1', text: 'B = B0 ‖ A 编码块 ‖ Pad(P) 的整串组装', blocks: ['pq_byte_concat', 'pad_zero', 'ccm_b0'], visibility: 'canvas', note: '同 s3：三段都已是 Bytes，pq_byte_concat 拼接、pad_zero 补到边界；探针 pad-zero-concat / pad-zero-msg 通过' },
     ],
     claimBoundaries: [
       '标准允许 7–13 字节 nonce 与 4–16 偶数 tagLen 的取值域；块模型已固定 AES-128 路径，非 128-bit 分组不表达',

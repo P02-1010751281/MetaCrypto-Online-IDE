@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import '@/blocks/cmac';
 import '@/blocks/data/number';
+import '@/blocks/symmetric';
 import '@/generators/javascript';
 import '@/generators/javascript/cmac';
 import '@/generators/python';
@@ -111,5 +112,130 @@ describe('CMAC Blockly block contract', () => {
     const invalidKey = Array(length).fill(0x2b);
     expect(() => evaluateJavaScript(generate('javascript', invalidKey, []))).toThrow();
     expect(() => evaluatePython(generate('python', invalidKey, []))).toThrow();
+  });
+});
+
+// RFC 4493 §4 给出的 AES-CMAC 子密钥（与上面的 key 对应）。
+// 期望值由独立实现（python cryptography：L=AES_K(0^128), K1=2L, K2=2K1）复算，
+// 再用 ECB(mask) 对上 RFC 4493 的空消息 / 16 字节两条官方标签。
+const k1 = [
+  0xfb, 0xee, 0xd6, 0x18, 0x35, 0x71, 0x33, 0x66,
+  0x7c, 0x85, 0xe0, 0x8f, 0x72, 0x36, 0xa8, 0xde,
+];
+const k2 = [
+  0xf7, 0xdd, 0xac, 0x30, 0x6a, 0xe2, 0x66, 0xcc,
+  0xf9, 0x0b, 0xc1, 0x1e, 0xe4, 0x6d, 0x51, 0x3b,
+];
+
+function bytesExpression(language: 'javascript' | 'python', values: number[]): string {
+  return language === 'javascript'
+    ? `Uint8Array.from([${values.join(', ')}])`
+    : `bytes([${values.join(', ')}])`;
+}
+
+function attachBytes(
+  workspace: Blockly.Workspace,
+  block: Blockly.Block,
+  input: string,
+  expression: string,
+): void {
+  const value = workspace.newBlock('data_value');
+  value.setFieldValue(expression, 'NUM');
+  block.getInput(input)!.connection!.connect(value.outputConnection!);
+}
+
+function generateLastMask(
+  language: 'javascript' | 'python',
+  last: number[],
+  subkeys: { k1: number[]; k2: number[] } = { k1, k2 },
+): string {
+  const workspace = new Blockly.Workspace();
+  try {
+    const mask = workspace.newBlock('cmac_last_mask');
+    attachBytes(workspace, mask, 'LAST', bytesExpression(language, last));
+    attachBytes(workspace, mask, 'K1', bytesExpression(language, subkeys.k1));
+    attachBytes(workspace, mask, 'K2', bytesExpression(language, subkeys.k2));
+    const generator = language === 'javascript' ? javascriptGenerator : pythonGenerator;
+    return generator.workspaceToCode(workspace);
+  } finally {
+    workspace.dispose();
+  }
+}
+
+/** 组合：mask(最后块) → AES-ECB；空消息与 16 字节消息的链前状态是 0^128，故一步即标签。 */
+function generateMaskThenEcb(language: 'javascript' | 'python', last: number[]): string {
+  const workspace = new Blockly.Workspace();
+  try {
+    const ecb = workspace.newBlock('mode_ecb_encrypt');
+    const mask = workspace.newBlock('cmac_last_mask');
+    attachBytes(workspace, mask, 'LAST', bytesExpression(language, last));
+    attachBytes(workspace, mask, 'K1', bytesExpression(language, k1));
+    attachBytes(workspace, mask, 'K2', bytesExpression(language, k2));
+    ecb.getInput('DATA')!.connection!.connect(mask.outputConnection!);
+    attachBytes(workspace, ecb, 'KEY', bytesExpression(language, key));
+    const generator = language === 'javascript' ? javascriptGenerator : pythonGenerator;
+    return generator.workspaceToCode(workspace);
+  } finally {
+    workspace.dispose();
+  }
+}
+
+describe('CMAC last-block mask (SP 800-38B §6.2 步骤 2–4)', () => {
+  it('exposes Bytes ports on all three inputs and the output', () => {
+    const workspace = new Blockly.Workspace();
+    try {
+      const block = workspace.newBlock('cmac_last_mask');
+      expect(block.outputConnection!.getCheck()).toEqual(['Bytes']);
+      expect(block.getInput('LAST')!.connection!.getCheck()).toEqual(['Bytes']);
+      expect(block.getInput('K1')!.connection!.getCheck()).toEqual(['Bytes']);
+      expect(block.getInput('K2')!.connection!.getCheck()).toEqual(['Bytes']);
+    } finally {
+      workspace.dispose();
+    }
+  });
+
+  it.each([
+    { name: '空消息', last: [] as number[], expected: '77ddac306ae266ccf90bc11ee46d513b' },
+    {
+      name: '整块（16 字节）',
+      last: message.slice(0, 16),
+      expected: '902f68fa1b31acf095b89e9e01a5bff4',
+    },
+    {
+      name: '不完整块（15 字节）',
+      last: message.slice(0, 15),
+      expected: '9c1c12d244a2f95a1036bf0f97fe46bb',
+    },
+    {
+      name: '不完整块（8 字节）',
+      last: message.slice(32, 40),
+      expected: 'c715b076c9be82dd790bc11ee46d513b',
+    },
+  ])('masks $name in both languages', ({ last, expected }) => {
+    expect(evaluateJavaScript(generateLastMask('javascript', last))).toBe(expected);
+    expect(evaluatePython(generateLastMask('python', last))).toBe(expected);
+  });
+
+  it.each([
+    { name: '空消息', last: [] as number[], expected: 'bb1d6929e95937287fa37d129b756746' },
+    {
+      name: '16 字节单块消息',
+      last: message.slice(0, 16),
+      expected: '070a16b46b4d4144f79bdd9dd04a287c',
+    },
+  ])('组合 AES-ECB 后复现 RFC 4493 的 $name 标签', ({ last, expected }) => {
+    expect(evaluateJavaScript(generateMaskThenEcb('javascript', last))).toBe(expected);
+    expect(evaluatePython(generateMaskThenEcb('python', last))).toBe(expected);
+  });
+
+  it('rejects an over-long last block and wrong-size subkeys in both languages', () => {
+    expect(() => evaluateJavaScript(generateLastMask('javascript', Array(17).fill(0)))).toThrow();
+    expect(() => evaluatePython(generateLastMask('python', Array(17).fill(0)))).toThrow();
+    expect(() =>
+      evaluateJavaScript(generateLastMask('javascript', [], { k1: k1.slice(0, 15), k2 })),
+    ).toThrow();
+    expect(() =>
+      evaluatePython(generateLastMask('python', [], { k1: k1.slice(0, 15), k2 })),
+    ).toThrow();
   });
 });

@@ -34,8 +34,8 @@
   },
   "counts": {
     "clauses": 3,
-    "build": 1,
-    "partial": 2,
+    "build": 3,
+    "partial": 0,
     "missing": 0,
     "evidenceLayers": {
       "L1": 3,
@@ -44,7 +44,7 @@
       "none": 0
     },
     "clausesWithSameVariantL2": 3,
-    "gaps": 2
+    "gaps": 0
   },
   "clauses": [
     {
@@ -52,8 +52,8 @@
       "entryPath": "docs/standards/sp800-38b-cmac/01-CMAC.md",
       "title": "NIST SP 800-38B — CMAC 参考",
       "standardPosition": "NIST SP 800-38B §6.1–§6.3",
-      "tier": "partial",
-      "tierReason": "mixed-steps",
+      "tier": "build",
+      "tierReason": "all-steps-canvas",
       "evidenceLayer": "L1",
       "anchors": [
         {
@@ -209,10 +209,11 @@
           "section": "§6",
           "text": "最后块掩码（整块 xor K1；空消息/不完整块 pad 后 xor K2）",
           "blocks": [
-            "cmac_mac"
+            "cmac_last_mask",
+            "cmac_subkeys"
           ],
-          "visibility": "internal",
-          "note": "只在 cmac_mac 闭包里；字节异或块已在画布上（data_bytes_xor，探针 mask-xor），缺的是「按是否整块选 K1/K2 + 10^j 填充」这段分支，且现有 pad_zero 在已对齐时会多补一整块"
+          "visibility": "canvas",
+          "note": "cmac_last_mask（SP 800-38B §6.2 步骤 2–4）把「整块 ⊕ K1 / 补齐 10^j 后 ⊕ K2」收成一个块；K1/K2 由 cmac_subkeys 经 pq_bytes_slice 拆包，探针 last-mask-* 证实三条 Bytes 边都能接上"
         },
         {
           "id": "s3",
@@ -238,13 +239,11 @@
       ],
       "stepCounts": {
         "total": 4,
-        "canvas": 3,
-        "internal": 1,
+        "canvas": 4,
+        "internal": 0,
         "none": 0
       },
-      "gaps": [
-        "§6 步骤「最后块掩码（整块 xor K1；空消息/不完整块 pad 后 xor K2）」只在生成器闭包里，画布无法逐步核"
-      ],
+      "gaps": [],
       "claimBoundaries": [
         "标准允许 1 ≤ Tlen ≤ b 的任意 bit 长度；块模型按字节切片，bit 级截断不表达"
       ],
@@ -445,8 +444,8 @@
       "entryPath": "docs/standards/sp800-38b-cmac/03-MAC.md",
       "title": "CMAC — CBC-MAC 与标签输出原语",
       "standardPosition": "NIST SP 800-38B §6.2",
-      "tier": "partial",
-      "tierReason": "mixed-steps",
+      "tier": "build",
+      "tierReason": "all-steps-canvas",
       "evidenceLayer": "L1",
       "anchors": [
         {
@@ -583,10 +582,10 @@
           "section": "§6.2",
           "text": "Mn* 整块 → Mn=K1 xor Mn*；否则 Mn=K2 xor (Mn*‖1‖0^j)",
           "blocks": [
-            "cmac_mac"
+            "cmac_last_mask"
           ],
-          "visibility": "internal",
-          "note": "只在 cmac_mac 闭包里；异或段有 data_bytes_xor（探针 mask-xor），缺的是按整块/不完整块选 K1 或 K2 的分支与 10^j 填充（pad_zero 的已对齐行为不同）"
+          "visibility": "canvas",
+          "note": "cmac_last_mask 直接实现这条分支：LAST 恰好 16 字节时 ⊕ K1，否则先补 0x80 与零再 ⊕ K2；单测用 RFC 4493 §4 的 K1/K2 与官方标签核对"
         },
         {
           "id": "s5",
@@ -630,13 +629,11 @@
       ],
       "stepCounts": {
         "total": 8,
-        "canvas": 7,
-        "internal": 1,
+        "canvas": 8,
+        "internal": 0,
         "none": 0
       },
-      "gaps": [
-        "§6.2 步骤「Mn* 整块 → Mn=K1 xor Mn*；否则 Mn=K2 xor (Mn*‖1‖0^j)」只在生成器闭包里，画布无法逐步核"
-      ],
+      "gaps": [],
       "claimBoundaries": [
         "块模型不表达 bit 级截断（Tlen 非 8 的倍数）",
         "没有独立验证块（VER 路径不在块集合里）"

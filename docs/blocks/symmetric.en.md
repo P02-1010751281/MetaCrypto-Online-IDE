@@ -44,15 +44,16 @@ This is the category detail page under the [block overview](INDEX.en.md). It rec
 | Block | Layer | Connection | Input→Output | Standard |
 |----|----|------|----------|------|
 | `pad_pkcs7` | 1 | value(→) | Bytes&Number→Bytes | RFC 2315 §10.3; block size 1–255 bytes |
-| `pad_zero` | 1 | value(→) | Bytes&Number→Bytes | Project extension; not a universal standard padding scheme |
+| `pad_zero` | 1 | value(→) | Bytes&Number→Bytes | Project extension; zero-pads to the next block multiple, unchanged when already aligned |
 
-PKCS#7 requires an integer block size from 1 through 255; an already aligned input receives a full padding block. ECB decryption accepts only complete ciphertext blocks and preserves any padding bytes rather than removing them. The project’s zero-padding operation aligns to the selected block size and appends a full zero block to already aligned input. The original length cannot be recovered reliably from trailing zero bytes, so callers must retain it separately.
+PKCS#7 requires an integer block size from 1 through 255; an already aligned input receives a full padding block. ECB decryption accepts only complete ciphertext blocks and preserves any padding bytes rather than removing them. Zero padding appends 0x00 bytes up to the next blockSize multiple and returns an already aligned input unchanged (the same convention as CCM §A.2 Pad). The original length cannot be recovered reliably from trailing zero bytes, so callers must retain it separately.
 
 ## Block MAC (NIST SP 800-38B)
 
 | Block | Layer | Connection | Input→Output | Description |
 |----|----|------|----------|------|
 | `cmac_mac` | 1 | value(→) | Bytes&Bytes→Bytes | CMAC(key, msg) → 16-byte tag; CIPHER dropdown AES-128 (official vectors) / SM4 (GB/T 15852 counterpart) |
+| `cmac_last_mask` | 1 | value(→) | Bytes&Bytes&Bytes→Bytes | CMAC last-block mask (§6.2 steps 2–4): full block ⊕ K1; empty/incomplete block padded with 10^j then ⊕ K2 |
 
 ## Authenticated Encryption CCM (NIST SP 800-38C)
 

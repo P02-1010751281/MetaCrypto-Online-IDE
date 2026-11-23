@@ -7,7 +7,7 @@
 import * as Blockly from 'blockly/core';
 import { TYPE_BYTES, TYPE_INT_LIST } from '@cc/constants/block-types';
 
-export const CMAC_BLOCK_TYPES = ['cmac_mac', 'cmac_double', 'cmac_subkeys'] as const;
+export const CMAC_BLOCK_TYPES = ['cmac_mac', 'cmac_double', 'cmac_subkeys', 'cmac_last_mask'] as const;
 export type CmacBlockType = (typeof CMAC_BLOCK_TYPES)[number];
 
 Blockly.Blocks['cmac_mac'] = {
@@ -27,6 +27,27 @@ Blockly.Blocks['cmac_mac'] = {
     this.setColour(190);
     this.setTooltip(
       'CMAC 认证标签（NIST SP 800-38B §6.2，子密钥生成见 §6.1）：子密钥生成（GF(2^128) 加倍）+ CBC-MAC。已核对 SP 800-38B / RFC 4493 的 AES-128 向量（0/16/40/64 字节）与 SM4 同类结构路径；不是完整 CMAC 测试集或认证。',
+    );
+    this.setHelpUrl('https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-38B.pdf');
+  },
+};
+
+/**
+ * 最后块掩码（SP 800-38B §6.2 步骤 2–4）。
+ * 把「整块 ⊕ K1 / 不完整块补 10^j 后 ⊕ K2」这段分支从 cmac_mac 闭包里拆出来，
+ * 使它在画布上可逐步核对——这是 A 线判据里 CMAC 01/03 两页最后的 internal 步骤。
+ */
+Blockly.Blocks['cmac_last_mask'] = {
+  init: function () {
+    this.appendValueInput('LAST').setCheck(TYPE_BYTES).appendField('CMAC 最后块掩码(');
+    this.appendValueInput('K1').setCheck(TYPE_BYTES).appendField(', K1:');
+    this.appendValueInput('K2').setCheck(TYPE_BYTES).appendField(', K2:');
+    this.appendDummyInput().appendField(')');
+    this.setInputsInline(true);
+    this.setOutput(true, TYPE_BYTES);
+    this.setColour(190);
+    this.setTooltip(
+      'CMAC 最后块掩码（NIST SP 800-38B §6.2 步骤 2–4）：LAST 恰好一个分组（16 字节）时与 K1 异或；不足一个分组（含空消息）时先补 10^j（0x80 后补零）再与 K2 异或。K1/K2 由 cmac_subkeys 生成。',
     );
     this.setHelpUrl('https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-38B.pdf');
   },

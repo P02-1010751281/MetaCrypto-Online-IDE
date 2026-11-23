@@ -10373,3 +10373,96 @@ PILOT_CCM        113 块 / 14 类型 / 示例 3 / 中间值 7 / 对照 tag-flip�
 - CMAC 01/03 的最后块掩码还缺 `10^j` 填充与条件分支的组合证据，本轮不下结论。
 - 判据仍是机器候选：CCM 03/04 的「能搭」只说明三条/四条步骤在画布上有块可组合，语义等价未验证，人签核仍必需。
 - 未提交：commit 需 owner 指示。
+
+## 165. 第五轮：零填充口径回正 + CMAC 最后块掩码成块（2026-11-23 夜）
+
+### 165.1 起点
+
+§164 的两条缺口都卡在「要不要动既有语义」。owner 追问「哪种最干净最彻底」后，按根因方案执行，
+不再用「新增并行块 / 画布拼组合」绕过：
+
+1. 零填充不新增 `pad_to_boundary`，而是把 `pad_zero` 改回它自己的名字与 tooltip 的语义；
+2. CMAC 不靠画布拼 `controls_if` 选键，而是把 §6.2 步骤 2–4 收成一个原子块 `cmac_last_mask`。
+
+### 165.2 `pad_zero`：实现与 tooltip 不一致的 bug
+
+- 旧实现 `pad_len = blockSize − len % blockSize`：已对齐时仍追加一整块；tooltip 却写「填充 0x00 字节至 blockSize 的整数倍」。
+- 新实现 `pad_len = (blockSize − len % blockSize) % blockSize`：补到整数倍，已对齐原样返回；JS/Python 双侧同改。
+- 单测改为 0/1/15/16/17 五档，16 字节断言「不变」。
+- 影响面取证：`grep -rl pad_zero demos/` 为空（无 Demo 依赖），只有 `symmetric-padding-mode-contract.test.ts` 一处断言旧行为；
+  「总是补一块」的可恢复路径由 `pad_pkcs7` 保留，零填充按定义不可恢复。
+- 文档里被写成契约的旧行为一并改正：`docs/blocks/symmetric.md(+en)`、`sp800-38a-modes/README.md`、`CONFORMANCE-INVENTORY` 行。
+
+### 165.3 `cmac_last_mask`：§6.2 步骤 2–4 成块
+
+| 项 | 内容 |
+|---|---|
+| 端口 | `LAST` / `K1` / `K2` 三条 Bytes 输入 → Bytes |
+| 语义 | LAST 恰 16 字节：⊕ K1；空或不足 16 字节：补 0x80 与零到 16 字节后 ⊕ K2 |
+| 校验 | LAST > 16 字节、K1/K2 非 16 字节一律报错 |
+| 生成器 | `cryptoCmacLastMask` / `cmac_last_mask`（与 `cmac_mac` 闭包内的判定同口径，闭包不改） |
+| 单测 | `cmac-block-contract.test.ts`：端口类型；RFC 4493 §4 K1/K2 下空/16/15/8 字节四组掩码；与 `mode_ecb_encrypt` 组合复现空消息/16 字节消息官方标签；两类负例 |
+
+期望值由独立实现（python `cryptography`：L=AES_K(0^128)、K1=2L、K2=2K1）复算：
+
+```text
+K1 = fbeed618357133667c85e08f7236a8de
+K2 = f7ddac306ae266ccf90bc11ee46d513b
+mask(空)   = 77ddac306ae266ccf90bc11ee46d513b   ECB → bb1d6929e95937287fa37d129b756746（RFC 4493 空消息标签）
+mask(16B)  = 902f68fa1b31acf095b89e9e01a5bff4   ECB → 070a16b46b4d4144f79bdd9dd04a287c（16 字节标签）
+mask(15B)  = 9c1c12d244a2f95a1036bf0f97fe46bb
+mask(8B)   = c715b076c9be82dd790bc11ee46d513b
+```
+
+### 165.4 判据
+
+| 条目 | 旧 | 新 | 依据 |
+|---|---|---|---|
+| CMAC 01 s2 / 03 s4（最后块掩码） | internal | **canvas** | `cmac_last_mask` 成块；探针 `last-mask-k1` / `last-mask-last` 通过 |
+| CCM 02 s3（AAD 拼接与补零） | internal | **canvas** | `pq_byte_concat` + 修正后的 `pad_zero`；探针 `pad-zero-concat` |
+| CCM 02 s6（B 串组装） | internal | **canvas** | 同 s3；探针 `pad-zero-msg` |
+
+```text
+PROBE CMAC 9（2 blocked / 7 allowed）fail=0
+PROBE CCM 18（5 blocked / 13 allowed）fail=0
+VERDICTS CMAC   1/2/0 gaps=2  →  3/0/0 gaps=0
+VERDICTS CCM    2/1/1 gaps=3  →  3/0/1 gaps=1（只剩 01-CCM 导航页）
+VERDICTS FIPS   4/0/1 gaps=1  （不变）
+VERDICTS_INDEX  3 标准 / 12 条款 / 能搭 10 / 部分 0 / 不能 2 / 缺口 2 / 试点工程 3
+```
+
+### 165.5 计数
+
+| 项 | 旧 | 新 |
+|---|---:|---:|
+| 活动块（`ALL_BLOCK_TYPES`） | 256 | **257** |
+| 合并去重类型 | 282 | **283** |
+| 实际注册身份（含兼容） | 257 | **258** |
+| 未出现在 Demo 的块 | 123 | **124** |
+| 逐块证据行 | 157 | **158** |
+| 单测 | 216 文件 · 2203 通过 | 216 文件 · 2214 通过（新增用例进既有文件） |
+
+### 165.6 门禁（本机实跑）
+
+```text
+verify:all        rc=0（模板 29/29、演示 60/60）
+test:unit         216 文件 · 2214 通过 | 1 跳过（2215 用例）
+vue-tsc 0 · eslint 0
+p4 self-test      25/25
+p4-typecheck      PASS
+verdicts:index:check ok
+```
+
+### 165.7 边界
+
+- `pad_zero` 是**行为变更**：存量工作区若依赖「已对齐仍补整块」，会少补一块；仓库内无 Demo 依赖，外部导入工作区不在验证范围。
+- `cmac_last_mask` 只覆盖 16 字节分组；Tlen 截断、SM4-CMAC 的 GB/T 向量仍未覆盖；`cmac_mac` 闭包未改。
+- 判据仍是机器候选：canvas 只说明有块可组合；语义等价由单测锚定（RFC 4493 的 K1/K2、四组掩码与两条官方标签），完整标准向量集未跑。
+- 未提交：commit 需 owner 指示。
+
+### 165.8 事后独立复核（次会话接续，2026-11-23 23:2x）
+
+- 复核发现 `CONFORMANCE-INVENTORY.md` 的「既无 Demo 也无单测字面量命中的块」段仍写「上述 123 个」，与正上方清单的 124 个不一致（门禁只断言清单与两处计数句，此交叉引用不在断言内）。已改为 124。
+- 改文档后重生成 doc-index（hash `f13498cb2b5c05e0`），否则 `docs:index:check` 报语料过期——本轮首跑 `verify:all` 正是因此 rc=1。
+- 独立重跑结果：`npx vitest run` 216 文件 · 2214 通过 | 1 跳过（rc=0）；`doc-search`/`doc-answer`/`ai-helper-linkage` 43 通过；`npm run verify:all` rc=0（模板 29/29、演示 60/60）。
+

@@ -3,25 +3,25 @@
   "sources": {
     "contract": {
       "path": "docs/blocks/BLOCK-IO-CONTRACT.json",
-      "contentFnv1a64": "8fb930fb26e9b247"
+      "contentFnv1a64": "d03ec2545aba10ac"
     },
     "signatures": {
       "path": "experiments/ai-helper-2026-11-14/out/code-signatures.json",
-      "contentFnv1a64": "542df9cc9586bbf7"
+      "contentFnv1a64": "95e3eef3484e0f48"
     }
   },
   "stats": {
-    "blockTypes": 256,
+    "blockTypes": 257,
     "localizedZh": 37,
     "creationErrors": [],
     "labelCoverage": {
       "en": {
-        "labeled": 256,
-        "total": 256
+        "labeled": 257,
+        "total": 257
       },
       "zh": {
-        "labeled": 256,
-        "total": 256
+        "labeled": 257,
+        "total": 257
       }
     },
     "unlabeled": {
@@ -2168,6 +2168,63 @@
       "tooltips": {
         "en": "CMAC 子密钥加倍（SP 800-38B §6.1）：向左移一位，最高位为 1 时与 0x87 异或。RFC 4493 §4 的 L→K1→K2 向量可核对。",
         "zh": "CMAC 子密钥加倍（SP 800-38B §6.1）：向左移一位，最高位为 1 时与 0x87 异或。RFC 4493 §4 的 L→K1→K2 向量可核对。"
+      }
+    },
+    {
+      "blockType": "cmac_last_mask",
+      "inputs": [
+        {
+          "name": "LAST",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "K1",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "K2",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "Bytes"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "bytes(cmac_last_mask(zzsigv_LAST, zzsigv_K1, zzsigv_K2))",
+      "pythonDefinitions": [
+        "cmac_last_mask"
+      ],
+      "labels": {
+        "en": [
+          "CMAC 最后块掩码(",
+          ", K1:",
+          ", K2:"
+        ],
+        "zh": [
+          "CMAC 最后块掩码(",
+          ", K1:",
+          ", K2:"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "CMAC 最后块掩码（NIST SP 800-38B §6.2 步骤 2–4）：LAST 恰好一个分组（16 字节）时与 K1 异或；不足一个分组（含空消息）时先补 10^j（0x80 后补零）再与 K2 异或。K1/K2 由 cmac_subkeys 生成。",
+        "zh": "CMAC 最后块掩码（NIST SP 800-38B §6.2 步骤 2–4）：LAST 恰好一个分组（16 字节）时与 K1 异或；不足一个分组（含空消息）时先补 10^j（0x80 后补零）再与 K2 异或。K1/K2 由 cmac_subkeys 生成。"
       }
     },
     {
@@ -7840,8 +7897,8 @@
       },
       "options": [],
       "tooltips": {
-        "en": "零填充：填充 0x00 字节至 blockSize 的整数倍  [Bytes & Number → Bytes]",
-        "zh": "零填充：填充 0x00 字节至 blockSize 的整数倍  [Bytes & Number → Bytes]"
+        "en": "零填充（SP 800-38C §A.2 一类格式化填充）：补 0x00 字节至 blockSize 的整数倍；已对齐时原样返回，不追加整块。不可从结果恢复原文长度  [Bytes & Number → Bytes]",
+        "zh": "零填充（SP 800-38C §A.2 一类格式化填充）：补 0x00 字节至 blockSize 的整数倍；已对齐时原样返回，不追加整块。不可从结果恢复原文长度  [Bytes & Number → Bytes]"
       }
     },
     {

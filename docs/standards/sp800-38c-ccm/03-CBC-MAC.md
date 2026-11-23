@@ -47,8 +47,10 @@ T = first_t_bytes(X_last xor AES_K(Ctr(0)))
 `ccm_cbc_mac` 完成从 `B0` 起的 CBC-MAC 链并输出 16 字节链终值。标签掩码
 `T = MSB_t(X_last ⊕ S0)` 不再是闭包独占：`S0` 可由 `ccm_counter_block` → `data_int_list_to_bytes`
 → `mode_ecb_encrypt` 算出，异或用 `data_bytes_xor`，`MSB_t` 用 `pq_bytes_slice` 取 `[0, t)`（t 以
-字节计）；连接结果由 `p4-connect-probe` 的 `mask-xor` / `xor-slice` 实测。B0/AAD/明文块的拼接仍由
-`ccm_encrypt` 组装（对齐零填充没有等价块），也没有解密后先验标签再释放明文的路径。完整流程见
+字节计）；连接结果由 `p4-connect-probe` 的 `mask-xor` / `xor-slice` 实测。B0/AAD/明文块的整串组装
+也不再依赖闭包：三段都已是 Bytes，`pq_byte_concat` 拼接、`pad_zero` 补到 16 字节整数倍（已对齐
+不补，与 §A.2 Pad 同口径），连接由 `pad-zero-concat` / `pad-zero-msg` 实测；`ccm_cbc_mac` 的接口
+仍按 B0/AAD/MSG 分开取用。解密后先验标签再释放明文的路径尚未开放。完整流程见
 [01-CCM.md](./01-CCM.md)。
 
 ## 核验与缺项

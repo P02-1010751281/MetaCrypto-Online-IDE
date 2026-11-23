@@ -94,19 +94,19 @@ describe('裁决索引：结构与新鲜度', () => {
     }
   });
 
-  it('三份切片的实测档位没有被改写（SHA-2 4/0/1，CMAC 1/2/0，CCM 2/1/1）', () => {
+  it('三份切片的实测档位没有被改写（SHA-2 4/0/1，CMAC 3/0/0，CCM 3/0/1）', () => {
     const sha2 = index.standards.find((standard) => standard.standard.id === 'fips180-4-SHA2');
     const cmac = index.standards.find((standard) => standard.standard.id === 'sp800-38b-cmac');
     const ccm = index.standards.find((standard) => standard.standard.id === 'sp800-38c-ccm');
     if (!sha2 || !cmac || !ccm) throw new Error('制品缺 SHA-2 / CMAC / CCM 切片');
     expect(summarizeStandard(sha2)).toMatchObject({ clauses: 5, build: 4, partial: 0, missing: 1 });
-    // CMAC 02-Subkeys 由 partial 改判 build：§78 的 data_bytes_to_int_list 补上了 L→cmac_double 这条边。
-    expect(summarizeStandard(cmac)).toMatchObject({ clauses: 3, build: 1, partial: 2, missing: 0 });
-    // CCM 03-CBC-MAC 与 04-CTR 由 partial 改判 build：§164 的 data_int_list_to_bytes 与
-    // data_bytes_xor 让计数器→AES、标签掩码（异或 + 切字节）都能在画布上组合；
-    // 02-Formatting 仍 partial，卡在对齐零填充（pad_zero 在已对齐时多补一整块）。
-    expect(summarizeStandard(ccm)).toMatchObject({ clauses: 4, build: 2, partial: 1, missing: 1 });
-    expect(index.totals).toMatchObject({ standards: 3, clauses: 12, build: 7, partial: 3, missing: 2, gaps: 6 });
+    // CMAC 01/03 由 partial 改判 build：§165 的 cmac_last_mask 把「整块选 K1、不完整块补 10^j 选 K2」
+    // 收成一个画布块；02-Subkeys 早在 §78/§164 已改判。
+    expect(summarizeStandard(cmac)).toMatchObject({ clauses: 3, build: 3, partial: 0, missing: 0 });
+    // CCM 03/04 由 §164 改判；02-Formatting 在 §165 随 pad_zero 的对齐语义修正改判 build。
+    // 只剩 01-CCM（组合导航页，无独立可执行单元）。
+    expect(summarizeStandard(ccm)).toMatchObject({ clauses: 4, build: 3, partial: 0, missing: 1 });
+    expect(index.totals).toMatchObject({ standards: 3, clauses: 12, build: 10, partial: 0, missing: 2, gaps: 2 });
   });
 
   it('否定对照：缺标准 / 非法档位都要被 parse 拒绝', () => {
