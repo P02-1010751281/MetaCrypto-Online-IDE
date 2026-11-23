@@ -34,8 +34,8 @@
   },
   "counts": {
     "clauses": 3,
-    "build": 0,
-    "partial": 3,
+    "build": 1,
+    "partial": 2,
     "missing": 0,
     "evidenceLayers": {
       "L1": 3,
@@ -44,7 +44,7 @@
       "none": 0
     },
     "clausesWithSameVariantL2": 3,
-    "gaps": 6
+    "gaps": 2
   },
   "clauses": [
     {
@@ -255,8 +255,8 @@
       "entryPath": "docs/standards/sp800-38b-cmac/02-Subkeys.md",
       "title": "CMAC — 子密钥生成原语",
       "standardPosition": "NIST SP 800-38B §6.1",
-      "tier": "partial",
-      "tierReason": "mixed-steps",
+      "tier": "build",
+      "tierReason": "all-steps-canvas",
       "evidenceLayer": "L1",
       "anchors": [
         {
@@ -287,6 +287,14 @@
             {
               "blockType": "cmac_mac",
               "quote": "(2¹²⁸) 加倍另有 `cmac_double` （输出 `dbl(X)`）；`cmac_mac` 也内部完成同一步子密钥生成。CIPHER 下拉支持 AES-128 和 SM4"
+            },
+            {
+              "blockType": "mode_ecb_encrypt",
+              "quote": "ify:demos` 中执行同一 `K1‖K2`。 画布上另可逐步拼出这条链：`mode_ecb_encrypt` 以 `0^128` 与密钥算出 `L`（Bytes），经 `data_byte"
+            },
+            {
+              "blockType": "data_bytes_to_int_list",
+              "quote": "b_encrypt` 以 `0^128` 与密钥算出 `L`（Bytes），经 `data_bytes_to_int_list` 显式转成 IntList 后接两次 `cmac_double` 得 `K1`、"
             }
           ],
           "source": {
@@ -379,20 +387,21 @@
           "text": "L = CIPH_K(0^b)",
           "blocks": [
             "mode_ecb_encrypt",
-            "cmac_subkeys"
+            "data_bytes_to_int_list"
           ],
-          "visibility": "internal",
-          "note": "唯一能在画布上产出 L 的块 mode_ecb_encrypt 输出 Bytes，而 cmac_double 只收 IntList，224 块里没有 Bytes→IntList 转换块（探针 connect-probe subkey-l 被拒）；能用的是 cmac_subkeys 内部那一步"
+          "visibility": "canvas",
+          "note": "L = mode_ecb_encrypt(0^128, key) 得 Bytes；探针 subkey-l 证明直连 cmac_double 仍被拒，subkey-l-convert 证明可经 §78 的 data_bytes_to_int_list 落到 IntList"
         },
         {
           "id": "s2",
           "section": "§6.1",
           "text": "MSB1(L)=0 → K1=L<<1，否则 K1=(L<<1) xor Rb",
           "blocks": [
+            "data_bytes_to_int_list",
             "cmac_double"
           ],
-          "visibility": "internal",
-          "note": "cmac_double 只吃 IntList，接不上 s1 的 Bytes 产物（探针 subkey-l）；该步随 cmac_subkeys 闭包一起被吸收"
+          "visibility": "canvas",
+          "note": "data_bytes_to_int_list(L) → cmac_double（探针 subkey-double 通过）；§78 记录的双语言 K1 与 RFC 4493 §4 逐字节相同"
         },
         {
           "id": "s3",
@@ -401,8 +410,8 @@
           "blocks": [
             "cmac_double"
           ],
-          "visibility": "internal",
-          "note": "同上：加倍链在 cmac_double/cmac_subkeys 闭包内完成"
+          "visibility": "canvas",
+          "note": "K2 = cmac_double(K1)：IntList 进 IntList 出，无需转换；§78 的双语言 K2 与 RFC 4493 §4 逐字节相同"
         },
         {
           "id": "s4",
@@ -417,18 +426,14 @@
       ],
       "stepCounts": {
         "total": 4,
-        "canvas": 1,
-        "internal": 3,
+        "canvas": 4,
+        "internal": 0,
         "none": 0
       },
-      "gaps": [
-        "§6.1 的四步在画布上拼不出来：L 的产物是 Bytes、cmac_double 入口是 IntList，画布拒绝这次连接且没有转换块（p4/connect-probe-sp800-38b.json 三条用例：两条被拒 + Bytes→cmac_mac 正对照通过）",
-        "§6.1 步骤「L = CIPH_K(0^b)」只在生成器闭包里，画布无法逐步核",
-        "§6.1 步骤「MSB1(L)=0 → K1=L<<1，否则 K1=(L<<1) xor Rb」只在生成器闭包里，画布无法逐步核",
-        "§6.1 步骤「MSB1(K1)=0 → K2=K1<<1，否则 K2=(K1<<1) xor Rb」只在生成器闭包里，画布无法逐步核"
-      ],
+      "gaps": [],
       "claimBoundaries": [
-        "Rb 的取值依赖分组长度（128 位为 0x87）；块固定 128 位路径，SM4 同构但 b=128 相同"
+        "Rb 的取值依赖分组长度（128 位为 0x87）；块固定 128 位路径，SM4 同构但 b=128 相同",
+        "加倍链的产物是 IntList；要接回只收 Bytes 的入口（cmac_subkeys.KEY、§6.2 的最后块掩码）还需逐字节的 IntList→Bytes 与字节拼接。字节拼接块 pq_byte_concat 已在画布上（探针 concat-bytes），缺的是 IntList→Bytes（探针 subkey-K 仍被拒）"
       ],
       "semantic_equivalence": "unverified"
     },

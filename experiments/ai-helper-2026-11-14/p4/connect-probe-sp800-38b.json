@@ -22,8 +22,44 @@
       "pass": true
     },
     {
+      "id": "subkey-l-convert",
+      "note": "§6.1 第一步落到转换块：L（Bytes）接 §78 的 data_bytes_to_int_list.BYTES，预期通过",
+      "source": "mode_ecb_encrypt",
+      "target": "data_bytes_to_int_list.BYTES",
+      "sourceOutputCheck": [
+        "Bytes"
+      ],
+      "targetInputCheck": [
+        "Bytes"
+      ],
+      "contractVerdict": "ok",
+      "connected": true,
+      "blocked": false,
+      "error": "",
+      "expect": "allowed",
+      "pass": true
+    },
+    {
+      "id": "subkey-double",
+      "note": "§6.1 第二步入口：转换块产出的 IntList 接 cmac_double.X，预期通过——与上一条合起来即 L→K1→K2 的分解链",
+      "source": "data_bytes_to_int_list",
+      "target": "cmac_double.X",
+      "sourceOutputCheck": [
+        "IntList"
+      ],
+      "targetInputCheck": [
+        "IntList"
+      ],
+      "contractVerdict": "ok",
+      "connected": true,
+      "blocked": false,
+      "error": "",
+      "expect": "allowed",
+      "pass": true
+    },
+    {
       "id": "subkey-K",
-      "note": "§6.1 最后一步返回 K1‖K2：加倍产出的 IntList 接到只收 Bytes 的子密钥块",
+      "note": "§6.1 最后一步返回 K1‖K2：加倍产出的 IntList 接到只收 Bytes 的子密钥块（反向转换块不存在）",
       "source": "cmac_double",
       "target": "cmac_subkeys.KEY",
       "sourceOutputCheck": [
@@ -59,10 +95,10 @@
     }
   ],
   "counts": {
-    "cases": 3,
+    "cases": 5,
     "blocked": 2,
-    "allowed": 1,
-    "pass": 3,
+    "allowed": 3,
+    "pass": 5,
     "fail": 0
   }
 }

@@ -23,12 +23,12 @@
     },
     {
       "path": "experiments/ai-helper-2026-11-14/p4/verdicts-sp800-38b-cmac.json",
-      "sha256": "f8d2c5ca4e22c5d2f7a020f79dcc133121816c2b4ab20f41f612d361ce96a6b6",
+      "sha256": "0c3c12d8f41db8c0ded8de88d309b1a03f79aff7e7b4f84bcf0a301028374d45",
       "standardId": "sp800-38b-cmac",
       "counts": {
         "clauses": 3,
-        "build": 0,
-        "partial": 3,
+        "build": 1,
+        "partial": 2,
         "missing": 0,
         "evidenceLayers": {
           "L1": 3,
@@ -36,12 +36,12 @@
           "L3": 0,
           "none": 0
         },
-        "gaps": 6
+        "gaps": 2
       }
     },
     {
       "path": "experiments/ai-helper-2026-11-14/p4/verdicts-sp800-38c-ccm.json",
-      "sha256": "586dd4417593e1322a9e04459f2710a15a7b27804c14febab0172598b1d49317",
+      "sha256": "1644a260a9db168e6c402622f6f4d5c849bd67ed4b2673d80d0e8f5b69d26d70",
       "standardId": "sp800-38c-ccm",
       "counts": {
         "clauses": 4,
@@ -61,10 +61,10 @@
   "totals": {
     "standards": 3,
     "clauses": 12,
-    "build": 4,
-    "partial": 6,
+    "build": 5,
+    "partial": 5,
     "missing": 2,
-    "gaps": 15
+    "gaps": 11
   },
   "standards": [
     {
@@ -1401,8 +1401,8 @@
       },
       "counts": {
         "clauses": 3,
-        "build": 0,
-        "partial": 3,
+        "build": 1,
+        "partial": 2,
         "missing": 0,
         "evidenceLayers": {
           "L1": 3,
@@ -1411,7 +1411,7 @@
           "none": 0
         },
         "clausesWithSameVariantL2": 3,
-        "gaps": 6
+        "gaps": 2
       },
       "clauses": [
         {
@@ -1622,8 +1622,8 @@
           "entryPath": "docs/standards/sp800-38b-cmac/02-Subkeys.md",
           "title": "CMAC — 子密钥生成原语",
           "standardPosition": "NIST SP 800-38B §6.1",
-          "tier": "partial",
-          "tierReason": "mixed-steps",
+          "tier": "build",
+          "tierReason": "all-steps-canvas",
           "evidenceLayer": "L1",
           "anchors": [
             {
@@ -1654,6 +1654,14 @@
                 {
                   "blockType": "cmac_mac",
                   "quote": "(2¹²⁸) 加倍另有 `cmac_double` （输出 `dbl(X)`）；`cmac_mac` 也内部完成同一步子密钥生成。CIPHER 下拉支持 AES-128 和 SM4"
+                },
+                {
+                  "blockType": "mode_ecb_encrypt",
+                  "quote": "ify:demos` 中执行同一 `K1‖K2`。 画布上另可逐步拼出这条链：`mode_ecb_encrypt` 以 `0^128` 与密钥算出 `L`（Bytes），经 `data_byte"
+                },
+                {
+                  "blockType": "data_bytes_to_int_list",
+                  "quote": "b_encrypt` 以 `0^128` 与密钥算出 `L`（Bytes），经 `data_bytes_to_int_list` 显式转成 IntList 后接两次 `cmac_double` 得 `K1`、"
                 }
               ],
               "source": {
@@ -1746,20 +1754,21 @@
               "text": "L = CIPH_K(0^b)",
               "blocks": [
                 "mode_ecb_encrypt",
-                "cmac_subkeys"
+                "data_bytes_to_int_list"
               ],
-              "visibility": "internal",
-              "note": "唯一能在画布上产出 L 的块 mode_ecb_encrypt 输出 Bytes，而 cmac_double 只收 IntList，224 块里没有 Bytes→IntList 转换块（探针 connect-probe subkey-l 被拒）；能用的是 cmac_subkeys 内部那一步"
+              "visibility": "canvas",
+              "note": "L = mode_ecb_encrypt(0^128, key) 得 Bytes；探针 subkey-l 证明直连 cmac_double 仍被拒，subkey-l-convert 证明可经 §78 的 data_bytes_to_int_list 落到 IntList"
             },
             {
               "id": "s2",
               "section": "§6.1",
               "text": "MSB1(L)=0 → K1=L<<1，否则 K1=(L<<1) xor Rb",
               "blocks": [
+                "data_bytes_to_int_list",
                 "cmac_double"
               ],
-              "visibility": "internal",
-              "note": "cmac_double 只吃 IntList，接不上 s1 的 Bytes 产物（探针 subkey-l）；该步随 cmac_subkeys 闭包一起被吸收"
+              "visibility": "canvas",
+              "note": "data_bytes_to_int_list(L) → cmac_double（探针 subkey-double 通过）；§78 记录的双语言 K1 与 RFC 4493 §4 逐字节相同"
             },
             {
               "id": "s3",
@@ -1768,8 +1777,8 @@
               "blocks": [
                 "cmac_double"
               ],
-              "visibility": "internal",
-              "note": "同上：加倍链在 cmac_double/cmac_subkeys 闭包内完成"
+              "visibility": "canvas",
+              "note": "K2 = cmac_double(K1)：IntList 进 IntList 出，无需转换；§78 的双语言 K2 与 RFC 4493 §4 逐字节相同"
             },
             {
               "id": "s4",
@@ -1784,18 +1793,14 @@
           ],
           "stepCounts": {
             "total": 4,
-            "canvas": 1,
-            "internal": 3,
+            "canvas": 4,
+            "internal": 0,
             "none": 0
           },
-          "gaps": [
-            "§6.1 的四步在画布上拼不出来：L 的产物是 Bytes、cmac_double 入口是 IntList，画布拒绝这次连接且没有转换块（p4/connect-probe-sp800-38b.json 三条用例：两条被拒 + Bytes→cmac_mac 正对照通过）",
-            "§6.1 步骤「L = CIPH_K(0^b)」只在生成器闭包里，画布无法逐步核",
-            "§6.1 步骤「MSB1(L)=0 → K1=L<<1，否则 K1=(L<<1) xor Rb」只在生成器闭包里，画布无法逐步核",
-            "§6.1 步骤「MSB1(K1)=0 → K2=K1<<1，否则 K2=(K1<<1) xor Rb」只在生成器闭包里，画布无法逐步核"
-          ],
+          "gaps": [],
           "claimBoundaries": [
-            "Rb 的取值依赖分组长度（128 位为 0x87）；块固定 128 位路径，SM4 同构但 b=128 相同"
+            "Rb 的取值依赖分组长度（128 位为 0x87）；块固定 128 位路径，SM4 同构但 b=128 相同",
+            "加倍链的产物是 IntList；要接回只收 Bytes 的入口（cmac_subkeys.KEY、§6.2 的最后块掩码）还需逐字节的 IntList→Bytes 与字节拼接。字节拼接块 pq_byte_concat 已在画布上（探针 concat-bytes），缺的是 IntList→Bytes（探针 subkey-K 仍被拒）"
           ],
           "semantic_equivalence": "unverified"
         },
@@ -2031,12 +2036,12 @@
           "02-Subkeys",
           "03-MAC"
         ],
-        "bytes": 26270,
-        "sha256": "40b0acc004da7b2d2e460e5bbcf4db1bf4c6814ea5ee8603e7f9cff7510edd95",
+        "bytes": 26969,
+        "sha256": "1cec905244046232498853c0d0cfa5fd186c25fc9a052b3173d6ecb909b7f564",
         "source": {
           "path": "experiments/ai-helper-2026-11-14/p4/project-cmac/cmac-rfc4493.project.json",
-          "sha256": "3b0a0dce207274700ba69ce62e78e1147e8ffe5b88125f6b0a126f98eccf67f0",
-          "bytes": 26307
+          "sha256": "d492bb13df8cc9e29a491722f723ed5180e915f532221f2d40e24ce3cc0a060c",
+          "bytes": 27006
         }
       }
     },
@@ -2507,7 +2512,7 @@
                 "ccm_encrypt"
               ],
               "visibility": "internal",
-              "note": "画布只有长度前缀；正文拼接与填充在 ccm_formatted 闭包里，ccm_aad_len_prefix 输出 IntList 接不上 ccm_cbc_mac.MSG 的 Bytes，探针 aadprefix-msg 被拒"
+              "note": "画布只有长度前缀；正文拼接与填充在 ccm_formatted 闭包里。字节拼接块有（pq_byte_concat，Bytes×Bytes→Bytes，探针 concat-bytes），但它不收 IntList；缺的是逐字节的 IntList→Bytes——pq_byte_encode 与 hash_state_to_bytes 类型对得上、语义对不上（前者固定 256 系数按 d 位打包、后者按 32/64 位字串接；探针 encode-trap/state-trap 显示类型门会放行）"
             },
             {
               "id": "s4",
@@ -2527,7 +2532,7 @@
                 "ccm_encrypt"
               ],
               "visibility": "internal",
-              "note": "计数器块输出 IntList、AES 块入口是 Bytes，224 块里没有 IntList→Bytes 转换块，探针 counter-ecb 被拒；AES 只在 ccm_ctr/ccm_encrypt 闭包内做"
+              "note": "计数器块输出 IntList、AES 块入口是 Bytes；§78 补的是反向 Bytes→IntList（探针 counter-convert 仍被拒）。类型为 IntList→Bytes 的两个块语义不匹配（探针 encode-trap / state-trap 放行但取值错），AES 只在 ccm_ctr/ccm_encrypt 闭包内做"
             },
             {
               "id": "s6",
@@ -2538,7 +2543,7 @@
                 "ccm_encrypt"
               ],
               "visibility": "internal",
-              "note": "ccm_formatted 闭包内完成；画布没有 IntList 拼接/填充块"
+              "note": "ccm_formatted 闭包内完成；拼接块只收 Bytes（pq_byte_concat），零填充块 pad_zero 也只收 Bytes，而 B0 与 A 编码块是 IntList——缺的是逐字节的 IntList→Bytes"
             }
           ],
           "stepCounts": {
@@ -2548,9 +2553,9 @@
             "none": 0
           },
           "gaps": [
-            "§6.1 步骤「AAD 正文拼接与零填充到 16 字节边界」只在生成器闭包里，画布无法逐步核（画布只有长度前缀；正文拼接与填充在 ccm_formatted 闭包里，ccm_aad_len_prefix 输出 IntList 接不上 ccm_cbc_mac.MSG 的 Bytes，探针 aadprefix-msg 被拒）",
-            "§6.1 步骤「S_i = AES_K(Ctr(i))」只在生成器闭包里，画布无法逐步核（计数器块输出 IntList、AES 块入口是 Bytes，224 块里没有 IntList→Bytes 转换块，探针 counter-ecb 被拒；AES 只在 ccm_ctr/ccm_encrypt 闭包内做）",
-            "§6.1 步骤「B = B0 ‖ A 编码块 ‖ Pad(P) 的整串组装」只在生成器闭包里，画布无法逐步核（ccm_formatted 闭包内完成；画布没有 IntList 拼接/填充块）"
+            "§6.1 步骤「AAD 正文拼接与零填充到 16 字节边界」只在生成器闭包里，画布无法逐步核（画布只有长度前缀；正文拼接与填充在 ccm_formatted 闭包里。字节拼接块有（pq_byte_concat，Bytes×Bytes→Bytes，探针 concat-bytes），但它不收 IntList；缺的是逐字节的 IntList→Bytes——pq_byte_encode 与 hash_state_to_bytes 类型对得上、语义对不上（前者固定 256 系数按 d 位打包、后者按 32/64 位字串接；探针 encode-trap/state-trap 显示类型门会放行））",
+            "§6.1 步骤「S_i = AES_K(Ctr(i))」只在生成器闭包里，画布无法逐步核（计数器块输出 IntList、AES 块入口是 Bytes；§78 补的是反向 Bytes→IntList（探针 counter-convert 仍被拒）。类型为 IntList→Bytes 的两个块语义不匹配（探针 encode-trap / state-trap 放行但取值错），AES 只在 ccm_ctr/ccm_encrypt 闭包内做）",
+            "§6.1 步骤「B = B0 ‖ A 编码块 ‖ Pad(P) 的整串组装」只在生成器闭包里，画布无法逐步核（ccm_formatted 闭包内完成；拼接块只收 Bytes（pq_byte_concat），零填充块 pad_zero 也只收 Bytes，而 B0 与 A 编码块是 IntList——缺的是逐字节的 IntList→Bytes）"
           ],
           "claimBoundaries": [
             "标准允许 7–13 字节 nonce 与 4–16 偶数 tagLen 的取值域；块模型已固定 AES-128 路径，非 128-bit 分组不表达",
@@ -2966,7 +2971,7 @@
                 "ccm_encrypt"
               ],
               "visibility": "internal",
-              "note": "同 02：IntList 计数器块接不上 Bytes 入口的 AES 块，探针 counter-ecb 被拒"
+              "note": "同 02：计数器 IntList 接不上 AES 的 Bytes 入口；§78 的转换块是反方向（探针 counter-convert 被拒）；类型为 IntList→Bytes 的 pq_byte_encode / hash_state_to_bytes 语义不匹配（探针 encode-trap / state-trap 放行但取值错）"
             },
             {
               "id": "s3",
@@ -2995,7 +3000,7 @@
             "none": 0
           },
           "gaps": [
-            "§6.1 步骤「S_j = AES_K(Ctr_j)」只在生成器闭包里，画布无法逐步核（同 02：IntList 计数器块接不上 Bytes 入口的 AES 块，探针 counter-ecb 被拒）",
+            "§6.1 步骤「S_j = AES_K(Ctr_j)」只在生成器闭包里，画布无法逐步核（同 02：计数器 IntList 接不上 AES 的 Bytes 入口；§78 的转换块是反方向（探针 counter-convert 被拒）；类型为 IntList→Bytes 的 pq_byte_encode / hash_state_to_bytes 语义不匹配（探针 encode-trap / state-trap 放行但取值错））",
             "§6.1 步骤「T = MSB_t(X ⊕ S0)」只在生成器闭包里，画布无法逐步核（ccm_ctr 只输出密文段；标签掩码在 ccm_encrypt（04 页自己写明））"
           ],
           "claimBoundaries": [

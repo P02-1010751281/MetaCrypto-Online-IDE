@@ -45,26 +45,74 @@
       },
       "anchors": [
         {
-          "clauseId": "01-CMAC#§6",
+          "clauseId": "01-CMAC#§6.1",
           "entryId": "01-CMAC",
           "entryPath": "docs/standards/sp800-38b-cmac/01-CMAC.md",
-          "section": "6",
-          "expandedFrom": null,
+          "section": "6.1",
+          "expandedFrom": "§6.1–§6.3",
           "anchorLevel": "line",
           "clickable": true,
-          "matchesDeclared": false,
+          "matchesDeclared": true,
           "click": {
             "doc": "docs/standards/sp800-38b-cmac/00-Standard-Source.md",
-            "line_start": 552,
+            "line_start": 568,
+            "line_end": 599
+          },
+          "source": {
+            "path": "docs/standards/sp800-38b-cmac/00-Standard-Source.md",
+            "line_start": 568,
+            "line_end": 599,
+            "heading": "Subkey Generation",
+            "firstLine": "                                                                                             6.1    Subkey Generation",
+            "slice_sha256": "05f5166ec6443dd59cc3349770f58b307ef7b65f7774b26278a1c35fd1d39bb8"
+          },
+          "reason": null
+        },
+        {
+          "clauseId": "01-CMAC#§6.2",
+          "entryId": "01-CMAC",
+          "entryPath": "docs/standards/sp800-38b-cmac/01-CMAC.md",
+          "section": "6.2",
+          "expandedFrom": "§6.1–§6.3",
+          "anchorLevel": "line",
+          "clickable": true,
+          "matchesDeclared": true,
+          "click": {
+            "doc": "docs/standards/sp800-38b-cmac/00-Standard-Source.md",
+            "line_start": 600,
+            "line_end": 712
+          },
+          "source": {
+            "path": "docs/standards/sp800-38b-cmac/00-Standard-Source.md",
+            "line_start": 600,
+            "line_end": 712,
+            "heading": "MAC Generation",
+            "firstLine": "                                                                                             6.2    MAC Generation",
+            "slice_sha256": "bb819847428c2c89ca20d2e7e8b98d0b0611301517df6ea09e93ff29584975fe"
+          },
+          "reason": null
+        },
+        {
+          "clauseId": "01-CMAC#§6.3",
+          "entryId": "01-CMAC",
+          "entryPath": "docs/standards/sp800-38b-cmac/01-CMAC.md",
+          "section": "6.3",
+          "expandedFrom": "§6.1–§6.3",
+          "anchorLevel": "line",
+          "clickable": true,
+          "matchesDeclared": true,
+          "click": {
+            "doc": "docs/standards/sp800-38b-cmac/00-Standard-Source.md",
+            "line_start": 713,
             "line_end": 759
           },
           "source": {
             "path": "docs/standards/sp800-38b-cmac/00-Standard-Source.md",
-            "line_start": 552,
+            "line_start": 713,
             "line_end": 759,
-            "heading": "CMAC Specification",
-            "firstLine": "                                                                                             6     CMAC Specification",
-            "slice_sha256": "43430801b9f315abd0d4aa592f67dbe440d9308d8374d7f2248816001f8c2d5d"
+            "heading": "MAC Verification",
+            "firstLine": "                                                                                             6.3   MAC Verification",
+            "slice_sha256": "8fb0e7d49c96a1c072edbb8206fb0896d479d48b7310606de36066b8022f0430"
           },
           "reason": null
         },
@@ -119,8 +167,8 @@
       ],
       "coverage": {
         "clauses": 3,
-        "build": 0,
-        "partial": 3,
+        "build": 1,
+        "partial": 2,
         "missing": 0,
         "evidenceLayers": {
           "L1": 3,
@@ -138,12 +186,7 @@
           },
           {
             "clauseId": "02-Subkeys",
-            "gaps": [
-              "§6.1 的四步在画布上拼不出来：L 的产物是 Bytes、cmac_double 入口是 IntList，画布拒绝这次连接且没有转换块（p4/connect-probe-sp800-38b.json 三条用例：两条被拒 + Bytes→cmac_mac 正对照通过）",
-              "§6.1 步骤「L = CIPH_K(0^b)」只在生成器闭包里，画布无法逐步核",
-              "§6.1 步骤「MSB1(L)=0 → K1=L<<1，否则 K1=(L<<1) xor Rb」只在生成器闭包里，画布无法逐步核",
-              "§6.1 步骤「MSB1(K1)=0 → K2=K1<<1，否则 K2=(K1<<1) xor Rb」只在生成器闭包里，画布无法逐步核"
-            ]
+            "gaps": []
           },
           {
             "clauseId": "03-MAC",
@@ -172,21 +215,16 @@
         },
         {
           "clauseId": "02-Subkeys",
-          "tier": "partial",
-          "tierReason": "mixed-steps",
+          "tier": "build",
+          "tierReason": "all-steps-canvas",
           "evidenceLayer": "L1",
           "steps": {
             "total": 4,
-            "canvas": 1,
-            "internal": 3,
+            "canvas": 4,
+            "internal": 0,
             "none": 0
           },
-          "gaps": [
-            "§6.1 的四步在画布上拼不出来：L 的产物是 Bytes、cmac_double 入口是 IntList，画布拒绝这次连接且没有转换块（p4/connect-probe-sp800-38b.json 三条用例：两条被拒 + Bytes→cmac_mac 正对照通过）",
-            "§6.1 步骤「L = CIPH_K(0^b)」只在生成器闭包里，画布无法逐步核",
-            "§6.1 步骤「MSB1(L)=0 → K1=L<<1，否则 K1=(L<<1) xor Rb」只在生成器闭包里，画布无法逐步核",
-            "§6.1 步骤「MSB1(K1)=0 → K2=K1<<1，否则 K2=(K1<<1) xor Rb」只在生成器闭包里，画布无法逐步核"
-          ]
+          "gaps": []
         },
         {
           "clauseId": "03-MAC",

@@ -204,15 +204,16 @@ const CMAC_CLAUSE_MODELS: ClauseModel[] = [
   {
     entryId: '02-Subkeys',
     steps: [
-      { id: 's1', section: '§6.1', text: 'L = CIPH_K(0^b)', blocks: ['mode_ecb_encrypt', 'cmac_subkeys'], visibility: 'internal', note: '唯一能在画布上产出 L 的块 mode_ecb_encrypt 输出 Bytes，而 cmac_double 只收 IntList，224 块里没有 Bytes→IntList 转换块（探针 connect-probe subkey-l 被拒）；能用的是 cmac_subkeys 内部那一步' },
-      { id: 's2', section: '§6.1', text: 'MSB1(L)=0 → K1=L<<1，否则 K1=(L<<1) xor Rb', blocks: ['cmac_double'], visibility: 'internal', note: 'cmac_double 只吃 IntList，接不上 s1 的 Bytes 产物（探针 subkey-l）；该步随 cmac_subkeys 闭包一起被吸收' },
-      { id: 's3', section: '§6.1', text: 'MSB1(K1)=0 → K2=K1<<1，否则 K2=(K1<<1) xor Rb', blocks: ['cmac_double'], visibility: 'internal', note: '同上：加倍链在 cmac_double/cmac_subkeys 闭包内完成' },
+      { id: 's1', section: '§6.1', text: 'L = CIPH_K(0^b)', blocks: ['mode_ecb_encrypt', 'data_bytes_to_int_list'], visibility: 'canvas', note: 'L = mode_ecb_encrypt(0^128, key) 得 Bytes；探针 subkey-l 证明直连 cmac_double 仍被拒，subkey-l-convert 证明可经 §78 的 data_bytes_to_int_list 落到 IntList' },
+      { id: 's2', section: '§6.1', text: 'MSB1(L)=0 → K1=L<<1，否则 K1=(L<<1) xor Rb', blocks: ['data_bytes_to_int_list', 'cmac_double'], visibility: 'canvas', note: 'data_bytes_to_int_list(L) → cmac_double（探针 subkey-double 通过）；§78 记录的双语言 K1 与 RFC 4493 §4 逐字节相同' },
+      { id: 's3', section: '§6.1', text: 'MSB1(K1)=0 → K2=K1<<1，否则 K2=(K1<<1) xor Rb', blocks: ['cmac_double'], visibility: 'canvas', note: 'K2 = cmac_double(K1)：IntList 进 IntList 出，无需转换；§78 的双语言 K2 与 RFC 4493 §4 逐字节相同' },
       { id: 's4', section: '§6.1', text: 'Return K1, K2', blocks: ['cmac_subkeys'], visibility: 'canvas', note: 'cmac_subkeys 返回 K1‖K2；过程只能返回一个值，拆包在调用方' },
     ],
-    claimBoundaries: ['Rb 的取值依赖分组长度（128 位为 0x87）；块固定 128 位路径，SM4 同构但 b=128 相同'],
-    extraGaps: [
-      '§6.1 的四步在画布上拼不出来：L 的产物是 Bytes、cmac_double 入口是 IntList，画布拒绝这次连接且没有转换块（p4/connect-probe-sp800-38b.json 三条用例：两条被拒 + Bytes→cmac_mac 正对照通过）',
+    claimBoundaries: [
+      'Rb 的取值依赖分组长度（128 位为 0x87）；块固定 128 位路径，SM4 同构但 b=128 相同',
+      '加倍链的产物是 IntList；要接回只收 Bytes 的入口（cmac_subkeys.KEY、§6.2 的最后块掩码）还需逐字节的 IntList→Bytes 与字节拼接。字节拼接块 pq_byte_concat 已在画布上（探针 concat-bytes），缺的是 IntList→Bytes（探针 subkey-K 仍被拒）',
     ],
+    extraGaps: [],
   },
   {
     entryId: '03-MAC',
@@ -256,10 +257,10 @@ const CCM_CLAUSE_MODELS: ClauseModel[] = [
     steps: [
       { id: 's1', section: '§6.1', text: 'L = 15 − len(nonce)；B0 = Flags(hasAAD, tagLen, L) ‖ nonce ‖ BE(len(M), L)', blocks: ['ccm_b0'], visibility: 'canvas', note: 'ccm_b0 一个块吸收 L 与 flags 编码（Appendix A.2）' },
       { id: 's2', section: '§6.1', text: 'AAD 长度前缀：a < 0xFF00 用 2 字节，否则 0xFFFE ‖ 4 字节', blocks: ['ccm_aad_len_prefix'], visibility: 'canvas' },
-      { id: 's3', section: '§6.1', text: 'AAD 正文拼接与零填充到 16 字节边界', blocks: ['ccm_cbc_mac', 'ccm_encrypt'], visibility: 'internal', note: '画布只有长度前缀；正文拼接与填充在 ccm_formatted 闭包里，ccm_aad_len_prefix 输出 IntList 接不上 ccm_cbc_mac.MSG 的 Bytes，探针 aadprefix-msg 被拒' },
+      { id: 's3', section: '§6.1', text: 'AAD 正文拼接与零填充到 16 字节边界', blocks: ['ccm_cbc_mac', 'ccm_encrypt'], visibility: 'internal', note: '画布只有长度前缀；正文拼接与填充在 ccm_formatted 闭包里。字节拼接块有（pq_byte_concat，Bytes×Bytes→Bytes，探针 concat-bytes），但它不收 IntList；缺的是逐字节的 IntList→Bytes——pq_byte_encode 与 hash_state_to_bytes 类型对得上、语义对不上（前者固定 256 系数按 d 位打包、后者按 32/64 位字串接；探针 encode-trap/state-trap 显示类型门会放行）' },
       { id: 's4', section: '§6.1', text: 'Ctr(i) = Flags(0, 0, L) ‖ nonce ‖ BE(i, L)', blocks: ['ccm_counter_block'], visibility: 'canvas' },
-      { id: 's5', section: '§6.1', text: 'S_i = AES_K(Ctr(i))', blocks: ['ccm_ctr', 'ccm_encrypt'], visibility: 'internal', note: '计数器块输出 IntList、AES 块入口是 Bytes，224 块里没有 IntList→Bytes 转换块，探针 counter-ecb 被拒；AES 只在 ccm_ctr/ccm_encrypt 闭包内做' },
-      { id: 's6', section: '§6.1', text: 'B = B0 ‖ A 编码块 ‖ Pad(P) 的整串组装', blocks: ['ccm_cbc_mac', 'ccm_encrypt'], visibility: 'internal', note: 'ccm_formatted 闭包内完成；画布没有 IntList 拼接/填充块' },
+      { id: 's5', section: '§6.1', text: 'S_i = AES_K(Ctr(i))', blocks: ['ccm_ctr', 'ccm_encrypt'], visibility: 'internal', note: '计数器块输出 IntList、AES 块入口是 Bytes；§78 补的是反向 Bytes→IntList（探针 counter-convert 仍被拒）。类型为 IntList→Bytes 的两个块语义不匹配（探针 encode-trap / state-trap 放行但取值错），AES 只在 ccm_ctr/ccm_encrypt 闭包内做' },
+      { id: 's6', section: '§6.1', text: 'B = B0 ‖ A 编码块 ‖ Pad(P) 的整串组装', blocks: ['ccm_cbc_mac', 'ccm_encrypt'], visibility: 'internal', note: 'ccm_formatted 闭包内完成；拼接块只收 Bytes（pq_byte_concat），零填充块 pad_zero 也只收 Bytes，而 B0 与 A 编码块是 IntList——缺的是逐字节的 IntList→Bytes' },
     ],
     claimBoundaries: [
       '标准允许 7–13 字节 nonce 与 4–16 偶数 tagLen 的取值域；块模型已固定 AES-128 路径，非 128-bit 分组不表达',
@@ -281,7 +282,7 @@ const CCM_CLAUSE_MODELS: ClauseModel[] = [
     entryId: '04-CTR',
     steps: [
       { id: 's1', section: '§5.5', text: '计数器块 Ctr_0 … Ctr_m（A_i 格式，i 从 0 起）', blocks: ['ccm_counter_block', 'ctrl_iterate'], visibility: 'canvas', note: 'ccm_counter_block 给单块，多块用 ctrl_iterate 组合' },
-      { id: 's2', section: '§6.1', text: 'S_j = AES_K(Ctr_j)', blocks: ['ccm_ctr', 'ccm_encrypt'], visibility: 'internal', note: '同 02：IntList 计数器块接不上 Bytes 入口的 AES 块，探针 counter-ecb 被拒' },
+      { id: 's2', section: '§6.1', text: 'S_j = AES_K(Ctr_j)', blocks: ['ccm_ctr', 'ccm_encrypt'], visibility: 'internal', note: '同 02：计数器 IntList 接不上 AES 的 Bytes 入口；§78 的转换块是反方向（探针 counter-convert 被拒）；类型为 IntList→Bytes 的 pq_byte_encode / hash_state_to_bytes 语义不匹配（探针 encode-trap / state-trap 放行但取值错）' },
       { id: 's3', section: '§6.1', text: 'C_i = P_i ⊕ S_i', blocks: ['ccm_ctr'], visibility: 'canvas' },
       { id: 's4', section: '§6.1', text: 'T = MSB_t(X ⊕ S0)', blocks: ['ccm_encrypt'], visibility: 'internal', note: 'ccm_ctr 只输出密文段；标签掩码在 ccm_encrypt（04 页自己写明）' },
     ],

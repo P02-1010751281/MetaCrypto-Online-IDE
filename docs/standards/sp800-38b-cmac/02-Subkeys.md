@@ -58,3 +58,11 @@ K2 = dbl(K1)
 （输出 `dbl(X)`）；`cmac_mac` 也内部完成同一步子密钥生成。CIPHER 下拉支持 AES-128 和 SM4。
 验证入口：`cmac-xts-primitives-contract.test.ts` 双语言复现 RFC 4493 §4 的 `L→K1→K2`，
 `demos/procedures/CMAC-AES.json` 的 `CMAC_SUBKEYS` 过程在 `verify:demos` 中执行同一 `K1‖K2`。
+
+画布上另可逐步拼出这条链：`mode_ecb_encrypt` 以 `0^128` 与密钥算出 `L`（Bytes），经
+`data_bytes_to_int_list` 显式转成 IntList 后接两次 `cmac_double` 得 `K1`、`K2`；连接结果由
+`p4-connect-probe` 的 `subkey-l-convert` / `subkey-double` 两条用例实测（直连 `subkey-l` 仍被拒），
+`K1`/`K2` 数值由 `cmac-xts-primitives-contract.test.ts` 与 RFC 4493 §4 逐字节比对。边界：加倍链的产物
+仍是 IntList，要接回只收 Bytes 的入口（`cmac_subkeys.KEY`、§6.2 的最后块掩码）还需要
+逐字节的 IntList→Bytes；字节拼接本身有块（`pq_byte_concat`，探针 `concat-bytes` 通过），缺的只是
+反向转换（探针 `subkey-K` 仍被拒）。

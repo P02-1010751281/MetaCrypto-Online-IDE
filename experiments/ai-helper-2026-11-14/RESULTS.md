@@ -10199,3 +10199,105 @@ metacrypt type-check    → rc=0
 ```
 
 报告：`out/s14-digest-sha1-2026-11-23/REPORT.md` + `commands.log`。
+
+## 162. CMAC 02-Subkeys 由「部分」改判「能搭」：§78 的转换块接到判据上（2026-11-23 夜，接 §161）
+
+### 162.1 问题：判据与块仓库脱节
+
+§55.3 把 `02-Subkeys` 从 build 降到 partial，依据是 `L` 的产物是 Bytes、`cmac_double` 只收 IntList，
+画布拒绝这次连接。§78（2026-11-19）落了 `data_bytes_to_int_list` 并双语言核对 L→K1→K2 与 RFC 4493 §4，
+但 `scripts/p4-verdicts.ts` 的 CMAC 步骤表仍写着「**224 块**里没有 Bytes→IntList 转换块」——
+块已经补上四天，判据还挂着一条已经不成立的缺口。这一轮只做一件事：把物证接回判据。
+
+### 162.2 做法
+
+| 层 | 改动 |
+|---|---|
+| 探针 | 新增 `subkey-l-convert`（`mode_ecb_encrypt`→`data_bytes_to_int_list`，allowed）、`subkey-double`（`data_bytes_to_int_list`→`cmac_double`，allowed）、CCM 的 `counter-convert`（`ccm_counter_block`→`data_bytes_to_int_list`，blocked，证明 §78 的块是反方向）；原有 `subkey-l` / `subkey-K` / `counter-ecb` 保留作负对照 |
+| 判据 | CMAC 02 的 s1–s3 由 internal 改 canvas；残留边界（加倍产物是 IntList，接回 Bytes 入口仍需 IntList→Bytes 与拼接）移进 `claimBoundaries`，不再记缺口 |
+| CCM 文案 | 02/04 的缺口去掉「224 块」这类过期读数，写明「§78 补的是 Bytes→IntList，方向与计数器→AES 相反」；档位不变 |
+| 文档 | `docs/standards/sp800-38b-cmac/02-Subkeys.md` 的映射节补一段：画布可逐步拼出 L→K1→K2，并写清探针与残留边界 |
+| 派生产物 | 两份 verdicts、CMAC 试点工程 JSON（顺带把 §151 之后漂移的锚点重新同步）、`pilot-projects/sp800-38b-cmac.json`、`verdicts-index.json`；`tests/unit/verdicts-index.test.ts` 的档位期望同步 |
+
+### 162.3 读数（本机实跑）
+
+```text
+PROBE sp800-38b-cmac  cases=5 blocked=2 allowed=3 pass=5 fail=0
+PROBE sp800-38c-ccm   cases=7 blocked=4 allowed=3 pass=7 fail=0
+VERDICT 02-Subkeys    build    steps=4/4 canvas
+VERDICTS build=1 partial=2 missing=0 gaps=2        （CMAC，6→2）
+VERDICTS build=0 partial=3 missing=1 gaps=8        （CCM，不变）
+VERDICTS build=4 partial=0 missing=1 gaps=1        （FIPS 180-4，verdicts.json 逐字节不变）
+VERDICTS_INDEX       3 标准 / 12 条款 / 能搭 5 / 部分 5 / 不能 2 / 缺口 11 / hash fab24adebda440dc
+P4_TYPECHECK PASS（三份试点工程，unknown 未验证）
+```
+
+`02-Subkeys` 的缺口 4 → 0，CMAC 缺口 6 → 2（只剩 01/03 的「最后块掩码只在闭包里」两条）。
+
+### 162.4 边界
+
+- 判据仍是**机器候选**：02 的「能搭」只说明该条四步都能在画布上找到块，语义等价未验证，人签核仍是必需项。
+- 没新增块、没改生成器：本轮改的是判据脚本、探针、两份 verdicts 与派生产物。
+- CCM 仍 `0/3/1`：`IntList→Bytes`（计数器块 → AES）、字节拼接、字节异或三块都不存在，§78 的转换块帮不上反向。
+- 未提交：commit 需 owner 指示。
+
+## 163. 「缺块」清单对账：字节拼接块其实在，类型门放行 ≠ 语义成立（2026-11-23 夜，接 §162）
+
+### 163.1 起因：§162.4 的一句错话
+
+§162.4 写「`IntList→Bytes`、字节拼接、字节异或三块都不存在」。按 254 块索引逐条核对后，三句里有一句是错的，
+另一句不精确：
+
+| 主张 | 索引实测 | 判 |
+|---|---|---|
+| 字节拼接块不存在 | `pq_byte_concat`：`A: Bytes × B: Bytes → Bytes`（FIPS 203 §5.2，`src/blocks/post-quantum/basic/operations.ts:30`） | **错** |
+| `IntList→Bytes` 不存在 | 有两个：`pq_byte_encode`（ByteEncode_d，固定 256 系数、按 d 位打包，d 只可选 1/4/5/10/11/12）、`hash_state_to_bytes`（32/64 位状态字大端串接）；逐字节转换的块确实没有 | 不精确 |
+| 字节异或块不存在 | 名称含 `xor` 的块 0 个；`bit_operation` / `bit_expr_infix` 只处理 32-bit Number，不吃 Bytes | 成立 |
+
+同一份仓库的 `proposals/P3-SCOPE.md:71` 早就把 `pq_byte_concat` 登记为「memcpy / 字节拼接」的对应块，
+§162.4 与它自相矛盾。这不是新事实，是没查索引。
+
+### 163.2 新证据类型：类型门放行、语义不成立
+
+CCM 的卡点原来记成「没有 IntList→Bytes」。核对后发现更麻烦：`pq_byte_encode` 与 `hash_state_to_bytes`
+的**类型**正好是 IntList→Bytes，画布类型门会放行，取值域却对不上（前者要 256 个系数、后者逐元素 4/8 字节）。
+探针因此新增两条「预期通过但语义不成立」的用例，把这两种判定分开记：
+
+| 用例 | 边 | 运行时 | 含义 |
+|---|---|---|---|
+| `concat-intlist` | `ccm_counter_block`(IntList) → `pq_byte_concat.A`(Bytes) | BLOCKED | 拼接块在，但不收 IntList |
+| `concat-bytes` | `mode_ecb_encrypt`(Bytes) → `pq_byte_concat.A`(Bytes) | CONNECTED | 正对照：Bytes×Bytes 拼接成立 |
+| `encode-trap` | `ccm_counter_block`(IntList) → `pq_byte_encode.INPUT`(IntList) | CONNECTED | 类型放行、语义不成立 |
+| `state-trap` | `ccm_counter_block`(IntList) → `hash_state_to_bytes.STATE`(IntList) | CONNECTED | 类型放行、语义不成立 |
+| `concat-carry` | `pq_byte_encode`(Bytes) → `pq_byte_concat.A`(Bytes) | CONNECTED | 错值还能继续往后流 |
+
+结论写进判据文案与 CCM 02 页：**「连得上」不构成这一步能搭的证据**；拆分判据必须同时有语义贴合的证据，
+类型门只能拿来排除明显的错连。
+
+### 163.3 读数（本机实跑）
+
+```text
+PROBE sp800-38b-cmac  cases=5  blocked=2 allowed=3 pass=5  fail=0   （不变）
+PROBE sp800-38c-ccm   cases=12 blocked=5 allowed=7 pass=12 fail=0   （7→12）
+VERDICTS build=1 partial=2 missing=0 gaps=2    （CMAC，不变）
+VERDICTS build=0 partial=3 missing=1 gaps=8    （CCM，不变）
+VERDICTS build=4 partial=0 missing=1 gaps=1    （FIPS 180-4，verdicts.json 逐字节不变）
+SELFTEST 25/25
+VERDICTS_INDEX 3 标准 / 12 条款 / 能搭 5 / 部分 5 / 不能 2 / 缺口 11 / hash bba6cf734311d0a2
+```
+
+档位一处未动：本轮只改判据文案与探针用例，`pq_byte_concat` 只收 Bytes，接不上 IntList 的那三处
+（CCM 02 s3/s6、04 s2）仍然 internal。
+
+### 163.4 对「补块请裁」的影响
+
+§162 的待裁项写着「补三块：IntList→Bytes、字节拼接、字节异或」。按本轮对账改为**两块**：
+逐字节 `IntList→Bytes` 与字节异或；字节拼接已有 `pq_byte_concat`，不必新建。
+另外，`pq_byte_encode` / `hash_state_to_bytes` 在类型上已经是 IntList→Bytes，新的逐字节转换块不能用
+同名或同类签名混进去，否则类型门仍会放行错值——建议块名与 tooltip 都写明「逐字节」。
+
+### 163.5 边界
+
+- 判据仍是机器候选，语义等价未验证；本轮只把「块到底在不在」这一层对齐到索引。
+- 没新增块、没改生成器、没改档位。
+- 未提交：commit 需 owner 指示。

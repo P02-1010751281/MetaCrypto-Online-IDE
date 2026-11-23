@@ -95,6 +95,114 @@
       "pass": true
     },
     {
+      "id": "counter-convert",
+      "note": "§78 的 data_bytes_to_int_list 是 Bytes→IntList，方向与「计数器 IntList→AES Bytes」相反，预期被拒",
+      "source": "ccm_counter_block",
+      "target": "data_bytes_to_int_list.BYTES",
+      "sourceOutputCheck": [
+        "IntList"
+      ],
+      "targetInputCheck": [
+        "Bytes"
+      ],
+      "contractVerdict": "mismatch",
+      "connected": false,
+      "blocked": true,
+      "error": "connect() 未抛错但连接未建立",
+      "expect": "blocked",
+      "pass": true
+    },
+    {
+      "id": "concat-intlist",
+      "note": "字节拼接块在画布上（pq_byte_concat，Bytes×Bytes→Bytes），但它不收 IntList——「缺拼接块」不成立，缺的是逐字节的 IntList→Bytes",
+      "source": "ccm_counter_block",
+      "target": "pq_byte_concat.A",
+      "sourceOutputCheck": [
+        "IntList"
+      ],
+      "targetInputCheck": [
+        "Bytes"
+      ],
+      "contractVerdict": "mismatch",
+      "connected": false,
+      "blocked": true,
+      "error": "connect() 未抛错但连接未建立",
+      "expect": "blocked",
+      "pass": true
+    },
+    {
+      "id": "concat-bytes",
+      "note": "正对照：两段 Bytes 用 pq_byte_concat 拼接必须连得上——C‖T 这类字节串组装本身有块",
+      "source": "mode_ecb_encrypt",
+      "target": "pq_byte_concat.A",
+      "sourceOutputCheck": [
+        "Bytes"
+      ],
+      "targetInputCheck": [
+        "Bytes"
+      ],
+      "contractVerdict": "ok",
+      "connected": true,
+      "blocked": false,
+      "error": "",
+      "expect": "allowed",
+      "pass": true
+    },
+    {
+      "id": "encode-trap",
+      "note": "类型门放行、语义不成立：pq_byte_encode 收 IntList 出 Bytes，但 ByteEncode_d 固定 256 个系数并按 d 位打包（d 下拉只有 1/4/5/10/11/12），16 元素的计数器块不是它的取值域",
+      "source": "ccm_counter_block",
+      "target": "pq_byte_encode.INPUT",
+      "sourceOutputCheck": [
+        "IntList"
+      ],
+      "targetInputCheck": [
+        "IntList"
+      ],
+      "contractVerdict": "ok",
+      "connected": true,
+      "blocked": false,
+      "error": "",
+      "expect": "allowed",
+      "pass": true
+    },
+    {
+      "id": "state-trap",
+      "note": "类型门放行、语义不成立：hash_state_to_bytes 按 32/64 位状态字大端串接（逐元素 4/8 字节），不是逐字节转换",
+      "source": "ccm_counter_block",
+      "target": "hash_state_to_bytes.STATE",
+      "sourceOutputCheck": [
+        "IntList"
+      ],
+      "targetInputCheck": [
+        "IntList"
+      ],
+      "contractVerdict": "ok",
+      "connected": true,
+      "blocked": false,
+      "error": "",
+      "expect": "allowed",
+      "pass": true
+    },
+    {
+      "id": "concat-carry",
+      "note": "上一条的错值还能继续往后流：pq_byte_encode 的 Bytes 产物接拼接块（类型门对「语义错」没有分辨力）",
+      "source": "pq_byte_encode",
+      "target": "pq_byte_concat.A",
+      "sourceOutputCheck": [
+        "Bytes"
+      ],
+      "targetInputCheck": [
+        "Bytes"
+      ],
+      "contractVerdict": "ok",
+      "connected": true,
+      "blocked": false,
+      "error": "",
+      "expect": "allowed",
+      "pass": true
+    },
+    {
       "id": "key-cbc",
       "note": "正对照：AES 块的 Bytes 输出接 ccm_cbc_mac.KEY（Bytes→Bytes）必须连得上",
       "source": "mode_ecb_encrypt",
@@ -114,10 +222,10 @@
     }
   ],
   "counts": {
-    "cases": 6,
-    "blocked": 3,
-    "allowed": 3,
-    "pass": 6,
+    "cases": 12,
+    "blocked": 5,
+    "allowed": 7,
+    "pass": 12,
     "fail": 0
   }
 }

@@ -7,8 +7,10 @@
  *
  * 两份标准的用例（`--standard` 选择，默认 sp800-38b-cmac 以保持既有产物逐字节不变）：
  *   - sp800-38b-cmac：
- *     subkey-l:   mode_ecb_encrypt.Bytes  → cmac_double.X(IntList)    预期被拒
- *     subkey-K:   cmac_double.IntList     → cmac_subkeys.KEY(Bytes)   预期被拒
+ *     subkey-l:   mode_ecb_encrypt.Bytes  → cmac_double.X(IntList)    预期被拒（直连仍不可行）
+ *     subkey-l-convert: mode_ecb_encrypt.Bytes → data_bytes_to_int_list.BYTES 预期通过（§78 转换块）
+ *     subkey-double: data_bytes_to_int_list.IntList → cmac_double.X  预期通过（两条边合成 L→K1→K2）
+ *     subkey-K:   cmac_double.IntList     → cmac_subkeys.KEY(Bytes)   预期被拒（缺 IntList→Bytes）
  *     mac-key:    mode_ecb_encrypt.Bytes  → cmac_mac.KEY(Bytes)       预期通过（正对照）
  *   - sp800-38c-ccm（分解链：格式化 → CBC-MAC / CTR）：
  *     nonce-format: data_int_list.IntList → ccm_b0.NONCE              预期通过
@@ -16,7 +18,19 @@
  *     b0-msg:       ccm_b0.IntList        → ccm_cbc_mac.MSG(Bytes)    预期被拒
  *     aadprefix-msg: ccm_aad_len_prefix.IntList → ccm_cbc_mac.MSG     预期被拒
  *     counter-ecb:  ccm_counter_block.IntList → mode_ecb_encrypt.DATA 预期被拒
+ *     counter-convert: ccm_counter_block.IntList → data_bytes_to_int_list.BYTES 预期被拒（§78 块是 Bytes→IntList，方向相反）
+ *     concat-intlist: ccm_counter_block.IntList → pq_byte_concat.A(Bytes) 预期被拒（拼接块在，但不收 IntList）
+ *     concat-bytes: mode_ecb_encrypt.Bytes → pq_byte_concat.A(Bytes)  预期通过（拼接块的 Bytes×Bytes 正对照）
+ *     encode-trap:  ccm_counter_block.IntList → pq_byte_encode.INPUT(IntList) 预期通过但语义不成立
+ *                   （ByteEncode_d 固定 256 个系数、按 d 位打包；d 下拉只有 1/4/5/10/11/12）
+ *     state-trap:   ccm_counter_block.IntList → hash_state_to_bytes.STATE(IntList) 预期通过但语义不成立
+ *                   （按 32/64 位状态字大端串接，逐元素 4/8 字节）
+ *     concat-carry: pq_byte_encode.Bytes → pq_byte_concat.A(Bytes)     预期通过（错值可以继续往后流）
  *     key-cbc:      mode_ecb_encrypt.Bytes → ccm_cbc_mac.KEY(Bytes)   预期通过（正对照）
+ *
+ * 后四条是同一件事的两面：**类型门放行不等于语义成立**。CCM 缺的是「逐字节」的 IntList→Bytes，
+ * 而画布上两个 IntList→Bytes 块（pq_byte_encode / hash_state_to_bytes）类型对得上、取值域对不上，
+ * 探针必须把这两种情况分开记，否则「类型可连」会被误读成「这一步能搭」。
  *
  * 用法：
  *   AIVERIFY_ENTRY=scripts/p4-connect-probe.ts AIVERIFY_OUTDIR=dist-verify/p4-connect \
@@ -83,8 +97,24 @@ const PROBES: Record<string, ProbeConfig> = {
         expect: 'blocked',
       },
       {
+        id: 'subkey-l-convert',
+        note: '§6.1 第一步落到转换块：L（Bytes）接 §78 的 data_bytes_to_int_list.BYTES，预期通过',
+        source: 'mode_ecb_encrypt',
+        target: 'data_bytes_to_int_list',
+        targetInput: 'BYTES',
+        expect: 'allowed',
+      },
+      {
+        id: 'subkey-double',
+        note: '§6.1 第二步入口：转换块产出的 IntList 接 cmac_double.X，预期通过——与上一条合起来即 L→K1→K2 的分解链',
+        source: 'data_bytes_to_int_list',
+        target: 'cmac_double',
+        targetInput: 'X',
+        expect: 'allowed',
+      },
+      {
         id: 'subkey-K',
-        note: '§6.1 最后一步返回 K1‖K2：加倍产出的 IntList 接到只收 Bytes 的子密钥块',
+        note: '§6.1 最后一步返回 K1‖K2：加倍产出的 IntList 接到只收 Bytes 的子密钥块（反向转换块不存在）',
         source: 'cmac_double',
         target: 'cmac_subkeys',
         targetInput: 'KEY',
@@ -143,6 +173,54 @@ const PROBES: Record<string, ProbeConfig> = {
         target: 'mode_ecb_encrypt',
         targetInput: 'DATA',
         expect: 'blocked',
+      },
+      {
+        id: 'counter-convert',
+        note: '§78 的 data_bytes_to_int_list 是 Bytes→IntList，方向与「计数器 IntList→AES Bytes」相反，预期被拒',
+        source: 'ccm_counter_block',
+        target: 'data_bytes_to_int_list',
+        targetInput: 'BYTES',
+        expect: 'blocked',
+      },
+      {
+        id: 'concat-intlist',
+        note: '字节拼接块在画布上（pq_byte_concat，Bytes×Bytes→Bytes），但它不收 IntList——「缺拼接块」不成立，缺的是逐字节的 IntList→Bytes',
+        source: 'ccm_counter_block',
+        target: 'pq_byte_concat',
+        targetInput: 'A',
+        expect: 'blocked',
+      },
+      {
+        id: 'concat-bytes',
+        note: '正对照：两段 Bytes 用 pq_byte_concat 拼接必须连得上——C‖T 这类字节串组装本身有块',
+        source: 'mode_ecb_encrypt',
+        target: 'pq_byte_concat',
+        targetInput: 'A',
+        expect: 'allowed',
+      },
+      {
+        id: 'encode-trap',
+        note: '类型门放行、语义不成立：pq_byte_encode 收 IntList 出 Bytes，但 ByteEncode_d 固定 256 个系数并按 d 位打包（d 下拉只有 1/4/5/10/11/12），16 元素的计数器块不是它的取值域',
+        source: 'ccm_counter_block',
+        target: 'pq_byte_encode',
+        targetInput: 'INPUT',
+        expect: 'allowed',
+      },
+      {
+        id: 'state-trap',
+        note: '类型门放行、语义不成立：hash_state_to_bytes 按 32/64 位状态字大端串接（逐元素 4/8 字节），不是逐字节转换',
+        source: 'ccm_counter_block',
+        target: 'hash_state_to_bytes',
+        targetInput: 'STATE',
+        expect: 'allowed',
+      },
+      {
+        id: 'concat-carry',
+        note: '上一条的错值还能继续往后流：pq_byte_encode 的 Bytes 产物接拼接块（类型门对「语义错」没有分辨力）',
+        source: 'pq_byte_encode',
+        target: 'pq_byte_concat',
+        targetInput: 'A',
+        expect: 'allowed',
       },
       {
         id: 'key-cbc',
