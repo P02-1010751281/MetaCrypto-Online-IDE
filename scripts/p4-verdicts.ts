@@ -29,6 +29,13 @@ const ROOT = process.cwd();
 const OUT_DIR = resolve(ROOT, 'experiments/ai-helper-2026-11-14/p4');
 const INDEX = resolve(ROOT, 'src/services/ai-helper/block-index.json');
 const MANIFEST = resolve(ROOT, 'docs/standards/standards-manifest.json');
+/**
+ * FIPS 180-4 的 SHA-2 块族：`hash_sha224_*` / `hash_sha256_*` / `hash_sha512_*`（384 与 512 共用块名）。
+ * tooltip 里没有标准号的块进不了 `standardBlocks`，从此不可能出现在 L2——所以这条正则同时是
+ * 「锚点守卫」的范围：族内任一块缺锚点即 fail-closed。别把范围写回 `hash_sha256_`，
+ * 那样 SHA-512 压缩块会在无锚点状态下静默存活（§159 就是这么发现的）。
+ */
+const SHA2_BLOCK_RE = /^hash_sha(?:224|256|384|512)_/;
 
 /**
  * 每个标准一份判定配置。**判定口径本身不在这里**（档位规则、证据层优先级、语义等价永远
@@ -539,16 +546,20 @@ function main(): void {
   if (anchors.standard.id !== standard.id) throw new Error('anchors 与 manifest 的标准 id 不一致，先重跑第 1 段');
 
   const standardBlocks = tooltipStandardBlocks(index, config.standardNumberRe);
-  // SHA-256 的 L2 靠块 tooltip 自带标准锚点（§148 补齐）：四块必须齐全，
-  // 少一块就说明有人把文案改回旧写法，L2 会静默变干，故这里 fail-closed。
-  const sha256Blocks = index.blocks.filter((block) => /^hash_sha256_/.test(block.blockType));
-  const sha256Anchored = sha256Blocks.filter((block) => config.standardNumberRe.test(`${block.tooltips.en}\n${block.tooltips.zh}`));
-  if (config.id === 'fips180-4-SHA2' && sha256Blocks.length === 0) throw new Error('索引缺 SHA-256 块，无法复核 L2');
-  if (config.id === 'fips180-4-SHA2' && sha256Anchored.length !== sha256Blocks.length) {
-    throw new Error(`SHA-256 tooltip 锚点不全（${sha256Anchored.length}/${sha256Blocks.length}）：缺锚点的块进不了 L2，先补 FIPS 180-4 条款号`);
+  // FIPS 180-4 的 L2 靠块 tooltip 自带标准锚点（§148 补齐 256 路径，§159 补齐 512 压缩块）。
+  // 族内八块必须齐全：少一块就说明有人把文案改回旧写法，那块从此进不了 L2，证据会静默变干。
+  // 守卫范围由 SHA2_BLOCK_RE 定义，别再写回 /^hash_sha256_/（那个范围放过了 SHA-512 压缩块）。
+  const sha2Blocks = index.blocks.filter((block) => SHA2_BLOCK_RE.test(block.blockType));
+  const sha2Unanchored = sha2Blocks.filter((block) => !config.standardNumberRe.test(`${block.tooltips.en}\n${block.tooltips.zh}`));
+  const sha2Anchored = sha2Blocks.length - sha2Unanchored.length;
+  if (config.id === 'fips180-4-SHA2' && sha2Blocks.length === 0) throw new Error('索引缺 SHA-2 块，无法复核 L2');
+  if (config.id === 'fips180-4-SHA2' && sha2Unanchored.length > 0) {
+    throw new Error(
+      `SHA-2 tooltip 锚点不全（${sha2Blocks.length - sha2Unanchored.length}/${sha2Blocks.length}）：缺锚点的块进不了 L2，先补 FIPS 180-4 条款号——${sha2Unanchored.map((block) => block.blockType).join('、')}`,
+    );
   }
-  const sha256Status = config.id === 'fips180-4-SHA2'
-    ? `${sha256Anchored.length}/${sha256Blocks.length} 个 SHA-256 块 tooltip 带 FIPS 180-4 条款锚点（填充 §5.1.1、压缩 §6.2.2 步骤 2–4）；锚点是块自述，不等于与标准逐行等价`
+  const sha2Status = config.id === 'fips180-4-SHA2'
+    ? `${sha2Anchored}/${sha2Blocks.length} 个 SHA-2 块 tooltip 带 FIPS 180-4 条款锚点（填充 §5.1.1／§5.1.2、压缩 §6.2.2 与 §6.4.2 步骤 2–4、一次性哈希 §6.3 与 §6.4.2/§6.5）；锚点是块自述，不等于与标准逐行等价`
     : '';
   const clauses = config.models.map((model) => {
     const anchorEntry = anchors.entries.find((entry) => entry.clauseId === model.entryId);
@@ -701,7 +712,7 @@ function main(): void {
           blocks: l2Blocks,
           incomparable: l2Incomparable,
           rejected: l2Rejected,
-          ...(config.id === 'fips180-4-SHA2' ? { sha256Status } : {}),
+          ...(config.id === 'fips180-4-SHA2' ? { sha2Status } : {}),
           ...(config.recordAppendix ? {
             appendix: [...l2Blocks, ...l2Incomparable, ...l2Rejected]
               .map((block) => ({ blockType: block.blockType, appendixClauses: appendixNumbers(block.tooltip) }))
@@ -822,6 +833,9 @@ export function selfTest(): void {
     { name: 'FIPS 条款号本身分离变体', ok: clauseIntersection('SHA-224 one-shot hash (FIPS 180-4 §6.3, IV per §5.3.2)', 'FIPS 180-4 §6.2.2、§6.4.2').intersection.length === 0 && clauseIntersection('SHA-384/512 one-shot hash (FIPS 180-4 §6.4.2, §6.5)', 'FIPS 180-4 §6.2.2、§6.4.2').intersection.length > 0 },
     { name: '变体块按条款号参与 L2（不另设闸）', ok: clauseIntersection('SHA-512 padding (FIPS 180-4 §5.1.2)', 'FIPS 180-4 §5.1，§5.2').intersection.length > 0 && clauseIntersection('SHA-224 one-shot hash (FIPS 180-4 §6.3, IV per §5.3.2)', 'FIPS 180-4 §6.1–§6.7').intersection.length > 0 },
     { name: 'CMAC/CCM 块名不带 SHA-2 变体号', ok: ['cmac_mac', 'ccm_b0'].every((type) => variantOfBlock(type) === '') },
+    // §159：锚点守卫曾只覆盖 hash_sha256_*（4/8），SHA-512 压缩块因此在无锚点状态下存活多轮。
+    { name: 'SHA-2 锚点守卫覆盖四变体且不含 SHA-3', ok: ['hash_sha224_hash', 'hash_sha256_pad_hex', 'hash_sha512_pad', 'hash_sha512_compress'].every((type) => SHA2_BLOCK_RE.test(type)) && !SHA2_BLOCK_RE.test('hash_sha3_pad_text') },
+    { name: 'SHA-512 压缩块锚点与 §6.4.2 相交', ok: clauseIntersection('SHA-512 round function (64-bit words, 80 rounds): v (8 words) + w (80 words) → 8 words — FIPS 180-4 §6.4.2 steps 2–4', 'FIPS 180-4 §6.2.2、§6.4.2').intersection.length > 0 },
   ];
   let failed = 0;
   for (const item of cases) {

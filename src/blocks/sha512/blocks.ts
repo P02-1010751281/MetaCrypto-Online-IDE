@@ -40,7 +40,7 @@ Blockly.Blocks['hash_sha512_compress'] = {
     this.setColour(180);
     this.setTooltip(
       Blockly.Msg.CRYPTO_SHA512_COMPRESS_TOOLTIP ||
-        'SHA-512 round function (64-bit words, 80 rounds): v (8 words) + w (80 words) → 8 words',
+        'SHA-512 round function (64-bit words, 80 rounds): v (8 words) + w (80 words) → 8 words — FIPS 180-4 §6.4.2 steps 2–4',
     );
     this.setHelpUrl('https://csrc.nist.gov/pubs/fips/180-4/final');
   },

@@ -5386,8 +5386,8 @@
       },
       "options": [],
       "tooltips": {
-        "en": "SHA-512 round function (64-bit words, 80 rounds): v (8 words) + w (80 words) → 8 words",
-        "zh": "SHA-512 round function (64-bit words, 80 rounds): v (8 words) + w (80 words) → 8 words"
+        "en": "SHA-512 round function (64-bit words, 80 rounds): v (8 words) + w (80 words) → 8 words — FIPS 180-4 §6.4.2 steps 2–4",
+        "zh": "SHA-512 round function (64-bit words, 80 rounds): v (8 words) + w (80 words) → 8 words — FIPS 180-4 §6.4.2 steps 2–4"
       }
     },
     {
