@@ -6,7 +6,8 @@ export const CONVERT_BLOCK_TYPES = [
   'data_convert_to_int',
   'data_convert_bits_to_bytes',
   'data_convert_bytes_to_bits',
-  'data_bytes_to_int_list'
+  'data_bytes_to_int_list',
+  'data_int_list_to_bytes'
 ] as const;
 
 export type ConvertBlockType = typeof CONVERT_BLOCK_TYPES[number];
@@ -86,6 +87,32 @@ Blockly.Blocks['data_bytes_to_int_list'] = {
     this.setTooltip(
       Blockly.Msg.CRYPTO_BYTES_TO_INT_LIST_TOOLTIP ||
         'Bytes → IntList：逐元素转成 0..255 的整数（顺序不变；不是按位运算）'
+    );
+    this.setHelpUrl('');
+  }
+};
+
+/**
+ * `IntList` → `Bytes` 的显式转换（表达式块），与 `data_bytes_to_int_list` 互逆。
+ *
+ * 为什么必须单独一块：画布上另有两个「IntList → Bytes」块，取值域都不是逐字节——
+ * `pq_byte_encode` 是 FIPS 203 的 ByteEncode_d（固定 256 个系数、按 d 位打包），
+ * `hash_state_to_bytes` 按 32/64 位状态字大端串接。判据拿它们当转换用时类型门会放行、
+ * 取值是错的（RESULTS §163），所以这条反向转换必须有自己的块与自己的校验。
+ */
+Blockly.Blocks['data_int_list_to_bytes'] = {
+  init: function() {
+    this.appendValueInput('INT_LIST')
+      .setCheck(TYPE_INT_LIST)
+      .appendField(Blockly.Msg.CRYPTO_INT_LIST_TO_BYTES || 'IntList → Bytes(');
+    this.appendDummyInput()
+      .appendField(')');
+    this.setInputsInline(true);
+    this.setOutput(true, TYPE_BYTES);
+    this.setColour(160);
+    this.setTooltip(
+      Blockly.Msg.CRYPTO_INT_LIST_TO_BYTES_TOOLTIP ||
+        'IntList → Bytes：逐元素取 0..255 的整数按顺序拼成字节串（显式转换，不是按位运算；越界/非整数/布尔一律拒绝）'
     );
     this.setHelpUrl('');
   }

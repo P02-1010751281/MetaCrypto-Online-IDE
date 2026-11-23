@@ -155,6 +155,12 @@ export const MESSAGES_ZH_HANS: Record<string, string> = {
   CRYPTO_BYTES_TO_INT_LIST: '字节 → 整数列表(',
   CRYPTO_BYTES_TO_INT_LIST_TOOLTIP:
     '把字节序列逐元素转成 0..255 的整数（顺序不变；这是显式转换，不是按位运算）',
+  CRYPTO_INT_LIST_TO_BYTES: '整数列表 → 字节(',
+  CRYPTO_INT_LIST_TO_BYTES_TOOLTIP:
+    '把 0..255 的整数列表逐元素拼成字节串（顺序不变；显式转换，不做 d 位打包、不按 32/64 位字串接）',
+  CRYPTO_BYTES_XOR: '逐字节异或(',
+  CRYPTO_BYTES_XOR_TOOLTIP:
+    'A ⊕ B：两段字节必须等长，结果等长；长度不等或元素越界一律报错，不补零、不截断',
 
   CRYPTO_MEASURE_BIT_LENGTH: '位长度(',
   CRYPTO_MEASURE_BIT_LENGTH_TOOLTIP: '返回输入的位长度',

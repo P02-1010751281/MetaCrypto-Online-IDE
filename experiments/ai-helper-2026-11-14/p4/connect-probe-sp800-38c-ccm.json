@@ -203,6 +203,78 @@
       "pass": true
     },
     {
+      "id": "counter-bytes",
+      "note": "§164 新块：计数器块（IntList）经 data_int_list_to_bytes 转成等长字节串",
+      "source": "ccm_counter_block",
+      "target": "data_int_list_to_bytes.INT_LIST",
+      "sourceOutputCheck": [
+        "IntList"
+      ],
+      "targetInputCheck": [
+        "IntList"
+      ],
+      "contractVerdict": "ok",
+      "connected": true,
+      "blocked": false,
+      "error": "",
+      "expect": "allowed",
+      "pass": true
+    },
+    {
+      "id": "bytes-ecb",
+      "note": "§164：转换后的字节串接 AES 块 DATA——与上一条两步合成 S_i = AES_K(Ctr_i)",
+      "source": "data_int_list_to_bytes",
+      "target": "mode_ecb_encrypt.DATA",
+      "sourceOutputCheck": [
+        "Bytes"
+      ],
+      "targetInputCheck": [
+        "Bytes"
+      ],
+      "contractVerdict": "ok",
+      "connected": true,
+      "blocked": false,
+      "error": "",
+      "expect": "allowed",
+      "pass": true
+    },
+    {
+      "id": "mask-xor",
+      "note": "§164 新块：标签掩码 T = MSB_t(X ⊕ S0) 的异或段在画布上",
+      "source": "ccm_cbc_mac",
+      "target": "data_bytes_xor.A",
+      "sourceOutputCheck": [
+        "Bytes"
+      ],
+      "targetInputCheck": [
+        "Bytes"
+      ],
+      "contractVerdict": "ok",
+      "connected": true,
+      "blocked": false,
+      "error": "",
+      "expect": "allowed",
+      "pass": true
+    },
+    {
+      "id": "xor-slice",
+      "note": "§164：异或结果接 pq_bytes_slice 取 MSB_t（t 为字节长度）",
+      "source": "data_bytes_xor",
+      "target": "pq_bytes_slice.INPUT",
+      "sourceOutputCheck": [
+        "Bytes"
+      ],
+      "targetInputCheck": [
+        "Bytes"
+      ],
+      "contractVerdict": "ok",
+      "connected": true,
+      "blocked": false,
+      "error": "",
+      "expect": "allowed",
+      "pass": true
+    },
+    {
       "id": "key-cbc",
       "note": "正对照：AES 块的 Bytes 输出接 ccm_cbc_mac.KEY（Bytes→Bytes）必须连得上",
       "source": "mode_ecb_encrypt",
@@ -222,10 +294,10 @@
     }
   ],
   "counts": {
-    "cases": 12,
+    "cases": 16,
     "blocked": 5,
-    "allowed": 7,
-    "pass": 12,
+    "allowed": 11,
+    "pass": 16,
     "fail": 0
   }
 }

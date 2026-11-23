@@ -15,7 +15,7 @@
       "sha256": "fa850e54502d229a95266435fee3d6722a2ac5a327e5e89d687ca8ba370c1360"
     },
     "blockIndex": "src/services/ai-helper/block-index.json",
-    "blockTypes": 254,
+    "blockTypes": 256,
     "tooltipStandardPool": {
       "size": 7,
       "blocks": [
@@ -38,8 +38,8 @@
   },
   "counts": {
     "clauses": 4,
-    "build": 0,
-    "partial": 3,
+    "build": 2,
+    "partial": 1,
     "missing": 1,
     "evidenceLayers": {
       "L1": 4,
@@ -48,7 +48,7 @@
       "none": 0
     },
     "clausesWithSameVariantL2": 4,
-    "gaps": 8
+    "gaps": 3
   },
   "clauses": [
     {
@@ -206,7 +206,7 @@
             },
             {
               "blockType": "hash_state_to_bytes",
-              "score": 50.05
+              "score": 51.49
             },
             {
               "blockType": "ccm_ctr",
@@ -465,7 +465,7 @@
             "ccm_encrypt"
           ],
           "visibility": "internal",
-          "note": "画布只有长度前缀；正文拼接与填充在 ccm_formatted 闭包里。字节拼接块有（pq_byte_concat，Bytes×Bytes→Bytes，探针 concat-bytes），但它不收 IntList；缺的是逐字节的 IntList→Bytes——pq_byte_encode 与 hash_state_to_bytes 类型对得上、语义对不上（前者固定 256 系数按 d 位打包、后者按 32/64 位字串接；探针 encode-trap/state-trap 显示类型门会放行）"
+          "note": "拼接与转换都齐了（pq_byte_concat、data_int_list_to_bytes），卡在零填充语义：CCM 只补到下一个 16 字节边界，pad_zero 在已对齐时还会多补一整块（生成器 pad_len = block_size − len % block_size），两者不等价"
         },
         {
           "id": "s4",
@@ -481,11 +481,12 @@
           "section": "§6.1",
           "text": "S_i = AES_K(Ctr(i))",
           "blocks": [
-            "ccm_ctr",
-            "ccm_encrypt"
+            "ccm_counter_block",
+            "data_int_list_to_bytes",
+            "mode_ecb_encrypt"
           ],
-          "visibility": "internal",
-          "note": "计数器块输出 IntList、AES 块入口是 Bytes；§78 补的是反向 Bytes→IntList（探针 counter-convert 仍被拒）。类型为 IntList→Bytes 的两个块语义不匹配（探针 encode-trap / state-trap 放行但取值错），AES 只在 ccm_ctr/ccm_encrypt 闭包内做"
+          "visibility": "canvas",
+          "note": "两步合成：计数器块 IntList → data_int_list_to_bytes → mode_ecb_encrypt.DATA（探针 counter-bytes / bytes-ecb）；与 ccm_ctr 闭包内的同一步等价"
         },
         {
           "id": "s6",
@@ -496,19 +497,18 @@
             "ccm_encrypt"
           ],
           "visibility": "internal",
-          "note": "ccm_formatted 闭包内完成；拼接块只收 Bytes（pq_byte_concat），零填充块 pad_zero 也只收 Bytes，而 B0 与 A 编码块是 IntList——缺的是逐字节的 IntList→Bytes"
+          "note": "三段都能转成 Bytes 并用 pq_byte_concat 拼起来，卡点同 s3：对齐零填充语义（pad_zero 会多补一整块），整串仍在 ccm_formatted 闭包内"
         }
       ],
       "stepCounts": {
         "total": 6,
-        "canvas": 3,
-        "internal": 3,
+        "canvas": 4,
+        "internal": 2,
         "none": 0
       },
       "gaps": [
-        "§6.1 步骤「AAD 正文拼接与零填充到 16 字节边界」只在生成器闭包里，画布无法逐步核（画布只有长度前缀；正文拼接与填充在 ccm_formatted 闭包里。字节拼接块有（pq_byte_concat，Bytes×Bytes→Bytes，探针 concat-bytes），但它不收 IntList；缺的是逐字节的 IntList→Bytes——pq_byte_encode 与 hash_state_to_bytes 类型对得上、语义对不上（前者固定 256 系数按 d 位打包、后者按 32/64 位字串接；探针 encode-trap/state-trap 显示类型门会放行））",
-        "§6.1 步骤「S_i = AES_K(Ctr(i))」只在生成器闭包里，画布无法逐步核（计数器块输出 IntList、AES 块入口是 Bytes；§78 补的是反向 Bytes→IntList（探针 counter-convert 仍被拒）。类型为 IntList→Bytes 的两个块语义不匹配（探针 encode-trap / state-trap 放行但取值错），AES 只在 ccm_ctr/ccm_encrypt 闭包内做）",
-        "§6.1 步骤「B = B0 ‖ A 编码块 ‖ Pad(P) 的整串组装」只在生成器闭包里，画布无法逐步核（ccm_formatted 闭包内完成；拼接块只收 Bytes（pq_byte_concat），零填充块 pad_zero 也只收 Bytes，而 B0 与 A 编码块是 IntList——缺的是逐字节的 IntList→Bytes）"
+        "§6.1 步骤「AAD 正文拼接与零填充到 16 字节边界」只在生成器闭包里，画布无法逐步核（拼接与转换都齐了（pq_byte_concat、data_int_list_to_bytes），卡在零填充语义：CCM 只补到下一个 16 字节边界，pad_zero 在已对齐时还会多补一整块（生成器 pad_len = block_size − len % block_size），两者不等价）",
+        "§6.1 步骤「B = B0 ‖ A 编码块 ‖ Pad(P) 的整串组装」只在生成器闭包里，画布无法逐步核（三段都能转成 Bytes 并用 pq_byte_concat 拼起来，卡点同 s3：对齐零填充语义（pad_zero 会多补一整块），整串仍在 ccm_formatted 闭包内）"
       ],
       "claimBoundaries": [
         "标准允许 7–13 字节 nonce 与 4–16 偶数 tagLen 的取值域；块模型已固定 AES-128 路径，非 128-bit 分组不表达",
@@ -521,8 +521,8 @@
       "entryPath": "docs/standards/sp800-38c-ccm/03-CBC-MAC.md",
       "title": "CCM — CBC-MAC 认证原语",
       "standardPosition": "NIST SP 800-38C §6.1 步骤 1–4（CBC-MAC 与标签）",
-      "tier": "partial",
-      "tierReason": "mixed-steps",
+      "tier": "build",
+      "tierReason": "all-steps-canvas",
       "evidenceLayer": "L1",
       "anchors": [
         {
@@ -711,22 +711,24 @@
           "section": "§6.1",
           "text": "T = MSB_t(X_last ⊕ AES_K(Ctr(0)))",
           "blocks": [
-            "ccm_encrypt"
+            "ccm_cbc_mac",
+            "ccm_counter_block",
+            "data_int_list_to_bytes",
+            "mode_ecb_encrypt",
+            "data_bytes_xor",
+            "pq_bytes_slice"
           ],
-          "visibility": "internal",
-          "note": "没有独立的标签掩码块；S0 与异或截断只在 ccm_encrypt 闭包内，03 页自己写明"
+          "visibility": "canvas",
+          "note": "S0 = AES_K(Ctr(0)) 走计数器块→转换→ECB；X ⊕ S0 用 data_bytes_xor，MSB_t 用 pq_bytes_slice 取 [0,t)（t 以字节计，探针 mask-xor / xor-slice）"
         }
       ],
       "stepCounts": {
         "total": 3,
-        "canvas": 2,
-        "internal": 1,
+        "canvas": 3,
+        "internal": 0,
         "none": 0
       },
-      "gaps": [
-        "标签掩码没有独立块：ccm_cbc_mac 只输出 16 字节 X，T 的掩码与截断只能整体走 ccm_encrypt",
-        "§6.1 步骤「T = MSB_t(X_last ⊕ AES_K(Ctr(0)))」只在生成器闭包里，画布无法逐步核（没有独立的标签掩码块；S0 与异或截断只在 ccm_encrypt 闭包内，03 页自己写明）"
-      ],
+      "gaps": [],
       "claimBoundaries": [
         "CBC-MAC 的输入编码是 CCM 专用（B0 / AAD 长度编码 / 各自零填充），不能替换成裸 CBC-MAC"
       ],
@@ -737,8 +739,8 @@
       "entryPath": "docs/standards/sp800-38c-ccm/04-CTR.md",
       "title": "CCM — CTR 加密原语",
       "standardPosition": "NIST SP 800-38C §6.1 步骤 5–8（计数器模式加密）",
-      "tier": "partial",
-      "tierReason": "mixed-steps",
+      "tier": "build",
+      "tierReason": "all-steps-canvas",
       "evidenceLayer": "L1",
       "anchors": [
         {
@@ -920,11 +922,12 @@
           "section": "§6.1",
           "text": "S_j = AES_K(Ctr_j)",
           "blocks": [
-            "ccm_ctr",
-            "ccm_encrypt"
+            "ccm_counter_block",
+            "data_int_list_to_bytes",
+            "mode_ecb_encrypt"
           ],
-          "visibility": "internal",
-          "note": "同 02：计数器 IntList 接不上 AES 的 Bytes 入口；§78 的转换块是反方向（探针 counter-convert 被拒）；类型为 IntList→Bytes 的 pq_byte_encode / hash_state_to_bytes 语义不匹配（探针 encode-trap / state-trap 放行但取值错）"
+          "visibility": "canvas",
+          "note": "同 02：计数器块 IntList → 逐字节转换 → AES ECB（探针 counter-bytes / bytes-ecb）"
         },
         {
           "id": "s3",
@@ -940,22 +943,24 @@
           "section": "§6.1",
           "text": "T = MSB_t(X ⊕ S0)",
           "blocks": [
-            "ccm_encrypt"
+            "ccm_cbc_mac",
+            "ccm_counter_block",
+            "data_int_list_to_bytes",
+            "mode_ecb_encrypt",
+            "data_bytes_xor",
+            "pq_bytes_slice"
           ],
-          "visibility": "internal",
-          "note": "ccm_ctr 只输出密文段；标签掩码在 ccm_encrypt（04 页自己写明）"
+          "visibility": "canvas",
+          "note": "与 03 的 s3 同一条组合：异或后按字节截断（探针 mask-xor / xor-slice）；ccm_ctr 只输出密文段，所以这一步要自己拼"
         }
       ],
       "stepCounts": {
         "total": 4,
-        "canvas": 2,
-        "internal": 2,
+        "canvas": 4,
+        "internal": 0,
         "none": 0
       },
-      "gaps": [
-        "§6.1 步骤「S_j = AES_K(Ctr_j)」只在生成器闭包里，画布无法逐步核（同 02：计数器 IntList 接不上 AES 的 Bytes 入口；§78 的转换块是反方向（探针 counter-convert 被拒）；类型为 IntList→Bytes 的 pq_byte_encode / hash_state_to_bytes 语义不匹配（探针 encode-trap / state-trap 放行但取值错））",
-        "§6.1 步骤「T = MSB_t(X ⊕ S0)」只在生成器闭包里，画布无法逐步核（ccm_ctr 只输出密文段；标签掩码在 ccm_encrypt（04 页自己写明））"
-      ],
+      "gaps": [],
       "claimBoundaries": [
         "同一 key 下 nonce 重用会破坏 CCM 安全性；块模型没有 nonce 唯一性检查"
       ],

@@ -8,7 +8,7 @@
 | 标准定位 | NIST SP 800-38C §6.1 步骤 5–8（计数器模式加密） |
 | 原文证据 | [source 提取稿](./00-Standard-Source.md)（本目录 PDF 清单见 source 页） |
 | 原文位置 | [提取稿 §5.5、§6，行 554–715](./00-Standard-Source.md#L554-L715)；PDF 物理页需结合同目录 PDF 核对 |
-| 项目状态 | 已映射为 `ccm_ctr`（只输出密文段；标签掩码在 `ccm_encrypt` 内） |
+| 项目状态 | 已映射为 `ccm_ctr`（只输出密文段）；`S_j = AES_K(Ctr_j)` 与标签掩码现可在画布上用 `data_int_list_to_bytes` / `mode_ecb_encrypt` / `data_bytes_xor` / `pq_bytes_slice` 组合 |
 
 ## 原文定位与引用
 
@@ -37,5 +37,8 @@ T  = MSB_t(X xor S0)
 
 ## 项目边界
 
-`ccm_ctr` 只做密钥流异或，输出密文段 `C`，不含认证标签；`S0` 的标签掩码与
-`C ‖ T` 的拼装仍封装在 `ccm_encrypt` 内。解密后先验标签再释放明文的完整路径仍未开放。
+`ccm_ctr` 只做密钥流异或，输出密文段 `C`，不含认证标签。密钥流块 `S_j = AES_K(Ctr_j)` 与标签掩码
+`T = MSB_t(X ⊕ S0)` 都能在画布上逐步拼出：计数器块 → `data_int_list_to_bytes` → `mode_ecb_encrypt`
+得 `S_j`，`data_bytes_xor` 异或、`pq_bytes_slice` 取 `MSB_t`（探针 `counter-bytes` / `bytes-ecb` /
+`mask-xor` / `xor-slice`）。`C ‖ T` 的拼装仍封装在 `ccm_encrypt` 内。解密后先验标签再释放明文的
+完整路径仍未开放。

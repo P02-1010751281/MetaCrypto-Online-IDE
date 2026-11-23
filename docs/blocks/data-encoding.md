@@ -21,6 +21,13 @@
 | `data_convert_bits_to_bytes` | 1 | stmt(→→) | null&null→— |
 | `data_convert_bytes_to_bits` | 1 | stmt(→→) | null&null→— |
 | `data_bytes_to_int_list` | 1 | value(→) | Bytes→IntList |
+| `data_int_list_to_bytes` | 1 | value(→) | IntList→Bytes |
+
+## 字节串运算
+
+| 块 | 层 | 连接 | 输入→输出 |
+|----|----|------|----------|
+| `data_bytes_xor` | 1 | value(→) | Bytes&Bytes→Bytes |
 
 ## 数组
 
@@ -52,6 +59,8 @@
 - `data_convert_bits_to_bytes`：输入只允许 `0` 和 `1`。长度不是 8 的倍数时，最后一组在左侧补零后转成一个字节；空串得到空字节序列。
 - `data_convert_bytes_to_bits`：输入为字节序列（`Uint8Array`、`ArrayBuffer` 或字节数组；Python 使用 `bytes`、`bytearray` 或列表），每项必须是值在 `0..255` 的整数值；每个字节输出 8 位二进制并保留前导零，非法字节会报错。
 - 三个转换语句块中标记为目标的插槽必须连接可赋值变量名（如 `result` 或 `结果`），不能连接数字、常量、函数调用或语言保留/不可写名称（例如 JavaScript 的 `undefined`、`NaN`、`Infinity`）；输入表达式只应连接到来源插槽。
+- `data_int_list_to_bytes`：`data_bytes_to_int_list` 的反向转换，逐元素取 `0..255` 的整数按顺序拼成字节串。它不是 FIPS 203 的 `ByteEncode_d`（固定 256 个系数、按 d 位打包），也不是 `hash_state_to_bytes`（按 32/64 位状态字大端串接）——那两块同样声明 `IntList→Bytes`，取值域都不是「逐字节」，判据拿它们当转换用时类型门会放行、结果是错的（RESULTS §163）。
+- `data_bytes_xor`：两段字节必须等长，逐字节异或，结果与输入等长。长度不等或任一元素不是 `0..255` 的整数值时报错，不补零、不截断。它给的是裸字节异或，不含 CMAC 最后块掩码的 `10^j` 填充、也不含 CCM 标签截断。
 - `seed_bytes` / `seed_hex`：读取运行时注入的种子字节及其小写十六进制表示。
 - `cipher_key_from_seed`：取种子前 16 字节，按大端序拆为 4 个无符号 32 位整数；它不是密钥派生函数（KDF），不能替代标准 KDF。
 - `arr_partition_to_array`：必须显式选择“字节切片”或“32 位字”。字节切片模式把字节序列等分为指定数量的非空切片；32 位字模式要求每份恰为 4 字节，并按无符号大端序解码。两种模式都要求份数表达式求值为正整数数值（不接受字符串、布尔值或数组），且数据可均分；错误输入会报错而不会静默丢弃尾部数据。字节数组/列表元素须为 `[0,255]` 内的整数值；为保持 JS 与 Python 行为一致，Python 列表也接受 `1.0` 这类整数值浮点数，布尔值和字符串不接受。整数源在字节模式下按最短大端字节序列编码（0 编码为单字节 `00`）；在 32 位字模式下按 4 字节大端编码。目标插槽必须是变量名。

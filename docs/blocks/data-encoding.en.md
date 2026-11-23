@@ -21,6 +21,13 @@
 | `data_convert_bits_to_bytes` | 1 | stmt(→→) | null&null→— |
 | `data_convert_bytes_to_bits` | 1 | stmt(→→) | null&null→— |
 | `data_bytes_to_int_list` | 1 | value(→) | Bytes→IntList |
+| `data_int_list_to_bytes` | 1 | value(→) | IntList→Bytes |
+
+## Byte-string operations
+
+| Block | Layer | Connection | Input→Output |
+|----|----|------|----------|
+| `data_bytes_xor` | 1 | value(→) | Bytes&Bytes→Bytes |
 
 ## Arrays
 
@@ -52,6 +59,8 @@
 - `data_convert_bits_to_bytes`: input may contain only `0` and `1`. If its length is not a multiple of eight, the final group is left-padded with zeroes before conversion; an empty string produces an empty byte sequence.
 - `data_convert_bytes_to_bits`: accepts byte sequences (`Uint8Array`, `ArrayBuffer`, or a byte array in JavaScript; `bytes`, `bytearray`, or a list in Python). Every item must have an integral value from 0 to 255. Each byte becomes eight binary digits, including leading zeroes; invalid byte values raise an error.
 - The destination sockets on all three conversion statement blocks must be connected to an assignable variable name (for example, `result` or `结果`), not a number, constant, function call, or language-reserved/non-writable name (such as JavaScript's `undefined`, `NaN`, or `Infinity`). Connect expressions only to source sockets.
+- `data_int_list_to_bytes`: the reverse of `data_bytes_to_int_list`; packs 0..255 integers into a byte string element by element. It is neither FIPS 203 `ByteEncode_d` (fixed 256 coefficients, d-bit packing) nor `hash_state_to_bytes` (32/64-bit word concatenation) — both also declare `IntList→Bytes`, but neither has a byte-wise domain, so the type gate accepts them while the values are wrong (RESULTS §163).
+- `data_bytes_xor`: both inputs must have the same length; the result is the element-wise XOR and has that length. A length mismatch or any element outside 0..255 raises instead of padding or truncating. It is a raw byte XOR: no CMAC final-block `10^j` padding and no CCM tag truncation.
 - `seed_bytes` / `seed_hex`: expose the runtime-injected seed as bytes and lowercase hexadecimal, respectively.
 - `cipher_key_from_seed`: takes the first 16 seed bytes and splits them into four unsigned 32-bit big-endian integers. It is not a key-derivation function (KDF) and must not replace a standard KDF.
 - `arr_partition_to_array`: explicitly select byte slices or 32-bit words. Byte mode divides a byte sequence into the requested number of equal, non-empty slices. Word mode requires exactly four bytes per part and decodes each part as an unsigned big-endian 32-bit integer. The count expression must evaluate to a positive integer number (strings, booleans, and arrays are rejected), and the data length must divide exactly; invalid input raises an error instead of silently dropping trailing data. Byte-array/list elements must be integer-valued numbers in `[0,255]`; to keep JavaScript and Python behavior aligned, Python lists also accept integral floats such as `1.0`, but reject booleans and strings. Integer input is minimally encoded as big-endian bytes in byte mode (`0` becomes `00`) and encoded as exactly four big-endian bytes in word mode. The destination must be a variable name.

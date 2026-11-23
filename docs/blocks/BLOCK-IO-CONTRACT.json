@@ -2163,6 +2163,37 @@
     "hasPreviousStatement": false,
     "hasNextStatement": false
   },
+  "data_bytes_xor": {
+    "inputs": [
+      {
+        "name": "A",
+        "type": 1,
+        "check": [
+          "Bytes"
+        ]
+      },
+      {
+        "name": "B",
+        "type": 1,
+        "check": [
+          "Bytes"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "Bytes"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
   "data_convert_bits_to_bytes": {
     "inputs": [
       {
@@ -2249,6 +2280,30 @@
     ],
     "outputCheck": [
       "IntList"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
+  "data_int_list_to_bytes": {
+    "inputs": [
+      {
+        "name": "INT_LIST",
+        "type": 1,
+        "check": [
+          "IntList"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "Bytes"
     ],
     "previousStatement": null,
     "nextStatement": null,

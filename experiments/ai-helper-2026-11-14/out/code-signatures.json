@@ -1,15 +1,24 @@
 {
-  "generatedAt": "2026-11-17T11:21:01.409Z",
+  "generatedAt": "2026-11-23T14:30:02.551Z",
   "stats": {
-    "total": 224,
-    "pythonOk": 222,
-    "javascriptOk": 222,
-    "leafPython": 9,
-    "withDefinitionsPython": 121,
-    "withDefinitionsJavascript": 111,
+    "total": 256,
+    "pythonOk": 254,
+    "javascriptOk": 254,
+    "leafPython": 11,
+    "withDefinitionsPython": 136,
+    "withDefinitionsJavascript": 125,
     "errors": 2
   },
-  "collisions": [],
+  "collisions": [
+    {
+      "template": "0",
+      "types": [
+        "data_value",
+        "i64_number",
+        "u64_number"
+      ]
+    }
+  ],
   "signatures": [
     {
       "type": "aes_add_round_key",
@@ -859,7 +868,7 @@
         "error": null
       },
       "javascript": {
-        "template": "// 迭代循环\nfor (let i = 0; i < zzsigv_TIMES; i++) {\nzzsigs_DO}\n",
+        "template": "// 迭代循环\n// 次数只求值一次（对齐 Python range 的语义）\nfor (let i = 0, __ctrl_iterate_times__ = zzsigv_TIMES; i < __ctrl_iterate_times__; i++) {\nzzsigs_DO}\n",
         "order": null,
         "definitions": [],
         "error": null
@@ -874,7 +883,7 @@
         "error": null
       },
       "javascript": {
-        "template": "// 范围循环（TO 独占）\nfor (let i = zzsigv_FROM; i < zzsigv_TO; i++) {\nzzsigs_DO}\n",
+        "template": "// 范围循环（TO 独占）\n// 终点只求值一次（对齐 Python range 的语义）\nfor (let i = zzsigv_FROM, __ctrl_range_to__ = zzsigv_TO; i < __ctrl_range_to__; i++) {\nzzsigs_DO}\n",
         "order": null,
         "definitions": [],
         "error": null
@@ -907,6 +916,44 @@
         "template": "(function(__crypto_temp_var__) {\n    if (typeof __crypto_temp_var__ === 'string') return new TextEncoder().encode(__crypto_temp_var__).length;\n    if (__crypto_temp_var__ instanceof Uint8Array || Array.isArray(__crypto_temp_var__)) return __crypto_temp_var__.length;\n    if (__crypto_temp_var__ instanceof ArrayBuffer) return __crypto_temp_var__.byteLength;\n    if (typeof __crypto_temp_var__ === 'number') return 4;\n    return 0;\n  })(zzsigv_X)",
         "order": null,
         "definitions": [],
+        "error": null
+      }
+    },
+    {
+      "type": "data_bytes_to_int_list",
+      "python": {
+        "template": "crypto_bytes_to_int_list(zzsigv_BYTES)",
+        "order": null,
+        "definitions": [
+          "crypto_bytes_to_int_list"
+        ],
+        "error": null
+      },
+      "javascript": {
+        "template": "cryptoBytesToIntList(zzsigv_BYTES)",
+        "order": null,
+        "definitions": [
+          "cryptoBytesToIntList"
+        ],
+        "error": null
+      }
+    },
+    {
+      "type": "data_bytes_xor",
+      "python": {
+        "template": "crypto_bytes_xor(zzsigv_A, zzsigv_B)",
+        "order": null,
+        "definitions": [
+          "crypto_bytes_xor"
+        ],
+        "error": null
+      },
+      "javascript": {
+        "template": "cryptoBytesXor(zzsigv_A, zzsigv_B)",
+        "order": null,
+        "definitions": [
+          "cryptoBytesXor"
+        ],
         "error": null
       }
     },
@@ -979,6 +1026,25 @@
         "template": "[0, 0, 0, 0]",
         "order": null,
         "definitions": [],
+        "error": null
+      }
+    },
+    {
+      "type": "data_int_list_to_bytes",
+      "python": {
+        "template": "crypto_int_list_to_bytes(zzsigv_INT_LIST)",
+        "order": null,
+        "definitions": [
+          "crypto_int_list_to_bytes"
+        ],
+        "error": null
+      },
+      "javascript": {
+        "template": "cryptoIntListToBytes(zzsigv_INT_LIST)",
+        "order": null,
+        "definitions": [
+          "cryptoIntListToBytes"
+        ],
         "error": null
       }
     },
@@ -1810,6 +1876,55 @@
       }
     },
     {
+      "type": "hash_sha1_compress_w",
+      "python": {
+        "template": "sha1_compress_w(zzsigv_V, zzsigv_W)",
+        "order": null,
+        "definitions": [
+          "sha1_core"
+        ],
+        "error": null
+      },
+      "javascript": {
+        "template": "sha1CompressWords(zzsigv_V, zzsigv_W)",
+        "order": null,
+        "definitions": [
+          "sha1_core"
+        ],
+        "error": null
+      }
+    },
+    {
+      "type": "hash_sha1_hash",
+      "python": {
+        "template": "sha1_hash(zzsigv_MSG)",
+        "order": null,
+        "definitions": [],
+        "error": null
+      },
+      "javascript": {
+        "template": "sha1Hash(zzsigv_MSG)",
+        "order": null,
+        "definitions": [],
+        "error": null
+      }
+    },
+    {
+      "type": "hash_sha1_schedule",
+      "python": {
+        "template": "sha1_schedule(zzsigv_BLOCK)",
+        "order": null,
+        "definitions": [],
+        "error": null
+      },
+      "javascript": {
+        "template": "sha1Schedule(zzsigv_BLOCK)",
+        "order": null,
+        "definitions": [],
+        "error": null
+      }
+    },
+    {
       "type": "hash_sha224_hash",
       "python": {
         "template": "sha224_hash(zzsigv_MSG)",
@@ -1844,6 +1959,25 @@
         "template": "sha256Compress(zzsigv_V, zzsigv_W)",
         "order": null,
         "definitions": [],
+        "error": null
+      }
+    },
+    {
+      "type": "hash_sha256_compress_w",
+      "python": {
+        "template": "sha256_compress_w(zzsigv_V, zzsigv_W)",
+        "order": null,
+        "definitions": [
+          "sha256_compress_w"
+        ],
+        "error": null
+      },
+      "javascript": {
+        "template": "sha256CompressWords(zzsigv_V, zzsigv_W)",
+        "order": null,
+        "definitions": [
+          "sha256CompressWords"
+        ],
         "error": null
       }
     },
@@ -1895,6 +2029,25 @@
         "template": "sha256Pad(utf8ToBytes(zzsigv_INPUT))",
         "order": null,
         "definitions": [],
+        "error": null
+      }
+    },
+    {
+      "type": "hash_sha256_schedule",
+      "python": {
+        "template": "sha256_schedule(zzsigv_BLOCK)",
+        "order": null,
+        "definitions": [
+          "sha256_schedule"
+        ],
+        "error": null
+      },
+      "javascript": {
+        "template": "sha256Schedule(zzsigv_BLOCK)",
+        "order": null,
+        "definitions": [
+          "sha256Schedule"
+        ],
         "error": null
       }
     },
@@ -1954,15 +2107,30 @@
       }
     },
     {
-      "type": "hash_sha512_hash",
+      "type": "hash_sha512_compress_w",
       "python": {
-        "template": "sha512_hash(zzsigv_MSG, 384)",
+        "template": "sha512_compress_w(zzsigv_V, zzsigv_W)",
         "order": null,
         "definitions": [],
         "error": null
       },
       "javascript": {
-        "template": "sha512Hash(zzsigv_MSG, 384)",
+        "template": "sha512CompressWords(zzsigv_V, zzsigv_W)",
+        "order": null,
+        "definitions": [],
+        "error": null
+      }
+    },
+    {
+      "type": "hash_sha512_hash",
+      "python": {
+        "template": "sha512_hash(zzsigv_MSG, 224)",
+        "order": null,
+        "definitions": [],
+        "error": null
+      },
+      "javascript": {
+        "template": "sha512Hash(zzsigv_MSG, 224)",
         "order": null,
         "definitions": [],
         "error": null
@@ -1978,6 +2146,21 @@
       },
       "javascript": {
         "template": "sha512Pad(zzsigv_INPUT)",
+        "order": null,
+        "definitions": [],
+        "error": null
+      }
+    },
+    {
+      "type": "hash_sha512_schedule",
+      "python": {
+        "template": "sha512_schedule(zzsigv_BLOCK)",
+        "order": null,
+        "definitions": [],
+        "error": null
+      },
+      "javascript": {
+        "template": "sha512Schedule(zzsigv_BLOCK)",
         "order": null,
         "definitions": [],
         "error": null
@@ -2058,6 +2241,40 @@
       }
     },
     {
+      "type": "hash_state_to_bytes",
+      "python": {
+        "template": "state_to_bytes(zzsigv_STATE, 32)",
+        "order": null,
+        "definitions": [
+          "digest_core"
+        ],
+        "error": null
+      },
+      "javascript": {
+        "template": "stateToBytes(zzsigv_STATE, 32)",
+        "order": null,
+        "definitions": [
+          "digest_core"
+        ],
+        "error": null
+      }
+    },
+    {
+      "type": "hash_truncate",
+      "python": {
+        "template": "digest_truncate(zzsigv_DIGEST, 224)",
+        "order": null,
+        "definitions": [],
+        "error": null
+      },
+      "javascript": {
+        "template": "digestTruncate(zzsigv_DIGEST, 224)",
+        "order": null,
+        "definitions": [],
+        "error": null
+      }
+    },
+    {
       "type": "hex_to_bytes",
       "python": {
         "template": "hex_to_bytes(zzsigv_INPUT)",
@@ -2122,6 +2339,117 @@
       },
       "javascript": {
         "template": "Uint8Array.from(hkdfExtract(zzsigv_SALT, zzsigv_IKM))",
+        "order": null,
+        "definitions": [],
+        "error": null
+      }
+    },
+    {
+      "type": "i32_from_i64",
+      "python": {
+        "template": "((((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) & 0xFFFFFFFF) ^ 0x80000000) - 0x80000000)",
+        "order": null,
+        "definitions": [
+          "crypto_to_int"
+        ],
+        "error": null
+      },
+      "javascript": {
+        "template": "(Number(BigInt.asIntN(32, crypto_to_uint64(zzsigv_A))))",
+        "order": null,
+        "definitions": [
+          "crypto_to_uint64"
+        ],
+        "error": null
+      }
+    },
+    {
+      "type": "i64_compare",
+      "python": {
+        "template": "((((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) ^ 0x8000000000000000) - 0x8000000000000000) == (((crypto_to_int(zzsigv_B) & 0xFFFFFFFFFFFFFFFF) ^ 0x8000000000000000) - 0x8000000000000000))",
+        "order": null,
+        "definitions": [],
+        "error": null
+      },
+      "javascript": {
+        "template": "(BigInt.asIntN(64, crypto_to_uint64(zzsigv_A)) === BigInt.asIntN(64, crypto_to_uint64(zzsigv_B)))",
+        "order": null,
+        "definitions": [],
+        "error": null
+      }
+    },
+    {
+      "type": "i64_from_i32",
+      "python": {
+        "template": "((crypto_to_uint32(zzsigv_A) ^ 0x80000000) - 0x80000000)",
+        "order": null,
+        "definitions": [],
+        "error": null
+      },
+      "javascript": {
+        "template": "(BigInt((zzsigv_A) >> 0))",
+        "order": null,
+        "definitions": [],
+        "error": null
+      }
+    },
+    {
+      "type": "i64_from_u64",
+      "python": {
+        "template": "((((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) ^ 0x8000000000000000) - 0x8000000000000000))",
+        "order": null,
+        "definitions": [],
+        "error": null
+      },
+      "javascript": {
+        "template": "(BigInt.asIntN(64, crypto_to_uint64(zzsigv_A)))",
+        "order": null,
+        "definitions": [],
+        "error": null
+      }
+    },
+    {
+      "type": "i64_not",
+      "python": {
+        "template": "((((~(crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF)) & 0xFFFFFFFFFFFFFFFF ^ 0x8000000000000000) - 0x8000000000000000))",
+        "order": null,
+        "definitions": [],
+        "error": null
+      },
+      "javascript": {
+        "template": "(BigInt.asIntN(64, ~crypto_to_uint64(zzsigv_A)))",
+        "order": null,
+        "definitions": [],
+        "error": null
+      }
+    },
+    {
+      "type": "i64_number",
+      "python": {
+        "template": "0",
+        "order": null,
+        "definitions": [],
+        "error": null
+      },
+      "javascript": {
+        "template": "0n",
+        "order": null,
+        "definitions": [],
+        "error": null
+      }
+    },
+    {
+      "type": "i64_operation",
+      "python": {
+        "template": "(((((((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) ^ 0x8000000000000000) - 0x8000000000000000) + (((crypto_to_int(zzsigv_B) & 0xFFFFFFFFFFFFFFFF) ^ 0x8000000000000000) - 0x8000000000000000)) & 0xFFFFFFFFFFFFFFFF ^ 0x8000000000000000) - 0x8000000000000000))",
+        "order": null,
+        "definitions": [
+          "crypto_idiv64"
+        ],
+        "error": null
+      },
+      "javascript": {
+        "template": "(BigInt.asIntN(64, BigInt.asIntN(64, crypto_to_uint64(zzsigv_A)) + BigInt.asIntN(64, crypto_to_uint64(zzsigv_B))))",
         "order": null,
         "definitions": [],
         "error": null
@@ -3742,6 +4070,225 @@
         "template": "codeBased().syndromeCalc(zzsigv_H, zzsigv_Y, zzsigv_ROWS, zzsigv_COLS)",
         "order": null,
         "definitions": [],
+        "error": null
+      }
+    },
+    {
+      "type": "u16_load",
+      "python": {
+        "template": "crypto_load_u16_be(zzsigv_BYTES, crypto_to_uint32(zzsigv_OFFSET))",
+        "order": null,
+        "definitions": [
+          "crypto_load_u16_be"
+        ],
+        "error": null
+      },
+      "javascript": {
+        "template": "crypto_load_u16_be(zzsigv_BYTES, zzsigv_OFFSET)",
+        "order": null,
+        "definitions": [
+          "crypto_load_u16_be"
+        ],
+        "error": null
+      }
+    },
+    {
+      "type": "u16_store",
+      "python": {
+        "template": "crypto_store_u16_be(crypto_to_uint32(zzsigv_VALUE), zzsigv_BYTES, crypto_to_uint32(zzsigv_OFFSET))\n",
+        "order": null,
+        "definitions": [
+          "crypto_store_u16_be"
+        ],
+        "error": null
+      },
+      "javascript": {
+        "template": "crypto_store_u16_be(zzsigv_VALUE, zzsigv_BYTES, zzsigv_OFFSET);\n",
+        "order": null,
+        "definitions": [
+          "crypto_store_u16_be"
+        ],
+        "error": null
+      }
+    },
+    {
+      "type": "u32_from_u64",
+      "python": {
+        "template": "((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) & 0xFFFFFFFF)",
+        "order": null,
+        "definitions": [],
+        "error": null
+      },
+      "javascript": {
+        "template": "(Number(BigInt.asUintN(32, crypto_to_uint64(zzsigv_A))))",
+        "order": null,
+        "definitions": [],
+        "error": null
+      }
+    },
+    {
+      "type": "u32_load",
+      "python": {
+        "template": "crypto_load_u32_be(zzsigv_BYTES, crypto_to_uint32(zzsigv_OFFSET))",
+        "order": null,
+        "definitions": [
+          "crypto_load_u32_be"
+        ],
+        "error": null
+      },
+      "javascript": {
+        "template": "crypto_load_u32_be(zzsigv_BYTES, zzsigv_OFFSET)",
+        "order": null,
+        "definitions": [
+          "crypto_load_u32_be"
+        ],
+        "error": null
+      }
+    },
+    {
+      "type": "u32_store",
+      "python": {
+        "template": "crypto_store_u32_be(crypto_to_uint32(zzsigv_VALUE), zzsigv_BYTES, crypto_to_uint32(zzsigv_OFFSET))\n",
+        "order": null,
+        "definitions": [
+          "crypto_store_u32_be"
+        ],
+        "error": null
+      },
+      "javascript": {
+        "template": "crypto_store_u32_be(zzsigv_VALUE, zzsigv_BYTES, zzsigv_OFFSET);\n",
+        "order": null,
+        "definitions": [
+          "crypto_store_u32_be"
+        ],
+        "error": null
+      }
+    },
+    {
+      "type": "u64_compare",
+      "python": {
+        "template": "((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) == (crypto_to_int(zzsigv_B) & 0xFFFFFFFFFFFFFFFF))",
+        "order": null,
+        "definitions": [],
+        "error": null
+      },
+      "javascript": {
+        "template": "(crypto_to_uint64(zzsigv_A) === crypto_to_uint64(zzsigv_B))",
+        "order": null,
+        "definitions": [],
+        "error": null
+      }
+    },
+    {
+      "type": "u64_from_i64",
+      "python": {
+        "template": "((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF))",
+        "order": null,
+        "definitions": [],
+        "error": null
+      },
+      "javascript": {
+        "template": "(crypto_to_uint64(zzsigv_A))",
+        "order": null,
+        "definitions": [],
+        "error": null
+      }
+    },
+    {
+      "type": "u64_from_u32",
+      "python": {
+        "template": "crypto_to_uint32(zzsigv_A)",
+        "order": null,
+        "definitions": [],
+        "error": null
+      },
+      "javascript": {
+        "template": "(crypto_to_uint64((zzsigv_A) >>> 0))",
+        "order": null,
+        "definitions": [],
+        "error": null
+      }
+    },
+    {
+      "type": "u64_load",
+      "python": {
+        "template": "(crypto_load_u64_be(zzsigv_BYTES, crypto_to_int(zzsigv_OFFSET)))",
+        "order": null,
+        "definitions": [
+          "crypto_load_u64_be"
+        ],
+        "error": null
+      },
+      "javascript": {
+        "template": "(crypto_load_u64_be(zzsigv_BYTES, zzsigv_OFFSET))",
+        "order": null,
+        "definitions": [
+          "crypto_load_u64_be"
+        ],
+        "error": null
+      }
+    },
+    {
+      "type": "u64_not",
+      "python": {
+        "template": "((~(crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF)) & 0xFFFFFFFFFFFFFFFF)",
+        "order": null,
+        "definitions": [],
+        "error": null
+      },
+      "javascript": {
+        "template": "(crypto_to_uint64(~crypto_to_uint64(zzsigv_A)))",
+        "order": null,
+        "definitions": [],
+        "error": null
+      }
+    },
+    {
+      "type": "u64_number",
+      "python": {
+        "template": "0",
+        "order": null,
+        "definitions": [],
+        "error": null
+      },
+      "javascript": {
+        "template": "0n",
+        "order": null,
+        "definitions": [],
+        "error": null
+      }
+    },
+    {
+      "type": "u64_operation",
+      "python": {
+        "template": "(((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) + (crypto_to_int(zzsigv_B) & 0xFFFFFFFFFFFFFFFF)) & 0xFFFFFFFFFFFFFFFF)",
+        "order": null,
+        "definitions": [],
+        "error": null
+      },
+      "javascript": {
+        "template": "(crypto_to_uint64(crypto_to_uint64(zzsigv_A) + crypto_to_uint64(zzsigv_B)))",
+        "order": null,
+        "definitions": [],
+        "error": null
+      }
+    },
+    {
+      "type": "u64_store",
+      "python": {
+        "template": "crypto_store_u64_be((crypto_to_int(zzsigv_VALUE) & 0xFFFFFFFFFFFFFFFF), zzsigv_BYTES, crypto_to_int(zzsigv_OFFSET))\n",
+        "order": null,
+        "definitions": [
+          "crypto_store_u64_be"
+        ],
+        "error": null
+      },
+      "javascript": {
+        "template": "crypto_store_u64_be(crypto_to_uint64(zzsigv_VALUE), zzsigv_BYTES, zzsigv_OFFSET);\n",
+        "order": null,
+        "definitions": [
+          "crypto_store_u64_be"
+        ],
         "error": null
       }
     },

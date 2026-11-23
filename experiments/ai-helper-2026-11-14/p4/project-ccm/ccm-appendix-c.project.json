@@ -49,7 +49,7 @@
           "entryId": "01-CCM",
           "entryPath": "docs/standards/sp800-38c-ccm/01-CCM.md",
           "section": "6.1",
-          "expandedFrom": null,
+          "expandedFrom": "§6.1–§6.2",
           "anchorLevel": "line",
           "clickable": true,
           "matchesDeclared": false,
@@ -73,7 +73,7 @@
           "entryId": "01-CCM",
           "entryPath": "docs/standards/sp800-38c-ccm/01-CCM.md",
           "section": "6.2",
-          "expandedFrom": null,
+          "expandedFrom": "§6.1–§6.2",
           "anchorLevel": "line",
           "clickable": true,
           "matchesDeclared": true,
@@ -165,58 +165,34 @@
           "reason": null
         },
         {
-          "clauseId": "04-CTR#§5.5",
+          "clauseId": "04-CTR#§6.1",
           "entryId": "04-CTR",
           "entryPath": "docs/standards/sp800-38c-ccm/04-CTR.md",
-          "section": "5.5",
-          "expandedFrom": null,
-          "anchorLevel": "line",
-          "clickable": true,
-          "matchesDeclared": true,
-          "click": {
-            "doc": "docs/standards/sp800-38c-ccm/00-Standard-Source.md",
-            "line_start": 554,
-            "line_end": 579
-          },
-          "source": {
-            "path": "docs/standards/sp800-38c-ccm/00-Standard-Source.md",
-            "line_start": 554,
-            "line_end": 579,
-            "heading": "Examples of Operations and Functions",
-            "firstLine": "5.5     Examples of Operations and Functions",
-            "slice_sha256": "fcb9e933e4c8ee396a11ffc48b66102ed54f71185ea1b3e00bf9b4dcd74d7d28"
-          },
-          "reason": null
-        },
-        {
-          "clauseId": "04-CTR#§6",
-          "entryId": "04-CTR",
-          "entryPath": "docs/standards/sp800-38c-ccm/04-CTR.md",
-          "section": "6",
+          "section": "6.1",
           "expandedFrom": null,
           "anchorLevel": "line",
           "clickable": true,
           "matchesDeclared": false,
           "click": {
             "doc": "docs/standards/sp800-38c-ccm/00-Standard-Source.md",
-            "line_start": 580,
-            "line_end": 715
+            "line_start": 592,
+            "line_end": 644
           },
           "source": {
             "path": "docs/standards/sp800-38c-ccm/00-Standard-Source.md",
-            "line_start": 580,
-            "line_end": 715,
-            "heading": "CCM Specification",
-            "firstLine": "6 CCM Specification",
-            "slice_sha256": "b8363835d7651e12e6f1ffa4c24c31c125a635790918a99539b328eda7807402"
+            "line_start": 592,
+            "line_end": 644,
+            "heading": "Generation-Encryption Process",
+            "firstLine": "6.1   Generation-Encryption Process",
+            "slice_sha256": "d8705e129958f17c163161439808c9c93afc87c80be2f18b5dc769c07390c214"
           },
           "reason": null
         }
       ],
       "coverage": {
         "clauses": 4,
-        "build": 0,
-        "partial": 3,
+        "build": 2,
+        "partial": 1,
         "missing": 1,
         "evidenceLayers": {
           "L1": 4,
@@ -235,24 +211,17 @@
           {
             "clauseId": "02-Formatting",
             "gaps": [
-              "§6.1 步骤「AAD 正文拼接与零填充到 16 字节边界」只在生成器闭包里，画布无法逐步核（画布只有长度前缀；正文拼接与填充在 ccm_formatted 闭包里，ccm_aad_len_prefix 输出 IntList 接不上 ccm_cbc_mac.MSG 的 Bytes，探针 aadprefix-msg 被拒）",
-              "§6.1 步骤「S_i = AES_K(Ctr(i))」只在生成器闭包里，画布无法逐步核（计数器块输出 IntList、AES 块入口是 Bytes，224 块里没有 IntList→Bytes 转换块，探针 counter-ecb 被拒；AES 只在 ccm_ctr/ccm_encrypt 闭包内做）",
-              "§6.1 步骤「B = B0 ‖ A 编码块 ‖ Pad(P) 的整串组装」只在生成器闭包里，画布无法逐步核（ccm_formatted 闭包内完成；画布没有 IntList 拼接/填充块）"
+              "§6.1 步骤「AAD 正文拼接与零填充到 16 字节边界」只在生成器闭包里，画布无法逐步核（拼接与转换都齐了（pq_byte_concat、data_int_list_to_bytes），卡在零填充语义：CCM 只补到下一个 16 字节边界，pad_zero 在已对齐时还会多补一整块（生成器 pad_len = block_size − len % block_size），两者不等价）",
+              "§6.1 步骤「B = B0 ‖ A 编码块 ‖ Pad(P) 的整串组装」只在生成器闭包里，画布无法逐步核（三段都能转成 Bytes 并用 pq_byte_concat 拼起来，卡点同 s3：对齐零填充语义（pad_zero 会多补一整块），整串仍在 ccm_formatted 闭包内）"
             ]
           },
           {
             "clauseId": "03-CBC-MAC",
-            "gaps": [
-              "标签掩码没有独立块：ccm_cbc_mac 只输出 16 字节 X，T 的掩码与截断只能整体走 ccm_encrypt",
-              "§6.1 步骤「T = MSB_t(X_last ⊕ AES_K(Ctr(0)))」只在生成器闭包里，画布无法逐步核（没有独立的标签掩码块；S0 与异或截断只在 ccm_encrypt 闭包内，03 页自己写明）"
-            ]
+            "gaps": []
           },
           {
             "clauseId": "04-CTR",
-            "gaps": [
-              "§6.1 步骤「S_j = AES_K(Ctr_j)」只在生成器闭包里，画布无法逐步核（同 02：IntList 计数器块接不上 Bytes 入口的 AES 块，探针 counter-ecb 被拒）",
-              "§6.1 步骤「T = MSB_t(X ⊕ S0)」只在生成器闭包里，画布无法逐步核（ccm_ctr 只输出密文段；标签掩码在 ccm_encrypt（04 页自己写明））"
-            ]
+            "gaps": []
           }
         ],
         "semantic_equivalence": "unverified"
@@ -280,47 +249,40 @@
           "evidenceLayer": "L1",
           "steps": {
             "total": 6,
-            "canvas": 3,
-            "internal": 3,
-            "none": 0
-          },
-          "gaps": [
-            "§6.1 步骤「AAD 正文拼接与零填充到 16 字节边界」只在生成器闭包里，画布无法逐步核（画布只有长度前缀；正文拼接与填充在 ccm_formatted 闭包里，ccm_aad_len_prefix 输出 IntList 接不上 ccm_cbc_mac.MSG 的 Bytes，探针 aadprefix-msg 被拒）",
-            "§6.1 步骤「S_i = AES_K(Ctr(i))」只在生成器闭包里，画布无法逐步核（计数器块输出 IntList、AES 块入口是 Bytes，224 块里没有 IntList→Bytes 转换块，探针 counter-ecb 被拒；AES 只在 ccm_ctr/ccm_encrypt 闭包内做）",
-            "§6.1 步骤「B = B0 ‖ A 编码块 ‖ Pad(P) 的整串组装」只在生成器闭包里，画布无法逐步核（ccm_formatted 闭包内完成；画布没有 IntList 拼接/填充块）"
-          ]
-        },
-        {
-          "clauseId": "03-CBC-MAC",
-          "tier": "partial",
-          "tierReason": "mixed-steps",
-          "evidenceLayer": "L1",
-          "steps": {
-            "total": 3,
-            "canvas": 2,
-            "internal": 1,
-            "none": 0
-          },
-          "gaps": [
-            "标签掩码没有独立块：ccm_cbc_mac 只输出 16 字节 X，T 的掩码与截断只能整体走 ccm_encrypt",
-            "§6.1 步骤「T = MSB_t(X_last ⊕ AES_K(Ctr(0)))」只在生成器闭包里，画布无法逐步核（没有独立的标签掩码块；S0 与异或截断只在 ccm_encrypt 闭包内，03 页自己写明）"
-          ]
-        },
-        {
-          "clauseId": "04-CTR",
-          "tier": "partial",
-          "tierReason": "mixed-steps",
-          "evidenceLayer": "L1",
-          "steps": {
-            "total": 4,
-            "canvas": 2,
+            "canvas": 4,
             "internal": 2,
             "none": 0
           },
           "gaps": [
-            "§6.1 步骤「S_j = AES_K(Ctr_j)」只在生成器闭包里，画布无法逐步核（同 02：IntList 计数器块接不上 Bytes 入口的 AES 块，探针 counter-ecb 被拒）",
-            "§6.1 步骤「T = MSB_t(X ⊕ S0)」只在生成器闭包里，画布无法逐步核（ccm_ctr 只输出密文段；标签掩码在 ccm_encrypt（04 页自己写明））"
+            "§6.1 步骤「AAD 正文拼接与零填充到 16 字节边界」只在生成器闭包里，画布无法逐步核（拼接与转换都齐了（pq_byte_concat、data_int_list_to_bytes），卡在零填充语义：CCM 只补到下一个 16 字节边界，pad_zero 在已对齐时还会多补一整块（生成器 pad_len = block_size − len % block_size），两者不等价）",
+            "§6.1 步骤「B = B0 ‖ A 编码块 ‖ Pad(P) 的整串组装」只在生成器闭包里，画布无法逐步核（三段都能转成 Bytes 并用 pq_byte_concat 拼起来，卡点同 s3：对齐零填充语义（pad_zero 会多补一整块），整串仍在 ccm_formatted 闭包内）"
           ]
+        },
+        {
+          "clauseId": "03-CBC-MAC",
+          "tier": "build",
+          "tierReason": "all-steps-canvas",
+          "evidenceLayer": "L1",
+          "steps": {
+            "total": 3,
+            "canvas": 3,
+            "internal": 0,
+            "none": 0
+          },
+          "gaps": []
+        },
+        {
+          "clauseId": "04-CTR",
+          "tier": "build",
+          "tierReason": "all-steps-canvas",
+          "evidenceLayer": "L1",
+          "steps": {
+            "total": 4,
+            "canvas": 4,
+            "internal": 0,
+            "none": 0
+          },
+          "gaps": []
         }
       ],
       "tests": {

@@ -177,6 +177,12 @@ export const MESSAGES_EN: Record<string, string> = {
   CRYPTO_BYTES_TO_INT_LIST: 'Bytes → Int List(',
   CRYPTO_BYTES_TO_INT_LIST_TOOLTIP:
     'Converts a byte sequence to an integer list element by element (0..255, order preserved; an explicit conversion, not a bit operation)',
+  CRYPTO_INT_LIST_TO_BYTES: 'Int List → Bytes(',
+  CRYPTO_INT_LIST_TO_BYTES_TOOLTIP:
+    'Packs a list of 0..255 integers into a byte string element by element (order preserved; an explicit conversion, no d-bit packing and no 32/64-bit word concatenation)',
+  CRYPTO_BYTES_XOR: 'Byte XOR(',
+  CRYPTO_BYTES_XOR_TOOLTIP:
+    'A ⊕ B byte by byte: both inputs must be the same length; a length mismatch or out-of-range element raises instead of padding or truncating',
 
   CRYPTO_MEASURE_BIT_LENGTH: 'Bit Length(',
   CRYPTO_MEASURE_BIT_LENGTH_TOOLTIP: 'Return the bit length of the input',

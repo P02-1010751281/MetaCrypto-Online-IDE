@@ -48,12 +48,12 @@ describe('索引新鲜度', () => {
     expect(readFileSync(PRODUCT_INDEX)).toEqual(readFileSync(ARCHIVE_INDEX));
   });
 
-  it('规模与块清单一致（254 块、中英标签各 254、66 个块带下拉选项）', () => {
-    expect(index.stats.blockTypes).toBe(254);
-    expect(index.blocks).toHaveLength(254);
-    expect(index.stats.labelCoverage.en).toEqual({ labeled: 254, total: 254 });
-    expect(index.stats.labelCoverage.zh).toEqual({ labeled: 254, total: 254 });
-    expect(index.stats.localizedZh).toBe(35);
+  it('规模与块清单一致（256 块、中英标签各 256、66 个块带下拉选项）', () => {
+    expect(index.stats.blockTypes).toBe(256);
+    expect(index.blocks).toHaveLength(256);
+    expect(index.stats.labelCoverage.en).toEqual({ labeled: 256, total: 256 });
+    expect(index.stats.labelCoverage.zh).toEqual({ labeled: 256, total: 256 });
+    expect(index.stats.localizedZh).toBe(37);
     expect(index.blocks.filter((block) => block.options.length > 0)).toHaveLength(66);
     expect(index.stats.creationErrors).toHaveLength(0);
   });

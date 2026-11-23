@@ -66,9 +66,9 @@ S_i = AES_K(Ctr(i))
 核验不同 nonce/tag 长度、空/非空 AAD、长度字段边界和 SP 800-38C 附录 C 向量。非法 nonce、
 标签、消息长度的独立负例仍需补齐。
 
-拆分判据只有类型门是不够的：`ccm_b0` / `ccm_aad_len_prefix` / `ccm_counter_block` 的产物都是 IntList，
-而画布上两个「IntList → Bytes」块的取值域与格式化产物不匹配——`pq_byte_encode` 固定 256 个系数并按
-d 位打包（d 只可选 1/4/5/10/11/12），`hash_state_to_bytes` 按 32/64 位状态字大端串接。两者在类型门上
-都能连上，连上之后取值是错的，所以「连得上」不构成本步骤能搭的证据；逐字节的 IntList→Bytes 转换块
-仍缺（拼接有 `pq_byte_concat`，只收 Bytes）。
+拆分判据只有类型门是不够的：`pq_byte_encode`（固定 256 个系数、d 位打包）与 `hash_state_to_bytes`
+（32/64 位状态字串接）同为 `IntList → Bytes`，都能连上格式化产物，取值域却不对——「连得上」本身
+不构成能搭的证据。逐字节转换现由 `data_int_list_to_bytes` 承担，拼接由 `pq_byte_concat` 承担；
+本页仍判「部分」的原因是**零填充语义**：CCM 只补到下一个 16 字节边界，而零填充块 `pad_zero` 在输入
+已对齐时还会多补一整块（`pad_len = block_size − len % block_size`），两者不等价。
 

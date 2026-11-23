@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-11-23T13:04:20.179Z",
+  "generatedAt": "2026-11-23T14:30:28.968Z",
   "stats": {
-    "blocks": 254,
-    "withTemplate": 252,
+    "blocks": 256,
+    "withTemplate": 254,
     "blocksWithVisibleFields": 75,
     "blocksWithVariants": 67,
     "variantCount": 215,
@@ -1815,6 +1815,23 @@
       "fieldized": "crypto_bytes_to_int_list(zzsigv_BYTES)"
     },
     {
+      "type": "data_bytes_xor",
+      "template": "crypto_bytes_xor(zzsigv_A, zzsigv_B)",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "crypto_bytes_xor(zzsigv_A, zzsigv_B)"
+    },
+    {
       "type": "data_convert_bits_to_bytes",
       "template": "zzsigv_BYTES = crypto_bits_to_bytes(zzsigv_BITS)\n",
       "error": null,
@@ -1890,6 +1907,23 @@
       "constant": [],
       "unprobed": [],
       "fieldized": "[0, 0, 0, 0]"
+    },
+    {
+      "type": "data_int_list_to_bytes",
+      "template": "crypto_int_list_to_bytes(zzsigv_INT_LIST)",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "crypto_int_list_to_bytes(zzsigv_INT_LIST)"
     },
     {
       "type": "data_value",

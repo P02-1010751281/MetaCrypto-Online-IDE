@@ -99,3 +99,31 @@ javascriptGenerator.forBlock['data_bytes_to_int_list'] = function(block: Block):
   const convert = registerBytesToIntList();
   return [`${convert}(${input})`, Order.FUNCTION_CALL];
 };
+
+function registerIntListToBytes(): string {
+  return javascriptGenerator.provideFunction_('cryptoIntListToBytes', [
+    'function ' + javascriptGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(value) {',
+    '  if (value instanceof ArrayBuffer) value = new Uint8Array(value);',
+    '  if (!Array.isArray(value) && !(value instanceof Uint8Array)) throw new TypeError("value must be a list of byte values");',
+    '  var output = new Uint8Array(value.length);',
+    '  for (var i = 0; i < value.length; i++) {',
+    '    var byte = value[i];',
+    '    if (typeof byte === "boolean" || !Number.isInteger(byte) || byte < 0 || byte > 255) throw new RangeError("each element must be an integer from 0 to 255");',
+    '    output[i] = byte;',
+    '  }',
+    '  return output;',
+    '}',
+  ]);
+}
+
+/**
+ * `data_int_list_to_bytes`：显式 IntList → Bytes（`data_bytes_to_int_list` 的反向）。
+ *
+ * 只接受逐元素的 0..255 整数：与 `pq_byte_encode`（固定 256 系数、d 位打包）和
+ * `hash_state_to_bytes`（32/64 位字串接）不同，这里不做任何打包与字宽解释。
+ */
+javascriptGenerator.forBlock['data_int_list_to_bytes'] = function(block: Block): [string, Order] {
+  const input = javascriptGenerator.valueToCode(block, 'INT_LIST', Order.ATOMIC) || '[]';
+  const convert = registerIntListToBytes();
+  return [`${convert}(${input})`, Order.FUNCTION_CALL];
+};

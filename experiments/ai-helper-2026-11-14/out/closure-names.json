@@ -50,9 +50,11 @@
     "crypto_bits_to_bytes",
     "crypto_bytes_to_bits",
     "crypto_bytes_to_int_list",
+    "crypto_bytes_xor",
     "crypto_cipher_key_from_seed",
     "crypto_convert_to_int",
     "crypto_idiv64",
+    "crypto_int_list_to_bytes",
     "crypto_load_u16_be",
     "crypto_load_u32_be",
     "crypto_load_u64_be",
@@ -242,9 +244,9 @@
     "zuc_s32"
   ],
   "stats": {
-    "blockTypes": 254,
-    "fromBlocks": 192,
-    "fromRaw": 188,
+    "blockTypes": 256,
+    "fromBlocks": 194,
+    "fromRaw": 190,
     "fromDemos": 185,
     "procedures": 124
   }

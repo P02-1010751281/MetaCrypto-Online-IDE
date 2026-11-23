@@ -12,6 +12,8 @@
  *     subkey-double: data_bytes_to_int_list.IntList → cmac_double.X  预期通过（两条边合成 L→K1→K2）
  *     subkey-K:   cmac_double.IntList     → cmac_subkeys.KEY(Bytes)   预期被拒（缺 IntList→Bytes）
  *     mac-key:    mode_ecb_encrypt.Bytes  → cmac_mac.KEY(Bytes)       预期通过（正对照）
+ *     subkey-back: data_int_list_to_bytes.IntList → cmac_subkeys.KEY  预期通过（§164 的新反向转换）
+ *     mask-xor:   mode_ecb_encrypt.Bytes  → data_bytes_xor.A(Bytes)    预期通过（§164 的字节异或）
  *   - sp800-38c-ccm（分解链：格式化 → CBC-MAC / CTR）：
  *     nonce-format: data_int_list.IntList → ccm_b0.NONCE              预期通过
  *     b0-aad:       ccm_b0.IntList        → ccm_cbc_mac.AAD(IntList)  预期通过（同类型门正对照）
@@ -27,6 +29,10 @@
  *                   （按 32/64 位状态字大端串接，逐元素 4/8 字节）
  *     concat-carry: pq_byte_encode.Bytes → pq_byte_concat.A(Bytes)     预期通过（错值可以继续往后流）
  *     key-cbc:      mode_ecb_encrypt.Bytes → ccm_cbc_mac.KEY(Bytes)   预期通过（正对照）
+ *     counter-bytes: ccm_counter_block.IntList → data_int_list_to_bytes.INT_LIST 预期通过
+ *     bytes-ecb:    data_int_list_to_bytes.Bytes → mode_ecb_encrypt.DATA        预期通过（两步合成 S_i）
+ *     mask-xor:     ccm_cbc_mac.Bytes → data_bytes_xor.A(Bytes)       预期通过（标签掩码的异或）
+ *     xor-slice:    data_bytes_xor.Bytes → pq_bytes_slice.INPUT(Bytes) 预期通过（T = MSB_t(...)）
  *
  * 后四条是同一件事的两面：**类型门放行不等于语义成立**。CCM 缺的是「逐字节」的 IntList→Bytes，
  * 而画布上两个 IntList→Bytes 块（pq_byte_encode / hash_state_to_bytes）类型对得上、取值域对不上，
@@ -119,6 +125,22 @@ const PROBES: Record<string, ProbeConfig> = {
         target: 'cmac_subkeys',
         targetInput: 'KEY',
         expect: 'blocked',
+      },
+      {
+        id: 'subkey-back',
+        note: '§164 新块：加倍链产出的 IntList 经 data_int_list_to_bytes 回到 Bytes，接 cmac_subkeys.KEY（修复 §162 记的残留边界）',
+        source: 'data_int_list_to_bytes',
+        target: 'cmac_subkeys',
+        targetInput: 'KEY',
+        expect: 'allowed',
+      },
+      {
+        id: 'mask-xor',
+        note: '§164 新块：最后块掩码要用的字节异或块在画布上（Bytes×Bytes→Bytes）',
+        source: 'mode_ecb_encrypt',
+        target: 'data_bytes_xor',
+        targetInput: 'A',
+        expect: 'allowed',
       },
       {
         id: 'mac-key',
@@ -220,6 +242,38 @@ const PROBES: Record<string, ProbeConfig> = {
         source: 'pq_byte_encode',
         target: 'pq_byte_concat',
         targetInput: 'A',
+        expect: 'allowed',
+      },
+      {
+        id: 'counter-bytes',
+        note: '§164 新块：计数器块（IntList）经 data_int_list_to_bytes 转成等长字节串',
+        source: 'ccm_counter_block',
+        target: 'data_int_list_to_bytes',
+        targetInput: 'INT_LIST',
+        expect: 'allowed',
+      },
+      {
+        id: 'bytes-ecb',
+        note: '§164：转换后的字节串接 AES 块 DATA——与上一条两步合成 S_i = AES_K(Ctr_i)',
+        source: 'data_int_list_to_bytes',
+        target: 'mode_ecb_encrypt',
+        targetInput: 'DATA',
+        expect: 'allowed',
+      },
+      {
+        id: 'mask-xor',
+        note: '§164 新块：标签掩码 T = MSB_t(X ⊕ S0) 的异或段在画布上',
+        source: 'ccm_cbc_mac',
+        target: 'data_bytes_xor',
+        targetInput: 'A',
+        expect: 'allowed',
+      },
+      {
+        id: 'xor-slice',
+        note: '§164：异或结果接 pq_bytes_slice 取 MSB_t（t 为字节长度）',
+        source: 'data_bytes_xor',
+        target: 'pq_bytes_slice',
+        targetInput: 'INPUT',
         expect: 'allowed',
       },
       {

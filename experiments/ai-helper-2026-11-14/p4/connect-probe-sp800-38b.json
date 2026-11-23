@@ -76,6 +76,42 @@
       "pass": true
     },
     {
+      "id": "subkey-back",
+      "note": "§164 新块：加倍链产出的 IntList 经 data_int_list_to_bytes 回到 Bytes，接 cmac_subkeys.KEY（修复 §162 记的残留边界）",
+      "source": "data_int_list_to_bytes",
+      "target": "cmac_subkeys.KEY",
+      "sourceOutputCheck": [
+        "Bytes"
+      ],
+      "targetInputCheck": [
+        "Bytes"
+      ],
+      "contractVerdict": "ok",
+      "connected": true,
+      "blocked": false,
+      "error": "",
+      "expect": "allowed",
+      "pass": true
+    },
+    {
+      "id": "mask-xor",
+      "note": "§164 新块：最后块掩码要用的字节异或块在画布上（Bytes×Bytes→Bytes）",
+      "source": "mode_ecb_encrypt",
+      "target": "data_bytes_xor.A",
+      "sourceOutputCheck": [
+        "Bytes"
+      ],
+      "targetInputCheck": [
+        "Bytes"
+      ],
+      "contractVerdict": "ok",
+      "connected": true,
+      "blocked": false,
+      "error": "",
+      "expect": "allowed",
+      "pass": true
+    },
+    {
       "id": "mac-key",
       "note": "正对照：同一份 Bytes 接 cmac_mac 的 KEY（Bytes→Bytes）必须连得上",
       "source": "mode_ecb_encrypt",
@@ -95,10 +131,10 @@
     }
   ],
   "counts": {
-    "cases": 5,
+    "cases": 7,
     "blocked": 2,
-    "allowed": 3,
-    "pass": 5,
+    "allowed": 5,
+    "pass": 7,
     "fail": 0
   }
 }

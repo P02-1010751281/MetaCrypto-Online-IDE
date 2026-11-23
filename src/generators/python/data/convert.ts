@@ -79,3 +79,21 @@ pythonGenerator.forBlock['data_bytes_to_int_list'] = function(block: Block): [st
   const convert = registerBytesToIntList();
   return [`${convert}(${input})`, Order.FUNCTION_CALL];
 };
+
+function registerIntListToBytes(): string {
+  return pythonGenerator.provideFunction_('crypto_int_list_to_bytes', [
+    'def ' + pythonGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(value):',
+    '    if not isinstance(value, (list, tuple)): raise TypeError("value must be a list of byte values")',
+    '    if any(isinstance(byte, bool) or not isinstance(byte, (int, float)) or not 0 <= byte <= 255 or (isinstance(byte, float) and not byte.is_integer()) for byte in value):',
+    '        raise ValueError("each element must be an integer from 0 to 255")',
+    '    return bytes(int(byte) for byte in value)',
+    '',
+  ]);
+}
+
+/** `data_int_list_to_bytes`：显式 IntList → Bytes，校验口径与 JS 侧一致。 */
+pythonGenerator.forBlock['data_int_list_to_bytes'] = function(block: Block): [string, Order] {
+  const input = pythonGenerator.valueToCode(block, 'INT_LIST', Order.ATOMIC) || '[]';
+  const convert = registerIntListToBytes();
+  return [`${convert}(${input})`, Order.FUNCTION_CALL];
+};

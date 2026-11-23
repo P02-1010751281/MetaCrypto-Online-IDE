@@ -8,7 +8,7 @@
 | 标准定位 | NIST SP 800-38C §6.1 步骤 1–4（CBC-MAC 与标签） |
 | 原文证据 | [CCM 原文提取](./00-Standard-Source.md) · [PDF](./NIST.SP.800-38C.pdf) |
 | 原文位置 | PDF 物理第 15–17 页（标准页 9–11）；[提取稿 §6.1 步骤 1–4](./00-Standard-Source.md#L592) |
-| 项目状态 | 已映射为 `ccm_cbc_mac`；标签掩码与端点组装仍由 `ccm_encrypt` 完成 |
+| 项目状态 | 已映射为 `ccm_cbc_mac`；标签掩码 `T = MSB_t(X ⊕ S0)` 现可由 `data_bytes_xor` + `pq_bytes_slice` 组合（`S0` 走计数器块 → `data_int_list_to_bytes` → `mode_ecb_encrypt`），`ccm_encrypt` 仍是一步到位的闭包实现 |
 
 ## 原文定位与引用
 
@@ -44,9 +44,12 @@ T = first_t_bytes(X_last xor AES_K(Ctr(0)))
 
 ## 项目映射
 
-`ccm_cbc_mac` 完成从 `B0` 起的 CBC-MAC 链并输出 16 字节链终值；标签掩码
-`T = MSB_t(X_last xor S0)` 与 B0/AAD/明文块的拼接仍由 `ccm_encrypt` 组装，没有独立的
-标签掩码块，也没有解密后先验标签再释放明文的路径。完整流程见 [01-CCM.md](./01-CCM.md)。
+`ccm_cbc_mac` 完成从 `B0` 起的 CBC-MAC 链并输出 16 字节链终值。标签掩码
+`T = MSB_t(X_last ⊕ S0)` 不再是闭包独占：`S0` 可由 `ccm_counter_block` → `data_int_list_to_bytes`
+→ `mode_ecb_encrypt` 算出，异或用 `data_bytes_xor`，`MSB_t` 用 `pq_bytes_slice` 取 `[0, t)`（t 以
+字节计）；连接结果由 `p4-connect-probe` 的 `mask-xor` / `xor-slice` 实测。B0/AAD/明文块的拼接仍由
+`ccm_encrypt` 组装（对齐零填充没有等价块），也没有解密后先验标签再释放明文的路径。完整流程见
+[01-CCM.md](./01-CCM.md)。
 
 ## 核验与缺项
 

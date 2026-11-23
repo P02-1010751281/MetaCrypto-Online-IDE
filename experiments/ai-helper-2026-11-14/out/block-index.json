@@ -3,25 +3,25 @@
   "sources": {
     "contract": {
       "path": "docs/blocks/BLOCK-IO-CONTRACT.json",
-      "contentFnv1a64": "fd95810ab23900ea"
+      "contentFnv1a64": "8fb930fb26e9b247"
     },
     "signatures": {
       "path": "experiments/ai-helper-2026-11-14/out/code-signatures.json",
-      "contentFnv1a64": "146a538163254d90"
+      "contentFnv1a64": "542df9cc9586bbf7"
     }
   },
   "stats": {
-    "blockTypes": 254,
-    "localizedZh": 35,
+    "blockTypes": 256,
+    "localizedZh": 37,
     "creationErrors": [],
     "labelCoverage": {
       "en": {
-        "labeled": 254,
-        "total": 254
+        "labeled": 256,
+        "total": 256
       },
       "zh": {
-        "labeled": 254,
-        "total": 254
+        "labeled": 256,
+        "total": 256
       }
     },
     "unlabeled": {
@@ -2716,8 +2716,10 @@
       ],
       "previousStatement": null,
       "nextStatement": null,
-      "pythonTemplate": "",
-      "pythonDefinitions": [],
+      "pythonTemplate": "crypto_bytes_to_int_list(zzsigv_BYTES)",
+      "pythonDefinitions": [
+        "crypto_bytes_to_int_list"
+      ],
       "labels": {
         "en": [
           "Bytes → Int List("
@@ -2730,6 +2732,52 @@
       "tooltips": {
         "en": "Converts a byte sequence to an integer list element by element (0..255, order preserved; an explicit conversion, not a bit operation)",
         "zh": "把字节序列逐元素转成 0..255 的整数（顺序不变；这是显式转换，不是按位运算）"
+      }
+    },
+    {
+      "blockType": "data_bytes_xor",
+      "inputs": [
+        {
+          "name": "A",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "B",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "Bytes"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "crypto_bytes_xor(zzsigv_A, zzsigv_B)",
+      "pythonDefinitions": [
+        "crypto_bytes_xor"
+      ],
+      "labels": {
+        "en": [
+          "Byte XOR("
+        ],
+        "zh": [
+          "逐字节异或("
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "A ⊕ B byte by byte: both inputs must be the same length; a length mismatch or out-of-range element raises instead of padding or truncating",
+        "zh": "A ⊕ B：两段字节必须等长，结果等长；长度不等或元素越界一律报错，不补零、不截断"
       }
     },
     {
@@ -2889,6 +2937,45 @@
       "tooltips": {
         "en": "整数列表 / 多维矩阵：单元格扁平存储，shape 决定表格视图与校验（4 / 4,4 / 3,3,3）。生成代码是扁平列表。1 秩最多 65536 个元素；多秩每维最多 4096 且总数最多 65536",
         "zh": "整数列表 / 多维矩阵：单元格扁平存储，shape 决定表格视图与校验（4 / 4,4 / 3,3,3）。生成代码是扁平列表。1 秩最多 65536 个元素；多秩每维最多 4096 且总数最多 65536"
+      }
+    },
+    {
+      "blockType": "data_int_list_to_bytes",
+      "inputs": [
+        {
+          "name": "INT_LIST",
+          "type": 1,
+          "check": [
+            "IntList"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "Bytes"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "crypto_int_list_to_bytes(zzsigv_INT_LIST)",
+      "pythonDefinitions": [
+        "crypto_int_list_to_bytes"
+      ],
+      "labels": {
+        "en": [
+          "Int List → Bytes("
+        ],
+        "zh": [
+          "整数列表 → 字节("
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Packs a list of 0..255 integers into a byte string element by element (order preserved; an explicit conversion, no d-bit packing and no 32/64-bit word concatenation)",
+        "zh": "把 0..255 的整数列表逐元素拼成字节串（顺序不变；显式转换，不做 d 位打包、不按 32/64 位字串接）"
       }
     },
     {
@@ -5134,8 +5221,10 @@
       ],
       "previousStatement": null,
       "nextStatement": null,
-      "pythonTemplate": "",
-      "pythonDefinitions": [],
+      "pythonTemplate": "sha1_compress_w(zzsigv_V, zzsigv_W)",
+      "pythonDefinitions": [
+        "sha1_core"
+      ],
       "labels": {
         "en": [
           "SHA1-CompressW(",
@@ -5173,7 +5262,7 @@
       ],
       "previousStatement": null,
       "nextStatement": null,
-      "pythonTemplate": "",
+      "pythonTemplate": "sha1_hash(zzsigv_MSG)",
       "pythonDefinitions": [],
       "labels": {
         "en": [
@@ -5208,7 +5297,7 @@
       ],
       "previousStatement": null,
       "nextStatement": null,
-      "pythonTemplate": "",
+      "pythonTemplate": "sha1_schedule(zzsigv_BLOCK)",
       "pythonDefinitions": [],
       "labels": {
         "en": [
@@ -5338,8 +5427,10 @@
       ],
       "previousStatement": null,
       "nextStatement": null,
-      "pythonTemplate": "",
-      "pythonDefinitions": [],
+      "pythonTemplate": "sha256_compress_w(zzsigv_V, zzsigv_W)",
+      "pythonDefinitions": [
+        "sha256_compress_w"
+      ],
       "labels": {
         "en": [
           "SHA256-CompressW(",
@@ -5471,8 +5562,10 @@
       ],
       "previousStatement": null,
       "nextStatement": null,
-      "pythonTemplate": "",
-      "pythonDefinitions": [],
+      "pythonTemplate": "sha256_schedule(zzsigv_BLOCK)",
+      "pythonDefinitions": [
+        "sha256_schedule"
+      ],
       "labels": {
         "en": [
           "SHA256-Schedule( block:"
@@ -5628,7 +5721,7 @@
       ],
       "previousStatement": null,
       "nextStatement": null,
-      "pythonTemplate": "",
+      "pythonTemplate": "sha512_compress_w(zzsigv_V, zzsigv_W)",
       "pythonDefinitions": [],
       "labels": {
         "en": [
@@ -5674,7 +5767,7 @@
       ],
       "previousStatement": null,
       "nextStatement": null,
-      "pythonTemplate": "sha512_hash(zzsigv_MSG, 384)",
+      "pythonTemplate": "sha512_hash(zzsigv_MSG, 224)",
       "pythonDefinitions": [],
       "labels": {
         "en": [
@@ -5757,7 +5850,7 @@
       ],
       "previousStatement": null,
       "nextStatement": null,
-      "pythonTemplate": "",
+      "pythonTemplate": "sha512_schedule(zzsigv_BLOCK)",
       "pythonDefinitions": [],
       "labels": {
         "en": [
@@ -5947,8 +6040,10 @@
       ],
       "previousStatement": null,
       "nextStatement": null,
-      "pythonTemplate": "",
-      "pythonDefinitions": [],
+      "pythonTemplate": "state_to_bytes(zzsigv_STATE, 32)",
+      "pythonDefinitions": [
+        "digest_core"
+      ],
       "labels": {
         "en": [
           "StateToBytes( state:",
@@ -5996,7 +6091,7 @@
       ],
       "previousStatement": null,
       "nextStatement": null,
-      "pythonTemplate": "",
+      "pythonTemplate": "digest_truncate(zzsigv_DIGEST, 224)",
       "pythonDefinitions": [],
       "labels": {
         "en": [
@@ -6257,8 +6352,10 @@
       ],
       "previousStatement": null,
       "nextStatement": null,
-      "pythonTemplate": "",
-      "pythonDefinitions": [],
+      "pythonTemplate": "((((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) & 0xFFFFFFFF) ^ 0x80000000) - 0x80000000)",
+      "pythonDefinitions": [
+        "crypto_to_int"
+      ],
       "labels": {
         "en": [
           "i32_from_i64("
@@ -6301,7 +6398,7 @@
       ],
       "previousStatement": null,
       "nextStatement": null,
-      "pythonTemplate": "",
+      "pythonTemplate": "((((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) ^ 0x8000000000000000) - 0x8000000000000000) == (((crypto_to_int(zzsigv_B) & 0xFFFFFFFFFFFFFFFF) ^ 0x8000000000000000) - 0x8000000000000000))",
       "pythonDefinitions": [],
       "labels": {
         "en": [
@@ -6343,7 +6440,7 @@
       ],
       "previousStatement": null,
       "nextStatement": null,
-      "pythonTemplate": "",
+      "pythonTemplate": "((crypto_to_uint32(zzsigv_A) ^ 0x80000000) - 0x80000000)",
       "pythonDefinitions": [],
       "labels": {
         "en": [
@@ -6385,7 +6482,7 @@
       ],
       "previousStatement": null,
       "nextStatement": null,
-      "pythonTemplate": "",
+      "pythonTemplate": "((((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) ^ 0x8000000000000000) - 0x8000000000000000))",
       "pythonDefinitions": [],
       "labels": {
         "en": [
@@ -6427,7 +6524,7 @@
       ],
       "previousStatement": null,
       "nextStatement": null,
-      "pythonTemplate": "",
+      "pythonTemplate": "((((~(crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF)) & 0xFFFFFFFFFFFFFFFF ^ 0x8000000000000000) - 0x8000000000000000))",
       "pythonDefinitions": [],
       "labels": {
         "en": [
@@ -6457,7 +6554,7 @@
       ],
       "previousStatement": null,
       "nextStatement": null,
-      "pythonTemplate": "",
+      "pythonTemplate": "0",
       "pythonDefinitions": [],
       "labels": {
         "en": [
@@ -6503,8 +6600,10 @@
       ],
       "previousStatement": null,
       "nextStatement": null,
-      "pythonTemplate": "",
-      "pythonDefinitions": [],
+      "pythonTemplate": "(((((((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) ^ 0x8000000000000000) - 0x8000000000000000) + (((crypto_to_int(zzsigv_B) & 0xFFFFFFFFFFFFFFFF) ^ 0x8000000000000000) - 0x8000000000000000)) & 0xFFFFFFFFFFFFFFFF ^ 0x8000000000000000) - 0x8000000000000000))",
+      "pythonDefinitions": [
+        "crypto_idiv64"
+      ],
       "labels": {
         "en": [
           "I64"
@@ -11551,8 +11650,10 @@
       ],
       "previousStatement": null,
       "nextStatement": null,
-      "pythonTemplate": "",
-      "pythonDefinitions": [],
+      "pythonTemplate": "crypto_load_u16_be(zzsigv_BYTES, crypto_to_uint32(zzsigv_OFFSET))",
+      "pythonDefinitions": [
+        "crypto_load_u16_be"
+      ],
       "labels": {
         "en": [
           "U16 load",
@@ -11609,8 +11710,10 @@
       "outputCheck": null,
       "previousStatement": null,
       "nextStatement": null,
-      "pythonTemplate": "",
-      "pythonDefinitions": [],
+      "pythonTemplate": "crypto_store_u16_be(crypto_to_uint32(zzsigv_VALUE), zzsigv_BYTES, crypto_to_uint32(zzsigv_OFFSET))\n",
+      "pythonDefinitions": [
+        "crypto_store_u16_be"
+      ],
       "labels": {
         "en": [
           "U16 store",
@@ -11662,7 +11765,7 @@
       ],
       "previousStatement": null,
       "nextStatement": null,
-      "pythonTemplate": "",
+      "pythonTemplate": "((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) & 0xFFFFFFFF)",
       "pythonDefinitions": [],
       "labels": {
         "en": [
@@ -11706,8 +11809,10 @@
       ],
       "previousStatement": null,
       "nextStatement": null,
-      "pythonTemplate": "",
-      "pythonDefinitions": [],
+      "pythonTemplate": "crypto_load_u32_be(zzsigv_BYTES, crypto_to_uint32(zzsigv_OFFSET))",
+      "pythonDefinitions": [
+        "crypto_load_u32_be"
+      ],
       "labels": {
         "en": [
           "U32 load",
@@ -11764,8 +11869,10 @@
       "outputCheck": null,
       "previousStatement": null,
       "nextStatement": null,
-      "pythonTemplate": "",
-      "pythonDefinitions": [],
+      "pythonTemplate": "crypto_store_u32_be(crypto_to_uint32(zzsigv_VALUE), zzsigv_BYTES, crypto_to_uint32(zzsigv_OFFSET))\n",
+      "pythonDefinitions": [
+        "crypto_store_u32_be"
+      ],
       "labels": {
         "en": [
           "U32 store",
@@ -11819,7 +11926,7 @@
       ],
       "previousStatement": null,
       "nextStatement": null,
-      "pythonTemplate": "",
+      "pythonTemplate": "((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) == (crypto_to_int(zzsigv_B) & 0xFFFFFFFFFFFFFFFF))",
       "pythonDefinitions": [],
       "labels": {
         "en": [
@@ -11861,7 +11968,7 @@
       ],
       "previousStatement": null,
       "nextStatement": null,
-      "pythonTemplate": "",
+      "pythonTemplate": "((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF))",
       "pythonDefinitions": [],
       "labels": {
         "en": [
@@ -11903,7 +12010,7 @@
       ],
       "previousStatement": null,
       "nextStatement": null,
-      "pythonTemplate": "",
+      "pythonTemplate": "crypto_to_uint32(zzsigv_A)",
       "pythonDefinitions": [],
       "labels": {
         "en": [
@@ -11947,8 +12054,10 @@
       ],
       "previousStatement": null,
       "nextStatement": null,
-      "pythonTemplate": "",
-      "pythonDefinitions": [],
+      "pythonTemplate": "(crypto_load_u64_be(zzsigv_BYTES, crypto_to_int(zzsigv_OFFSET)))",
+      "pythonDefinitions": [
+        "crypto_load_u64_be"
+      ],
       "labels": {
         "en": [
           "U64 load",
@@ -11998,7 +12107,7 @@
       ],
       "previousStatement": null,
       "nextStatement": null,
-      "pythonTemplate": "",
+      "pythonTemplate": "((~(crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF)) & 0xFFFFFFFFFFFFFFFF)",
       "pythonDefinitions": [],
       "labels": {
         "en": [
@@ -12028,7 +12137,7 @@
       ],
       "previousStatement": null,
       "nextStatement": null,
-      "pythonTemplate": "",
+      "pythonTemplate": "0",
       "pythonDefinitions": [],
       "labels": {
         "en": [
@@ -12074,7 +12183,7 @@
       ],
       "previousStatement": null,
       "nextStatement": null,
-      "pythonTemplate": "",
+      "pythonTemplate": "(((crypto_to_int(zzsigv_A) & 0xFFFFFFFFFFFFFFFF) + (crypto_to_int(zzsigv_B) & 0xFFFFFFFFFFFFFFFF)) & 0xFFFFFFFFFFFFFFFF)",
       "pythonDefinitions": [],
       "labels": {
         "en": [
@@ -12123,8 +12232,10 @@
       "outputCheck": null,
       "previousStatement": null,
       "nextStatement": null,
-      "pythonTemplate": "",
-      "pythonDefinitions": [],
+      "pythonTemplate": "crypto_store_u64_be((crypto_to_int(zzsigv_VALUE) & 0xFFFFFFFFFFFFFFFF), zzsigv_BYTES, crypto_to_int(zzsigv_OFFSET))\n",
+      "pythonDefinitions": [
+        "crypto_store_u64_be"
+      ],
       "labels": {
         "en": [
           "U64 store",

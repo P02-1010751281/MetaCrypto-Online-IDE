@@ -15,7 +15,7 @@
       "sha256": "a1e96171e2c31baaf3338a19f68135c12d67b124ceb9b0aae59430b8130cc0d6"
     },
     "blockIndex": "src/services/ai-helper/block-index.json",
-    "blockTypes": 254,
+    "blockTypes": 256,
     "tooltipStandardPool": {
       "size": 3,
       "blocks": [
@@ -212,7 +212,7 @@
             "cmac_mac"
           ],
           "visibility": "internal",
-          "note": "只在 cmac_mac 闭包里；画布没有「与 K1/K2 异或 + 10^j 填充」的独立块"
+          "note": "只在 cmac_mac 闭包里；字节异或块已在画布上（data_bytes_xor，探针 mask-xor），缺的是「按是否整块选 K1/K2 + 10^j 填充」这段分支，且现有 pad_zero 在已对齐时会多补一整块"
         },
         {
           "id": "s3",
@@ -295,6 +295,10 @@
             {
               "blockType": "data_bytes_to_int_list",
               "quote": "b_encrypt` 以 `0^128` 与密钥算出 `L`（Bytes），经 `data_bytes_to_int_list` 显式转成 IntList 后接两次 `cmac_double` 得 `K1`、"
+            },
+            {
+              "blockType": "pq_byte_concat",
+              "quote": " 的最后块掩码）还需要 逐字节的 IntList→Bytes；字节拼接本身有块（`pq_byte_concat`，探针 `concat-bytes` 通过），缺的只是 反向转换（探针 `sub"
             }
           ],
           "source": {
@@ -432,8 +436,7 @@
       },
       "gaps": [],
       "claimBoundaries": [
-        "Rb 的取值依赖分组长度（128 位为 0x87）；块固定 128 位路径，SM4 同构但 b=128 相同",
-        "加倍链的产物是 IntList；要接回只收 Bytes 的入口（cmac_subkeys.KEY、§6.2 的最后块掩码）还需逐字节的 IntList→Bytes 与字节拼接。字节拼接块 pq_byte_concat 已在画布上（探针 concat-bytes），缺的是 IntList→Bytes（探针 subkey-K 仍被拒）"
+        "Rb 的取值依赖分组长度（128 位为 0x87）；块固定 128 位路径，SM4 同构但 b=128 相同"
       ],
       "semantic_equivalence": "unverified"
     },
@@ -583,7 +586,7 @@
             "cmac_mac"
           ],
           "visibility": "internal",
-          "note": "只在 cmac_mac 闭包里；画布没有「最后块条件掩码」块"
+          "note": "只在 cmac_mac 闭包里；异或段有 data_bytes_xor（探针 mask-xor），缺的是按整块/不完整块选 K1 或 K2 的分支与 10^j 填充（pad_zero 的已对齐行为不同）"
         },
         {
           "id": "s5",

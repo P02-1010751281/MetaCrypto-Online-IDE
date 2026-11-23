@@ -10301,3 +10301,75 @@ VERDICTS_INDEX 3 标准 / 12 条款 / 能搭 5 / 部分 5 / 不能 2 / 缺口 11
 - 判据仍是机器候选，语义等价未验证；本轮只把「块到底在不在」这一层对齐到索引。
 - 没新增块、没改生成器、没改档位。
 - 未提交：commit 需 owner 指示。
+
+## 164. 补两块通用字节构件：逐字节 IntList→Bytes 与字节异或（2026-11-23 夜，接 §163）
+
+### 164.1 起点
+
+§163 把「补三块」对账成「补两块」：逐字节 `IntList→Bytes` 与字节异或；字节拼接已有 `pq_byte_concat`。
+owner 裁「补」，本轮落地这两块，并把判据接回去。
+
+### 164.2 新增的两块
+
+| 块 | 端口 | 语义与校验 | 为什么必须是新块 |
+|---|---|---|---|
+| `data_int_list_to_bytes` | `IntList → Bytes` | 逐元素取 `0..255` 整数按顺序拼字节串；越界、分数、布尔、非列表容器一律报错 | `pq_byte_encode`（固定 256 系数、d 位打包）与 `hash_state_to_bytes`（32/64 位字串接）签名同为 IntList→Bytes，取值域都不是逐字节；类型门会放行错值（§163 的 encode-trap / state-trap） |
+| `data_bytes_xor` | `Bytes & Bytes → Bytes` | 等长逐字节异或，结果等长；长度不等或元素越界报错，不补零、不截断 | 画布原先只有 32-bit `Number` 的 `bit_operation` / `bit_expr_infix`，不吃 Bytes；CMAC 最后块掩码与 CCM 标签掩码只能留在闭包里 |
+
+生成器两侧各自带独立函数（`cryptoIntListToBytes` / `crypto_int_list_to_bytes`、`cryptoBytesXor` / `crypto_bytes_xor`），
+校验与 `data_bytes_to_int_list` 同口径；单测另断言生成代码不借道 `ByteEncode` 一类的打包实现。
+
+### 164.3 接线清单（新增一块会牵动的全部位置）
+
+| 层 | 落点 |
+|---|---|
+| 块定义 | `src/blocks/data/convert.ts`（+`CONVERT_BLOCK_TYPES`）、新文件 `src/blocks/data/bytes.ts`、`src/blocks/data/index.ts` |
+| 生成器 | `src/generators/{javascript,python}/data/convert.ts`、新文件 `src/generators/*/data/bytes.ts` 与 data 索引 |
+| 消息键 | `src/composables/locale/messages-{zh,en}.ts`（标签与 tooltip 各两条，中英键集一致） |
+| 工具箱 | `src/utils/toolbox-config.ts` 的 `dataTypes`；`toolbox-category-taxonomy.test.ts` 的 11+11 → 11+13 |
+| 契约 | `docs/blocks/BLOCK-IO-CONTRACT.json` 重新生成（254 → 256 键） |
+| 文档 | `docs/blocks/data-encoding.md`(+`.en.md`) 两张表与两条约定；`CONFORMANCE-INVENTORY.md` 的注册组行、块清单计数（254→256、合并去重 280→282）、无 Demo 清单（121→123）、逐块证据行（155→157 行，新增两行） |
+| D 线派生产物 | `code-signatures.json`、`block-index.json`（产品副本同步）、`field-templates.json`、`closure-names.json` |
+| 单测 | 新增 `data-int-list-to-bytes-and-xor.test.ts`（18 用例）；`block-search.test.ts` 规模 254→256、中英标签 256、`localizedZh` 35→37；`ai-helper-reverse-primitives.test.ts` 索引规模 75→77 |
+
+### 164.4 A 线判据接回：CCM 03/04 改判「能搭」
+
+探针新增 6 条（CMAC 2、CCM 4），全部实测通过：
+
+```text
+PROBE subkey-back    CONNECTED  data_int_list_to_bytes → cmac_subkeys.KEY   （§162 记的残留边界解除）
+PROBE mask-xor       CONNECTED  mode_ecb_encrypt → data_bytes_xor.A
+PROBE counter-bytes  CONNECTED  ccm_counter_block → data_int_list_to_bytes
+PROBE bytes-ecb      CONNECTED  data_int_list_to_bytes → mode_ecb_encrypt.DATA
+PROBE xor-slice      CONNECTED  data_bytes_xor → pq_bytes_slice
+PROBE cases：CMAC 7（blocked 2 / allowed 5）、CCM 16（blocked 5 / allowed 11），fail=0
+```
+
+判据随之改：
+
+| 条目 | 认定 | 依据 |
+|---|---|---|
+| CCM 02 s5 / 04 s2（`S_i = AES_K(Ctr_i)`） | internal → canvas | 计数器块 → 逐字节转换 → AES ECB 两步合成 |
+| CCM 03 s3 / 04 s4（`T = MSB_t(X ⊕ S0)`） | internal → canvas | 计数器→转换→ECB 得 S0，`data_bytes_xor` 异或，`pq_bytes_slice` 取 `[0,t)` |
+| CCM 03 的 extraGap（「标签掩码没有独立块」） | 删除 | 掩码由通用块组合，不再是缺口 |
+| CCM 02 s3/s6（AAD 拼接、B 串组装） | 仍 internal | **零填充语义不等价**：CCM 只补到下一个 16 字节边界，`pad_zero` 在已对齐时多补一整块（`pad_len = block_size − len % block_size`） |
+| CMAC 01 s2 / 03 s4（最后块掩码） | 仍 internal | 异或段有了，缺「按是否整块选 K1/K2 + 10^j 填充」的分支；`pad_zero` 的已对齐行为同样不同 |
+| CMAC 02 的 claimBoundary（「还需 IntList→Bytes 与拼接」） | 删除 | 两块都已具备，探针 `subkey-back` 证明能接回 `cmac_subkeys.KEY` |
+
+读数：
+
+```text
+VERDICTS CMAC    build=1 partial=2 missing=0 gaps=2   （不变）
+VERDICTS CCM     build=2 partial=1 missing=1 gaps=3   （0/3/1 gaps=8 → 2/1/1 gaps=3）
+VERDICTS FIPS    build=4 partial=0 missing=1 gaps=1   （档位不变；verdicts.json 有派生漂移：blockTypes 254→256、L3 top5 因索引变大换名次）
+VERDICTS_INDEX   3 标准 / 12 条款 / 能搭 7 / 部分 3 / 不能 2 / 缺口 6
+PILOT_CCM        113 块 / 14 类型 / 示例 3 / 中间值 7 / 对照 tag-flip（coverage 2/1/1 与裁决一致）
+```
+
+### 164.5 边界
+
+- 两块都**没有 Demo 工作区**：`demos/tests.json` 仍是 60 条，证据入口是单测（逐块证据行已登记），不把「有单测」写成「有 Demo」。
+- CCM 02 的「部分」是**语义**缺口而不是类型缺口：现在能连、能拼，只是对齐零填充没有等价块。若要做，得给 `pad_zero` 补「已对齐不补」的口径或新增 `pad_to_boundary`，那会改既有块语义，须单独裁。
+- CMAC 01/03 的最后块掩码还缺 `10^j` 填充与条件分支的组合证据，本轮不下结论。
+- 判据仍是机器候选：CCM 03/04 的「能搭」只说明三条/四条步骤在画布上有块可组合，语义等价未验证，人签核仍必需。
+- 未提交：commit 需 owner 指示。
