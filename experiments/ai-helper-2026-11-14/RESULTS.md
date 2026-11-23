@@ -9920,3 +9920,33 @@ vitest run tests/unit          → 213 文件 · 2176 通过 | 1 跳过
 ```
 
 本轮未改 `src/` 与 docs 语料，未跑 `verify:all` 与 standards 三门禁（无输入变化）。报告：`out/s8-stepgate-2026-11-23/REPORT.md` + `commands.log`。
+
+## 156. 第六轮：CMAC 块 tooltip 补条款号（2026-11-23 下午，接 §155 的产物核查）
+
+### 156.1 发现
+
+核 CMAC 的 L2 明细时看到 03-MAC（§6.2 MAC 生成页）的 L2 = 0：实现它的 `cmac_mac` 因为 tooltip 只写「NIST SP 800-38B」被判「不可比」。判据没错，是证据缺号。
+
+### 156.2 改动与依据
+
+`src/blocks/cmac/blocks.ts` 一行 tooltip：`CMAC 认证标签（NIST SP 800-38B §6.2，子密钥生成见 §6.1）`。依据是块自己的描述本来就写「子密钥生成（GF(2^128) 加倍）+ CBC-MAC」，且 03-MAC 步骤表 s4 点名该块；边界句「不是完整 CMAC 测试集或认证」保留。
+
+### 156.3 结果
+
+CMAC L2：01/02/03 = 1/1/0 → **2/2/1**；`clausesWithSameVariantL2` 2 → 3；tier 与 evidenceLayers 不变。FIPS 裁决逐字节不变；CCM 不变（`cmac_mac` 引 800-38B，不进 38C 的 standardBlocks）。
+
+### 156.4 纪律
+
+第一次跑单测时同时重建 block-index / verdicts-index，出现 1 例失败；串行复跑两次均 213 文件 / 2176 通过 | 1 跳过。失败用例名未留存，故不把归因写成确定结论；但**生成物重建与单测不能并行**这条要守。
+
+### 156.5 门禁
+
+```
+verdicts:index:check → ok（c8fe83e61af488f1）
+docs:index:check     → ok
+vue-tsc / eslint     → 0 / 0
+test:unit            → 213 文件 · 2176 通过 | 1 跳过
+verify:all           → rc=0（模板 29/29、演示 60/60）
+```
+
+报告：`out/s9-cmacclause-2026-11-23/REPORT.md` + `commands.log`。
