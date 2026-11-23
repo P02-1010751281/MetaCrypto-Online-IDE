@@ -40,8 +40,9 @@ const MANIFEST = resolve(ROOT, 'docs/standards/standards-manifest.json');
  *   SP 800-38B 的 03-MAC 用「…边界」（原文就写着「没有独立验证、截断策略」），只认「映射」会
  *   把 03 的 L1 证据整段漏掉——这是第二份切片抓到的第一处口径耦合。
  *
- * `designPartition` / `variantRe`：`sameVariant` 的判法随标准不同（FIPS 的条款只认 256 路径，
- * CMAC 的条款只认 cmac_* 块）。
+ * `designPartition` / `variantRe`：`sameVariant` 的判法随标准不同（FIPS 把块名带 256 的算同变体，
+ * CMAC 把 cmac_* 算同变体）。它**只作产物里的描述字段**，不单独设闸——FIPS 180-4 的条款号本身
+ * 已分离变体（§6.2.2 / §6.4.2 / §6.3），变体闸门会与条目页自己的「项目映射」冲突（见 L2 循环）。
  */
 interface StandardConfig {
   id: string;
@@ -50,14 +51,6 @@ interface StandardConfig {
   standardNumberRe: RegExp;
   mappingHeading: RegExp;
   variantRe: RegExp;
-  /**
-   * 变体轴的可读名，写进 `l2.rejected[].expectedVariant` 与拒因。
-   *
-   * 变体轴与条款轴是两条正交的线：FIPS 180-4 的步骤模型只写 SHA-256 路径（`≡ 448 (mod 512)`、
-   * 64 轮、32-bit IV），SHA-224/512 的块即使条款号与条目「标准定位」有交集，也不属于这条路径，
-   * 不能算成该路径的证据。CMAC/CCM 的 `variantRe` 命中全部候选块，变体闸门对它们是空操作。
-   */
-  variantLabel: string;
   models: ClauseModel[];
   /** 是否把步骤的 note（探针/缺口证据）追加进 gaps；默认关闭以保持前两份产物逐字节不变。 */
   stepNotesInGaps?: boolean;
@@ -298,7 +291,6 @@ const CONFIGS: Record<string, StandardConfig> = {
     standardNumberRe: /FIPS\s*180-4|180-4/i,
     mappingHeading: /^## .*映射/,
     variantRe: /^(?!.*(?:224|512)).*256/,
-    variantLabel: 'SHA-256',
     models: CLAUSE_MODELS,
     clauseMatch: true,
   },
@@ -309,7 +301,6 @@ const CONFIGS: Record<string, StandardConfig> = {
     standardNumberRe: /SP\s*800-38B|800-38B/i,
     mappingHeading: /^## .*(映射|边界)/,
     variantRe: /cmac/,
-    variantLabel: 'CMAC',
     models: CMAC_CLAUSE_MODELS,
     clauseMatch: true,
   },
@@ -320,7 +311,6 @@ const CONFIGS: Record<string, StandardConfig> = {
     standardNumberRe: /SP\s*800-38C|800-38C/i,
     mappingHeading: /^## .*(映射|边界)/,
     variantRe: /ccm/,
-    variantLabel: 'CCM',
     models: CCM_CLAUSE_MODELS,
     stepNotesInGaps: true,
     clauseMatch: true,
@@ -574,7 +564,7 @@ function main(): void {
     const top5 = hits.slice(0, 5).map((hit) => ({ blockType: hit.blockType, score: Math.round(hit.score * 100) / 100 }));
     const l2Candidates = hits.slice(0, 5).filter((hit) => standardBlocks.has(hit.blockType));
     const sameVariant = (blockType: string): boolean => config.variantRe.test(blockType);
-    const l2Blocks: Array<{ blockType: string; tooltip: string; sameVariant: boolean; clause?: ClauseMatch }> = [];
+    const l2Blocks: Array<{ blockType: string; tooltip: string; sameVariant: boolean; variant?: string; clause?: ClauseMatch }> = [];
     const l2Incomparable: Array<{ blockType: string; tooltip: string; appendixClauses?: string[]; reason: string }> = [];
     const l2Rejected: Array<{
       blockType: string;
@@ -582,10 +572,8 @@ function main(): void {
       tooltipClauses: string[];
       positionClauses: string[];
       appendixClauses?: string[];
-      /** 变体轴：块名里的 SHA-2 变体号（块名没有变体号时为空串，不写该字段）。 */
+      /** 变体轴：块名里的 SHA-2 变体号（只作描述；块名没有变体号时不写该字段）。 */
       variant?: string;
-      /** 变体轴：本条款认的路径（`config.variantLabel`）。 */
-      expectedVariant?: string;
       tooltipSteps?: StepRange[];
       positionSteps?: StepRange[];
       reason: string;
@@ -603,33 +591,18 @@ function main(): void {
       }
       const match = clauseIntersection(tooltip, clausePosition);
       const blockAppendix = appendixNumbers(tooltip);
-      // 变体轴先于条款轴：条款号有交集只说明两边引了同一小节，不说明实现的是同一条路径。
-      // FIPS 180-4 的步骤模型只写 SHA-256 路径（≡448 mod 512、64 轮、32-bit IV），SHA-224/512
-      // 的块必须在这里被拒，否则「§6.2.2 的 SHA-224 整块哈希」会被算成 SHA-256 压缩函数的证据。
-      if (!sameVariant(hit.blockType)) {
-        const blockVariant = variantOfBlock(hit.blockType);
-        const sharedClauses = match.intersection
-          .map((pair) => `§${pair.block}∩§${pair.position}`)
-          .join('、');
-        l2Rejected.push({
-          blockType: hit.blockType,
-          tooltip,
-          tooltipClauses: match.blockClauses,
-          positionClauses: match.positionClauses,
-          ...(blockAppendix.length > 0 ? { appendixClauses: blockAppendix } : {}),
-          ...(blockVariant ? { variant: blockVariant } : {}),
-          expectedVariant: config.variantLabel,
-          reason: `变体不同轴：块属 ${blockVariant || '(块名未标注变体)'} 变体，本条款只认 ${config.variantLabel} 路径；${
-            sharedClauses ? `条款号 ${sharedClauses} 虽有交集，仍不计证据` : '条款号亦无交集'
-          }`,
-        });
-        continue;
-      }
+      const blockVariant = variantOfBlock(hit.blockType);
+      // 变体只记录、不单独设闸。FIPS 180-4 的条款号本身已分离变体：§6.2.2 是 SHA-256、
+      // §6.4.2 是 SHA-512、§6.3 是 SHA-224——条款轴已经回答了「这是哪条路径的块」。
+      // 再加一层标准级变体过滤会与条目页自己的「项目映射」冲突：五个页面的 L1 各自都点名了
+      // SHA-224/512 的块（02 的 hash_sha512_pad、05 的 hash_sha224_hash 等），
+      // 同一块在 L1 算证据、在 L2 被变体轴拒，产物会自相矛盾（S10 的 variantLabel 因此撤掉）。
       if (match.blockClauses.length === 0) {
         l2Incomparable.push({
           blockType: hit.blockType,
           tooltip,
           ...(blockAppendix.length > 0 ? { appendixClauses: blockAppendix } : {}),
+          ...(blockVariant ? { variant: blockVariant } : {}),
           reason:
             blockAppendix.length > 0
               ? `tooltip 只引附录号（${blockAppendix.map((item) => `§${item}`).join('、')}）：附录号与条款标准定位的正文号是两套编号，不可比`
@@ -644,6 +617,7 @@ function main(): void {
           tooltipClauses: match.blockClauses,
           positionClauses: match.positionClauses,
           ...(blockAppendix.length > 0 ? { appendixClauses: blockAppendix } : {}),
+          ...(blockVariant ? { variant: blockVariant } : {}),
           reason:
             blockAppendix.length > 0
               ? `tooltip 正文条款号与条款标准定位没有交集（另引附录号 ${blockAppendix.map((item) => `§${item}`).join('、')}，不同轴不比）`
@@ -680,7 +654,13 @@ function main(): void {
           continue;
         }
       }
-      l2Blocks.push({ blockType: hit.blockType, tooltip, sameVariant: sameVariant(hit.blockType), clause: match });
+      l2Blocks.push({
+        blockType: hit.blockType,
+        tooltip,
+        sameVariant: sameVariant(hit.blockType),
+        ...(blockVariant ? { variant: blockVariant } : {}),
+        clause: match,
+      });
     }    const layer: Layer = l1Blocks.length > 0 ? 'L1' : l2Blocks.length > 0 ? 'L2' : top5.length > 0 ? 'L3' : 'none';
     const { tier, reason } = tierOf(model, layer);
     const sectionUnits = anchors.clauseUnits
@@ -729,7 +709,7 @@ function main(): void {
             clauseStatus:
               '已启用条款号闸门（clauseMatch=true）：块 tooltip 先写正文步骤号（§6.1 步骤 N）参与比较；实现细节在附录 A，附录号单列在 appendix 里，两套编号不跨轴比较',
           } : {}),
-          note: 'L2 = 变体轴（块名须命中 variantRe；FIPS 只认 SHA-256 路径）∩ tooltip 标准号 ∩ 条款号交集（§5.1 与 §5.1.1 视为相交，§6.1–§6.7 按区间展开）∩ 同一查询的前 5 个 BM25 候选；变体不同轴的块列入 rejected 并写明变体（条款号有交集也不计命中），tooltip 只有标准号 / 只引附录号的块列入 incomparable，条款号对不上的列入 rejected',
+          note: 'L2 = tooltip 标准号 ∩ 条款号交集（§5.1 与 §5.1.1 视为相交，§6.1–§6.7 按区间展开）∩ 同一查询的前 5 个 BM25 候选；变体只作描述字段（variant / sameVariant），不单独设闸——FIPS 180-4 的条款号本身已分离变体（§6.2.2 / §6.4.2 / §6.3），标准级变体过滤会与条目页「项目映射」（L1）冲突；tooltip 只有标准号 / 只引附录号的块列入 incomparable，条款号对不上的列入 rejected',
         } : {
           hit: l2Blocks.length > 0,
           blocks: l2Blocks,
@@ -839,9 +819,9 @@ export function selfTest(): void {
     { name: 'clauseIntersection 返回成对的 block/position', ok: clauseIntersection('SP 800-38C §6.1 步骤 2–4', 'NIST SP 800-38C §6.1 步骤 5–8').intersection[0]?.block === '6.1' },
     { name: 'variantOfBlock 取 SHA-2 变体号', ok: variantOfBlock('hash_sha224_hash') === 'SHA-224' && variantOfBlock('hash_sha256_pad_text') === 'SHA-256' && variantOfBlock('hash_sha512_pad') === 'SHA-512' },
     { name: '非 SHA-2 块名无变体号', ok: variantOfBlock('cmac_mac') === '' && variantOfBlock('ccm_b0') === '' },
-    { name: 'FIPS 变体闸门只放行 256 路径', ok: CONFIGS['fips180-4-SHA2'].variantRe.test('hash_sha256_pad') && !CONFIGS['fips180-4-SHA2'].variantRe.test('hash_sha224_hash') && !CONFIGS['fips180-4-SHA2'].variantRe.test('hash_sha512_hash') && !CONFIGS['fips180-4-SHA2'].variantRe.test('hash_sha512_pad') },
-    { name: 'CMAC/CCM 变体闸门是空操作', ok: ['cmac_double', 'cmac_mac', 'cmac_subkeys'].every((type) => CONFIGS['sp800-38b-cmac'].variantRe.test(type)) && ['ccm_b0', 'ccm_ctr', 'ccm_encrypt'].every((type) => CONFIGS['sp800-38c-ccm'].variantRe.test(type)) },
-    { name: '变体不同轴时条款号有交集也拒', ok: clauseIntersection('SHA-512 padding (FIPS 180-4 §5.1.2)', 'FIPS 180-4 §5.1，§5.2').intersection.length > 0 && !CONFIGS['fips180-4-SHA2'].variantRe.test('hash_sha512_pad') },
+    { name: 'FIPS 条款号本身分离变体', ok: clauseIntersection('SHA-224 one-shot hash (FIPS 180-4 §6.3, IV per §5.3.2)', 'FIPS 180-4 §6.2.2、§6.4.2').intersection.length === 0 && clauseIntersection('SHA-384/512 one-shot hash (FIPS 180-4 §6.4.2, §6.5)', 'FIPS 180-4 §6.2.2、§6.4.2').intersection.length > 0 },
+    { name: '变体块按条款号参与 L2（不另设闸）', ok: clauseIntersection('SHA-512 padding (FIPS 180-4 §5.1.2)', 'FIPS 180-4 §5.1，§5.2').intersection.length > 0 && clauseIntersection('SHA-224 one-shot hash (FIPS 180-4 §6.3, IV per §5.3.2)', 'FIPS 180-4 §6.1–§6.7').intersection.length > 0 },
+    { name: 'CMAC/CCM 块名不带 SHA-2 变体号', ok: ['cmac_mac', 'ccm_b0'].every((type) => variantOfBlock(type) === '') },
   ];
   let failed = 0;
   for (const item of cases) {

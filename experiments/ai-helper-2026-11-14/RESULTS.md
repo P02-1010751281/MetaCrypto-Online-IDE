@@ -9989,3 +9989,39 @@ verify:all              → rc=0（模板 29/29、演示 60/60）
 ```
 
 报告：`out/s10-variantgate-2026-11-23/REPORT.md` + `commands.log`。
+
+## 158. 撤掉标准级变体闸门（2026-11-23 晚，接 §157）
+
+### 158.1 起因
+
+继续 §157 时先核五个条目页的「项目映射」（L1 的来源），发现**五页各自都点名了 SHA-224/512 的块**：01 点 `hash_sha224_hash`/`hash_sha512_hash`、02 点 `hash_sha512_pad`、03 点 `hash_sha512_compress`、04 点 `hash_sha224_hash`、05 点两者。而 §157 的变体闸门把这些块全拒在 L2 外——同一份 `verdicts.json` 里，`evidence.l1` 说「02 的实现块包含 `hash_sha512_pad`」，`evidence.l2.rejected` 说「它是 SHA-512，本条款只认 SHA-256，不计证据」。
+
+### 158.2 错在哪
+
+§157 的依据（FIPS 步骤模型只写 SHA-256 路径）说的是**档位模型的范围**，不是**页面的覆盖范围**。更关键：FIPS 180-4 的条款号本身已分离变体（§6.2.2 = SHA-256、§6.4.2 = SHA-512、§6.3 = SHA-224），「这是哪条变体路径的块」条款轴已经答完；再叠一层标准级变体过滤，是用更粗的口径覆盖更精确的结论。
+
+### 158.3 修法
+
+撤掉 L2 的变体拒绝分支与 `StandardConfig.variantLabel`；变体改为纯描述字段（`l2.blocks[]` / `l2.rejected[]` / `l2.incomparable[]` 逐块记 `variant`，块名无变体号则不写），`sameVariant` 恢复原义（不再恒为 `true`）。三条块 tooltip 的条款号（§6.3 / §5.1.2 / §6.4.2、§6.5）**保留**——这正是选项 3 让它们参与比较的前提。自测 23 条改写 3 条。
+
+### 158.4 结果
+
+L2 命中：01 `1→3`、02 `3→4`、04 `1→2`、05 `1→2`；03 仍 0（`hash_sha224_hash` 的 §6.3 与 §6.2.2/§6.4.2 真不交集）。02-Padding 的 L2 命中现在与它的项目映射**逐块一致**。三档计数、`evidenceLayers`、`gaps`、`clausesWithSameVariantL2`（仍 4）不变；CMAC/CCM 只有 `note` 文案变化（3 / 4 处）。
+
+### 158.5 教训
+
+设新闸门前先核**它要覆盖那一层的上游证据**。§157 只核了「模型是不是 256-only」，没核「页面映射里有没有变体块」，于是闸门拒掉了 L1 已承认的证据。判据层之间的口径必须互相可读：L1 认的块，L2 不应因一条更粗的轴就否认。
+
+### 158.6 门禁
+
+```
+p4-verdicts --self-test → 23/23
+verdicts:index:check    → ok（hash 2ddfa681a3cf326e）
+docs:index:check        → ok
+standards:check / split-check / formula-check / inventory → errors=0；uncovered=0；pages=239；entries=229
+vue-tsc / eslint        → 0 / 0
+test:unit               → 213 文件 · 2176 通过 | 1 跳过
+verify:all              → rc=0（模板 29/29、演示 60/60）
+```
+
+报告：`out/s11-variantrevert-2026-11-23/REPORT.md` + `commands.log`。
