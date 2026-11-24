@@ -10,15 +10,16 @@
  *   3. 答不出就明说：覆盖度不够、缺点名实体、或整篇凑不出对应句式时返回 null + missing。
  *
  * 基线数字在真实索引与文档树上实测（RESULTS §25 / §27 / §169）：
- *   - 调参集 30 题：16 条敢回答，15 条出处落在评测期望的文档上；14 条拒答；
+ *   - 调参集 30 题：24 条敢回答，23 条出处落在评测期望的文档上；6 条拒答；
  *     唯一仍错的是「积木之间的类型检查与转换规则」——检索把 `USER-GUIDE.md` 排在第一、
  *     `TYPE-SYSTEM.md` 排第二，答案层按名次选中前者。这是**检索排序**问题，答案层无法
  *     纠正（它不允许跨文档比覆盖度，见 `answerFromDocument` 上方的说明）。
- *     历史：2026-11-16 是 16 答 / 15 对；语料两轮增长（443→445→447）后掉到 16 答 / 14 对
- *     （「环境搭建与验收怎么做」落到 `DEVELOPMENT.md`）；2026-11-24 修答案层的两处判据
- *     错误后回到 16 答 / 15 对（RESULTS §169）。
- *   - 留出集（未参与调参）合计 78 题：作答 54 条、答对 39 条；2026-11-24 之前是 43 / 27。
- *     其中留出集 2（12 题）：top1 8/12，作答 6 条、答对 5 条。
+ *     历史：2026-11-16 是 16 答 / 15 对；语料两轮增长（443→445→447）后掉到 16 答 / 14 对；
+ *     2026-11-24 第一轮修答案层三处判据错误（疑问字、接缝按 df 判、标题算覆盖）回到 16/15
+ *     （RESULTS §169）；第二轮把硬闸门从六条问句类型收窄到只留序列类，24 答 / 23 对
+ *     （RESULTS §170）。
+ *   - 留出集（未参与调参）合计 78 题：作答 70 条、答对 47 条；第一轮后是 54 / 39。
+ *     其中留出集 2（12 题）：top1 8/12，作答 8 条、答对 5 条。
  * 留出集的数字仍然低于调参集，这是真实泛化差距，不许为了让调参集变绿去调它的阈值。
  * 语料或索引更新后数字会变，改这里必须同步改 RESULTS。
  */
@@ -118,10 +119,11 @@ describe('答案层（真实索引与文档树）', () => {
       if (ok) inExpected += 1;
       else wrong.push(`${testCase.q} → ${result.best.evidence.path}`);
     }
-    expect({ answered, inExpected }).toEqual({ answered: 16, inExpected: 15 });
+    expect({ answered, inExpected }).toEqual({ answered: 24, inExpected: 23 });
     // 「答了但出处不在期望集」的题必须逐条登记，不能悄悄多出来。
-    // 2026-11-24 修答案层判据后，「环境搭建与验收怎么做」回到 `docs/guides/SETUP.md`；
-    // 剩下的这一条是检索排序（名次 2 的正确页没被选中），不在答案层修。
+    // 2026-11-24 第二轮：把硬闸门从「六条问句类型」收窄到「只留序列类问题」后，拒答
+    // 从 14 条降到 6 条，答对从 15 涨到 23（RESULTS §170）。剩下这一条是检索排序——
+    // 正确页 `TYPE-SYSTEM.md` 排第 2，第 1 名 `USER-GUIDE.md` 覆盖度 0.958 也不算低。
     expect(wrong).toEqual([
       '积木之间的类型检查与转换规则 → docs/guides/USER-GUIDE.md',
     ]);
@@ -205,7 +207,8 @@ describe('答案层（真实索引与文档树）', () => {
     // 2026-11-18：语料新增《AI 助手》中英两页（437→439 篇），IDF 整体位移让
     // 「RSA 的 PSS 签名填充怎么算」的覆盖度刚好压到 0.60 阈值、多答一条（出处
     // docs/build/rsa.md 仍不在期望集），作答 6→7、正确 5 不变；top1 不变。
-    expect({ top1, answered, correct }).toEqual({ top1: 8, answered: 6, correct: 5 });
+    // 2026-11-24 第二轮：闸门收窄后作答 6→8、正确 5 不变（多答的两条出处不在期望集）。
+    expect({ top1, answered, correct }).toEqual({ top1: 8, answered: 8, correct: 5 });
   });
 
   it('覆盖度阈值挡住「只有实体、没有问题」的答案', async () => {
@@ -284,5 +287,41 @@ describe('答案层判据修正（2026-11-24）', () => {
     expect(withTitle?.coverage).toBe(1);
     // 覆盖度按 IDF 加权，「验收」一条的权重只有 0.35，所以只能是「掉到半档以下」。
     expect(withoutTitle?.coverage).toBeLessThan(0.5);
+  });
+});
+
+/**
+ * 2026-11-24 第二轮（RESULTS §170）：硬闸门只留「序列类」问句。
+ *
+ * 原来六条问句类型全进硬闸门，实测代价是 31 条「检索第 1 名就是正确文档」的拒答里
+ * 有 24 条被句式挡掉，其中 18 条的正确页标题里已经点明实体（`heading=Patterson 代数译码…`、
+ * `heading=AES — SubBytes 原语`）。判据在那一层退化成「句式像不像」而不是「有没有依据」。
+ *
+ * 保留序列类是因为它抓真错答：问「ML-KEM 密钥封装的三步」时第 1 名 `Compress.md` 标题
+ * 含 ML-KEM、正文只有参数表，能凑出 0.63 覆盖度却一句步骤都没有。
+ */
+describe('硬闸门只覆盖序列类问句（2026-11-24 第二轮）', () => {
+  it('序列类问句仍拒答「有词无句」的文档', async () => {
+    const question = 'ML-KEM 密钥封装的三步';
+    const hits = searchDocs(index, question, { limit: 6 });
+    const result = await answerHits(question, hits, loadText, { stats });
+    expect(result.best).toBeNull();
+    expect(hits[0].path.startsWith('docs/standards/fips203-ML-KEM/')).toBe(true);
+  });
+
+  it('非序列问句不再被句式挡：SubBytes 那题指名所在页，答得出来', async () => {
+    const question = 'AES 的 SubBytes 怎么做';
+    const hits = searchDocs(index, question, { limit: 6 });
+    const result = await answerHits(question, hits, loadText, { stats });
+    expect(result.best?.evidence.path).toBe('docs/standards/fips197-AES/01-SubBytes.md');
+    expect(result.best!.sentences.length).toBeGreaterThan(0);
+  });
+
+  it('放宽的是「答不答」，不是「答对没答对」：负例仍全部拒答', async () => {
+    for (const question of ['CSS 毛玻璃怎么做', '如何用 TensorFlow 训练卷积神经网络', '明天会下雨吗']) {
+      const hits = searchDocs(index, question, { limit: 6 });
+      const result = await answerHits(question, hits, loadText, { stats });
+      expect(result.best, question).toBeNull();
+    }
   });
 });

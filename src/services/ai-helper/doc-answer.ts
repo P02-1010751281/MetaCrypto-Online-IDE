@@ -92,6 +92,23 @@ const QUESTION_PATTERNS: Array<{ test: RegExp; sentence: RegExp }> = [
   { test: /有哪些|哪些|列表|清单/, sentence: /、|以及|包括|有|共/ },
 ];
 
+/**
+ * 硬闸门只留「问的是序列」这一条。
+ *
+ * 原来六条问句类型全进硬闸门（`answerHits` 里的 `QUESTION_PATTERNS.find`），实测代价：
+ * 第 1 名就是正确文档的 31 条拒答里，24 条是被句式闸门挡的，其中 18 条的正确页标题已经
+ * 点明实体（`heading=Patterson 代数译码…`、`heading=AES — SubBytes 原语`），只是正文句子
+ * 没写成闸门要求的那个句式。判据在这里退化成「句式像不像」而不是「有没有依据」。
+ *
+ * 保留「步骤/流程/三步」的原因是它抓的是**真错答**：问「ML-KEM 密钥封装的三步」时，
+ * 检索第 1 名是 `Compress.md`（标题含 ML-KEM），正文只有参数表与实现范围说明，凑得出
+ * 覆盖度 0.63 却一句步骤都没有——这一条不许放宽（RESULTS §25 阴性对照）。
+ *
+ * 其余五类（怎么/多少/区别/是什么/有哪些）只保留软加权（`questionPatternBoost`）：
+ * 它们决定「选哪句更像答案」，不决定「答不答」。
+ */
+const HARD_PATTERNS = QUESTION_PATTERNS.filter((rule) => rule === QUESTION_PATTERNS[0]);
+
 function questionPatternBoost(question: string, sentence: string): number {
   for (const rule of QUESTION_PATTERNS) {
     if (rule.test.test(question) && rule.sentence.test(sentence)) return 1.25;
@@ -420,11 +437,11 @@ export async function answerHits(
       ? (drafts.find((draft) => draft.coverage >= config.minCoverage) ?? null)
       : (anchored.find((draft) => draft.coverage >= config.minCoverage) ?? null);
   /**
-   * 问句类型必须有对应句式才算答上：问「三步 / 流程」却给出一句「当前实现不支持」，
+   * 序列类问句必须有对应句式才算答上：问「三步 / 流程」却给出一句「当前实现不支持」，
    * 覆盖度再高也不是答案（实测 ML-KEM 那题覆盖度 0.63，两句都是实现范围说明，缺的正是「三步」）。
-   * 软加权（`questionPatternBoost`）只影响选句，这一条是硬闸门：整篇里找不到对应句式就拒答。
+   * 其余五类问句只走软加权（`questionPatternBoost`），不进这道闸门——理由见 `HARD_PATTERNS`。
    */
-  const askedPattern = QUESTION_PATTERNS.find((rule) => rule.test.test(question));
+  const askedPattern = HARD_PATTERNS.find((rule) => rule.test.test(question));
   const patternMissed =
     head !== null && askedPattern && !head.sentences.some((sentence) => askedPattern.sentence.test(sentence.text));
   const accepted = head !== null && !patternMissed ? head : null;
