@@ -10566,3 +10566,42 @@ C3 记录 61 行，每行 4 个单元格（无未转义 `|` 切分）
 
 边界：账本只记「做过什么、证据在哪」，不重新判定任何切片的口径；三行证据列保留当时的文件与
 用例数（407 / 417 / 428），不追成今天的新数。
+## 168. C 线：`for` 规范步进收 `i = i + 1` / `i = 1 + i`（2026-11-24）
+
+§117.5 / §118.5 挂着一条识别器口径：「规范步进只认 `i++` / `++i` / `i += 1`，等价的
+`i = i + 1` 会退回 while 并记漂移，是否收进来需要 owner 一句话」。本轮收进来。
+
+### 168.1 为什么可以直接收
+
+C 里 `i = i + 1` 与 `i++` 在**整个循环里**逐值相同：每次迭代先算右边（`i + 1`）再写回 `i`，
+没有序列点依赖；整数加法可交换，`i = 1 + i` 同样成立。`for` 的第三段只被求值、结果被丢弃，
+所以三种写法落 `ctrl_range` 后读数一致。放宽的只是「什么算规范形态」，不涉及语义判断。
+
+### 168.2 做法
+
+`reverse/c/ir.ts` 的 `stepOk` 增加一支：`incr` 是 `=` 赋值、目标是循环变量、右值是
+`i + 1` 或 `1 + i` 时算规范形态。`i = i + 2` / `i = i * 2` 仍按非规范处理（退回 while +
+显式步进 + `for 不是…` 漂移），不放宽。
+
+### 168.3 证据（lead 实跑）
+
+```text
+$ npx vitest run tests/unit/ai-helper-reverse-c-for-step.test.ts
+Test Files 1 passed (1) · Tests 4 passed (4)
+
+$ npx vitest run tests/unit/ai-helper-reverse-c-*.test.ts
+Test Files 57 passed (57) · Tests 432 passed (432)     # 基线 §152 为 56/428，本片 +1 文件 +4 例
+
+$ npx eslint src/services/ai-helper/reverse/c/ir.ts tests/unit/ai-helper-reverse-c-for-step.test.ts  → 0/0
+$ npx vue-tsc --noEmit                                                                              → 0
+```
+
+四个例子：`i = i + 1`、`i = 1 + i` 落 `ctrl_range`、无 `for 不是` 漂移、`print(f()) = 3`；
+阴性 `i = i + 2` 与 `i = i * 2` 仍退回 while 并各记 1 条漂移（前者读数 2，循环体与步进没丢）。
+
+### 168.4 边界
+
+- 只收「加 1」：`i = i + 2`、`i = i * 2`、`i = j + 1` 都不算。
+- 64 位循环变量仍按 §102.4 的口径逐循环一条 `wide-loop` 漂移，与本片无关。
+- 这是形状放宽，不改变任何读数；敏感的是「漂移条目变少」——已有测试里凡是断言 `for 不是`
+  的样本都不含这种步进，所以没有改写既有断言。

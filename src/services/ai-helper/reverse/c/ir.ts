@@ -367,6 +367,16 @@ function forToIr(stmt: Extract<CStmt, { kind: 'for' }>, ctx: MappingCtx, stats: 
       && incr.target.name === variable && incr.value.kind === 'num' && incr.value.value === 1) {
       return true;
     }
+    // `i = i + 1` / `i = 1 + i`：与 `i++`、`i += 1` 在 C 里逐值相同（整数加法可交换），
+    // 参考实现里也很常见（tiny-AES、Kyber 的循环都有这种写法）。收进规范形态后这些循环
+    // 不再退回 while 并记一条 `for 不是…` 漂移；`i = i + 2` 一类仍按非规范形态处理。
+    if (incr.kind === 'assign' && incr.op === '=' && incr.target.kind === 'ident'
+      && incr.target.name === variable && incr.value.kind === 'bin' && incr.value.op === '+') {
+      const { left, right } = incr.value;
+      const isVar = (expr: CExpr) => expr.kind === 'ident' && expr.name === variable;
+      const isOne = (expr: CExpr) => expr.kind === 'num' && expr.value === 1;
+      if ((isVar(left) && isOne(right)) || (isOne(left) && isVar(right))) return true;
+    }
     return false;
   })();
 
