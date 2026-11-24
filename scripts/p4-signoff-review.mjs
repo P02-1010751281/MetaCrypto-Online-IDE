@@ -8,14 +8,17 @@
  *   2. 锚点：行区间在原文件内，且该切片的 sha256 等于产物记录的 slice_sha256；
  *   3. 步骤：可见性取值合法、点名的块在 BLOCK-IO-CONTRACT.json 或原生核心块清单里；
  *      按脚本口径重算档位（全 canvas → build / 全 none → missing / 其余 partial）；
- *   4. 探针：connect-probe-*.json 全部 pass，并统计 blocked/allowed。
+ *   4. 探针：connect-probe-*.json 全部 pass，并统计 blocked/allowed；
+ *   5. 面板一致性：直接 import 产品侧 `signoff.ts` 的 `clauseFingerprint`，在同一份
+ *      verdicts-index.json 上重算，证明「包里写的指纹 = 面板里显示的指纹」，而不是只靠
+ *      「脚本里那份副本与它同算法」的肉眼比对。Node 不支持 import .ts 时如实报 skipped。
  *
  * 输出 JSON 供人签核包引用：--out <path>；--verdicts <path> 可指向一份被改坏的副本做负向验证。
  */
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '..');
@@ -72,6 +75,27 @@ function clauseFingerprint(clause) {
     String(clause.anchors.length),
     fnv1a(canonical),
   ].join('|');
+}
+
+/**
+ * 产品侧的指纹函数。
+ *
+ * 上面那份副本只能证明「写法一样」；面板显示的是 `signoff.ts` 的真函数算出来的串。要证明
+ * 签核包里写的值与面板一致，必须让真函数跑在同一份 `verdicts-index.json` 上。Node ≥ 22.6
+ * 能直接 import `.ts`（类型剥离）；更老的 Node 上如实返回原因，由调用方报 skipped——
+ * 校验不了就说校验不了，不把 skipped 记成通过。
+ */
+async function loadProductFingerprint() {
+  try {
+    const url = pathToFileURL(join(ROOT, 'src/services/ai-helper/signoff.ts')).href;
+    const module = await import(url);
+    if (typeof module.clauseFingerprint !== 'function') {
+      return { fn: null, reason: 'signoff.ts 未导出 clauseFingerprint' };
+    }
+    return { fn: module.clauseFingerprint, reason: null };
+  } catch (error) {
+    return { fn: null, reason: `当前 Node（${process.version}）无法 import .ts：${error.message}` };
+  }
 }
 
 function checkAnchors(clause) {
@@ -174,13 +198,14 @@ function argValue(name) {
   return at > 0 ? process.argv[at + 1] : undefined;
 }
 
-function main() {
+async function main() {
   const verdictsPath = argValue('--verdicts') ? resolve(argValue('--verdicts')) : VERDICTS;
   const index = readJson(verdictsPath);
   const contract = readJson(CONTRACT);
   const contractTypes = new Set(Object.keys(contract.blocks ?? contract));
   const probes = loadProbes();
   const probeIds = new Set(probes.flatMap((probe) => probe.ids));
+  const product = await loadProductFingerprint();
 
   const standards = index.standards.map((standard) => ({
     standardId: standard.standard.id,
@@ -200,6 +225,7 @@ function main() {
         evidenceLayer: clause.evidenceLayer ?? null,
         steps: clause.steps.length,
         fingerprint: clauseFingerprint(clause),
+        productFingerprint: product.fn ? product.fn(clause) : null,
         gaps: clause.gaps ?? [],
         claimBoundaries: clause.claimBoundaries ?? [],
         anchors: anchorChecks,
@@ -217,6 +243,25 @@ function main() {
 
   const probeProblems = probes.filter((probe) => probe.fail > 0).map((probe) => `${probe.file}: ${probe.fail} 例失败`);
 
+  // 包里的指纹 vs 面板里的指纹：只比「产品侧真函数也算出了同一串」。
+  const parity = {
+    node: process.version,
+    source: 'src/services/ai-helper/signoff.ts',
+    checked: 0,
+    mismatches: [],
+    skippedReason: product.reason,
+  };
+  if (product.fn) {
+    for (const standard of standards) {
+      for (const clause of standard.clauses) {
+        parity.checked += 1;
+        if (clause.productFingerprint !== clause.fingerprint) {
+          parity.mismatches.push(`${standard.standardId}/${clause.clauseId}: 包=${clause.fingerprint} 产品=${clause.productFingerprint}`);
+        }
+      }
+    }
+  }
+
   const report = {
     schemaVersion: 1,
     generatedBy: 'scripts/p4-signoff-review.mjs',
@@ -230,6 +275,7 @@ function main() {
     standards,
     probes,
     probeMentionsChecked: standards.reduce((sum, standard) => sum + standard.clauses.reduce((n, clause) => n + clause.probeMentions, 0), 0),
+    fingerprintParity: parity,
     notes: standards.flatMap((standard) =>
       standard.clauses.flatMap((clause) => clause.notes.map((note) => `${standard.standardId}/${clause.clauseId}: ${note}`)),
     ),
@@ -237,6 +283,7 @@ function main() {
       ...standards.flatMap((standard) =>
         standard.clauses.flatMap((clause) => clause.problems.map((p) => `${standard.standardId}/${clause.clauseId}: ${p}`)),
       ),
+      ...parity.mismatches,
       ...probeProblems,
     ],
   };
@@ -261,8 +308,16 @@ function main() {
   for (const probe of probes) {
     console.log(`PROBE ${probe.file} cases=${probe.cases} pass=${probe.pass} fail=${probe.fail} blocked=${probe.blocked} allowed=${probe.allowed}`);
   }
+  if (product.fn) {
+    console.log(`FINGERPRINT_PARITY node=${process.version} checked=${parity.checked} mismatches=${parity.mismatches.length}`);
+  } else {
+    console.log(`FINGERPRINT_PARITY skipped: ${parity.skippedReason}`);
+  }
   console.log(`SIGNOFF_REVIEW problems=${report.problems.length} probeMentionsChecked=${report.probeMentionsChecked}`);
   if (report.problems.length) process.exitCode = 1;
 }
 
-main();
+main().catch((error) => {
+  console.error(`SIGNOFF_REVIEW 失败：${error.stack ?? error.message}`);
+  process.exitCode = 1;
+});

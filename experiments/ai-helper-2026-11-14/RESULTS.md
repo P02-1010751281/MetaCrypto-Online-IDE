@@ -10515,7 +10515,22 @@ notes=2：CCM 01 的 s1/s2 可见性 none 但点名端点块（整段吸收口�
 - `mode_ctr_encrypt` 的计数器是整块 16 字节大端递增，CCM 标准只递增 L 字节字段，i < 2^(8L) 时等价，
   超界回绕未验证。
 
-### 166.6 边界
+### 166.6 面板一致性（补核）
+
+上一轮只证明了复核脚本与 `signoff.ts` **同算法**（两份实现对齐），没证明**同一份输入算出同一串**。
+本轮把产品函数直接接进复核脚本：`scripts/p4-signoff-review.mjs` 用 `import` 取
+`src/services/ai-helper/signoff.ts` 的 `clauseFingerprint`，在 `src/services/ai-helper/verdicts-index.json`
+的 12 条条款上重算，再与签核包里的串逐条比对：
+
+```text
+FINGERPRINT_PARITY node=v26.13.1 checked=12 mismatches=0
+```
+
+产物 JSON 新增 `fingerprintParity`（`node`/`source`/`checked`/`mismatches`/`skippedReason`）；Node 不支持
+import `.ts` 时如实输出 `skipped` 与原因，不记成通过。负向验证：把脚本内副本的 FNV 初值改一位、
+判据不动，同一命令得 `mismatches=12`、rc=1——这项检查能抓到实现分叉。
+
+### 166.7 边界
 
 - 本包不改变任何判据，也不产生签核记录（记录只存浏览器 localStorage，可导出 JSON）；
 - 指纹是 FNV-1a，用于漂移提示，不是防篡改；

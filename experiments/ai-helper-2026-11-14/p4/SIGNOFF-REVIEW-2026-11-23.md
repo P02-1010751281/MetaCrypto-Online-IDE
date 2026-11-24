@@ -21,7 +21,14 @@ SIGNOFF_REVIEW problems=0 probeMentionsChecked=9
 步骤 45 个（可见性合法；点名的块都在 BLOCK-IO-CONTRACT.json 257 键或原生清单内）
 档位重算 12/12 与产物一致（全 canvas → build；全 none → missing）
 探针 27 例全 pass：CMAC 9（2 blocked / 7 allowed）· CCM 18（5 blocked / 13 allowed）
+FINGERPRINT_PARITY node=v26.13.1 checked=12 mismatches=0
 ```
+
+第 5 项（`FINGERPRINT_PARITY`）不是「两份实现写法一样」的肉眼比对：脚本直接 `import`
+`src/services/ai-helper/signoff.ts` 的 `clauseFingerprint`，把**面板用的那个函数**跑在同一份
+`verdicts-index.json` 上重算，再与本包第 4 节的串逐条比对。12 条全部相同，所以签核时拿包里的
+指纹与面板显示的值对照是有意义的；若日后两处实现分叉，这一行会直接报 mismatches 并让 rc=1
+（负向验证见第 2 节）。
 
 | 标准 | 条款 | 能搭 | 不能 | 说明 |
 |---|---|---:|---:|---|
@@ -44,6 +51,16 @@ s3: note 点名的探针「no-such-probe」不在探针产物里
 ```
 
 同时该条款指纹由 `42b4af9f` 变为 `df83760d`——指纹确实随判据内容变化，旧签核会失效。
+
+第二类负向验证针对第 5 项：把脚本里那份指纹副本的 FNV 初值改一位（`0x811c9dc5` → `0x811c9dc4`），
+判据本身不动，同一命令得到
+
+```text
+FINGERPRINT_PARITY node=v26.13.1 checked=12 mismatches=12
+SIGNOFF_REVIEW problems=12
+```
+
+即实现一处分叉就能被这项检查抓到，它不是恒绿的门面。
 
 ## 3. 逐条款签核表
 
