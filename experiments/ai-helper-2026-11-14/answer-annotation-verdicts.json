@@ -1,0 +1,488 @@
+{
+ "about": "D 线句子级标注的裁定结果（RESULTS §173）。由 scripts/ai-helper-answer-annotate.ts --merge 可复核。",
+ "verdict_definitions": {
+  "answered": "首句直接回答了提问",
+  "partial": "首句相关但只覆盖提问的一部分",
+  "off-topic": "首句是实质技术内容，但答的不是这个问题",
+  "meta": "首句是来源行/免责声明/模板元信息/编辑说明",
+  "rejected": "答案层拒答（不在四档内）"
+ },
+ "seats": {
+  "seat-1": {
+   "file": ".tmp-build/annotate/seat-verdict-1.txt",
+   "questions": 36
+  },
+  "seat-2": {
+   "file": ".tmp-build/annotate/seat-verdict-2.txt",
+   "questions": 36
+  },
+  "seat-3": {
+   "file": ".tmp-build/annotate/seat-verdict-3.txt",
+   "questions": 36
+  },
+  "overlap-x": {
+   "file": ".tmp-build/annotate/overlap-verdict-x.txt",
+   "questions": 18
+  },
+  "overlap-y": {
+   "file": ".tmp-build/annotate/overlap-verdict-y.txt",
+   "questions": 18
+  }
+ },
+ "agreement": {
+  "n": 15,
+  "observed": "80.0%",
+  "kappa": 0.735,
+  "disagreements": [
+   {
+    "id": "067",
+    "x": "answered",
+    "y": "partial"
+   },
+   {
+    "id": "073",
+    "x": "meta",
+    "y": "off-topic"
+   },
+   {
+    "id": "097",
+    "x": "answered",
+    "y": "partial"
+   }
+  ]
+ },
+ "questions": {
+  "001": {
+   "verdict": "off-topic",
+   "reason": "首句是 §7.1 原文引文，讲 32 次轮迭代 + 反序变换的整体加密流程；问的是密钥扩展，密钥扩展（L' 线性变换）在同页别处"
+  },
+  "002": {
+   "verdict": "off-topic",
+   "reason": "首句讲 AddRoundKey（轮密钥按列与状态异或），问的是 Rcon 轮常量怎么生成；Rcon 只出现在本页 §3 密钥扩展的后续句（temp = ROTWORD… xor Rcon）"
+  },
+  "004": {
+   "verdict": "meta",
+   "reason": "首句属「核验与缺项」的覆盖度说明（一个高层 demo 不能代替全部条目），是验证声明，不是 GHASH 认证原理"
+  },
+  "005": {
+   "verdict": "off-topic",
+   "reason": "首句讲积木拆分（ccm_b0 输出首块、其余块各输出什么），没给 B0 的字段构成；该页可答但首句答的是另一个问题"
+  },
+  "006": {
+   "verdict": "meta",
+   "reason": "首句是「原件」行后接的模式概览加「不提供独立的消息认证」能力边界；尾块真正的处理（ciphertext stealing）在该页 L41，属例行插入的边界声明而非答错题"
+  },
+  "007": {
+   "verdict": "meta",
+   "reason": "首句挂在「原件：…」来源行尾部，是「以标准全文为准」的免责句；迭代次数 c 的定义在下方公式节"
+  },
+  "008": {
+   "verdict": "partial",
+   "reason": "首句只说「固定 v1.3、提供三种变体」，三种变体的区别在上方表里，首句本身未给出区别"
+  },
+  "010": {
+   "verdict": "meta",
+   "reason": "首句在「实现状态」里，是不提供常数时间保证的实现边界声明，未讲标量乘与共享密钥计算"
+  },
+  "011": {
+   "verdict": "answered",
+   "reason": "首句直接给出 k 的来源与派生规则（RFC 6979 §3.2 确定性流程，HMAC-SHA-256）"
+  },
+  "012": {
+   "verdict": "partial",
+   "reason": "首句是 §6.1 生成算法的第一步 A1（置 M = ZA‖M）；A2–A6 的取值、随机数与返回条件都在其后，单句只覆盖算法开头一步"
+  },
+  "013": {
+   "verdict": "partial",
+   "reason": "首句只说 LFSR 有两种运行模式，未给初始化模式本身（v=…、s16=(v+u) mod 2^31−1 在下一小节）"
+  },
+  "014": {
+   "verdict": "meta",
+   "reason": "首句是「来源版本……重新核对的结构化参考，不是 OCR/PDF 文本层转录」的出处声明片段，属来源行"
+  },
+  "015": {
+   "verdict": "answered",
+   "reason": "首句直接给出补位规则：追加 1 位、k 个 0 位和原始长度的大端编码，使结果成为完整分组"
+  },
+  "016": {
+   "verdict": "meta",
+   "reason": "首句是「原文定位与引用」里的章节/类别模板字段，非海绵结构说明"
+  },
+  "018": {
+   "verdict": "partial",
+   "reason": "首句给出该步采样器的产出契约（SHAKE256、恰 τ=39 个非零系数、±1 符号由输出字节定），属拒绝采样的结果侧；拒绝判据与填充循环未出现"
+  },
+  "019": {
+   "verdict": "off-topic",
+   "reason": "首句是 Algorithm 22 slh_sign 的算法头与用途行（讲签名流程），问的是参数集清单"
+  },
+  "020": {
+   "verdict": "meta",
+   "reason": "首句是「不实现 ISO Classic McEliece 的密钥生成/封装接口或所列参数集，也不构成符合性声明」的能力边界片段，属免责声明"
+  },
+  "023": {
+   "verdict": "off-topic",
+   "reason": "首句是「可与任何 NIST 批准的分组密码配合使用」的适用性条目，未讲 K1/K2 的派生算法"
+  },
+  "024": {
+   "verdict": "meta",
+   "reason": "首句是 NIST SP 800-232 的来源行（标题、URL、PDF 名）"
+  },
+  "026": {
+   "verdict": "off-topic",
+   "reason": "首句讲项目对 GB/T 36624 的覆盖边界（已有 GCM/CCM/Ascon，但不能自动证明覆盖其机制与参数），没有回答 AEAD 怎么构造"
+  },
+  "027": {
+   "verdict": "partial",
+   "reason": "首句只交代指南覆盖的四件事（本地启动、构建生产前端、运行桌面版、确认三条链路），没有环境要求、命令或验收判据"
+  },
+  "028": {
+   "verdict": "off-topic",
+   "reason": "首句讲运行/生成代码与后端测评边界（2.3 编辑、生成与保存），未讲块间类型检查与转换；落页还是 USER-GUIDE 而非 TYPE-SYSTEM"
+  },
+  "029": {
+   "verdict": "off-topic",
+   "reason": "首句是界面概览的 mermaid 源码文本（工具箱→工作区→代码生成），讲三栏结构，未给把工作区导出成代码的操作步骤"
+  },
+  "030": {
+   "verdict": "off-topic",
+   "reason": "首句是「块实现」备注：讲轮函数由哪个积木实现、过了哪条官方向量，属实现映射，未定义轮函数 F 本身"
+  },
+  "031": {
+   "verdict": "off-topic",
+   "reason": "首句讲随机性测评的两层条件（P-value + 均匀性）齐了才给「通过」，与架构分层无关，「两层」只是词面撞车"
+  },
+  "032": {
+   "verdict": "off-topic",
+   "reason": "首句讲 PQC 在能力地图里怎么归类，问题问的是对称密码有哪些，全句未列任何对称算法"
+  },
+  "033": {
+   "verdict": "partial",
+   "reason": "首句只讲了 composes 必须声明 level、子级严格更低且无环这一条门禁约束；标准→断言的主机制（锚点、fidelity 三档、证据分层）未覆盖"
+  },
+  "034": {
+   "verdict": "partial",
+   "reason": "首句给的是教程主线（拖块→连线→生成代码），未给起点动作（第 1 节 打开编辑器/新建项目）"
+  },
+  "035": {
+   "verdict": "partial",
+   "reason": "首句只是「最小启动命令如下：」的引出句，命令清单在其后的代码块里，首句本身未给"
+  },
+  "036": {
+   "verdict": "off-topic",
+   "reason": "落到 ECDSA 曲线点运算页，首句讲点运算前的坐标域/曲线方程/阶检查，与位运算块算子无关"
+  },
+  "037": {
+   "verdict": "meta",
+   "reason": "首句是「标准内容」的目录说明模板句（本目录对应 RFC、尚未拆出条款页），未答块在哪个分类"
+  },
+  "038": {
+   "verdict": "answered",
+   "reason": "首句直接给出 nt_mod_pow 的用法契约（用块内选定模数、a/e 为安全整数、e ≥ 0）"
+  },
+  "039": {
+   "verdict": "answered",
+   "reason": "首句直接给出当前 ZUC 相关积木块清单（zuc_keystream、zuc_eia3、EEA3/EIA3 Demo）"
+  },
+  "040": {
+   "verdict": "meta",
+   "reason": "同 037，目录说明模板句；该页 L34 另写明本目录没有直接映射的积木块"
+  },
+  "041": {
+   "verdict": "meta",
+   "reason": "首句是「RFC 8017 定义加密与签名方案，但不定义本项目的密钥生成算法」的文档范围说明；真正的密钥生成要求在其后的项目符号里"
+  },
+  "042": {
+   "verdict": "off-topic",
+   "reason": "首句是本页覆盖范围与「随机性测评由平台后端执行」的归属说明，没有配置方法；该页只有工作区清单，全页不含配置内容"
+  },
+  "043": {
+   "verdict": "meta",
+   "reason": "首句是证据模板里的「核对入口」字段（一段 print 代码），非派生算法说明"
+  },
+  "044": {
+   "verdict": "answered",
+   "reason": "首句直接列出本页覆盖的构件（GF(2)、GF(2^m)、Goppa 码、多变量、通用数学构件）及其定位，属概览级回答"
+  },
+  "045": {
+   "verdict": "meta",
+   "reason": "首句是证据清单的模板字段「证据类别：代数或结构性质」，不是构件说明"
+  },
+  "046": {
+   "verdict": "meta",
+   "reason": "首句是「不是 FIPS 205 兼容实现」的边界声明；实质内容（哈希链/Merkle/FORS 教学组合）在被切掉的前半句"
+  },
+  "047": {
+   "verdict": "off-topic",
+   "reason": "首句是页首简介，说明本页有单轮加密与函数封装两个示例并指向 Demo 指南，未给演示步骤（步骤从 L21 才开始）"
+  },
+  "048": {
+   "verdict": "meta",
+   "reason": "首句是标题下的导航摘要行（点乘示例 + 指向 Demo 指南），属页面骨架，不含演示步骤"
+  },
+  "049": {
+   "verdict": "answered",
+   "reason": "首句列出该页演示覆盖的三类内容（后量子原语、标量数学示例、ML-KEM Encaps），直接回应有哪些后量子演示"
+  },
+  "050": {
+   "verdict": "answered",
+   "reason": "首句直接给出端点矩阵的定位：以 Demo 为主体，记录每个工作区用了哪些块、测试来源是什么"
+  },
+  "051": {
+   "verdict": "meta",
+   "reason": "首句是 NIST FIPS 198-1 的来源行（标题、URL、PDF 名）"
+  },
+  "053": {
+   "verdict": "off-topic",
+   "reason": "首句讲签名时随机数 r 导致 l=0 的重抽规则，问的是 SM9 私钥提取流程"
+  },
+  "056": {
+   "verdict": "partial",
+   "reason": "首句只讲了 ECB 一侧（对每个完整分组独立调用分组密码）与相同明文产生相同密文，未讲 CBC，未做对比"
+  },
+  "057": {
+   "verdict": "meta",
+   "reason": "首句是 GB/T 17964-2021 的来源行与下载地址（需登录）"
+  },
+  "058": {
+   "verdict": "meta",
+   "reason": "首句是 gm_rng 的能力边界声明（不是 GM/T 0103 算法、不是完整 RNG）；结构本身在该页 L31–35 已给出"
+  },
+  "059": {
+   "verdict": "off-topic",
+   "reason": "首句讲签名 k 的确定性派生与 r/s 向量，问的是 ECDSA 密钥对怎么生成；该页是签名向量页"
+  },
+  "060": {
+   "verdict": "off-topic",
+   "reason": "落到 RSA 密钥生成页，首句讲 RFC 8017 的适用范围与本项目密钥生成边界，未答 PSS 填充"
+  },
+  "061": {
+   "verdict": "off-topic",
+   "reason": "首句讲验签时基域坐标 ≥ q 必须拒绝的输入校验规则，未给 SM9 签名算法步骤"
+  },
+  "063": {
+   "verdict": "meta",
+   "reason": "首句只是所引算法块的标题「Algorithm 1: θ(A)」，输入输出与 Steps 在其后的引文块里，首句本身无任何取值规则（句切分把块标题当成了首句）"
+  },
+  "064": {
+   "verdict": "partial",
+   "reason": "首句只讲调用位置（初始轮与每轮调用、末轮不调用 MixColumns），实现方式（列乘固定矩阵、按列异或）在它前一句"
+  },
+  "065": {
+   "verdict": "answered",
+   "reason": "首句给出 tweak 的取法（把数据单元号编码为 128-bit tweak），随后给出 T0 = AES_K2(tweak) 与 α 递推"
+  },
+  "066": {
+   "verdict": "meta",
+   "reason": "首句是标准页模板的编辑说明（本节只定义参数边界、不新增公式）；参数约束在其后的必查参数表"
+  },
+  "067": {
+   "verdict": "answered",
+   "reason": "首句以文字给出 MakeHint 判据（加 z 是否改变 r 的高位），步骤紧随算法块"
+  },
+  "068": {
+   "verdict": "meta",
+   "reason": "首句是原文算法块的标题行（Algorithm 19 slh_sign_internal 及其一句描述），属摘录结构行，未进入 FORS 的签名生成"
+  },
+  "069": {
+   "verdict": "off-topic",
+   "reason": "首句是实现范围说明（块路径 + 覆盖 Goppa 构造/syndrome/Patterson），没有构造方法本身"
+  },
+  "070": {
+   "verdict": "off-topic",
+   "reason": "首句讲 EEA3/EIA3 是建立在密钥流上的保密性/完整性构造、不是分组密码，属算法分类；S0/S1 构造在另一页"
+  },
+  "071": {
+   "verdict": "meta",
+   "reason": "首句是「样本通过率、显著性水平、样本量等必须以 PDF 条款为准；本表不是测评结果」的边界声明；15 个检测项目在紧邻上方的表里"
+  },
+  "072": {
+   "verdict": "answered",
+   "reason": "首句直接给出共享密钥算法：静态/临时公钥点组合算出共享点，坐标与身份绑定信息送入 KDF"
+  },
+  "073": {
+   "verdict": "meta",
+   "reason": "首句是「实现状态」的项目状态行（已实现 ccm_encrypt/decrypt），未答标签长度 Tlen 怎么选"
+  },
+  "074": {
+   "verdict": "off-topic",
+   "reason": "首句讲 Compress/Decompress 在有理数上取最近整数，问的是 ML-KEM 解封装失败怎么处理；且该页是 Compress 页，不含解封装语义"
+  },
+  "075": {
+   "verdict": "off-topic",
+   "reason": "首句讲项目实现状态（无独立块、单独记录为算法阶段），未讲 σ 在消息扩展里的用法"
+  },
+  "076": {
+   "verdict": "answered",
+   "reason": "首句给出 SubBytes 的做法（对每个字节独立应用 S 盒），S 盒求逆+仿射在后句"
+  },
+  "077": {
+   "verdict": "meta",
+   "reason": "首句是原文算法块的标题行「Algorithm 4: GCM-AE_K (IV, P, A)」，属摘录结构行，未给 J0 计算"
+  },
+  "078": {
+   "verdict": "off-topic",
+   "reason": "落到 Compress 页，首句是条目映射加「去编号算法页核对编码/解码/封装」的导航，未答 NTT"
+  },
+  "079": {
+   "verdict": "partial",
+   "reason": "首句讲 SLH-DSA 超树结构，WOTS+ 只作为第 0 层叶子公钥出现，未讲 WOTS+ 链与校验和机制"
+  },
+  "080": {
+   "verdict": "meta",
+   "reason": "首句是「来源: GB/T 38635-2020 — 信息安全技术 SM9标识密码算法……」的来源行"
+  },
+  "081": {
+   "verdict": "off-topic",
+   "reason": "首句讲 Generate 的反复迭代与状态更新，不是 reseed；reseed 只在其后半句与 L64「未对外提供」出现"
+  },
+  "082": {
+   "verdict": "meta",
+   "reason": "首句是不提供认证、数据单元号与密钥轮换由调用方管理的能力边界句；尾块 ciphertext stealing 真答案在同页 L39"
+  },
+  "083": {
+   "verdict": "meta",
+   "reason": "首句是「PBKDF2 的构造也与 RFC 8018 的 PBKDF2 定义对照核验」的核验说明，未讲 PRF 怎么参与派生"
+  },
+  "084": {
+   "verdict": "partial",
+   "reason": "首句给出输入编码的约束（不能换成普通裸 CBC-MAC）；B0/AAD 的链式与 S0 掩码在该句之前的 L25 与公式块，单句只覆盖输入编码这一面"
+  },
+  "086": {
+   "verdict": "answered",
+   "reason": "首句给出验签步骤：确认域参数与公钥有效性后，验证 r/s 为 [1,n−1] 内整数，再用消息摘要、签名与公钥计算曲线点"
+  },
+  "087": {
+   "verdict": "meta",
+   "reason": "首句只是所引算法块的标题「Algorithm 3: π(A)」，Steps 在其后的引文块里"
+  },
+  "088": {
+   "verdict": "meta",
+   "reason": "首句是章节/类别模板字段，非 ι 步说明"
+  },
+  "089": {
+   "verdict": "off-topic",
+   "reason": "首句讲 NTT 生成代码的表项索引（i=1…127）与 NIST 勘误跟踪，问的是 SampleNTT 怎么采样"
+  },
+  "090": {
+   "verdict": "answered",
+   "reason": "首句直接给出 ShiftRows 规则：第 r 行循环左移 r 个字节"
+  },
+  "091": {
+   "verdict": "answered",
+   "reason": "首句给出密钥流生成方式（用计数器块生成 S1,S2,…），公式紧随"
+  },
+  "092": {
+   "verdict": "partial",
+   "reason": "首句说 SIZE 下拉提供 SHA-224/256/384/512 四档并指向 §6.5–§6.7 的截断条款，未给截断规则本身（取左起 t bit 在句 2）"
+  },
+  "094": {
+   "verdict": "meta",
+   "reason": "首句是项目符合性状态/边界句（尚未完成逐条适用性与符合性核查）；适用范围真答案在该页 L14"
+  },
+  "095": {
+   "verdict": "off-topic",
+   "reason": "首句讲 AddRoundKey，问的是 RotWord 在密钥扩展里的用法；ROTWORD 只出现在 §3 的后续句"
+  },
+  "096": {
+   "verdict": "off-topic",
+   "reason": "首句是「核验与缺项」的结构核验条目，讲层级不能被单个高层 demo 代替，未答 GCTR 的迭代方式"
+  },
+  "097": {
+   "verdict": "partial",
+   "reason": "首句只说返回按 hint 调整后的高位，未给调整规则（m=(q−1)/2γ2，h=1 且 r0>0 时 +1 mod m）"
+  },
+  "098": {
+   "verdict": "off-topic",
+   "reason": "首句讲积木拆分（ccm_aad_len_prefix 输出 AAD 长度前缀），未给 AAD 长度字段的编码规则"
+  },
+  "099": {
+   "verdict": "meta",
+   "reason": "首句只是所引算法块的标题「Algorithm 4: χ(A)」，Steps 在其后的引文块里"
+  },
+  "100": {
+   "verdict": "partial",
+   "reason": "首句只给 s=32，未给递增规则（保留左侧位、最右 32 位加一并模 2^32，在前一句）"
+  },
+  "101": {
+   "verdict": "meta",
+   "reason": "首句是「仅移除了 PDF 分页标记和页眉页码」的摘录说明"
+  },
+  "102": {
+   "verdict": "meta",
+   "reason": "首句是「见步骤 8c 的完整拼装与 …ML-DSA-NTT.json 性质向量」的交叉引用，不是采样算法"
+  },
+  "103": {
+   "verdict": "answered",
+   "reason": "首句即算法签名，直接列出三个输入 ekPKE、m、r"
+  },
+  "104": {
+   "verdict": "partial",
+   "reason": "首句只说 pad10*1 的目的（使输出长度对齐 rate x），未给 1‖0^j‖1 的填充构造；该构造在其上方的原文里"
+  },
+  "106": {
+   "verdict": "answered",
+   "reason": "首句给出纠错方法（由 syndrome 直接解出错误定位多项式 σ(z)），属方法层回答，步骤在其后"
+  },
+  "107": {
+   "verdict": "meta",
+   "reason": "首句是「输入、输出、取值域与错误返回以完整算法块中的 Input/Output 为准」的定位说明，未给模逆用法；且落到的是 ML-KEM INTT 页"
+  },
+  "108": {
+   "verdict": "meta",
+   "reason": "首句是标题下的导航摘要行（单轮加密与函数封装两个示例 + 指向 Demo 指南），属页面骨架，不含演示走法"
+  },
+  "003": {
+   "verdict": "rejected",
+   "reason": "答案层未作答"
+  },
+  "009": {
+   "verdict": "rejected",
+   "reason": "答案层未作答"
+  },
+  "017": {
+   "verdict": "rejected",
+   "reason": "答案层未作答"
+  },
+  "021": {
+   "verdict": "rejected",
+   "reason": "答案层未作答"
+  },
+  "022": {
+   "verdict": "rejected",
+   "reason": "答案层未作答"
+  },
+  "025": {
+   "verdict": "rejected",
+   "reason": "答案层未作答"
+  },
+  "052": {
+   "verdict": "rejected",
+   "reason": "答案层未作答"
+  },
+  "054": {
+   "verdict": "rejected",
+   "reason": "答案层未作答"
+  },
+  "055": {
+   "verdict": "rejected",
+   "reason": "答案层未作答"
+  },
+  "062": {
+   "verdict": "rejected",
+   "reason": "答案层未作答"
+  },
+  "085": {
+   "verdict": "rejected",
+   "reason": "答案层未作答"
+  },
+  "093": {
+   "verdict": "rejected",
+   "reason": "答案层未作答"
+  },
+  "105": {
+   "verdict": "rejected",
+   "reason": "答案层未作答"
+  }
+ }
+}
