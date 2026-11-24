@@ -247,7 +247,7 @@ export function answerFromDocument(
   /**
    * 先把「段落」拼起来再切句：Markdown 里一句话常横跨多行（一行是 `- 密钥扩展使用不同的`
    * 下一行继续），按行切句会切出 `密钥扩展使用不同的` 这种残片，读起来像断掉的话。
-   * 段落边界 = 空行 / 标题 / 表格行 / 列表项起始 / 句子已以句末标点收尾。
+   * 段落边界 = 空行 / 标题 / 表格行 / 代码围栏 / 列表项起始 / 句子已以句末标点收尾。
    * 引用的行号取该段第一行的行号（点开就落在这一段）。
    */
   const paragraphs: Array<{ text: string; line: number }> = [];
@@ -259,7 +259,12 @@ export function answerFromDocument(
   };
   for (let index = start; index < end; index += 1) {
     const raw = lines[index] ?? '';
-    if (isHeading(raw) || /^\s*\|/.test(raw) || /^\s*$/.test(raw)) {
+    /**
+     * 代码围栏（```` ``` ````）必须自成边界，否则开栏标记会被剥掉反引号后与下一行拼成
+     * `text Algorithm 1: θ(A)` 这种畸形首句——`text` 是围栏的语言标注，不是句子内容。
+     * 这类残句曾被当作答案首句返回给用户（`RESULTS` §171 记为围栏残留）。
+     */
+    if (isHeading(raw) || /^\s*\|/.test(raw) || /^\s*$/.test(raw) || /^\s*```/.test(raw)) {
       flush();
       continue;
     }
@@ -322,10 +327,21 @@ export function answerFromDocument(
    * 的正文一次都没写「环境搭建」（只在标题与「1. 环境要求」里），于是问「环境搭建与验收怎么做」
    * 时正文覆盖度只有 0.52，正确文档被阈值挡住、答案顺延到名次第二的 `DEVELOPMENT.md`。
    * 出处的三要素本来就是 path + title + heading（`AnswerEvidence`），标题是用户能看到的
-   * 证据的一部分，因此覆盖度按「选中句 ∪ 文档标题 ∪ 命中标题」算：正文仍必须交出发答案的
-   * 句子（`picked` 为空照样返回 null），只是不再要求它把标题已经说明的主题词再念一遍。
+   * 证据的一部分，因此覆盖度按「选中句 ∪ 文档标题 ∪ 命中标题 ∪ 所在目录」算：正文仍必须
+   * 交出发答案的句子（`picked` 为空照样返回 null），只是不再要求它把标题已经说明的主题词
+   * 再念一遍。
+   *
+   * 目录段（`docs/standards/fips204-ML-DSA/`）是「这一页属于哪条标准」的声明：
+   * `40-UseHint.md` 的正文一次都没写「ML-DSA」，但它就在该目录下。`answerHits` 末尾的
+   * `aboutAnchor` 判「这篇在不在讲这件事」时早就在用 `path + title`，唯独覆盖度没用 path，
+   * 同一份代码对同一个问题有两套口径。这里补齐，使两处一致。
+   *
+   * 只并**目录段**，不并文件名：实测文件名对答对数零贡献（70→70），目录段贡献全部；
+   * 并文件名会把 `02-RoundFunction.md` 里的 `function` 这类词白送进覆盖度。
+   * 这是修口径不一致，不是提分——`RESULTS` §171 已记明该差值 p=0.50，在 108 题上无分辨率。
    */
-  const titleText = `${hit.title} ${hit.heading}`.toLowerCase();
+  const directory = hit.path.split('/').slice(0, -1).join('/');
+  const titleText = `${hit.title} ${hit.heading} ${directory}`.toLowerCase();
   for (const term of terms) {
     if (titleText.includes(term.toLowerCase())) covered.add(term);
   }

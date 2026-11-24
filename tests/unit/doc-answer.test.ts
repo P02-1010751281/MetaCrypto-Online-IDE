@@ -325,3 +325,42 @@ describe('硬闸门只覆盖序列类问句（2026-11-24 第二轮）', () => {
     }
   });
 });
+
+/**
+ * 2026-11-24 第三轮（RESULTS §172）：两处结构缺陷修复。
+ *
+ * 两条都不是「调参提分」，改动理由不依赖评测读数（§171.2 已记明 108 题上 ±2 无分辨率）：
+ *
+ *   1. 路径并入覆盖度：`aboutAnchor` 用 `path + title` 判实体归属，覆盖度却只用
+ *      `title + heading`，同一份代码两套口径。只并目录段，不并文件名。
+ *   2. 代码围栏成为段落边界：否则开栏标记剥掉反引号后与下一行拼成
+ *      `text Algorithm 1: θ(A)`——`text` 是语言标注，不是句子内容。
+ */
+describe('结构缺陷修复：目录段并入覆盖度 / 代码围栏不入候选（2026-11-24 第三轮）', () => {
+  it('目录段算实体归属：正文不写 ML-DSA，靠所属目录也能落到 40-UseHint.md', async () => {
+    const question = 'ML-DSA 的 UseHint 怎么用';
+    const hits = searchDocs(index, question, { limit: 6 });
+    const result = await answerHits(question, hits, loadText, { stats });
+    expect(result.best?.evidence.path).toBe('docs/standards/fips204-ML-DSA/40-UseHint.md');
+    for (const sentence of result.best?.sentences ?? []) {
+      expect(citationHolds(result.best!.evidence.path, sentence.line, sentence.text)).toBe(true);
+    }
+  });
+
+  it('阴性对照：同目录的 BitPack 页凑不出句子，仍拒答——目录段不是普遍抬分', async () => {
+    const question = 'ML-DSA 的 BitPack 怎么打包';
+    const hits = searchDocs(index, question, { limit: 6 });
+    expect(hits[0].path.startsWith('docs/standards/fips204-ML-DSA/')).toBe(true);
+    const result = await answerHits(question, hits, loadText, { stats });
+    expect(result.best).toBeNull();
+  });
+
+  it('代码围栏不成候选句：围栏语言标注不会与正文拼成畸形首句', () => {
+    const markdown = ['### Algorithm 1', '', '```text', 'Algorithm 1: θ(A)', '```', '', '按位异或后循环移位。'].join('\n');
+    const hit = { path: 'x.md', title: '步函数', heading: 'Algorithm 1', line: 1, score: 1, excerpt: '', kind: 'md' as const, terms: [] };
+    const result = answerFromDocument(markdown, hit, 'θ 步怎么做', ['θ', '步', '算法'], { stats });
+    for (const sentence of result?.sentences ?? []) {
+      expect(sentence.text.startsWith('text '), sentence.text).toBe(false);
+    }
+  });
+});
