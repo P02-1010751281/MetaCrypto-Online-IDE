@@ -24,12 +24,12 @@ pdftoppm -f <page> -l <page> -png -r 150 <source.pdf> <page.png>
 
 | 项目 | 数量/状态 | 出处 |
 |---|---|---|
-| 标准目录 | 38，全部有 README 和 manifest 条目；GB/T 32915 当前仅登记状态，原件与结构化拆分待办未完成 |
-| 本地 PDF | 37（35 个算法/参考目录 + `standards/papers/` 2）；目录内 PDF 由 manifest 校验，研究材料由 README 校验 |
-| 有文本层的 PDF | 35；源质量分级覆盖 25 个标准原文目录，其中 8 个 A 级、10 个 B 级、7 个 C 级；另有 7 份国标存在严重字体映射失真，不能把有文本层都称为“可读原文” |
-| 扫描 PDF | 2：GB/T 36624-2018 和 McEliece 1978 论文均无可靠文本层 |
-| Markdown 断链 | `npm run docs:check-links` 当前检查结果为 0 处 |
-| 原文与研究证据层 | 25 个标准目录保存 `00-Standard-Source.md` 原文提取；McEliece 和论文目录各有 `00-Research-Source.md` 研究索引，不计作标准全文提取。RFC `.txt` 和两个历史 `part1.txt` 继续作为原始证据 |
+| 标准目录 | 38，全部有 README 和 manifest 条目；GB/T 32915 当前仅登记状态，原件与结构化拆分待办未完成 | |
+| 本地 PDF | 37（35 个算法/参考目录 + `standards/papers/` 2）；目录内 PDF 由 manifest 校验，研究材料由 README 校验 | |
+| 有文本层的 PDF | 35；源质量分级覆盖 25 个标准原文目录，其中 8 个 A 级、10 个 B 级、7 个 C 级；另有 7 份国标存在严重字体映射失真，不能把有文本层都称为“可读原文” | |
+| 扫描 PDF | 2：GB/T 36624-2018 和 McEliece 1978 论文均无可靠文本层 | |
+| Markdown 断链 | `npm run docs:check-links` 当前检查结果为 0 处 | |
+| 原文与研究证据层 | 25 个标准目录保存 `00-Standard-Source.md` 原文提取；McEliece 和论文目录各有 `00-Research-Source.md` 研究索引，不计作标准全文提取。RFC `.txt` 和两个历史 `part1.txt` 继续作为原始证据 | |
 | 文本层质量 | 25 个有 source 的标准目录中 8 个 A 级、10 个 B 级、7 个 C 级；GB/T 36624 为 D 级缺项 | [SOURCE-QUALITY-AUDIT.md](./SOURCE-QUALITY-AUDIT.md) |
 | 结构化条目字段 | 清单统计 229 个结构化条目：222 个有标准原文锚点（187 行号、35 个精确 PDF 页码），另有 7 个其他证据状态（2 个 RFC 全文证据项、2 个研究书目回链、1 个官方记录项、1 个扫描件缺项、1 个非规范性项目说明）；6 个条目另有结构化英文对应稿。公式检查覆盖 235 个中英文页面，均有 `公式或伪代码` 字段，211 个含 Markdown 代码块，22 个明确说明无独立公式/伪代码单元或当前无可核验原件。书目回链不计作标准原文锚点 | [STRUCTURED-ENTRY-SCHEMA.md](../../standards/STRUCTURED-ENTRY-SCHEMA.md) |
 

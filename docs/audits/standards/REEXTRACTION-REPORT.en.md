@@ -24,12 +24,12 @@ pdftoppm -f <page> -l <page> -png -r 150 <source.pdf> <page.png>
 
 | Item | Count/status | Source |
 |---|---|---|
-| Standards directories | 38; all have README and manifest entries. GB/T 32915 is currently a status entry only; obtaining and splitting its source remains pending. |
-| Local PDFs | 37 (35 algorithm/reference directories + 2 under `standards/papers/`); directory PDFs are checked by the manifest and research material by its README |
-| PDFs with a text layer | 35; quality grading covers the 25 normative-source directories (8 grade A, 10 grade B, 7 grade C); 7 Chinese standards still have severe font-mapping distortion, so a text layer does not necessarily mean readable source text |
-| Scanned PDFs | 2: GB/T 36624-2018 and the 1978 McEliece paper have no reliable text layer |
-| Broken Markdown links | 0 in the current `npm run docs:check-links` result |
-| Source and research evidence | 25 standards have `00-Standard-Source.md` extracts; McEliece and the papers directory each have a `00-Research-Source.md` research index, not a full normative-standard extract. RFC `.txt` files and two historical `part1.txt` files remain raw evidence |
+| Standards directories | 38; all have README and manifest entries. GB/T 32915 is currently a status entry only; obtaining and splitting its source remains pending. | |
+| Local PDFs | 37 (35 algorithm/reference directories + 2 under `standards/papers/`); directory PDFs are checked by the manifest and research material by its README | |
+| PDFs with a text layer | 35; quality grading covers the 25 normative-source directories (8 grade A, 10 grade B, 7 grade C); 7 Chinese standards still have severe font-mapping distortion, so a text layer does not necessarily mean readable source text | |
+| Scanned PDFs | 2: GB/T 36624-2018 and the 1978 McEliece paper have no reliable text layer | |
+| Broken Markdown links | 0 in the current `npm run docs:check-links` result | |
+| Source and research evidence | 25 standards have `00-Standard-Source.md` extracts; McEliece and the papers directory each have a `00-Research-Source.md` research index, not a full normative-standard extract. RFC `.txt` files and two historical `part1.txt` files remain raw evidence | |
 | Text-layer quality | Among the 25 source-backed standard directories: 8 grade A, 10 grade B, 7 grade C; GB/T 36624 is a grade-D gap | [SOURCE-QUALITY-AUDIT.en.md](./SOURCE-QUALITY-AUDIT.en.md) |
 | Structured-entry fields | The inventory counts 229 structured entries: 222 have normative-source anchors (187 line and 35 exact PDF-page anchors), plus 7 with other evidence statuses (2 RFC full-text evidence items, 2 bibliography-only links, 1 official-record-only item, 1 scanned-source gap, and 1 non-normative project note). Six entries also have structured English counterparts. The formula checker covers all 235 Chinese/English pages, all with a `Formula or Pseudocode` field and 211 with a Markdown code block; 22 explicitly state that there is no independent formula/pseudocode unit or currently verifiable source artifact. Bibliography links do not count as normative-source anchors. | [SOURCE-SPLIT-COVERAGE.en.md](./SOURCE-SPLIT-COVERAGE.en.md), [STRUCTURED-ENTRY-SCHEMA.en.md](../../standards/STRUCTURED-ENTRY-SCHEMA.en.md) |
 
