@@ -66,3 +66,5 @@ C 线子集边界（`C-ASSEMBLER-SLICE.md`「指针、数组与 struct」）承�
 记账：RESULTS §151（S6）、§152（S7）、§153（整树收口）。
 
 **未做**：未提交（等 owner 过 diff）；未改块 tooltip（CCM 开闸门的前置，须 owner 点头）。
+
+**补记（2026-11-24）**：上一行的「未改块 tooltip」已过期——CCM 闸门见 RESULTS §154 打开（附录号显式记录，不再直接与正文号比大小），CMAC 块 tooltip 条款号见 §156 补齐；本批次没有残留的未做项。
