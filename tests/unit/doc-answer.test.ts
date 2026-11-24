@@ -9,17 +9,17 @@
  *   2. 不换话题：问题点名的拉丁实体必须出现在出处的文档标识里（问 ML-KEM 不能答到能力总览）；
  *   3. 答不出就明说：覆盖度不够、缺点名实体、或整篇凑不出对应句式时返回 null + missing。
  *
- * 基线数字是 2026-11-16 在真实索引与文档树上实测的（RESULTS §25 / §27）：
- *   - 调参集 30 题：16 条敢回答，15 条出处落在评测期望的文档上；7 条负例全部拒答；
- *     2026-11-21 语料 443 → 445（新增 16 位整数块参考页中英两页）后改为 15 条敢回答、
- *     14 条出处落在期望文档上——「SHA-256 消息填充怎么补位」按词统计跌到覆盖度阈值下，
- *     阈值不动（RESULTS §114）；
- *     2026-11-22 语料 445 → 447（新增两仓工作区审查报告中英两页）后改为 16 条敢回答、
- *     14 条出处落在期望文档上——「环境搭建与验收怎么做」按词统计回到阈值上，出处落到
- *     `docs/guides/DEVELOPMENT.md`（不在期望集，逐条登记；RESULTS §114.4）；
- *   - 留出集 12 题（未参与调参）：top1 8/12，作答 7 条、答对 5 条（出处正确率 71%；
- *     2026-11-18 语料增至 439 篇后多答一条，见下方该用例的注释）。
- * 留出集的数字明显低于调参集，这是真实泛化差距，不许为了让调参集变绿去调它的阈值。
+ * 基线数字在真实索引与文档树上实测（RESULTS §25 / §27 / §169）：
+ *   - 调参集 30 题：16 条敢回答，15 条出处落在评测期望的文档上；14 条拒答；
+ *     唯一仍错的是「积木之间的类型检查与转换规则」——检索把 `USER-GUIDE.md` 排在第一、
+ *     `TYPE-SYSTEM.md` 排第二，答案层按名次选中前者。这是**检索排序**问题，答案层无法
+ *     纠正（它不允许跨文档比覆盖度，见 `answerFromDocument` 上方的说明）。
+ *     历史：2026-11-16 是 16 答 / 15 对；语料两轮增长（443→445→447）后掉到 16 答 / 14 对
+ *     （「环境搭建与验收怎么做」落到 `DEVELOPMENT.md`）；2026-11-24 修答案层的两处判据
+ *     错误后回到 16 答 / 15 对（RESULTS §169）。
+ *   - 留出集（未参与调参）合计 78 题：作答 54 条、答对 39 条；2026-11-24 之前是 43 / 27。
+ *     其中留出集 2（12 题）：top1 8/12，作答 6 条、答对 5 条。
+ * 留出集的数字仍然低于调参集，这是真实泛化差距，不许为了让调参集变绿去调它的阈值。
  * 语料或索引更新后数字会变，改这里必须同步改 RESULTS。
  */
 
@@ -118,10 +118,11 @@ describe('答案层（真实索引与文档树）', () => {
       if (ok) inExpected += 1;
       else wrong.push(`${testCase.q} → ${result.best.evidence.path}`);
     }
-    expect({ answered, inExpected }).toEqual({ answered: 16, inExpected: 14 });
+    expect({ answered, inExpected }).toEqual({ answered: 16, inExpected: 15 });
     // 「答了但出处不在期望集」的题必须逐条登记，不能悄悄多出来。
+    // 2026-11-24 修答案层判据后，「环境搭建与验收怎么做」回到 `docs/guides/SETUP.md`；
+    // 剩下的这一条是检索排序（名次 2 的正确页没被选中），不在答案层修。
     expect(wrong).toEqual([
-      '环境搭建与验收怎么做 → docs/guides/DEVELOPMENT.md',
       '积木之间的类型检查与转换规则 → docs/guides/USER-GUIDE.md',
     ]);
   });
@@ -204,7 +205,7 @@ describe('答案层（真实索引与文档树）', () => {
     // 2026-11-18：语料新增《AI 助手》中英两页（437→439 篇），IDF 整体位移让
     // 「RSA 的 PSS 签名填充怎么算」的覆盖度刚好压到 0.60 阈值、多答一条（出处
     // docs/build/rsa.md 仍不在期望集），作答 6→7、正确 5 不变；top1 不变。
-    expect({ top1, answered, correct }).toEqual({ top1: 8, answered: 7, correct: 5 });
+    expect({ top1, answered, correct }).toEqual({ top1: 8, answered: 6, correct: 5 });
   });
 
   it('覆盖度阈值挡住「只有实体、没有问题」的答案', async () => {
@@ -215,5 +216,73 @@ describe('答案层（真实索引与文档树）', () => {
     if (result.best) {
       expect(result.best.evidence.path.toLowerCase()).toContain('zuc');
     }
+  });
+});
+
+/**
+ * 2026-11-24（RESULTS §169）：答案层的三处判据修正，逐条配阴性对照。
+ *
+ * 起因是「语料一增长就要重跑基线」：调参集从 16 答 / 15 对掉到 16 答 / 14 对。三处都不是
+ * 阈值问题，而是判据本身错：
+ *   1. 疑问字（怎 / 么）与含疑问字的接缝（么算 / 步怎）被算成答案要求，覆盖度的分母
+ *      永远到不了 1；
+ *   2. 连续 CJK 串中间的内容二元组被按**位置**丢掉（类型 / 检查 / 转换），查询词表退化成
+ *      单字加一个词，任何沾边的页面都能凑到 0.95 覆盖度；
+ *   3. 主题词只出现在标题里时（`SETUP.md` 正文一次没写「环境搭建」），正文覆盖度永远不够，
+ *      正确答案被阈值挡住、答案顺延到名次第二的兄弟文档。
+ */
+describe('答案层判据修正（2026-11-24）', () => {
+  it('疑问字与含疑问字的接缝不进答案词表，但中间位置的真内容词保留', async () => {
+    const question = '环境搭建与验收怎么做';
+    const hits = searchDocs(index, question, { limit: 1 });
+    const result = await answerHits(question, hits, loadText, { stats });
+    expect(result.terms).not.toContain('怎');
+    expect(result.terms).not.toContain('么');
+    expect(result.terms).not.toContain('么算');
+    // 「搭建」落在连续 CJK 串中间（环境[搭建]与验收怎），按位置会被丢；按 df 判则保留。
+    expect(result.terms).toContain('搭建');
+  });
+
+  it('内容二元组按 df 判接缝：类型 / 检查 / 转换 保留，型检 这类真接缝剔除', async () => {
+    const question = '积木之间的类型检查与转换规则';
+    const hits = searchDocs(index, question, { limit: 1 });
+    const result = await answerHits(question, hits, loadText, { stats });
+    expect(result.terms).toEqual(expect.arrayContaining(['类型', '检查', '转换']));
+    expect(result.terms).not.toContain('型检');
+  });
+
+  it('标题里的主题词算覆盖：正文没重复主题词也能答（SETUP）', async () => {
+    const question = '环境搭建与验收怎么做';
+    const hits = searchDocs(index, question, { limit: 6 });
+    const result = await answerHits(question, hits, loadText, { stats });
+    expect(result.best?.evidence.path).toBe('docs/guides/SETUP.md');
+    expect(result.best?.missing).toEqual([]);
+    expect(result.best?.coverage).toBeGreaterThanOrEqual(0.9);
+    for (const sentence of result.best?.sentences ?? []) {
+      expect(citationHolds(result.best!.evidence.path, sentence.line, sentence.text)).toBe(true);
+    }
+  });
+
+  it('阴性对照：同一份正文，标题不含主题词时覆盖度上不去', () => {
+    const markdown = ['# 某页', '', '验收分两步：先构建，再检查。'].join('\n');
+    const base = { path: 'x.md', heading: 'h', line: 1, score: 1, excerpt: '', kind: 'md' as const, terms: [] };
+    const terms = ['环境', '搭建', '验收'];
+    const withTitle = answerFromDocument(
+      markdown,
+      { ...base, title: '环境搭建与验收指南' },
+      '环境搭建与验收怎么做',
+      terms,
+      { stats },
+    );
+    const withoutTitle = answerFromDocument(
+      markdown,
+      { ...base, title: '某页' },
+      '环境搭建与验收怎么做',
+      terms,
+      { stats },
+    );
+    expect(withTitle?.coverage).toBe(1);
+    // 覆盖度按 IDF 加权，「验收」一条的权重只有 0.35，所以只能是「掉到半档以下」。
+    expect(withoutTitle?.coverage).toBeLessThan(0.5);
   });
 });

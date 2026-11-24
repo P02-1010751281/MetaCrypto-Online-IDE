@@ -103,26 +103,45 @@ function questionPatternBoost(question: string, sentence: string): number {
 const MIXED_SCRIPT = /^(?:[a-z0-9]+[\u4e00-\u9fff]|[\u4e00-\u9fff]+[a-z0-9]+)[\u4e00-\u9fff a-z0-9]*$/;
 
 /**
+ * 疑问 / 语气字：切词只把 `怎么` / `什么` / `哪些` 当停用词，单字仍会漏进查询词表。
+ *
+ * 后果实测（2026-11-24）：问「环境搭建与验收怎么做」时词表里带着 `怎`、`么`，而任何
+ * 答案句都不会含这两个字，覆盖度的分母因此永远到不了 1——正确答案被压在阈值下面，
+ * 答案层顺延到名次第二的兄弟文档（`DEVELOPMENT.md`）去凑分。这是判据错误而不是阈值
+ * 问题：疑问字只说明「问的是什么」，不构成对答案的要求。
+ */
+const QUESTION_MARKER = new Set(['怎', '么', '什', '哪', '谁', '啥', '呢', '吧', '吗', '啊', '呀', '嘛']);
+
+/**
  * 答案层的「内容词」：剔掉切词副产物，只留真正能当答案句的词。
  *
  * 不剔掉的后果实测很硬：覆盖度分母被接缝二元组撑大，正确答案也判成「证据不足」——
  * XTS 0.48、CCM 0.45、DRBG 0.35 全部卡在阈值下，而它们缺的词里没有一个是真的内容词。
  * 三类噪音：跨词边界二元组（`步各`/`收怎`）、中英混写二元组（`f的`/`g需`）、以及
  * df 明显低于左右真实词的接缝（与 `doc-search.ts` 同一条判据）。
+ *
+ * 2026-11-24 修一处判据错误：原先「位置在连续 CJK 串中间」的二元组一律不算
+ * （`item.bridging`），但那个标记描述的是**语料切词**的接缝位置，搬到查询侧会把真正的词
+ * 一起删掉——「积木之间的类型检查与转换规则」整句是一个连续 CJK 串，`类型`/`检查`/`转换`
+ * 全落在中间，于是查询词表退化成单字加 `积木`，任何含「积木」的页面都能凑到 0.95 覆盖度，
+ * 正确答案（`TYPE-SYSTEM.md` 覆盖 1.00、缺词为空）反而因为名次第二没被选中。
+ * 现在只按 df 判接缝，且把「语料里根本没有这个词」也算接缝——它不可能出现在任何答案句里，
+ * 留在分母上只会压低覆盖度而不增加任何约束力。
  */
 function answerTerms(question: string, stats?: TermStats): string[] {
   const seen = new Set<string>();
   const out: string[] = [];
   for (const item of queryPlan(question)) {
     if (seen.has(item.term)) continue;
-    // 跨词边界的二元组一律不算：「步各」「收怎」「少熵」这种是「两步 各做」「验收 怎么做」
-    // 切出来的接缝，既不可能是答案里的一句，也不该占覆盖度的分母。
-    if (item.bridging) continue;
     if (MIXED_SCRIPT.test(item.term)) continue;
-    // 兜底：中文里跨词接缝的二元组 df 会明显低于左右的真实词（与检索层同一判据）。
+    // 疑问字本身与含疑问字的二元组（`么算` / `步怎` / `码怎`）都不算要求：
+    // 它们是「怎么算」这类提问接缝，任何答案句都不会写成这样。
+    if (Array.from(item.term).some((char) => QUESTION_MARKER.has(char))) continue;
+    // df 判接缝：只对连续 CJK 串中间的二元组有意义（两端没有左右邻居）。
     if (stats && item.left && item.right) {
       const df = stats.df(item.term);
-      if (df > 0 && (df < stats.df(item.left) || df < stats.df(item.right))) continue;
+      if (df === 0) continue;
+      if (df < stats.df(item.left) || df < stats.df(item.right)) continue;
     }
     seen.add(item.term);
     out.push(item.term);
@@ -279,6 +298,20 @@ export function answerFromDocument(
   if (!picked.length) return null;
 
   picked.sort((a, b) => a.line - b.line);
+  /**
+   * 标题 / 命中段落标题也承担「这篇在讲什么」。
+   *
+   * 抽取式作答只能从正文句里挑词，但主题词常常只出现在标题上：`docs/guides/SETUP.md`
+   * 的正文一次都没写「环境搭建」（只在标题与「1. 环境要求」里），于是问「环境搭建与验收怎么做」
+   * 时正文覆盖度只有 0.52，正确文档被阈值挡住、答案顺延到名次第二的 `DEVELOPMENT.md`。
+   * 出处的三要素本来就是 path + title + heading（`AnswerEvidence`），标题是用户能看到的
+   * 证据的一部分，因此覆盖度按「选中句 ∪ 文档标题 ∪ 命中标题」算：正文仍必须交出发答案的
+   * 句子（`picked` 为空照样返回 null），只是不再要求它把标题已经说明的主题词再念一遍。
+   */
+  const titleText = `${hit.title} ${hit.heading}`.toLowerCase();
+  for (const term of terms) {
+    if (titleText.includes(term.toLowerCase())) covered.add(term);
+  }
   const missing = terms.filter((term) => !covered.has(term));
   const coveredWeight = terms
     .filter((term) => covered.has(term))
