@@ -2,18 +2,18 @@
   "schemaVersion": 1,
   "index": {
     "path": "experiments/ai-helper-2026-11-14/out/block-index.json",
-    "blockTypes": 221,
+    "blockTypes": 257,
     "labelCoverage": {
       "en": {
-        "labeled": 221,
-        "total": 221
+        "labeled": 257,
+        "total": 257
       },
       "zh": {
-        "labeled": 221,
-        "total": 221
+        "labeled": 257,
+        "total": 257
       }
     },
-    "localizedZh": 32
+    "localizedZh": 37
   },
   "target": 0.8,
   "pass": true,
@@ -122,6 +122,52 @@
           ]
         },
         {
+          "blockType": "cmac_last_mask",
+          "score": 31.759999999999998,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "cmac",
+              "evidence": "label.zh 含 \"cmac\""
+            },
+            {
+              "source": "label.zh",
+              "term": "mac",
+              "evidence": "label.zh 含 \"mac\""
+            },
+            {
+              "source": "label.en",
+              "term": "cmac",
+              "evidence": "label.en 含 \"cmac\""
+            },
+            {
+              "source": "label.en",
+              "term": "mac",
+              "evidence": "label.en 含 \"mac\""
+            },
+            {
+              "source": "blockType",
+              "term": "cmac",
+              "evidence": "blockType 含 \"cmac\""
+            },
+            {
+              "source": "blockType",
+              "term": "mac",
+              "evidence": "blockType 含 \"mac\""
+            },
+            {
+              "source": "definition",
+              "term": "cmac",
+              "evidence": "definition 含 \"cmac\""
+            },
+            {
+              "source": "definition",
+              "term": "mac",
+              "evidence": "definition 含 \"mac\""
+            }
+          ]
+        },
+        {
           "blockType": "hash_hmac",
           "score": 27.67,
           "matched": [
@@ -210,32 +256,6 @@
               "source": "python",
               "term": "key",
               "evidence": "python 含 \"key\"（术语「密钥」⇒ key）"
-            }
-          ]
-        },
-        {
-          "blockType": "drbg_update",
-          "score": 16.099999999999998,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "hmac",
-              "evidence": "label.zh 含 \"hmac\""
-            },
-            {
-              "source": "label.zh",
-              "term": "mac",
-              "evidence": "label.zh 含 \"mac\""
-            },
-            {
-              "source": "label.en",
-              "term": "hmac",
-              "evidence": "label.en 含 \"hmac\""
-            },
-            {
-              "source": "label.en",
-              "term": "mac",
-              "evidence": "label.en 含 \"mac\""
             }
           ]
         }

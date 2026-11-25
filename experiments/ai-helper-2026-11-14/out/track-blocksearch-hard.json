@@ -2,23 +2,23 @@
   "schemaVersion": 1,
   "index": {
     "path": "experiments/ai-helper-2026-11-14/out/block-index.json",
-    "blockTypes": 225,
+    "blockTypes": 257,
     "labelCoverage": {
       "en": {
-        "labeled": 225,
-        "total": 225
+        "labeled": 257,
+        "total": 257
       },
       "zh": {
-        "labeled": 225,
-        "total": 225
+        "labeled": 257,
+        "total": 257
       }
     },
-    "localizedZh": 35
+    "localizedZh": 37
   },
   "target": 0.8,
   "pass": true,
-  "recallAt5": 1,
-  "meanExpectedRecall": 1,
+  "recallAt5": 0.9666666666666667,
+  "meanExpectedRecall": 0.9666666666666667,
   "queries": [
     {
       "id": "h01",
@@ -419,7 +419,7 @@
           ]
         },
         {
-          "blockType": "cmac_subkeys",
+          "blockType": "cmac_last_mask",
           "score": 28.480000000000004,
           "matched": [
             {
@@ -450,38 +450,33 @@
           ]
         },
         {
-          "blockType": "ccm_b0",
-          "score": 27.34,
+          "blockType": "cmac_subkeys",
+          "score": 28.480000000000004,
           "matched": [
             {
               "source": "label.zh",
-              "term": "msg",
-              "evidence": "label.zh 含 \"msg\"（术语「消息」⇒ msg）"
-            },
-            {
-              "source": "label.zh",
-              "term": "tag",
-              "evidence": "label.zh 含 \"tag\"（术语「认证标签」⇒ tag）"
+              "term": "mac",
+              "evidence": "label.zh 含 \"mac\"（术语「认证标签」⇒ mac）"
             },
             {
               "source": "label.en",
-              "term": "msg",
-              "evidence": "label.en 含 \"msg\"（术语「消息」⇒ msg）"
+              "term": "mac",
+              "evidence": "label.en 含 \"mac\"（术语「认证标签」⇒ mac）"
             },
             {
-              "source": "label.en",
-              "term": "tag",
-              "evidence": "label.en 含 \"tag\"（术语「认证标签」⇒ tag）"
+              "source": "blockType",
+              "term": "mac",
+              "evidence": "blockType 含 \"mac\"（术语「认证标签」⇒ mac）"
             },
             {
-              "source": "input",
-              "term": "msg",
-              "evidence": "输入 NONCE/MSGLEN/AADLEN 含 msg（术语「消息」⇒ msg）"
+              "source": "definition",
+              "term": "mac",
+              "evidence": "definition 含 \"mac\"（术语「认证标签」⇒ mac）"
             },
             {
               "source": "python",
-              "term": "msg",
-              "evidence": "python 含 \"msg\"（术语「消息」⇒ msg）"
+              "term": "mac",
+              "evidence": "python 含 \"mac\"（术语「认证标签」⇒ mac）"
             }
           ]
         }
@@ -1622,7 +1617,7 @@
           ]
         },
         {
-          "blockType": "pad_pkcs7",
+          "blockType": "hash_sha1_schedule",
           "score": 11.920000000000002,
           "matched": [
             {
@@ -1638,7 +1633,7 @@
             {
               "source": "input",
               "term": "block",
-              "evidence": "输入 DATA/BLOCK_SIZE 含 block（术语「块长度」⇒ block）"
+              "evidence": "输入 BLOCK 含 block（术语「块长度」⇒ block）"
             },
             {
               "source": "python",
@@ -1648,7 +1643,7 @@
           ]
         },
         {
-          "blockType": "pad_zero",
+          "blockType": "hash_sha256_schedule",
           "score": 11.920000000000002,
           "matched": [
             {
@@ -1664,7 +1659,7 @@
             {
               "source": "input",
               "term": "block",
-              "evidence": "输入 DATA/BLOCK_SIZE 含 block（术语「块长度」⇒ block）"
+              "evidence": "输入 BLOCK 含 block（术语「块长度」⇒ block）"
             },
             {
               "source": "python",
@@ -1674,7 +1669,7 @@
           ]
         },
         {
-          "blockType": "sponge_absorb",
+          "blockType": "hash_sha512_schedule",
           "score": 11.920000000000002,
           "matched": [
             {
@@ -1690,7 +1685,7 @@
             {
               "source": "input",
               "term": "block",
-              "evidence": "输入 STATE/BLOCK 含 block（术语「块长度」⇒ block）"
+              "evidence": "输入 BLOCK 含 block（术语「块长度」⇒ block）"
             },
             {
               "source": "python",
@@ -1700,11 +1695,11 @@
           ]
         }
       ],
-      "hit": true,
-      "covered": [
+      "hit": false,
+      "covered": [],
+      "missingExpected": [
         "pad_pkcs7"
-      ],
-      "missingExpected": []
+      ]
     },
     {
       "id": "h09",
@@ -3320,8 +3315,8 @@
           ]
         },
         {
-          "blockType": "lgc_operation",
-          "score": 23.200000000000003,
+          "blockType": "data_bytes_xor",
+          "score": 23.680000000000007,
           "matched": [
             {
               "source": "label.zh",
@@ -3334,20 +3329,25 @@
               "evidence": "label.en 含 \"xor\"（术语「异或」⇒ xor）"
             },
             {
-              "source": "option",
+              "source": "blockType",
               "term": "xor",
-              "evidence": "option 含 \"xor\"（术语「异或」⇒ xor）"
+              "evidence": "blockType 含 \"xor\"（术语「异或」⇒ xor）"
             },
             {
-              "source": "option",
-              "term": "异或",
-              "evidence": "option 含 \"异或\""
+              "source": "definition",
+              "term": "xor",
+              "evidence": "definition 含 \"xor\"（术语「异或」⇒ xor）"
+            },
+            {
+              "source": "python",
+              "term": "xor",
+              "evidence": "python 含 \"xor\"（术语「异或」⇒ xor）"
             }
           ]
         },
         {
-          "blockType": "lgc_compound",
-          "score": 19.200000000000003,
+          "blockType": "lgc_operation",
+          "score": 23.200000000000003,
           "matched": [
             {
               "source": "label.zh",
@@ -4764,18 +4764,18 @@
           ]
         },
         {
-          "blockType": "hash_sha224_hash",
-          "score": 27.019999999999996,
+          "blockType": "hash_truncate",
+          "score": 27.86,
           "matched": [
             {
               "source": "label.zh",
-              "term": "hash",
-              "evidence": "label.zh 含 \"hash\"（术语「哈希」⇒ hash）"
+              "term": "digest",
+              "evidence": "label.zh 含 \"digest\"（术语「哈希」⇒ digest）"
             },
             {
               "source": "label.en",
-              "term": "hash",
-              "evidence": "label.en 含 \"hash\"（术语「哈希」⇒ hash）"
+              "term": "digest",
+              "evidence": "label.en 含 \"digest\"（术语「哈希」⇒ digest）"
             },
             {
               "source": "blockType",
@@ -4783,14 +4783,14 @@
               "evidence": "blockType 含 \"hash\"（术语「哈希」⇒ hash）"
             },
             {
-              "source": "definition",
-              "term": "hash",
-              "evidence": "definition 含 \"hash\"（术语「哈希」⇒ hash）"
+              "source": "input",
+              "term": "digest",
+              "evidence": "输入 DIGEST 含 digest（术语「哈希」⇒ digest）"
             },
             {
               "source": "python",
-              "term": "hash",
-              "evidence": "python 含 \"hash\"（术语「哈希」⇒ hash）"
+              "term": "digest",
+              "evidence": "python 含 \"digest\"（术语「哈希」⇒ digest）"
             }
           ]
         }
@@ -5571,8 +5571,8 @@
           ]
         },
         {
-          "blockType": "nt_mod_pow",
-          "score": 6.6800000000000015,
+          "blockType": "u32_load",
+          "score": 7.120000000000001,
           "matched": [
             {
               "source": "label.zh",
@@ -5585,9 +5585,14 @@
               "evidence": "label.en 含 \"32\""
             },
             {
-              "source": "option",
+              "source": "blockType",
               "term": "32",
-              "evidence": "option 含 \"32\""
+              "evidence": "blockType 含 \"32\""
+            },
+            {
+              "source": "definition",
+              "term": "32",
+              "evidence": "definition 含 \"32\""
             },
             {
               "source": "python",
@@ -6067,5 +6072,20 @@
       "missingExpected": []
     }
   ],
-  "misses": []
+  "misses": [
+    {
+      "id": "h08",
+      "query": "把数据补到块长度的整数倍",
+      "expected": [
+        "pad_pkcs7"
+      ],
+      "top5": [
+        "data_bit_length",
+        "data_byte_length",
+        "hash_sha1_schedule",
+        "hash_sha256_schedule",
+        "hash_sha512_schedule"
+      ]
+    }
+  ]
 }

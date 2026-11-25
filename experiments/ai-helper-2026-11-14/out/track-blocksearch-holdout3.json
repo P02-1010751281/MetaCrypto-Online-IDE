@@ -2,23 +2,23 @@
   "schemaVersion": 1,
   "index": {
     "path": "experiments/ai-helper-2026-11-14/out/block-index.json",
-    "blockTypes": 221,
+    "blockTypes": 257,
     "labelCoverage": {
       "en": {
-        "labeled": 221,
-        "total": 221
+        "labeled": 257,
+        "total": 257
       },
       "zh": {
-        "labeled": 221,
-        "total": 221
+        "labeled": 257,
+        "total": 257
       }
     },
-    "localizedZh": 32
+    "localizedZh": 37
   },
   "target": 0.8,
-  "pass": false,
-  "recallAt5": 0.7,
-  "meanExpectedRecall": 0.7,
+  "pass": true,
+  "recallAt5": 0.9,
+  "meanExpectedRecall": 0.9,
   "queries": [
     {
       "id": "t01",
@@ -31,7 +31,7 @@
       "top5": [
         {
           "blockType": "merkle_auth_path",
-          "score": 41.52,
+          "score": 30,
           "matched": [
             {
               "source": "label.zh",
@@ -42,72 +42,6 @@
               "source": "label.en",
               "term": "merkle",
               "evidence": "label.en 含 \"merkle\"（术语「默克尔」⇒ merkle）"
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "merkle",
-              "evidence": "tooltip.zh 含 \"merkle\"（术语「默克尔」⇒ merkle）"
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "叶子",
-              "evidence": "tooltip.zh 含 \"叶子\""
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "节点",
-              "evidence": "tooltip.zh 含 \"节点\""
-            },
-            {
-              "source": "tooltip.en",
-              "term": "merkle",
-              "evidence": "tooltip.en 含 \"merkle\"（术语「默克尔」⇒ merkle）"
-            },
-            {
-              "source": "tooltip.en",
-              "term": "叶子",
-              "evidence": "tooltip.en 含 \"叶子\""
-            },
-            {
-              "source": "tooltip.en",
-              "term": "节点",
-              "evidence": "tooltip.en 含 \"节点\""
-            }
-          ]
-        },
-        {
-          "blockType": "merkle_root",
-          "score": 39.6,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "merkle",
-              "evidence": "label.zh 含 \"merkle\"（术语「默克尔」⇒ merkle）"
-            },
-            {
-              "source": "label.en",
-              "term": "merkle",
-              "evidence": "label.en 含 \"merkle\"（术语「默克尔」⇒ merkle）"
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "merkle",
-              "evidence": "tooltip.zh 含 \"merkle\"（术语「默克尔」⇒ merkle）"
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "节点",
-              "evidence": "tooltip.zh 含 \"节点\""
-            },
-            {
-              "source": "tooltip.en",
-              "term": "merkle",
-              "evidence": "tooltip.en 含 \"merkle\"（术语「默克尔」⇒ merkle）"
-            },
-            {
-              "source": "tooltip.en",
-              "term": "节点",
-              "evidence": "tooltip.en 含 \"节点\""
             },
             {
               "source": "blockType",
@@ -118,32 +52,120 @@
               "source": "python",
               "term": "hash",
               "evidence": "python 含 \"hash\"（术语「哈希」⇒ hash）"
+            },
+            {
+              "source": "python",
+              "term": "merkle",
+              "evidence": "python 含 \"merkle\"（术语「默克尔」⇒ merkle）"
             }
           ]
         },
         {
-          "blockType": "hash_sha224_hash",
-          "score": 33.74,
+          "blockType": "merkle_leaf",
+          "score": 30,
           "matched": [
             {
               "source": "label.zh",
-              "term": "hash",
-              "evidence": "label.zh 含 \"hash\"（术语「哈希」⇒ hash）"
+              "term": "merkle",
+              "evidence": "label.zh 含 \"merkle\"（术语「默克尔」⇒ merkle）"
             },
             {
               "source": "label.en",
-              "term": "hash",
-              "evidence": "label.en 含 \"hash\"（术语「哈希」⇒ hash）"
+              "term": "merkle",
+              "evidence": "label.en 含 \"merkle\"（术语「默克尔」⇒ merkle）"
             },
             {
-              "source": "tooltip.zh",
-              "term": "hash",
-              "evidence": "tooltip.zh 含 \"hash\"（术语「哈希」⇒ hash）"
+              "source": "blockType",
+              "term": "merkle",
+              "evidence": "blockType 含 \"merkle\"（术语「默克尔」⇒ merkle）"
             },
             {
-              "source": "tooltip.en",
+              "source": "python",
               "term": "hash",
-              "evidence": "tooltip.en 含 \"hash\"（术语「哈希」⇒ hash）"
+              "evidence": "python 含 \"hash\"（术语「哈希」⇒ hash）"
+            },
+            {
+              "source": "python",
+              "term": "merkle",
+              "evidence": "python 含 \"merkle\"（术语「默克尔」⇒ merkle）"
+            }
+          ]
+        },
+        {
+          "blockType": "merkle_node",
+          "score": 30,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "merkle",
+              "evidence": "label.zh 含 \"merkle\"（术语「默克尔」⇒ merkle）"
+            },
+            {
+              "source": "label.en",
+              "term": "merkle",
+              "evidence": "label.en 含 \"merkle\"（术语「默克尔」⇒ merkle）"
+            },
+            {
+              "source": "blockType",
+              "term": "merkle",
+              "evidence": "blockType 含 \"merkle\"（术语「默克尔」⇒ merkle）"
+            },
+            {
+              "source": "python",
+              "term": "hash",
+              "evidence": "python 含 \"hash\"（术语「哈希」⇒ hash）"
+            },
+            {
+              "source": "python",
+              "term": "merkle",
+              "evidence": "python 含 \"merkle\"（术语「默克尔」⇒ merkle）"
+            }
+          ]
+        },
+        {
+          "blockType": "merkle_root",
+          "score": 30,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "merkle",
+              "evidence": "label.zh 含 \"merkle\"（术语「默克尔」⇒ merkle）"
+            },
+            {
+              "source": "label.en",
+              "term": "merkle",
+              "evidence": "label.en 含 \"merkle\"（术语「默克尔」⇒ merkle）"
+            },
+            {
+              "source": "blockType",
+              "term": "merkle",
+              "evidence": "blockType 含 \"merkle\"（术语「默克尔」⇒ merkle）"
+            },
+            {
+              "source": "python",
+              "term": "hash",
+              "evidence": "python 含 \"hash\"（术语「哈希」⇒ hash）"
+            },
+            {
+              "source": "python",
+              "term": "merkle",
+              "evidence": "python 含 \"merkle\"（术语「默克尔」⇒ merkle）"
+            }
+          ]
+        },
+        {
+          "blockType": "hash_truncate",
+          "score": 27.86,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "digest",
+              "evidence": "label.zh 含 \"digest\"（术语「哈希」⇒ digest）"
+            },
+            {
+              "source": "label.en",
+              "term": "digest",
+              "evidence": "label.en 含 \"digest\"（术语「哈希」⇒ digest）"
             },
             {
               "source": "blockType",
@@ -151,110 +173,23 @@
               "evidence": "blockType 含 \"hash\"（术语「哈希」⇒ hash）"
             },
             {
-              "source": "definition",
-              "term": "hash",
-              "evidence": "definition 含 \"hash\"（术语「哈希」⇒ hash）"
+              "source": "input",
+              "term": "digest",
+              "evidence": "输入 DIGEST 含 digest（术语「哈希」⇒ digest）"
             },
             {
               "source": "python",
-              "term": "hash",
-              "evidence": "python 含 \"hash\"（术语「哈希」⇒ hash）"
-            }
-          ]
-        },
-        {
-          "blockType": "sha3_hash",
-          "score": 33.74,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "hash",
-              "evidence": "label.zh 含 \"hash\"（术语「哈希」⇒ hash）"
-            },
-            {
-              "source": "label.en",
-              "term": "hash",
-              "evidence": "label.en 含 \"hash\"（术语「哈希」⇒ hash）"
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "hash",
-              "evidence": "tooltip.zh 含 \"hash\"（术语「哈希」⇒ hash）"
-            },
-            {
-              "source": "tooltip.en",
-              "term": "hash",
-              "evidence": "tooltip.en 含 \"hash\"（术语「哈希」⇒ hash）"
-            },
-            {
-              "source": "blockType",
-              "term": "hash",
-              "evidence": "blockType 含 \"hash\"（术语「哈希」⇒ hash）"
-            },
-            {
-              "source": "definition",
-              "term": "hash",
-              "evidence": "definition 含 \"hash\"（术语「哈希」⇒ hash）"
-            },
-            {
-              "source": "python",
-              "term": "hash",
-              "evidence": "python 含 \"hash\"（术语「哈希」⇒ hash）"
-            }
-          ]
-        },
-        {
-          "blockType": "gcm_ghash",
-          "score": 32.664,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "hash",
-              "evidence": "label.zh 含 \"hash\"（术语「哈希」⇒ hash）"
-            },
-            {
-              "source": "label.en",
-              "term": "hash",
-              "evidence": "label.en 含 \"hash\"（术语「哈希」⇒ hash）"
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "hash",
-              "evidence": "tooltip.zh 含 \"hash\"（术语「哈希」⇒ hash）"
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "哈希",
-              "evidence": "tooltip.zh 含 \"哈希\""
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "散列",
-              "evidence": "tooltip.zh 含 \"散列\""
-            },
-            {
-              "source": "tooltip.en",
-              "term": "hash",
-              "evidence": "tooltip.en 含 \"hash\"（术语「哈希」⇒ hash）"
-            },
-            {
-              "source": "tooltip.en",
-              "term": "哈希",
-              "evidence": "tooltip.en 含 \"哈希\""
-            },
-            {
-              "source": "tooltip.en",
-              "term": "散列",
-              "evidence": "tooltip.en 含 \"散列\""
+              "term": "digest",
+              "evidence": "python 含 \"digest\"（术语「哈希」⇒ digest）"
             }
           ]
         }
       ],
-      "hit": false,
-      "covered": [],
-      "missingExpected": [
+      "hit": true,
+      "covered": [
         "merkle_leaf"
-      ]
+      ],
+      "missingExpected": []
     },
     {
       "id": "t02",
@@ -267,7 +202,7 @@
       "top5": [
         {
           "blockType": "merkle_auth_path",
-          "score": 41.76,
+          "score": 28.32,
           "matched": [
             {
               "source": "label.zh",
@@ -278,62 +213,6 @@
               "source": "label.en",
               "term": "merkle",
               "evidence": "label.en 含 \"merkle\"（术语「默克尔」⇒ merkle）"
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "merkle",
-              "evidence": "tooltip.zh 含 \"merkle\"（术语「默克尔」⇒ merkle）"
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "认证",
-              "evidence": "tooltip.zh 含 \"认证\""
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "证路",
-              "evidence": "tooltip.zh 含 \"证路\""
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "路径",
-              "evidence": "tooltip.zh 含 \"路径\""
-            },
-            {
-              "source": "tooltip.en",
-              "term": "merkle",
-              "evidence": "tooltip.en 含 \"merkle\"（术语「默克尔」⇒ merkle）"
-            },
-            {
-              "source": "tooltip.en",
-              "term": "认证",
-              "evidence": "tooltip.en 含 \"认证\""
-            }
-          ]
-        },
-        {
-          "blockType": "merkle_root",
-          "score": 36,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "merkle",
-              "evidence": "label.zh 含 \"merkle\"（术语「默克尔」⇒ merkle）"
-            },
-            {
-              "source": "label.en",
-              "term": "merkle",
-              "evidence": "label.en 含 \"merkle\"（术语「默克尔」⇒ merkle）"
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "merkle",
-              "evidence": "tooltip.zh 含 \"merkle\"（术语「默克尔」⇒ merkle）"
-            },
-            {
-              "source": "tooltip.en",
-              "term": "merkle",
-              "evidence": "tooltip.en 含 \"merkle\"（术语「默克尔」⇒ merkle）"
             },
             {
               "source": "blockType",
@@ -349,7 +228,7 @@
         },
         {
           "blockType": "merkle_leaf",
-          "score": 30.240000000000002,
+          "score": 28.32,
           "matched": [
             {
               "source": "label.zh",
@@ -360,16 +239,6 @@
               "source": "label.en",
               "term": "merkle",
               "evidence": "label.en 含 \"merkle\"（术语「默克尔」⇒ merkle）"
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "生成",
-              "evidence": "tooltip.zh 含 \"生成\""
-            },
-            {
-              "source": "tooltip.en",
-              "term": "生成",
-              "evidence": "tooltip.en 含 \"生成\""
             },
             {
               "source": "blockType",
@@ -410,8 +279,34 @@
           ]
         },
         {
+          "blockType": "merkle_root",
+          "score": 28.32,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "merkle",
+              "evidence": "label.zh 含 \"merkle\"（术语「默克尔」⇒ merkle）"
+            },
+            {
+              "source": "label.en",
+              "term": "merkle",
+              "evidence": "label.en 含 \"merkle\"（术语「默克尔」⇒ merkle）"
+            },
+            {
+              "source": "blockType",
+              "term": "merkle",
+              "evidence": "blockType 含 \"merkle\"（术语「默克尔」⇒ merkle）"
+            },
+            {
+              "source": "python",
+              "term": "merkle",
+              "evidence": "python 含 \"merkle\"（术语「默克尔」⇒ merkle）"
+            }
+          ]
+        },
+        {
           "blockType": "drbg_generate",
-          "score": 15.89,
+          "score": 9.65,
           "matched": [
             {
               "source": "label.zh",
@@ -424,34 +319,19 @@
               "evidence": "label.en 含 \"generate\"（术语「生成」⇒ generate）"
             },
             {
-              "source": "tooltip.zh",
+              "source": "blockType",
               "term": "generate",
-              "evidence": "tooltip.zh 含 \"generate\"（术语「生成」⇒ generate）"
+              "evidence": "blockType 含 \"generate\"（术语「生成」⇒ generate）"
             },
             {
-              "source": "tooltip.zh",
-              "term": "生成",
-              "evidence": "tooltip.zh 含 \"生成\""
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "认证",
-              "evidence": "tooltip.zh 含 \"认证\""
-            },
-            {
-              "source": "tooltip.en",
+              "source": "definition",
               "term": "generate",
-              "evidence": "tooltip.en 含 \"generate\"（术语「生成」⇒ generate）"
+              "evidence": "definition 含 \"generate\"（术语「生成」⇒ generate）"
             },
             {
-              "source": "tooltip.en",
-              "term": "生成",
-              "evidence": "tooltip.en 含 \"生成\""
-            },
-            {
-              "source": "tooltip.en",
-              "term": "认证",
-              "evidence": "tooltip.en 含 \"认证\""
+              "source": "python",
+              "term": "generate",
+              "evidence": "python 含 \"generate\"（术语「生成」⇒ generate）"
             }
           ]
         }
@@ -473,7 +353,7 @@
       "top5": [
         {
           "blockType": "pq_mat_vec_mul",
-          "score": 36.486000000000004,
+          "score": 28.901999999999997,
           "matched": [
             {
               "source": "label.zh",
@@ -484,26 +364,6 @@
               "source": "label.en",
               "term": "mat",
               "evidence": "label.en 含 \"mat\"（术语「矩阵」⇒ mat）"
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "mat",
-              "evidence": "tooltip.zh 含 \"mat\"（术语「矩阵」⇒ mat）"
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "matrix",
-              "evidence": "tooltip.zh 含 \"matrix\""
-            },
-            {
-              "source": "tooltip.en",
-              "term": "mat",
-              "evidence": "tooltip.en 含 \"mat\"（术语「矩阵」⇒ mat）"
-            },
-            {
-              "source": "tooltip.en",
-              "term": "matrix",
-              "evidence": "tooltip.en 含 \"matrix\""
             },
             {
               "source": "blockType",
@@ -514,12 +374,32 @@
               "source": "input",
               "term": "mat",
               "evidence": "输入 MATRIX/VEC 含 mat（术语「矩阵」⇒ mat）"
+            },
+            {
+              "source": "input",
+              "term": "matrix",
+              "evidence": "输入 MATRIX/VEC 含 matrix"
+            },
+            {
+              "source": "definition",
+              "term": "mat",
+              "evidence": "definition 含 \"mat\"（术语「矩阵」⇒ mat）"
+            },
+            {
+              "source": "python",
+              "term": "mat",
+              "evidence": "python 含 \"mat\"（术语「矩阵」⇒ mat）"
+            },
+            {
+              "source": "python",
+              "term": "matrix",
+              "evidence": "python 含 \"matrix\""
             }
           ]
         },
         {
           "blockType": "bin_mat_inv",
-          "score": 28.769999999999996,
+          "score": 23.01,
           "matched": [
             {
               "source": "label.zh",
@@ -530,62 +410,6 @@
               "source": "label.en",
               "term": "mat",
               "evidence": "label.en 含 \"mat\"（术语「矩阵」⇒ mat）"
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "求逆",
-              "evidence": "tooltip.zh 含 \"求逆\""
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "矩阵",
-              "evidence": "tooltip.zh 含 \"矩阵\""
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "阵求",
-              "evidence": "tooltip.zh 含 \"阵求\""
-            },
-            {
-              "source": "tooltip.en",
-              "term": "求逆",
-              "evidence": "tooltip.en 含 \"求逆\""
-            },
-            {
-              "source": "tooltip.en",
-              "term": "矩阵",
-              "evidence": "tooltip.en 含 \"矩阵\""
-            },
-            {
-              "source": "tooltip.en",
-              "term": "阵求",
-              "evidence": "tooltip.en 含 \"阵求\""
-            }
-          ]
-        },
-        {
-          "blockType": "bin_mat_mul",
-          "score": 24.93,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "mat",
-              "evidence": "label.zh 含 \"mat\"（术语「矩阵」⇒ mat）"
-            },
-            {
-              "source": "label.en",
-              "term": "mat",
-              "evidence": "label.en 含 \"mat\"（术语「矩阵」⇒ mat）"
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "矩阵",
-              "evidence": "tooltip.zh 含 \"矩阵\""
-            },
-            {
-              "source": "tooltip.en",
-              "term": "矩阵",
-              "evidence": "tooltip.en 含 \"矩阵\""
             },
             {
               "source": "blockType",
@@ -600,44 +424,39 @@
           ]
         },
         {
-          "blockType": "pq_seed_with_nonce",
-          "score": 7.5840000000000005,
+          "blockType": "bin_mat_mul",
+          "score": 23.01,
           "matched": [
             {
-              "source": "tooltip.zh",
+              "source": "label.zh",
               "term": "mat",
-              "evidence": "tooltip.zh 含 \"mat\"（术语「矩阵」⇒ mat）"
+              "evidence": "label.zh 含 \"mat\"（术语「矩阵」⇒ mat）"
             },
             {
-              "source": "tooltip.zh",
-              "term": "matrix",
-              "evidence": "tooltip.zh 含 \"matrix\""
-            },
-            {
-              "source": "tooltip.en",
+              "source": "label.en",
               "term": "mat",
-              "evidence": "tooltip.en 含 \"mat\"（术语「矩阵」⇒ mat）"
+              "evidence": "label.en 含 \"mat\"（术语「矩阵」⇒ mat）"
             },
             {
-              "source": "tooltip.en",
-              "term": "matrix",
-              "evidence": "tooltip.en 含 \"matrix\""
+              "source": "blockType",
+              "term": "mat",
+              "evidence": "blockType 含 \"mat\"（术语「矩阵」⇒ mat）"
+            },
+            {
+              "source": "python",
+              "term": "mat",
+              "evidence": "python 含 \"mat\"（术语「矩阵」⇒ mat）"
             }
           ]
         },
         {
-          "blockType": "pq_compress",
-          "score": 6.24,
+          "blockType": "ccm_cbc_mac",
+          "score": 2.08,
           "matched": [
             {
-              "source": "tooltip.zh",
+              "source": "definition",
               "term": "mat",
-              "evidence": "tooltip.zh 含 \"mat\"（术语「矩阵」⇒ mat）"
-            },
-            {
-              "source": "tooltip.en",
-              "term": "mat",
-              "evidence": "tooltip.en 含 \"mat\"（术语「矩阵」⇒ mat）"
+              "evidence": "definition 含 \"mat\"（术语「矩阵」⇒ mat）"
             }
           ]
         }
@@ -658,8 +477,8 @@
       ],
       "top5": [
         {
-          "blockType": "gf2m_poly_mod",
-          "score": 66.84000000000002,
+          "blockType": "gf2_poly_mod",
+          "score": 49.56,
           "matched": [
             {
               "source": "label.zh",
@@ -682,30 +501,30 @@
               "evidence": "label.en 含 \"poly\"（术语「多项式」⇒ poly）"
             },
             {
-              "source": "tooltip.zh",
+              "source": "blockType",
               "term": "mod",
-              "evidence": "tooltip.zh 含 \"mod\"（术语「取模」⇒ mod）"
+              "evidence": "blockType 含 \"mod\"（术语「取模」⇒ mod）"
             },
             {
-              "source": "tooltip.zh",
+              "source": "blockType",
               "term": "poly",
-              "evidence": "tooltip.zh 含 \"poly\"（术语「多项式」⇒ poly）"
+              "evidence": "blockType 含 \"poly\"（术语「多项式」⇒ poly）"
             },
             {
-              "source": "tooltip.zh",
-              "term": "多项",
-              "evidence": "tooltip.zh 含 \"多项\""
+              "source": "python",
+              "term": "mod",
+              "evidence": "python 含 \"mod\"（术语「取模」⇒ mod）"
             },
             {
-              "source": "tooltip.zh",
-              "term": "项式",
-              "evidence": "tooltip.zh 含 \"项式\""
+              "source": "python",
+              "term": "poly",
+              "evidence": "python 含 \"poly\"（术语「多项式」⇒ poly）"
             }
           ]
         },
         {
-          "blockType": "gf2_poly_mod",
-          "score": 63.00000000000001,
+          "blockType": "gf2m_poly_mod",
+          "score": 49.56,
           "matched": [
             {
               "source": "label.zh",
@@ -728,30 +547,30 @@
               "evidence": "label.en 含 \"poly\"（术语「多项式」⇒ poly）"
             },
             {
-              "source": "tooltip.zh",
+              "source": "blockType",
               "term": "mod",
-              "evidence": "tooltip.zh 含 \"mod\"（术语「取模」⇒ mod）"
+              "evidence": "blockType 含 \"mod\"（术语「取模」⇒ mod）"
             },
             {
-              "source": "tooltip.zh",
-              "term": "取模",
-              "evidence": "tooltip.zh 含 \"取模\""
+              "source": "blockType",
+              "term": "poly",
+              "evidence": "blockType 含 \"poly\"（术语「多项式」⇒ poly）"
             },
             {
-              "source": "tooltip.zh",
-              "term": "多项",
-              "evidence": "tooltip.zh 含 \"多项\""
+              "source": "python",
+              "term": "mod",
+              "evidence": "python 含 \"mod\"（术语「取模」⇒ mod）"
             },
             {
-              "source": "tooltip.zh",
-              "term": "式取",
-              "evidence": "tooltip.zh 含 \"式取\""
+              "source": "python",
+              "term": "poly",
+              "evidence": "python 含 \"poly\"（术语「多项式」⇒ poly）"
             }
           ]
         },
         {
           "blockType": "pq_poly_mul",
-          "score": 60.04000000000001,
+          "score": 44.68000000000001,
           "matched": [
             {
               "source": "label.zh",
@@ -774,30 +593,25 @@
               "evidence": "label.en 含 \"poly\"（术语「多项式」⇒ poly）"
             },
             {
-              "source": "tooltip.zh",
-              "term": "mod",
-              "evidence": "tooltip.zh 含 \"mod\"（术语「取模」⇒ mod）"
-            },
-            {
-              "source": "tooltip.zh",
+              "source": "blockType",
               "term": "poly",
-              "evidence": "tooltip.zh 含 \"poly\"（术语「多项式」⇒ poly）"
+              "evidence": "blockType 含 \"poly\"（术语「多项式」⇒ poly）"
             },
             {
-              "source": "tooltip.zh",
-              "term": "取模",
-              "evidence": "tooltip.zh 含 \"取模\""
+              "source": "definition",
+              "term": "poly",
+              "evidence": "definition 含 \"poly\"（术语「多项式」⇒ poly）"
             },
             {
-              "source": "tooltip.en",
-              "term": "mod",
-              "evidence": "tooltip.en 含 \"mod\"（术语「取模」⇒ mod）"
+              "source": "python",
+              "term": "poly",
+              "evidence": "python 含 \"poly\"（术语「多项式」⇒ poly）"
             }
           ]
         },
         {
           "blockType": "pq_poly_add",
-          "score": 47.68000000000001,
+          "score": 34.24,
           "matched": [
             {
               "source": "label.zh",
@@ -810,26 +624,6 @@
               "evidence": "label.en 含 \"poly\"（术语「多项式」⇒ poly）"
             },
             {
-              "source": "tooltip.zh",
-              "term": "mod",
-              "evidence": "tooltip.zh 含 \"mod\"（术语「取模」⇒ mod）"
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "poly",
-              "evidence": "tooltip.zh 含 \"poly\"（术语「多项式」⇒ poly）"
-            },
-            {
-              "source": "tooltip.en",
-              "term": "mod",
-              "evidence": "tooltip.en 含 \"mod\"（术语「取模」⇒ mod）"
-            },
-            {
-              "source": "tooltip.en",
-              "term": "poly",
-              "evidence": "tooltip.en 含 \"poly\"（术语「多项式」⇒ poly）"
-            },
-            {
               "source": "blockType",
               "term": "poly",
               "evidence": "blockType 含 \"poly\"（术语「多项式」⇒ poly）"
@@ -838,12 +632,27 @@
               "source": "definition",
               "term": "mod",
               "evidence": "definition 含 \"mod\"（术语「取模」⇒ mod）"
+            },
+            {
+              "source": "definition",
+              "term": "poly",
+              "evidence": "definition 含 \"poly\"（术语「多项式」⇒ poly）"
+            },
+            {
+              "source": "python",
+              "term": "mod",
+              "evidence": "python 含 \"mod\"（术语「取模」⇒ mod）"
+            },
+            {
+              "source": "python",
+              "term": "poly",
+              "evidence": "python 含 \"poly\"（术语「多项式」⇒ poly）"
             }
           ]
         },
         {
           "blockType": "pq_poly_sub",
-          "score": 47.68000000000001,
+          "score": 34.24,
           "matched": [
             {
               "source": "label.zh",
@@ -856,26 +665,6 @@
               "evidence": "label.en 含 \"poly\"（术语「多项式」⇒ poly）"
             },
             {
-              "source": "tooltip.zh",
-              "term": "mod",
-              "evidence": "tooltip.zh 含 \"mod\"（术语「取模」⇒ mod）"
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "poly",
-              "evidence": "tooltip.zh 含 \"poly\"（术语「多项式」⇒ poly）"
-            },
-            {
-              "source": "tooltip.en",
-              "term": "mod",
-              "evidence": "tooltip.en 含 \"mod\"（术语「取模」⇒ mod）"
-            },
-            {
-              "source": "tooltip.en",
-              "term": "poly",
-              "evidence": "tooltip.en 含 \"poly\"（术语「多项式」⇒ poly）"
-            },
-            {
               "source": "blockType",
               "term": "poly",
               "evidence": "blockType 含 \"poly\"（术语「多项式」⇒ poly）"
@@ -884,6 +673,21 @@
               "source": "definition",
               "term": "mod",
               "evidence": "definition 含 \"mod\"（术语「取模」⇒ mod）"
+            },
+            {
+              "source": "definition",
+              "term": "poly",
+              "evidence": "definition 含 \"poly\"（术语「多项式」⇒ poly）"
+            },
+            {
+              "source": "python",
+              "term": "mod",
+              "evidence": "python 含 \"mod\"（术语「取模」⇒ mod）"
+            },
+            {
+              "source": "python",
+              "term": "poly",
+              "evidence": "python 含 \"poly\"（术语「多项式」⇒ poly）"
             }
           ]
         }
@@ -905,7 +709,7 @@
       "top5": [
         {
           "blockType": "pq_poly_add",
-          "score": 67.48,
+          "score": 54.040000000000006,
           "matched": [
             {
               "source": "label.zh",
@@ -928,30 +732,30 @@
               "evidence": "label.en 含 \"poly\"（术语「多项式」⇒ poly）"
             },
             {
-              "source": "tooltip.zh",
+              "source": "blockType",
               "term": "add",
-              "evidence": "tooltip.zh 含 \"add\"（术语「相加」⇒ add）"
+              "evidence": "blockType 含 \"add\"（术语「相加」⇒ add）"
             },
             {
-              "source": "tooltip.zh",
+              "source": "blockType",
               "term": "poly",
-              "evidence": "tooltip.zh 含 \"poly\"（术语「多项式」⇒ poly）"
+              "evidence": "blockType 含 \"poly\"（术语「多项式」⇒ poly）"
             },
             {
-              "source": "tooltip.en",
+              "source": "definition",
               "term": "add",
-              "evidence": "tooltip.en 含 \"add\"（术语「相加」⇒ add）"
+              "evidence": "definition 含 \"add\"（术语「相加」⇒ add）"
             },
             {
-              "source": "tooltip.en",
+              "source": "definition",
               "term": "poly",
-              "evidence": "tooltip.en 含 \"poly\"（术语「多项式」⇒ poly）"
+              "evidence": "definition 含 \"poly\"（术语「多项式」⇒ poly）"
             }
           ]
         },
         {
           "blockType": "gf2m_poly_add",
-          "score": 65.56,
+          "score": 52.120000000000005,
           "matched": [
             {
               "source": "label.zh",
@@ -974,30 +778,30 @@
               "evidence": "label.en 含 \"poly\"（术语「多项式」⇒ poly）"
             },
             {
-              "source": "tooltip.zh",
+              "source": "blockType",
+              "term": "add",
+              "evidence": "blockType 含 \"add\"（术语「相加」⇒ add）"
+            },
+            {
+              "source": "blockType",
               "term": "poly",
-              "evidence": "tooltip.zh 含 \"poly\"（术语「多项式」⇒ poly）"
+              "evidence": "blockType 含 \"poly\"（术语「多项式」⇒ poly）"
             },
             {
-              "source": "tooltip.zh",
-              "term": "多项",
-              "evidence": "tooltip.zh 含 \"多项\""
+              "source": "definition",
+              "term": "poly",
+              "evidence": "definition 含 \"poly\"（术语「多项式」⇒ poly）"
             },
             {
-              "source": "tooltip.zh",
-              "term": "系数",
-              "evidence": "tooltip.zh 含 \"系数\""
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "项式",
-              "evidence": "tooltip.zh 含 \"项式\""
+              "source": "python",
+              "term": "add",
+              "evidence": "python 含 \"add\"（术语「相加」⇒ add）"
             }
           ]
         },
         {
-          "blockType": "gf2m_poly_eval",
-          "score": 41.76,
+          "blockType": "pq_poly_mul",
+          "score": 30.880000000000003,
           "matched": [
             {
               "source": "label.zh",
@@ -1010,40 +814,25 @@
               "evidence": "label.en 含 \"poly\"（术语「多项式」⇒ poly）"
             },
             {
-              "source": "tooltip.zh",
+              "source": "blockType",
               "term": "poly",
-              "evidence": "tooltip.zh 含 \"poly\"（术语「多项式」⇒ poly）"
+              "evidence": "blockType 含 \"poly\"（术语「多项式」⇒ poly）"
             },
             {
-              "source": "tooltip.zh",
-              "term": "多项",
-              "evidence": "tooltip.zh 含 \"多项\""
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "系数",
-              "evidence": "tooltip.zh 含 \"系数\""
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "项式",
-              "evidence": "tooltip.zh 含 \"项式\""
-            },
-            {
-              "source": "tooltip.en",
+              "source": "definition",
               "term": "poly",
-              "evidence": "tooltip.en 含 \"poly\"（术语「多项式」⇒ poly）"
+              "evidence": "definition 含 \"poly\"（术语「多项式」⇒ poly）"
             },
             {
-              "source": "tooltip.en",
-              "term": "多项",
-              "evidence": "tooltip.en 含 \"多项\""
+              "source": "python",
+              "term": "poly",
+              "evidence": "python 含 \"poly\"（术语「多项式」⇒ poly）"
             }
           ]
         },
         {
-          "blockType": "gf2m_poly_mod",
-          "score": 41.76,
+          "blockType": "pq_poly_sub",
+          "score": 30.880000000000003,
           "matched": [
             {
               "source": "label.zh",
@@ -1056,40 +845,25 @@
               "evidence": "label.en 含 \"poly\"（术语「多项式」⇒ poly）"
             },
             {
-              "source": "tooltip.zh",
+              "source": "blockType",
               "term": "poly",
-              "evidence": "tooltip.zh 含 \"poly\"（术语「多项式」⇒ poly）"
+              "evidence": "blockType 含 \"poly\"（术语「多项式」⇒ poly）"
             },
             {
-              "source": "tooltip.zh",
-              "term": "多项",
-              "evidence": "tooltip.zh 含 \"多项\""
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "系数",
-              "evidence": "tooltip.zh 含 \"系数\""
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "项式",
-              "evidence": "tooltip.zh 含 \"项式\""
-            },
-            {
-              "source": "tooltip.en",
+              "source": "definition",
               "term": "poly",
-              "evidence": "tooltip.en 含 \"poly\"（术语「多项式」⇒ poly）"
+              "evidence": "definition 含 \"poly\"（术语「多项式」⇒ poly）"
             },
             {
-              "source": "tooltip.en",
-              "term": "多项",
-              "evidence": "tooltip.en 含 \"多项\""
+              "source": "python",
+              "term": "poly",
+              "evidence": "python 含 \"poly\"（术语「多项式」⇒ poly）"
             }
           ]
         },
         {
-          "blockType": "gf2m_poly_mul",
-          "score": 41.76,
+          "blockType": "pq_sample_poly_cbd",
+          "score": 30.880000000000003,
           "matched": [
             {
               "source": "label.zh",
@@ -1102,34 +876,19 @@
               "evidence": "label.en 含 \"poly\"（术语「多项式」⇒ poly）"
             },
             {
-              "source": "tooltip.zh",
+              "source": "blockType",
               "term": "poly",
-              "evidence": "tooltip.zh 含 \"poly\"（术语「多项式」⇒ poly）"
+              "evidence": "blockType 含 \"poly\"（术语「多项式」⇒ poly）"
             },
             {
-              "source": "tooltip.zh",
-              "term": "多项",
-              "evidence": "tooltip.zh 含 \"多项\""
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "系数",
-              "evidence": "tooltip.zh 含 \"系数\""
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "项式",
-              "evidence": "tooltip.zh 含 \"项式\""
-            },
-            {
-              "source": "tooltip.en",
+              "source": "definition",
               "term": "poly",
-              "evidence": "tooltip.en 含 \"poly\"（术语「多项式」⇒ poly）"
+              "evidence": "definition 含 \"poly\"（术语「多项式」⇒ poly）"
             },
             {
-              "source": "tooltip.en",
-              "term": "多项",
-              "evidence": "tooltip.en 含 \"多项\""
+              "source": "python",
+              "term": "poly",
+              "evidence": "python 含 \"poly\"（术语「多项式」⇒ poly）"
             }
           ]
         }
@@ -1151,7 +910,7 @@
       "top5": [
         {
           "blockType": "keccak_f",
-          "score": 24.1,
+          "score": 19.3,
           "matched": [
             {
               "source": "label.zh",
@@ -1162,16 +921,6 @@
               "source": "label.en",
               "term": "keccak",
               "evidence": "label.en 含 \"keccak\""
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "keccak",
-              "evidence": "tooltip.zh 含 \"keccak\""
-            },
-            {
-              "source": "tooltip.en",
-              "term": "keccak",
-              "evidence": "tooltip.en 含 \"keccak\""
             },
             {
               "source": "blockType",
@@ -1192,7 +941,7 @@
         },
         {
           "blockType": "keccak_state_init",
-          "score": 21.3,
+          "score": 16.5,
           "matched": [
             {
               "source": "label.zh",
@@ -1205,72 +954,9 @@
               "evidence": "label.en 含 \"keccak\""
             },
             {
-              "source": "tooltip.zh",
-              "term": "keccak",
-              "evidence": "tooltip.zh 含 \"keccak\""
-            },
-            {
-              "source": "tooltip.en",
-              "term": "keccak",
-              "evidence": "tooltip.en 含 \"keccak\""
-            },
-            {
               "source": "blockType",
               "term": "keccak",
               "evidence": "blockType 含 \"keccak\""
-            }
-          ]
-        },
-        {
-          "blockType": "sponge_squeeze",
-          "score": 5.84,
-          "matched": [
-            {
-              "source": "tooltip.zh",
-              "term": "keccak",
-              "evidence": "tooltip.zh 含 \"keccak\""
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "状态",
-              "evidence": "tooltip.zh 含 \"状态\""
-            },
-            {
-              "source": "tooltip.en",
-              "term": "keccak",
-              "evidence": "tooltip.en 含 \"keccak\""
-            }
-          ]
-        },
-        {
-          "blockType": "gf2_poly_mul",
-          "score": 4.800000000000001,
-          "matched": [
-            {
-              "source": "tooltip.zh",
-              "term": "构造",
-              "evidence": "tooltip.zh 含 \"构造\""
-            },
-            {
-              "source": "tooltip.en",
-              "term": "构造",
-              "evidence": "tooltip.en 含 \"构造\""
-            }
-          ]
-        },
-        {
-          "blockType": "goppa_gen_poly",
-          "score": 4.800000000000001,
-          "matched": [
-            {
-              "source": "tooltip.zh",
-              "term": "构造",
-              "evidence": "tooltip.zh 含 \"构造\""
-            },
-            {
-              "source": "tooltip.en",
-              "term": "构造",
-              "evidence": "tooltip.en 含 \"构造\""
             }
           ]
         }
@@ -1292,7 +978,7 @@
       "top5": [
         {
           "blockType": "gf2m_poly_add",
-          "score": 42.400000000000006,
+          "score": 30.880000000000003,
           "matched": [
             {
               "source": "label.zh",
@@ -1305,227 +991,152 @@
               "evidence": "label.en 含 \"poly\"（术语「多项式」⇒ poly）"
             },
             {
-              "source": "tooltip.zh",
+              "source": "blockType",
               "term": "poly",
-              "evidence": "tooltip.zh 含 \"poly\"（术语「多项式」⇒ poly）"
+              "evidence": "blockType 含 \"poly\"（术语「多项式」⇒ poly）"
             },
             {
-              "source": "tooltip.zh",
-              "term": "多项",
-              "evidence": "tooltip.zh 含 \"多项\""
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "项式",
-              "evidence": "tooltip.zh 含 \"项式\""
-            },
-            {
-              "source": "tooltip.en",
+              "source": "definition",
               "term": "poly",
-              "evidence": "tooltip.en 含 \"poly\"（术语「多项式」⇒ poly）"
+              "evidence": "definition 含 \"poly\"（术语「多项式」⇒ poly）"
             },
             {
-              "source": "tooltip.en",
-              "term": "多项",
-              "evidence": "tooltip.en 含 \"多项\""
-            },
-            {
-              "source": "tooltip.en",
-              "term": "项式",
-              "evidence": "tooltip.en 含 \"项式\""
+              "source": "python",
+              "term": "poly",
+              "evidence": "python 含 \"poly\"（术语「多项式」⇒ poly）"
             }
           ]
         },
         {
-          "blockType": "gf2m_poly_eval",
-          "score": 39.84,
+          "blockType": "hash_sha256_compress_w",
+          "score": 30.880000000000003,
           "matched": [
             {
               "source": "label.zh",
-              "term": "poly",
-              "evidence": "label.zh 含 \"poly\"（术语「多项式」⇒ poly）"
+              "term": "compress",
+              "evidence": "label.zh 含 \"compress\"（术语「压缩」⇒ compress）"
             },
             {
               "source": "label.en",
-              "term": "poly",
-              "evidence": "label.en 含 \"poly\"（术语「多项式」⇒ poly）"
+              "term": "compress",
+              "evidence": "label.en 含 \"compress\"（术语「压缩」⇒ compress）"
             },
             {
-              "source": "tooltip.zh",
-              "term": "poly",
-              "evidence": "tooltip.zh 含 \"poly\"（术语「多项式」⇒ poly）"
+              "source": "blockType",
+              "term": "compress",
+              "evidence": "blockType 含 \"compress\"（术语「压缩」⇒ compress）"
             },
             {
-              "source": "tooltip.zh",
-              "term": "多项",
-              "evidence": "tooltip.zh 含 \"多项\""
+              "source": "definition",
+              "term": "compress",
+              "evidence": "definition 含 \"compress\"（术语「压缩」⇒ compress）"
             },
             {
-              "source": "tooltip.zh",
-              "term": "项式",
-              "evidence": "tooltip.zh 含 \"项式\""
-            },
-            {
-              "source": "tooltip.en",
-              "term": "poly",
-              "evidence": "tooltip.en 含 \"poly\"（术语「多项式」⇒ poly）"
-            },
-            {
-              "source": "tooltip.en",
-              "term": "多项",
-              "evidence": "tooltip.en 含 \"多项\""
-            },
-            {
-              "source": "tooltip.en",
-              "term": "项式",
-              "evidence": "tooltip.en 含 \"项式\""
+              "source": "python",
+              "term": "compress",
+              "evidence": "python 含 \"compress\"（术语「压缩」⇒ compress）"
             }
           ]
         },
         {
-          "blockType": "gf2m_poly_mod",
-          "score": 39.84,
+          "blockType": "hash_sha512_compress",
+          "score": 30.880000000000003,
           "matched": [
             {
               "source": "label.zh",
-              "term": "poly",
-              "evidence": "label.zh 含 \"poly\"（术语「多项式」⇒ poly）"
+              "term": "compress",
+              "evidence": "label.zh 含 \"compress\"（术语「压缩」⇒ compress）"
             },
             {
               "source": "label.en",
-              "term": "poly",
-              "evidence": "label.en 含 \"poly\"（术语「多项式」⇒ poly）"
+              "term": "compress",
+              "evidence": "label.en 含 \"compress\"（术语「压缩」⇒ compress）"
             },
             {
-              "source": "tooltip.zh",
-              "term": "poly",
-              "evidence": "tooltip.zh 含 \"poly\"（术语「多项式」⇒ poly）"
+              "source": "blockType",
+              "term": "compress",
+              "evidence": "blockType 含 \"compress\"（术语「压缩」⇒ compress）"
             },
             {
-              "source": "tooltip.zh",
-              "term": "多项",
-              "evidence": "tooltip.zh 含 \"多项\""
+              "source": "definition",
+              "term": "compress",
+              "evidence": "definition 含 \"compress\"（术语「压缩」⇒ compress）"
             },
             {
-              "source": "tooltip.zh",
-              "term": "项式",
-              "evidence": "tooltip.zh 含 \"项式\""
-            },
-            {
-              "source": "tooltip.en",
-              "term": "poly",
-              "evidence": "tooltip.en 含 \"poly\"（术语「多项式」⇒ poly）"
-            },
-            {
-              "source": "tooltip.en",
-              "term": "多项",
-              "evidence": "tooltip.en 含 \"多项\""
-            },
-            {
-              "source": "tooltip.en",
-              "term": "项式",
-              "evidence": "tooltip.en 含 \"项式\""
+              "source": "python",
+              "term": "compress",
+              "evidence": "python 含 \"compress\"（术语「压缩」⇒ compress）"
             }
           ]
         },
         {
-          "blockType": "gf2m_poly_mul",
-          "score": 39.84,
+          "blockType": "hash_sm3_compress",
+          "score": 30.880000000000003,
           "matched": [
             {
               "source": "label.zh",
-              "term": "poly",
-              "evidence": "label.zh 含 \"poly\"（术语「多项式」⇒ poly）"
+              "term": "compress",
+              "evidence": "label.zh 含 \"compress\"（术语「压缩」⇒ compress）"
             },
             {
               "source": "label.en",
-              "term": "poly",
-              "evidence": "label.en 含 \"poly\"（术语「多项式」⇒ poly）"
+              "term": "compress",
+              "evidence": "label.en 含 \"compress\"（术语「压缩」⇒ compress）"
             },
             {
-              "source": "tooltip.zh",
-              "term": "poly",
-              "evidence": "tooltip.zh 含 \"poly\"（术语「多项式」⇒ poly）"
+              "source": "blockType",
+              "term": "compress",
+              "evidence": "blockType 含 \"compress\"（术语「压缩」⇒ compress）"
             },
             {
-              "source": "tooltip.zh",
-              "term": "多项",
-              "evidence": "tooltip.zh 含 \"多项\""
+              "source": "definition",
+              "term": "compress",
+              "evidence": "definition 含 \"compress\"（术语「压缩」⇒ compress）"
             },
             {
-              "source": "tooltip.zh",
-              "term": "项式",
-              "evidence": "tooltip.zh 含 \"项式\""
-            },
-            {
-              "source": "tooltip.en",
-              "term": "poly",
-              "evidence": "tooltip.en 含 \"poly\"（术语「多项式」⇒ poly）"
-            },
-            {
-              "source": "tooltip.en",
-              "term": "多项",
-              "evidence": "tooltip.en 含 \"多项\""
-            },
-            {
-              "source": "tooltip.en",
-              "term": "项式",
-              "evidence": "tooltip.en 含 \"项式\""
+              "source": "python",
+              "term": "compress",
+              "evidence": "python 含 \"compress\"（术语「压缩」⇒ compress）"
             }
           ]
         },
         {
-          "blockType": "gf2m_poly_xgcd",
-          "score": 39.84,
+          "blockType": "pq_compress",
+          "score": 30.880000000000003,
           "matched": [
             {
               "source": "label.zh",
-              "term": "poly",
-              "evidence": "label.zh 含 \"poly\"（术语「多项式」⇒ poly）"
+              "term": "compress",
+              "evidence": "label.zh 含 \"compress\"（术语「压缩」⇒ compress）"
             },
             {
               "source": "label.en",
-              "term": "poly",
-              "evidence": "label.en 含 \"poly\"（术语「多项式」⇒ poly）"
+              "term": "compress",
+              "evidence": "label.en 含 \"compress\"（术语「压缩」⇒ compress）"
             },
             {
-              "source": "tooltip.zh",
-              "term": "poly",
-              "evidence": "tooltip.zh 含 \"poly\"（术语「多项式」⇒ poly）"
+              "source": "blockType",
+              "term": "compress",
+              "evidence": "blockType 含 \"compress\"（术语「压缩」⇒ compress）"
             },
             {
-              "source": "tooltip.zh",
-              "term": "多项",
-              "evidence": "tooltip.zh 含 \"多项\""
+              "source": "definition",
+              "term": "compress",
+              "evidence": "definition 含 \"compress\"（术语「压缩」⇒ compress）"
             },
             {
-              "source": "tooltip.zh",
-              "term": "项式",
-              "evidence": "tooltip.zh 含 \"项式\""
-            },
-            {
-              "source": "tooltip.en",
-              "term": "poly",
-              "evidence": "tooltip.en 含 \"poly\"（术语「多项式」⇒ poly）"
-            },
-            {
-              "source": "tooltip.en",
-              "term": "多项",
-              "evidence": "tooltip.en 含 \"多项\""
-            },
-            {
-              "source": "tooltip.en",
-              "term": "项式",
-              "evidence": "tooltip.en 含 \"项式\""
+              "source": "python",
+              "term": "compress",
+              "evidence": "python 含 \"compress\"（术语「压缩」⇒ compress）"
             }
           ]
         }
       ],
-      "hit": false,
-      "covered": [],
-      "missingExpected": [
+      "hit": true,
+      "covered": [
         "pq_compress"
-      ]
+      ],
+      "missingExpected": []
     },
     {
       "id": "t08",
@@ -1538,7 +1149,7 @@
       "top5": [
         {
           "blockType": "ccm_cbc_mac",
-          "score": 90,
+          "score": 77.52,
           "matched": [
             {
               "source": "label.zh",
@@ -1584,7 +1195,7 @@
         },
         {
           "blockType": "cmac_mac",
-          "score": 57.02000000000002,
+          "score": 42.620000000000005,
           "matched": [
             {
               "source": "label.zh",
@@ -1605,108 +1216,6 @@
               "source": "label.en",
               "term": "msg",
               "evidence": "label.en 含 \"msg\"（术语「消息」⇒ msg）"
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "cbc",
-              "evidence": "tooltip.zh 含 \"cbc\""
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "mac",
-              "evidence": "tooltip.zh 含 \"mac\"（术语「消息认证码」⇒ mac）"
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "认证",
-              "evidence": "tooltip.zh 含 \"认证\""
-            },
-            {
-              "source": "tooltip.en",
-              "term": "cbc",
-              "evidence": "tooltip.en 含 \"cbc\""
-            }
-          ]
-        },
-        {
-          "blockType": "ccm_ctr",
-          "score": 46.54000000000001,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "msg",
-              "evidence": "label.zh 含 \"msg\"（术语「消息」⇒ msg）"
-            },
-            {
-              "source": "label.zh",
-              "term": "tag",
-              "evidence": "label.zh 含 \"tag\"（术语「消息认证码」⇒ tag）"
-            },
-            {
-              "source": "label.en",
-              "term": "msg",
-              "evidence": "label.en 含 \"msg\"（术语「消息」⇒ msg）"
-            },
-            {
-              "source": "label.en",
-              "term": "tag",
-              "evidence": "label.en 含 \"tag\"（术语「消息认证码」⇒ tag）"
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "cbc",
-              "evidence": "tooltip.zh 含 \"cbc\""
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "mac",
-              "evidence": "tooltip.zh 含 \"mac\"（术语「消息认证码」⇒ mac）"
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "用",
-              "evidence": "tooltip.zh 含 \"用\""
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "认证",
-              "evidence": "tooltip.zh 含 \"认证\""
-            }
-          ]
-        },
-        {
-          "blockType": "hash_hmac",
-          "score": 45.10000000000001,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "mac",
-              "evidence": "label.zh 含 \"mac\"（术语「消息认证码」⇒ mac）"
-            },
-            {
-              "source": "label.zh",
-              "term": "msg",
-              "evidence": "label.zh 含 \"msg\"（术语「消息」⇒ msg）"
-            },
-            {
-              "source": "label.en",
-              "term": "mac",
-              "evidence": "label.en 含 \"mac\"（术语「消息认证码」⇒ mac）"
-            },
-            {
-              "source": "label.en",
-              "term": "msg",
-              "evidence": "label.en 含 \"msg\"（术语「消息」⇒ msg）"
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "mac",
-              "evidence": "tooltip.zh 含 \"mac\"（术语「消息认证码」⇒ mac）"
-            },
-            {
-              "source": "tooltip.en",
-              "term": "mac",
-              "evidence": "tooltip.en 含 \"mac\"（术语「消息认证码」⇒ mac）"
             },
             {
               "source": "blockType",
@@ -1717,22 +1226,37 @@
               "source": "input",
               "term": "msg",
               "evidence": "输入 KEY/MSG 含 msg（术语「消息」⇒ msg）"
+            },
+            {
+              "source": "definition",
+              "term": "cbc",
+              "evidence": "definition 含 \"cbc\""
+            },
+            {
+              "source": "definition",
+              "term": "mac",
+              "evidence": "definition 含 \"mac\"（术语「消息认证码」⇒ mac）"
             }
           ]
         },
         {
-          "blockType": "ccm_encrypt",
-          "score": 41.74000000000001,
+          "blockType": "hash_hmac",
+          "score": 37.42,
           "matched": [
+            {
+              "source": "label.zh",
+              "term": "mac",
+              "evidence": "label.zh 含 \"mac\"（术语「消息认证码」⇒ mac）"
+            },
             {
               "source": "label.zh",
               "term": "msg",
               "evidence": "label.zh 含 \"msg\"（术语「消息」⇒ msg）"
             },
             {
-              "source": "label.zh",
-              "term": "tag",
-              "evidence": "label.zh 含 \"tag\"（术语「消息认证码」⇒ tag）"
+              "source": "label.en",
+              "term": "mac",
+              "evidence": "label.en 含 \"mac\"（术语「消息认证码」⇒ mac）"
             },
             {
               "source": "label.en",
@@ -1740,29 +1264,86 @@
               "evidence": "label.en 含 \"msg\"（术语「消息」⇒ msg）"
             },
             {
-              "source": "label.en",
-              "term": "tag",
-              "evidence": "label.en 含 \"tag\"（术语「消息认证码」⇒ tag）"
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "cbc",
-              "evidence": "tooltip.zh 含 \"cbc\""
-            },
-            {
-              "source": "tooltip.zh",
+              "source": "blockType",
               "term": "mac",
-              "evidence": "tooltip.zh 含 \"mac\"（术语「消息认证码」⇒ mac）"
+              "evidence": "blockType 含 \"mac\"（术语「消息认证码」⇒ mac）"
             },
             {
-              "source": "tooltip.zh",
-              "term": "认证",
-              "evidence": "tooltip.zh 含 \"认证\""
+              "source": "input",
+              "term": "msg",
+              "evidence": "输入 KEY/MSG 含 msg（术语「消息」⇒ msg）"
             },
             {
-              "source": "tooltip.en",
-              "term": "cbc",
-              "evidence": "tooltip.en 含 \"cbc\""
+              "source": "definition",
+              "term": "mac",
+              "evidence": "definition 含 \"mac\"（术语「消息认证码」⇒ mac）"
+            },
+            {
+              "source": "python",
+              "term": "mac",
+              "evidence": "python 含 \"mac\"（术语「消息认证码」⇒ mac）"
+            }
+          ]
+        },
+        {
+          "blockType": "cmac_last_mask",
+          "score": 28.480000000000004,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "mac",
+              "evidence": "label.zh 含 \"mac\"（术语「消息认证码」⇒ mac）"
+            },
+            {
+              "source": "label.en",
+              "term": "mac",
+              "evidence": "label.en 含 \"mac\"（术语「消息认证码」⇒ mac）"
+            },
+            {
+              "source": "blockType",
+              "term": "mac",
+              "evidence": "blockType 含 \"mac\"（术语「消息认证码」⇒ mac）"
+            },
+            {
+              "source": "definition",
+              "term": "mac",
+              "evidence": "definition 含 \"mac\"（术语「消息认证码」⇒ mac）"
+            },
+            {
+              "source": "python",
+              "term": "mac",
+              "evidence": "python 含 \"mac\"（术语「消息认证码」⇒ mac）"
+            }
+          ]
+        },
+        {
+          "blockType": "cmac_subkeys",
+          "score": 28.480000000000004,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "mac",
+              "evidence": "label.zh 含 \"mac\"（术语「消息认证码」⇒ mac）"
+            },
+            {
+              "source": "label.en",
+              "term": "mac",
+              "evidence": "label.en 含 \"mac\"（术语「消息认证码」⇒ mac）"
+            },
+            {
+              "source": "blockType",
+              "term": "mac",
+              "evidence": "blockType 含 \"mac\"（术语「消息认证码」⇒ mac）"
+            },
+            {
+              "source": "definition",
+              "term": "mac",
+              "evidence": "definition 含 \"mac\"（术语「消息认证码」⇒ mac）"
+            },
+            {
+              "source": "python",
+              "term": "mac",
+              "evidence": "python 含 \"mac\"（术语「消息认证码」⇒ mac）"
             }
           ]
         }
@@ -1784,7 +1365,7 @@
       "top5": [
         {
           "blockType": "pq_bytes_to_bits",
-          "score": 34.20799999999999,
+          "score": 28.543999999999997,
           "matched": [
             {
               "source": "label.zh",
@@ -1830,7 +1411,7 @@
         },
         {
           "blockType": "pq_bits_to_bytes",
-          "score": 33.98799999999999,
+          "score": 28.323999999999995,
           "matched": [
             {
               "source": "label.zh",
@@ -1876,7 +1457,7 @@
         },
         {
           "blockType": "data_convert_bits_to_bytes",
-          "score": 29.215999999999994,
+          "score": 24.54,
           "matched": [
             {
               "source": "label.zh",
@@ -1904,25 +1485,25 @@
               "evidence": "label.en 含 \"bytes\""
             },
             {
-              "source": "tooltip.zh",
-              "term": "字节",
-              "evidence": "tooltip.zh 含 \"字节\""
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "比特",
-              "evidence": "tooltip.zh 含 \"比特\""
-            },
-            {
-              "source": "tooltip.en",
+              "source": "blockType",
               "term": "bit",
-              "evidence": "tooltip.en 含 \"bit\"（术语「比特」⇒ bit）"
+              "evidence": "blockType 含 \"bit\"（术语「比特」⇒ bit）"
+            },
+            {
+              "source": "blockType",
+              "term": "bits",
+              "evidence": "blockType 含 \"bits\""
+            },
+            {
+              "source": "blockType",
+              "term": "byte",
+              "evidence": "blockType 含 \"byte\"（术语「字节」⇒ byte）"
             }
           ]
         },
         {
           "blockType": "data_convert_bytes_to_bits",
-          "score": 29.215999999999994,
+          "score": 24.54,
           "matched": [
             {
               "source": "label.zh",
@@ -1950,26 +1531,31 @@
               "evidence": "label.en 含 \"bytes\""
             },
             {
-              "source": "tooltip.zh",
-              "term": "字节",
-              "evidence": "tooltip.zh 含 \"字节\""
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "比特",
-              "evidence": "tooltip.zh 含 \"比特\""
-            },
-            {
-              "source": "tooltip.en",
+              "source": "blockType",
               "term": "bit",
-              "evidence": "tooltip.en 含 \"bit\"（术语「比特」⇒ bit）"
+              "evidence": "blockType 含 \"bit\"（术语「比特」⇒ bit）"
+            },
+            {
+              "source": "blockType",
+              "term": "bits",
+              "evidence": "blockType 含 \"bits\""
+            },
+            {
+              "source": "blockType",
+              "term": "byte",
+              "evidence": "blockType 含 \"byte\"（术语「字节」⇒ byte）"
             }
           ]
         },
         {
-          "blockType": "primitive_def",
-          "score": 22.366000000000003,
+          "blockType": "hash_state_to_bytes",
+          "score": 19.256,
           "matched": [
+            {
+              "source": "label.zh",
+              "term": "bit",
+              "evidence": "label.zh 含 \"bit\"（术语「比特」⇒ bit）"
+            },
             {
               "source": "label.zh",
               "term": "byte",
@@ -1981,9 +1567,9 @@
               "evidence": "label.zh 含 \"bytes\""
             },
             {
-              "source": "label.zh",
-              "term": "字节",
-              "evidence": "label.zh 含 \"字节\""
+              "source": "label.en",
+              "term": "bit",
+              "evidence": "label.en 含 \"bit\"（术语「比特」⇒ bit）"
             },
             {
               "source": "label.en",
@@ -1996,19 +1582,14 @@
               "evidence": "label.en 含 \"bytes\""
             },
             {
-              "source": "label.en",
-              "term": "字节",
-              "evidence": "label.en 含 \"字节\""
+              "source": "option",
+              "term": "bit",
+              "evidence": "option 含 \"bit\"（术语「比特」⇒ bit）"
             },
             {
-              "source": "tooltip.zh",
+              "source": "blockType",
               "term": "byte",
-              "evidence": "tooltip.zh 含 \"byte\"（术语「字节」⇒ byte）"
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "bytes",
-              "evidence": "tooltip.zh 含 \"bytes\""
+              "evidence": "blockType 含 \"byte\"（术语「字节」⇒ byte）"
             }
           ]
         }
@@ -2030,7 +1611,7 @@
       "top5": [
         {
           "blockType": "sponge_pad",
-          "score": 41.156,
+          "score": 32.78,
           "matched": [
             {
               "source": "label.zh",
@@ -2043,26 +1624,6 @@
               "evidence": "label.en 含 \"pad\"（术语「填充」⇒ pad）"
             },
             {
-              "source": "tooltip.zh",
-              "term": "pad",
-              "evidence": "tooltip.zh 含 \"pad\"（术语「填充」⇒ pad）"
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "填充",
-              "evidence": "tooltip.zh 含 \"填充\""
-            },
-            {
-              "source": "tooltip.en",
-              "term": "pad",
-              "evidence": "tooltip.en 含 \"pad\"（术语「填充」⇒ pad）"
-            },
-            {
-              "source": "tooltip.en",
-              "term": "padding",
-              "evidence": "tooltip.en 含 \"padding\""
-            },
-            {
               "source": "blockType",
               "term": "pad",
               "evidence": "blockType 含 \"pad\"（术语「填充」⇒ pad）"
@@ -2071,12 +1632,17 @@
               "source": "blockType",
               "term": "sponge",
               "evidence": "blockType 含 \"sponge\"（术语「海绵」⇒ sponge）"
+            },
+            {
+              "source": "python",
+              "term": "pad",
+              "evidence": "python 含 \"pad\"（术语「填充」⇒ pad）"
             }
           ]
         },
         {
           "blockType": "hash_sha512_pad",
-          "score": 39.744,
+          "score": 31.679999999999996,
           "matched": [
             {
               "source": "label.zh",
@@ -2099,30 +1665,51 @@
               "evidence": "label.en 含 \"pad\"（术语「填充」⇒ pad）"
             },
             {
-              "source": "tooltip.zh",
+              "source": "blockType",
               "term": "pad",
-              "evidence": "tooltip.zh 含 \"pad\"（术语「填充」⇒ pad）"
+              "evidence": "blockType 含 \"pad\"（术语「填充」⇒ pad）"
             },
             {
-              "source": "tooltip.zh",
-              "term": "padding",
-              "evidence": "tooltip.zh 含 \"padding\""
-            },
-            {
-              "source": "tooltip.en",
+              "source": "python",
               "term": "pad",
-              "evidence": "tooltip.en 含 \"pad\"（术语「填充」⇒ pad）"
+              "evidence": "python 含 \"pad\"（术语「填充」⇒ pad）"
+            }
+          ]
+        },
+        {
+          "blockType": "hash_sha256_pad_text",
+          "score": 27.019999999999996,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "pad",
+              "evidence": "label.zh 含 \"pad\"（术语「填充」⇒ pad）"
             },
             {
-              "source": "tooltip.en",
-              "term": "padding",
-              "evidence": "tooltip.en 含 \"padding\""
+              "source": "label.en",
+              "term": "pad",
+              "evidence": "label.en 含 \"pad\"（术语「填充」⇒ pad）"
+            },
+            {
+              "source": "blockType",
+              "term": "pad",
+              "evidence": "blockType 含 \"pad\"（术语「填充」⇒ pad）"
+            },
+            {
+              "source": "definition",
+              "term": "pad",
+              "evidence": "definition 含 \"pad\"（术语「填充」⇒ pad）"
+            },
+            {
+              "source": "python",
+              "term": "pad",
+              "evidence": "python 含 \"pad\"（术语「填充」⇒ pad）"
             }
           ]
         },
         {
           "blockType": "hash_sha3_pad_hex",
-          "score": 35.396,
+          "score": 27.019999999999996,
           "matched": [
             {
               "source": "label.zh",
@@ -2135,26 +1722,6 @@
               "evidence": "label.en 含 \"pad\"（术语「填充」⇒ pad）"
             },
             {
-              "source": "tooltip.zh",
-              "term": "pad",
-              "evidence": "tooltip.zh 含 \"pad\"（术语「填充」⇒ pad）"
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "填充",
-              "evidence": "tooltip.zh 含 \"填充\""
-            },
-            {
-              "source": "tooltip.en",
-              "term": "pad",
-              "evidence": "tooltip.en 含 \"pad\"（术语「填充」⇒ pad）"
-            },
-            {
-              "source": "tooltip.en",
-              "term": "padding",
-              "evidence": "tooltip.en 含 \"padding\""
-            },
-            {
               "source": "blockType",
               "term": "pad",
               "evidence": "blockType 含 \"pad\"（术语「填充」⇒ pad）"
@@ -2163,12 +1730,17 @@
               "source": "definition",
               "term": "pad",
               "evidence": "definition 含 \"pad\"（术语「填充」⇒ pad）"
+            },
+            {
+              "source": "python",
+              "term": "pad",
+              "evidence": "python 含 \"pad\"（术语「填充」⇒ pad）"
             }
           ]
         },
         {
           "blockType": "hash_sha3_pad_text",
-          "score": 35.396,
+          "score": 27.019999999999996,
           "matched": [
             {
               "source": "label.zh",
@@ -2181,26 +1753,6 @@
               "evidence": "label.en 含 \"pad\"（术语「填充」⇒ pad）"
             },
             {
-              "source": "tooltip.zh",
-              "term": "pad",
-              "evidence": "tooltip.zh 含 \"pad\"（术语「填充」⇒ pad）"
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "填充",
-              "evidence": "tooltip.zh 含 \"填充\""
-            },
-            {
-              "source": "tooltip.en",
-              "term": "pad",
-              "evidence": "tooltip.en 含 \"pad\"（术语「填充」⇒ pad）"
-            },
-            {
-              "source": "tooltip.en",
-              "term": "padding",
-              "evidence": "tooltip.en 含 \"padding\""
-            },
-            {
               "source": "blockType",
               "term": "pad",
               "evidence": "blockType 含 \"pad\"（术语「填充」⇒ pad）"
@@ -2209,52 +1761,11 @@
               "source": "definition",
               "term": "pad",
               "evidence": "definition 含 \"pad\"（术语「填充」⇒ pad）"
-            }
-          ]
-        },
-        {
-          "blockType": "hash_sm3_pad",
-          "score": 32.796,
-          "matched": [
+            },
             {
-              "source": "label.zh",
+              "source": "python",
               "term": "pad",
-              "evidence": "label.zh 含 \"pad\"（术语「填充」⇒ pad）"
-            },
-            {
-              "source": "label.en",
-              "term": "pad",
-              "evidence": "label.en 含 \"pad\"（术语「填充」⇒ pad）"
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "填充",
-              "evidence": "tooltip.zh 含 \"填充\""
-            },
-            {
-              "source": "tooltip.zh",
-              "term": "消息",
-              "evidence": "tooltip.zh 含 \"消息\""
-            },
-            {
-              "source": "tooltip.en",
-              "term": "pad",
-              "evidence": "tooltip.en 含 \"pad\"（术语「填充」⇒ pad）"
-            },
-            {
-              "source": "tooltip.en",
-              "term": "padding",
-              "evidence": "tooltip.en 含 \"padding\""
-            },
-            {
-              "source": "blockType",
-              "term": "pad",
-              "evidence": "blockType 含 \"pad\"（术语「填充」⇒ pad）"
-            },
-            {
-              "source": "definition",
-              "term": "pad",
-              "evidence": "definition 含 \"pad\"（术语「填充」⇒ pad）"
+              "evidence": "python 含 \"pad\"（术语「填充」⇒ pad）"
             }
           ]
         }
@@ -2268,34 +1779,6 @@
   ],
   "misses": [
     {
-      "id": "t01",
-      "query": "计算默克尔树的叶子节点哈希",
-      "expected": [
-        "merkle_leaf"
-      ],
-      "top5": [
-        "merkle_auth_path",
-        "merkle_root",
-        "hash_sha224_hash",
-        "sha3_hash",
-        "gcm_ghash"
-      ]
-    },
-    {
-      "id": "t07",
-      "query": "把多项式按指定比特压缩",
-      "expected": [
-        "pq_compress"
-      ],
-      "top5": [
-        "gf2m_poly_add",
-        "gf2m_poly_eval",
-        "gf2m_poly_mod",
-        "gf2m_poly_mul",
-        "gf2m_poly_xgcd"
-      ]
-    },
-    {
       "id": "t09",
       "query": "把字节流按比特数编码",
       "expected": [
@@ -2306,7 +1789,7 @@
         "pq_bits_to_bytes",
         "data_convert_bits_to_bytes",
         "data_convert_bytes_to_bits",
-        "primitive_def"
+        "hash_state_to_bytes"
       ]
     }
   ]

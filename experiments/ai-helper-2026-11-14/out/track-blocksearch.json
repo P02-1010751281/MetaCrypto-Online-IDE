@@ -2,18 +2,18 @@
   "schemaVersion": 1,
   "index": {
     "path": "experiments/ai-helper-2026-11-14/out/block-index.json",
-    "blockTypes": 225,
+    "blockTypes": 257,
     "labelCoverage": {
       "en": {
-        "labeled": 225,
-        "total": 225
+        "labeled": 257,
+        "total": 257
       },
       "zh": {
-        "labeled": 225,
-        "total": 225
+        "labeled": 257,
+        "total": 257
       }
     },
-    "localizedZh": 35
+    "localizedZh": 37
   },
   "target": 0.8,
   "pass": true,
@@ -203,6 +203,62 @@
           ]
         },
         {
+          "blockType": "cmac_last_mask",
+          "score": 33.962,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "cmac",
+              "evidence": "label.zh 含 \"cmac\""
+            },
+            {
+              "source": "label.zh",
+              "term": "mac",
+              "evidence": "label.zh 含 \"mac\""
+            },
+            {
+              "source": "label.en",
+              "term": "cmac",
+              "evidence": "label.en 含 \"cmac\""
+            },
+            {
+              "source": "label.en",
+              "term": "mac",
+              "evidence": "label.en 含 \"mac\""
+            },
+            {
+              "source": "blockType",
+              "term": "cmac",
+              "evidence": "blockType 含 \"cmac\""
+            },
+            {
+              "source": "blockType",
+              "term": "mac",
+              "evidence": "blockType 含 \"mac\""
+            },
+            {
+              "source": "input",
+              "term": "byte",
+              "evidence": "输入 LAST/K1/K2 含 byte（术语「字节」⇒ byte）"
+            },
+            {
+              "source": "input",
+              "term": "bytes",
+              "evidence": "输入 LAST/K1/K2 含 bytes"
+            },
+            {
+              "source": "input",
+              "term": "Bytes",
+              "evidence": "输入 LAST/K1/K2 的 check 含 Bytes"
+            },
+            {
+              "source": "output",
+              "term": "Bytes",
+              "evidence": "outputCheck 含 Bytes"
+            }
+          ]
+        },
+        {
           "blockType": "ccm_cbc_mac",
           "score": 31.002000000000006,
           "matched": [
@@ -250,62 +306,6 @@
               "source": "input",
               "term": "Bytes",
               "evidence": "输入 KEY/MSG 的 check 含 Bytes"
-            },
-            {
-              "source": "output",
-              "term": "Bytes",
-              "evidence": "outputCheck 含 Bytes"
-            }
-          ]
-        },
-        {
-          "blockType": "drbg_update",
-          "score": 22.201999999999998,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "hmac",
-              "evidence": "label.zh 含 \"hmac\""
-            },
-            {
-              "source": "label.zh",
-              "term": "mac",
-              "evidence": "label.zh 含 \"mac\""
-            },
-            {
-              "source": "label.en",
-              "term": "hmac",
-              "evidence": "label.en 含 \"hmac\""
-            },
-            {
-              "source": "label.en",
-              "term": "mac",
-              "evidence": "label.en 含 \"mac\""
-            },
-            {
-              "source": "input",
-              "term": "byte",
-              "evidence": "输入 STATE/PROVIDED 含 byte（术语「字节」⇒ byte）"
-            },
-            {
-              "source": "input",
-              "term": "bytes",
-              "evidence": "输入 STATE/PROVIDED 含 bytes"
-            },
-            {
-              "source": "python",
-              "term": "byte",
-              "evidence": "python 含 \"byte\"（术语「字节」⇒ byte）"
-            },
-            {
-              "source": "python",
-              "term": "bytes",
-              "evidence": "python 含 \"bytes\""
-            },
-            {
-              "source": "input",
-              "term": "Bytes",
-              "evidence": "输入 STATE/PROVIDED 的 check 含 Bytes"
             },
             {
               "source": "output",
@@ -2331,6 +2331,57 @@
           ]
         },
         {
+          "blockType": "hash_sha256_compress_w",
+          "score": 50.816,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "256",
+              "evidence": "label.zh 含 \"256\""
+            },
+            {
+              "source": "label.zh",
+              "term": "compress",
+              "evidence": "label.zh 含 \"compress\"（术语「压缩函数」⇒ compress）"
+            },
+            {
+              "source": "label.zh",
+              "term": "sha",
+              "evidence": "label.zh 含 \"sha\""
+            },
+            {
+              "source": "label.en",
+              "term": "256",
+              "evidence": "label.en 含 \"256\""
+            },
+            {
+              "source": "label.en",
+              "term": "compress",
+              "evidence": "label.en 含 \"compress\"（术语「压缩函数」⇒ compress）"
+            },
+            {
+              "source": "label.en",
+              "term": "sha",
+              "evidence": "label.en 含 \"sha\""
+            },
+            {
+              "source": "blockType",
+              "term": "256",
+              "evidence": "blockType 含 \"256\""
+            },
+            {
+              "source": "blockType",
+              "term": "compress",
+              "evidence": "blockType 含 \"compress\"（术语「压缩函数」⇒ compress）"
+            },
+            {
+              "source": "output",
+              "term": "IntList",
+              "evidence": "outputCheck 含 IntList"
+            }
+          ]
+        },
+        {
           "blockType": "hash_sha512_compress",
           "score": 45.120000000000005,
           "matched": [
@@ -2382,8 +2433,8 @@
           ]
         },
         {
-          "blockType": "hash_sm3_compress",
-          "score": 30.880000000000003,
+          "blockType": "hash_sha1_compress_w",
+          "score": 42.56,
           "matched": [
             {
               "source": "label.zh",
@@ -2391,9 +2442,19 @@
               "evidence": "label.zh 含 \"compress\"（术语「压缩函数」⇒ compress）"
             },
             {
+              "source": "label.zh",
+              "term": "sha",
+              "evidence": "label.zh 含 \"sha\""
+            },
+            {
               "source": "label.en",
               "term": "compress",
               "evidence": "label.en 含 \"compress\"（术语「压缩函数」⇒ compress）"
+            },
+            {
+              "source": "label.en",
+              "term": "sha",
+              "evidence": "label.en 含 \"sha\""
             },
             {
               "source": "blockType",
@@ -2401,9 +2462,14 @@
               "evidence": "blockType 含 \"compress\"（术语「压缩函数」⇒ compress）"
             },
             {
+              "source": "blockType",
+              "term": "sha",
+              "evidence": "blockType 含 \"sha\""
+            },
+            {
               "source": "definition",
-              "term": "compress",
-              "evidence": "definition 含 \"compress\"（术语「压缩函数」⇒ compress）"
+              "term": "sha",
+              "evidence": "definition 含 \"sha\""
             },
             {
               "source": "python",
@@ -2418,8 +2484,8 @@
           ]
         },
         {
-          "blockType": "pq_compress",
-          "score": 30.880000000000003,
+          "blockType": "hash_sha512_compress_w",
+          "score": 41.28,
           "matched": [
             {
               "source": "label.zh",
@@ -2427,40 +2493,9 @@
               "evidence": "label.zh 含 \"compress\"（术语「压缩函数」⇒ compress）"
             },
             {
-              "source": "label.en",
-              "term": "compress",
-              "evidence": "label.en 含 \"compress\"（术语「压缩函数」⇒ compress）"
-            },
-            {
-              "source": "blockType",
-              "term": "compress",
-              "evidence": "blockType 含 \"compress\"（术语「压缩函数」⇒ compress）"
-            },
-            {
-              "source": "definition",
-              "term": "compress",
-              "evidence": "definition 含 \"compress\"（术语「压缩函数」⇒ compress）"
-            },
-            {
-              "source": "python",
-              "term": "compress",
-              "evidence": "python 含 \"compress\"（术语「压缩函数」⇒ compress）"
-            },
-            {
-              "source": "output",
-              "term": "IntList",
-              "evidence": "outputCheck 含 IntList"
-            }
-          ]
-        },
-        {
-          "blockType": "pq_decompress",
-          "score": 28.480000000000004,
-          "matched": [
-            {
               "source": "label.zh",
-              "term": "compress",
-              "evidence": "label.zh 含 \"compress\"（术语「压缩函数」⇒ compress）"
+              "term": "sha",
+              "evidence": "label.zh 含 \"sha\""
             },
             {
               "source": "label.en",
@@ -2468,19 +2503,29 @@
               "evidence": "label.en 含 \"compress\"（术语「压缩函数」⇒ compress）"
             },
             {
+              "source": "label.en",
+              "term": "sha",
+              "evidence": "label.en 含 \"sha\""
+            },
+            {
               "source": "blockType",
               "term": "compress",
               "evidence": "blockType 含 \"compress\"（术语「压缩函数」⇒ compress）"
             },
             {
-              "source": "definition",
-              "term": "compress",
-              "evidence": "definition 含 \"compress\"（术语「压缩函数」⇒ compress）"
+              "source": "blockType",
+              "term": "sha",
+              "evidence": "blockType 含 \"sha\""
             },
             {
               "source": "python",
               "term": "compress",
               "evidence": "python 含 \"compress\"（术语「压缩函数」⇒ compress）"
+            },
+            {
+              "source": "python",
+              "term": "sha",
+              "evidence": "python 含 \"sha\""
             },
             {
               "source": "output",

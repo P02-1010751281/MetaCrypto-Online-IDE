@@ -2,18 +2,18 @@
   "schemaVersion": 1,
   "index": {
     "path": "experiments/ai-helper-2026-11-14/out/block-index.json",
-    "blockTypes": 221,
+    "blockTypes": 257,
     "labelCoverage": {
       "en": {
-        "labeled": 221,
-        "total": 221
+        "labeled": 257,
+        "total": 257
       },
       "zh": {
-        "labeled": 221,
-        "total": 221
+        "labeled": 257,
+        "total": 257
       }
     },
-    "localizedZh": 32
+    "localizedZh": 37
   },
   "target": 0.8,
   "pass": true,
@@ -189,8 +189,8 @@
           ]
         },
         {
-          "blockType": "ctrl_iterate",
-          "score": 7.48,
+          "blockType": "u32_load",
+          "score": 7.120000000000001,
           "matched": [
             {
               "source": "label.zh",
@@ -198,14 +198,19 @@
               "evidence": "label.zh 含 \"32\""
             },
             {
-              "source": "label.zh",
-              "term": "循环",
-              "evidence": "label.zh 含 \"循环\""
-            },
-            {
               "source": "label.en",
               "term": "32",
               "evidence": "label.en 含 \"32\""
+            },
+            {
+              "source": "blockType",
+              "term": "32",
+              "evidence": "blockType 含 \"32\""
+            },
+            {
+              "source": "definition",
+              "term": "32",
+              "evidence": "definition 含 \"32\""
             },
             {
               "source": "python",
@@ -1254,6 +1259,22 @@
           ]
         },
         {
+          "blockType": "data_int_list",
+          "score": 4.6000000000000005,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "整数",
+              "evidence": "label.zh 含 \"整数\""
+            },
+            {
+              "source": "label.en",
+              "term": "整数",
+              "evidence": "label.en 含 \"整数\""
+            }
+          ]
+        },
+        {
           "blockType": "sbox",
           "score": 4,
           "matched": [
@@ -1266,17 +1287,6 @@
               "source": "option",
               "term": "数组",
               "evidence": "option 含 \"数组\""
-            }
-          ]
-        },
-        {
-          "blockType": "data_convert_to_int",
-          "score": 2.4000000000000004,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "整数",
-              "evidence": "label.zh 含 \"整数\""
             }
           ]
         }
@@ -2904,8 +2914,8 @@
           ]
         },
         {
-          "blockType": "lgc_operation",
-          "score": 23.200000000000003,
+          "blockType": "data_bytes_xor",
+          "score": 23.680000000000007,
           "matched": [
             {
               "source": "label.zh",
@@ -2918,20 +2928,25 @@
               "evidence": "label.en 含 \"xor\"（术语「异或」⇒ xor）"
             },
             {
-              "source": "option",
+              "source": "blockType",
               "term": "xor",
-              "evidence": "option 含 \"xor\"（术语「异或」⇒ xor）"
+              "evidence": "blockType 含 \"xor\"（术语「异或」⇒ xor）"
             },
             {
-              "source": "option",
-              "term": "异或",
-              "evidence": "option 含 \"异或\""
+              "source": "definition",
+              "term": "xor",
+              "evidence": "definition 含 \"xor\"（术语「异或」⇒ xor）"
+            },
+            {
+              "source": "python",
+              "term": "xor",
+              "evidence": "python 含 \"xor\"（术语「异或」⇒ xor）"
             }
           ]
         },
         {
-          "blockType": "lgc_compound",
-          "score": 19.200000000000003,
+          "blockType": "lgc_operation",
+          "score": 23.200000000000003,
           "matched": [
             {
               "source": "label.zh",

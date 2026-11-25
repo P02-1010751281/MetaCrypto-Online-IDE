@@ -11712,26 +11712,73 @@ R3 提案（`proposals/R3-TASK-QUESTION-CRITERIA.md` §2.1.1）登记过一条�
 
 即：修复对五套集**零影响**——它们与缺陷问法不同域（都带空格），这也说明修复不会挪动既有读数。
 
-### 175.4 顺带发现：五份 track 是旧索引的读数，不能再直接引用
+### 175.4 顺带发现：五份 track 曾是旧索引的读数，已于本节重出
 
-上表最后两列不一致不是本轮造成的：
+上表最后两列不一致不是本轮改动造成的，而是登记表本身就过期：
 
 ```text
-track-blocksearch-hard.json          11-19 21:51
-track-blocksearch-holdout3.json      11-19 21:51
-src/services/ai-helper/block-index.json   11-23 23:03   ← 索引比登记表晚四天
+track-blocksearch-hard.json          11-19 21:51   index.blockTypes = 225
+track-blocksearch-holdout3.json      11-19 21:51   index.blockTypes = 225
+src/services/ai-helper/block-index.json   11-23 23:03   index.blockTypes = 257
 ```
 
-holdout3 登记 0.70（`pass=false`）、hard 登记 1.00，在当前索引下新旧码都是 0.90 / 0.9667。
-**结论**：引用块检索读数时用本节 175.3 的表，不要直接引 `track-blocksearch-*.json`。
-是否重出这五份 track 待 owner 定——重出会改掉 R3 提案 §1/§2.1.1 引用的「30/30」与「holdout3 0.70」。
+旧 track 里记的 `index.blockTypes` 是 **225**（更早的树还写 221），而当前索引是 257 块——
+比 mtime 对比更硬的证据：那五份 track 不是同一份索索引下跑出来的。
+
+holdout3 登记 0.70（`pass=false`）、hard 登记 1.00，在当前索引下都是 0.90 / 0.9667。
+
+**已按 owner 2026-11-25 决定重出这五份 track**（命令见 §175.7），现在它们与当前索引一致：
+
+| 文件 | recall@5 | n | pass | index.blockTypes |
+| --- | --- | --- | --- | --- |
+| `track-blocksearch.json` | 1.0000 | 30 | true | 257 |
+| `track-blocksearch-hard.json` | 0.9667 | 30 | true | 257 |
+| `track-blocksearch-holdout2.json` | 0.9333 | 15 | true | 257 |
+| `track-blocksearch-holdout3.json` | 0.9000 | 10 | true | 257 |
+| `track-blocksearch-holdout4.json` | 0.8000 | 10 | true | 257 |
+
+旧读数仍可从 git 取回（`git show HEAD~1:experiments/ai-helper-2026-11-14/out/track-blocksearch-holdout3.json`），
+所以没有额外保留备份目录。
+
+两处口径变化需要知道：
+
+1. **holdout3 从 `pass=false` 变成 `pass=true`**。目标线是 0.90（`TARGET_RECALL`），
+   旧读数 0.70 不达标、新读数恰好压在线上。这不是“调参调上去”的：本轮分词改动
+   在五套集上与 HEAD 代码完全等价（§175.3），差异全部来自 225→257 的索引重建。
+2. **hard 从“30/30”变成 29/30**。丢掉的是 `h08`「把数据补到块长度的整数倍」
+   → 期望 `pad_pkcs7`。该查询是纯中文、不含拉丁串，新旧分词对它产出同一组词项（§175.2），
+   因此也不是本轮造成的。
+
+**对 R3 提案的影响**：该提案 §1 与 §2.1.1 引用的「块域 30/30」与「holdout3 0.70」
+现在两个数都不对，已在提案 §0 勘误里改为本节数字。
 
 ### 175.5 文档侧不受影响
 
 `doc-tokenize.ts` 本就按 CJK 连续串逐字切（`rawTerms` 里显式判 `CJK.test(chars[index])`），
 实测「GCM认证加密」与「GCM 认证加密」产出同一组词项（含 `gcm`）。本缺陷只在块检索一条线上。
 
-### 175.6 门禁与新增单测
+### 175.6 哪些旧引用因此过期（已核，只登记不追改）
+
+重出 track 后，仓库里有两处旧表述不再成立。它们都是**当日实测快照**，按惯例不追改历史，
+但引用前必须知道：
+
+| 位置 | 过期说法 | 当前值 |
+| --- | --- | --- |
+| `proposals/PARALLEL-EXECUTION.md:243` | 「查块 30/30 与困难集 30/30」 | 主集 30/30 ✓；困难集 **29/30** |
+| `proposals/AI-HELPER-DIRECTION.md:40` | 「困难集 30/30」 | **29/30** |
+
+两文件开头都写着当日实测口径（`PARALLEL-EXECUTION` 明写「2026-11-18 当场实测，不是引用旧记录」），
+属于历史快照，本改不再改它们。
+
+**核实为不受影响**的引用（词面相同但不是同一个集）：
+
+- `proposals/RETRIEVAL-SOLUTIONS-SURVEY-2026-11-24.md` 与 `answer-annotation.md` 里的 `holdout3`
+  是**文档域** `docsearch-holdout3`（top1 8 / recall@5 10），与块域 `blocksearch-holdout3` 是两个对象。
+- RESULTS 里历史小节的「30/30」（§22:1188、§78:5406 等）是当时读数，不动。
+- `advisory-r3/seat-opus5.md` 与 `EVIDENCE.md` 里的「holdout3 0.70」是**席位报告与当时证据包**，
+  保留原文才能看到当时凭什么下的判断（`EVIDENCE.md` 顶部已有更正头）。
+
+### 175.7 门禁与新增单测
 
 ```text
 npm run lint        rc=0
@@ -11744,3 +11791,20 @@ npx vitest run      219 文件 / 2242 通过 / 1 跳过  rc=0（--testTimeout=18
 纯中文查询的整串与二元组不变。
 
 没有重建索引：本轮只改分词层，索引内容与契约摘要都未动（`block-search.test.ts` 的新鲜度断言仍绿）。
+
+### 175.8 复跑命令
+
+```bash
+# 词项层：连写问法必须产出拉丁词项
+npx vitest run tests/unit/search-terms-tokenize.test.ts
+
+# 五套块集读数（重出 track 用同一命令）
+for s in "" -hard -holdout2 -holdout3 -holdout4; do
+  npx tsx scripts/ai-helper-blocksearch.ts eval \
+    experiments/ai-helper-2026-11-14/out/blocksearch-queries${s}.json \
+    experiments/ai-helper-2026-11-14/out/track-blocksearch${s}.json
+done
+
+# 检索层直观看差别
+npx tsx scripts/ai-helper-r3-probe.ts "ECB用哪个块" "ECB 用哪个块"
+```
