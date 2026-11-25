@@ -46,23 +46,45 @@ const PROBED_TEMPLATES = [
 ];
 
 /**
- * 模板成熟度：`template-prefill.ts` 的注释自己写明哪些是空循环/残缺骨架。
+ * 模板成熟度：按 `template-prefill.ts` 的实际代码内容分档，不按注释措辞。
  *
  * 为什么必须单列：只看「不在索引」会得出「补进索引就好了」的错误结论。
- * `proc_sm4_key_schedule` 是 32 次空循环、不算轮密钥；`proc_mode_gcm` 只有 CTR 核心、
- * 没有 GHASH/认证标签——它们补进索引也不算出正确结果，反而制造「查到了但搭不对」。
- * 分级明细与证据见 `proposals/R3-TASK-QUESTION-CRITERIA.md` §2.1。
+ * 实测（见 `proposals/R3-TASK-QUESTION-CRITERIA.md` §2.1.1）：
+ *   单块包装 20 个（内容就是索引里已有的那个原子块，补进去只制造重复命中）
+ *   多块链    3 个
+ *   空循环    5 个（补进去是空的）
+ *   完整算法  1 个（proc_mlkem_encaps）
+ * 另有两个名实不符：`proc_sha256_hash`/`proc_sm3_hash` 注释写「pad → compress」，
+ * 实际 returnChain 只有 pad，算不出摘要。
  */
+const SINGLE_WRAPPER_TEMPLATES = new Set([
+  'proc_sha256_hash', 'proc_sm3_hash', 'proc_ntt_vec', 'proc_pq_cbd', 'proc_pq_sample',
+  'proc_pq_vec_add', 'proc_pq_vec_sub', 'proc_pq_mat_mul', 'proc_mode_ecb', 'proc_mode_cbc',
+  'proc_mode_ctr', 'proc_mode_gcm', 'crypto_hash_func', 'crypto_encrypt_func',
+  'crypto_decrypt_func', 'proc_sponge_duplex', 'proc_sm4_round', 'proc_hmac_sha256',
+  'proc_sm3_hmac', 'proc_zuc_keystream',
+]);
+
+/** 名实不符：注释声称的语义比代码实际做得多。 */
+const MISLABELED_TEMPLATES = new Set(['proc_sha256_hash', 'proc_sm3_hash', 'proc_mlkem_keygen']);
+
 const SKELETON_TEMPLATES = new Set([
   'proc_aes_key_schedule',
   'proc_sm4_key_schedule',
   'proc_md_iterate',
-  'proc_mode_gcm',
   'proc_pbkdf2',
   'proc_hkdf',
-  'proc_sponge_duplex',
-  'proc_pq_mat_mul',
 ]);
+
+/** 判定一个模板属于哪档，供探针打印。 */
+function maturityOf(name: string): string {
+  if (SKELETON_TEMPLATES.has(name)) return '空循环';
+  if (MISLABELED_TEMPLATES.has(name)) return '名实不符';
+  if (SINGLE_WRAPPER_TEMPLATES.has(name)) return '单块包装';
+  if (name === 'proc_mlkem_encaps') return '完整算法';
+  return '多块链';
+}
+
 
 
 function loadIndex(): BlockIndex {
@@ -92,7 +114,7 @@ function main(): void {
   const types = new Set(index.blocks.map((block) => block.blockType));
   console.log('\n### 过程模板可见性（在 block-index.json 里）');
   for (const name of PROBED_TEMPLATES) {
-    const maturity = SKELETON_TEMPLATES.has(name) ? '骨架/残缺' : '含真实计算';
+    const maturity = maturityOf(name);
     console.log(`  ${name.padEnd(24)} ${types.has(name) ? '在索引' : '不在索引'}  [${maturity}]`);
   }
   const procInIndex = index.blocks.filter((block) => block.blockType.startsWith('proc_')).length;
