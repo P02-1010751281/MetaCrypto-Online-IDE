@@ -36,13 +36,26 @@ describe('检索结果 → 目标界面', () => {
       hit({ path: 'docs/standards/randomness-certification-sources/GM-T-0105-2021.pdf', line: 18, kind: 'pdf' }),
       '/#/',
     );
-    expect(plan.kind).toBe('pdf-reference');
-    if (plan.kind !== 'pdf-reference') return;
+    expect(plan.kind).toBe('reference');
+    if (plan.kind !== 'reference') return;
     expect(plan.reference).toBe(
       '/docs/standards/randomness-certification-sources/GM-T-0105-2021.pdf#page=18',
     );
     // 提示文案由宿主按界面语言拼，决策层不产出中文
     expect(JSON.stringify(plan)).not.toMatch(/[\u4e00-\u9fff]/);
+    expect('href' in plan).toBe(false);
+  });
+
+  it('RFC 原文命中不跳转，交回「路径 + 行号」（纯文本没有页码锚点）', () => {
+    const plan = planDocHit(
+      hit({ path: 'docs/standards/rfc4648-base64/rfc4648.txt', line: 150, kind: 'txt' }),
+      '/#/',
+    );
+    expect(plan.kind).toBe('reference');
+    if (plan.kind !== 'reference') return;
+    // 用 `:N` 而不是 `#page=N`：RFC 是纯文本，行号是它自己的定位单位。
+    expect(plan.reference).toBe('/docs/standards/rfc4648-base64/rfc4648.txt:150');
+    expect(plan.reference).not.toContain('#page=');
     expect('href' in plan).toBe(false);
   });
 });

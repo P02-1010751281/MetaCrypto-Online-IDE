@@ -60,7 +60,7 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  (e: 'open', payload: { path: string; line: number; title: string; heading: string; kind: 'md' | 'pdf' }): void;
+  (e: 'open', payload: { path: string; line: number; title: string; heading: string; kind: 'md' | 'pdf' | 'txt' }): void;
 }>();
 
 const answered = computed(() => Boolean(props.result?.best));

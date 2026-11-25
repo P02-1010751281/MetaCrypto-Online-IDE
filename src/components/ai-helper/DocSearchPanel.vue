@@ -54,12 +54,12 @@
           v-for="(hit, index) in hits"
           :key="`${hit.path}:${hit.line}`"
           :class="['dsp-item', { 'dsp-item-active': index === active }]"
-          :title="hit.kind === 'pdf' ? ui('docSearchPdfItem') : ui('docSearchOpenMd')"
+          :title="hit.kind === 'md' ? ui('docSearchOpenMd') : ui('docSearchPdfItem')"
           @mouseenter="active = index"
           @click="open(hit)"
         >
           <div class="dsp-item-head">
-            <span :class="['dsp-kind', `dsp-kind-${hit.kind}`]">{{ hit.kind === 'pdf' ? 'PDF' : 'MD' }}</span>
+            <span :class="['dsp-kind', `dsp-kind-${hit.kind}`]">{{ hit.kind === 'pdf' ? 'PDF' : hit.kind === 'txt' ? 'TXT' : 'MD' }}</span>
             <span class="dsp-item-title">{{ hit.title }}</span>
             <span v-if="hit.heading && hit.heading !== hit.title" class="dsp-item-heading">{{ hit.heading }}</span>
             <!-- 跨域联动：只有能派生到积木词的文档才给这个动作（实测无交集的文档必然空点）。 -->
@@ -97,10 +97,11 @@ import { computed, nextTick, onUnmounted, ref, watch } from 'vue';
 
 import { ui } from '@/composables/locale';
 import { useDocAnswer } from '@/composables/useDocAnswer';
+import { useDocIndexes } from '@/composables/useDocIndexes';
 import AnswerSection from './AnswerSection.vue';
 import { answerHits, indexTermStats } from '@/services/ai-helper/doc-answer';
-import { mergeIndexes, parseDocIndex, searchDocs } from '@/services/ai-helper/doc-search';
-import type { DocHit, DocIndex } from '@/services/ai-helper/doc-search';
+import { searchDocs } from '@/services/ai-helper/doc-search';
+import type { DocHit } from '@/services/ai-helper/doc-search';
 import { createDocLinkResolver } from '@/services/ai-helper/linkage';
 
 const props = defineProps<{
@@ -142,15 +143,11 @@ const shellClass = computed(() => {
   return 'dsp-overlay';
 });
 
-/** 两份索引都是构建期产物（Markdown 3.9 MB / PDF 3.4 MB），按需动态加载，不进主包。 */
-let markdownIndex: DocIndex | null = null;
-let pdfIndex: DocIndex | null = null;
-/** 合并后的索引缓存：mergeIndexes 要遍历 7 MB postings，不能每次按键都重算。 */
-let mergedIndex: DocIndex | null = null;
-
 const query = ref('');
 const withPdf = ref(false);
 const hits = ref<DocHit[]>([]);
+// 三份索引的加载、合并与降级语义都在这个 composable 里（见其文件头注释）。
+const { status, pdfUnavailable, resolve: resolveIndex } = useDocIndexes();
 // 解构成顶层 ref：模板里只有顶层 ref 会被自动解包，挂在普通对象上的 ref 会露出 .value。
 const {
   result: answerResult,
@@ -158,7 +155,6 @@ const {
   answer: runAnswer,
   clear: clearAnswer,
 } = useDocAnswer();
-const status = ref('');
 /**
  * 产出当前答案的那个查询词（不是输入框里的实时文本）。
  *
@@ -168,37 +164,9 @@ const status = ref('');
  * 记下词，答案与问题因此成对，调用数跟答案数一致。
  */
 const answeredQuery = ref('');
-/** PDF 索引缺失是可选降级：用标志位而不是比对提示文案前缀（文案已本地化）。 */
-const pdfUnavailable = ref(false);
 const loading = ref(false);
 const active = ref(0);
 const inputEl = ref<HTMLInputElement | null>(null);
-
-async function loadMarkdown(): Promise<DocIndex | null> {
-  if (markdownIndex) return markdownIndex;
-  try {
-    const module = (await import('@/services/ai-helper/doc-index.json?raw')) as { default: string };
-    markdownIndex = parseDocIndex(module.default);
-    return markdownIndex;
-  } catch (error) {
-    status.value = `${ui('docSearchIndexError')}${(error as Error).message}`;
-    return null;
-  }
-}
-
-async function loadPdf(): Promise<DocIndex | null> {
-  if (pdfIndex) return pdfIndex;
-  try {
-    const module = (await import('@/services/ai-helper/doc-index-pdf.json?raw')) as { default: string };
-    pdfIndex = parseDocIndex(module.default);
-    return pdfIndex;
-  } catch {
-    // PDF 索引是可选的：缺失时降级为只查 Markdown，并把原因写进状态栏，不静默。
-    pdfUnavailable.value = true;
-    status.value = ui('docSearchPdfIndexMissing');
-    return null;
-  }
-}
 
 async function run(): Promise<void> {
   const text = query.value.trim();
@@ -211,16 +179,8 @@ async function run(): Promise<void> {
   loading.value = true;
   if (!pdfUnavailable.value) status.value = '';
   try {
-    const markdown = await loadMarkdown();
-    if (!markdown) return;
-    let index = markdown;
-    if (withPdf.value) {
-      if (!mergedIndex) {
-        const pdf = await loadPdf();
-        mergedIndex = pdf ? mergeIndexes(markdown, pdf) : markdown;
-      }
-      index = mergedIndex;
-    }
+    const index = await resolveIndex(withPdf.value);
+    if (!index) return;
     hits.value = searchDocs(index, text, { limit: 12 });
     active.value = 0;
     answeredQuery.value = text;
@@ -284,7 +244,7 @@ function openAnswerEvidence(payload: {
   line: number;
   title: string;
   heading: string;
-  kind: 'md' | 'pdf';
+  kind: 'md' | 'pdf' | 'txt';
 }): void {
   emit('open', {
     path: payload.path,
@@ -432,6 +392,10 @@ function open(hit: DocHit): void {
 }
 .dsp-kind-pdf {
   background: var(--color-warning);
+}
+/* RFC 原文与 PDF 同属「未随应用分发的原文」，但可读、可用行号定位，故不共用警告色。 */
+.dsp-kind-txt {
+  background: var(--color-text-secondary, #6b7280);
 }
 .dsp-item-title {
   font-weight: 600;

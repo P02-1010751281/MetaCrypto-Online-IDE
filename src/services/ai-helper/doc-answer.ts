@@ -31,7 +31,7 @@ export interface AnswerEvidence {
   path: string;
   title: string;
   heading: string;
-  kind: 'md' | 'pdf';
+  kind: 'md' | 'pdf' | 'txt';
   /** 段落起始行（PDF 为页码）。 */
   sectionLine: number;
 }
@@ -423,7 +423,9 @@ export async function answerHits(
 
   const drafts: AnswerDraft[] = [];
   for (const hit of hits.slice(0, config.maxSections)) {
-    if (hit.kind === 'pdf') {
+    // PDF 与 RFC 原文都没有可读的 Markdown 正文（前者不随应用分发、后者不在 docs 渲染器里），
+    // 答案层只能退回索引摘录——这条分支不给假答案，摘录本身有行号可回查。
+    if (hit.kind !== 'md') {
       const excerptDraft = answerFromExcerpt(hit, terms);
       if (excerptDraft) drafts.push(excerptDraft);
       continue;

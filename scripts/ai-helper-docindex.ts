@@ -18,11 +18,15 @@ import { dirname, join, resolve } from 'node:path';
 import { corpusDigest, mergeIndexes, parseDocIndex, searchDocs, type DocIndex } from '@/services/ai-helper/doc-search';
 import { stripMarkdown, termFreq } from '@/services/ai-helper/doc-tokenize';
 
+import { isRfcText, rfcTitle, splitRfcSections } from './ai-helper-rfc';
+
 const ROOT = process.cwd();
 const DOCS_DIR = 'docs';
 const RUNTIME_PATH = resolve(ROOT, 'src/services/ai-helper/doc-index.json');
 const ARCHIVE_PATH = resolve(ROOT, 'experiments/ai-helper-2026-11-14/out/doc-index.json');
 const PDF_RUNTIME_PATH = resolve(ROOT, 'src/services/ai-helper/doc-index-pdf.json');
+/** RFC 原文索引：与 PDF 索引并列的第二类「未拆分原文」，只在需要时按需加载。 */
+const TXT_RUNTIME_PATH = resolve(ROOT, 'src/services/ai-helper/doc-index-txt.json');
 /** 文献语料：`paper/references` 不随包分发（未跟踪、版权与体积），索引只落实验目录。 */
 const LIT_DIR = 'paper/references';
 const LIT_INDEX_PATH = resolve(ROOT, 'experiments/ai-helper-2026-11-14/out/lit-index.json');
@@ -30,6 +34,7 @@ const LIT_INDEX_PATH = resolve(ROOT, 'experiments/ai-helper-2026-11-14/out/lit-i
 const LIT_CHUNK_TARGET = 700;
 const LIT_CHUNK_MAX = 1400;
 const PDF_ARCHIVE_PATH = resolve(ROOT, 'experiments/ai-helper-2026-11-14/out/doc-index-pdf.json');
+const TXT_ARCHIVE_PATH = resolve(ROOT, 'experiments/ai-helper-2026-11-14/out/doc-index-txt.json');
 /** PDF 单页少于这么多字符就不建段（封面、空白页、扫描页）。 */
 const PDF_PAGE_MIN = 120;
 const EXCERPT_LIMIT = 140;
@@ -171,6 +176,64 @@ function listPdfFilesSafe(dir: string): string[] {
   } catch {
     return [];
   }
+}
+
+/**
+ * RFC 原文 `.txt`（`docs/standards/<rfc*>/`）。只收「长得像 RFC」的纯文本：
+ *
+ * GB/T 标准的 `part1.txt` 也是 `.txt`，但文本层坏（公式被拆到下一行、`3.1` 拆成
+ * `3.` + `1 有限域`，见 RESULTS §172.7 与既有踩坑），且那些目录已有完整结构化 md 页。
+ * 把坏文本塞进索引会用它去冲掉结构化页的排序，收益为负。
+ * 判据取 RFC 头部的 `Request for Comments:` 行——它是 RFC 的固有字段，不靠文件名猜。
+ */
+function listRfcFiles(dir: string): string[] {
+  const files: string[] = [];
+  const walk = (current: string): void => {
+    for (const entry of readdirSync(resolve(ROOT, current), { withFileTypes: true })) {
+      if (entry.name.startsWith('.')) continue;
+      const path = `${current}/${entry.name}`;
+      if (entry.isDirectory()) walk(path);
+      else if (!entry.name.toLowerCase().endsWith('.txt')) continue;
+      else {
+        if (isRfcText(readFileSync(resolve(ROOT, path), 'utf8'))) files.push(path);
+      }
+    }
+  };
+  walk(dir);
+  files.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  return files;
+}
+
+function buildRfcCorpus(): Corpus {
+  const files = listRfcFiles(DOCS_DIR);
+  const corpus: Corpus = { entries: [], docs: [], sections: [] };
+  const skipped: Array<[string, string]> = [];
+  for (const path of files) {
+    const text = readFileSync(resolve(ROOT, path), 'utf8');
+    if (text.replace(/\s/g, '').length < 500) {
+      skipped.push([path, '可读文本过少']);
+      continue;
+    }
+    corpus.entries.push([path, text]);
+    // RFC 没有 Markdown 那种 `# 标题`：取抬头区的居中标题行，取不到退回文件名。
+    const docIndex = corpus.docs.push([path, plain(rfcTitle(text) ?? path.split('/').pop() ?? path)]) - 1;
+    for (const section of splitRfcSections(text)) {
+      const heading = section.heading || '';
+      const body = plain(section.body);
+      if (!heading && body.length < 8) continue;
+      const excerpt = body.slice(0, EXCERPT_LIMIT);
+      const freq = termFreq(`${heading.replace(/[\u0370-\u03ff]/g, ' ')}\n${body}`);
+      let length = 0;
+      for (const [term, count] of freq) {
+        if (/^[\u0370-\u03ff]$/.test(term)) continue;
+        length += count;
+      }
+      if (length < 4) continue;
+      corpus.sections.push({ doc: docIndex, line: section.line, level: section.level, heading, excerpt, length, freq });
+    }
+  }
+  for (const [path, reason] of skipped) console.log(`RFC_SKIP ${path} :: ${reason}`);
+  return corpus;
 }
 
 function buildPdfCorpus(): Corpus {
@@ -323,7 +386,7 @@ function commandIndexLit(): void {
   summarize(index, bytes);
 }
 
-function buildIndex(corpus: Corpus, kind: 'md' | 'pdf' | 'lit' = 'md'): DocIndex {
+function buildIndex(corpus: Corpus, kind: 'md' | 'pdf' | 'txt' | 'lit' = 'md'): DocIndex {
   const post = new Map<string, number[]>();
   corpus.sections.forEach((section, index) => {
     for (const [term, tf] of section.freq) {
@@ -423,8 +486,22 @@ function commandIndexPdf(): void {
 }
 
 /**
+ * RFC 原文索引。`sourceHash` 取源 `.txt` 字节摘要：抽取文本的 `corpus.hash` 只有重建
+ * 才能算，门禁里每次重建没必要——原文是仓库里的静态文件，字节摘要足够挡「改了没重建」。
+ */
+function commandIndexTxt(): void {
+  const started = Date.now();
+  const corpus = buildRfcCorpus();
+  const built = Date.now();
+  const index = buildIndex(corpus, 'txt');
+  index.corpus.sourceHash = sourceHashOf(listRfcFiles(DOCS_DIR));
+  const runtimeBytes = writeJsonPair(TXT_RUNTIME_PATH, TXT_ARCHIVE_PATH, index);
+  console.log(`DOC_INDEX_TXT build_ms=${built - started} total_ms=${Date.now() - started}`);
+  summarize(index, runtimeBytes);
+}
+
+/**
  * 源文件字节摘要：`path␀sha256(字节)␀` 依路径排序后串起来再取 sha256 前 16 位。
- *
  * 与 `corpus.hash`（抽取文本）分工：那个只有重建才能算（PDF 要抽文本 7~9 s），
  * 这个只读字节（49+19 份 PDF 约 117 MB，实测 ~2 s），够便宜到放进每次门禁。
  * 新增、删除、改动都会被它抓到，且与 mtime 无关。
@@ -504,21 +581,22 @@ function commandCheck(): void {
     }
   }
 
-  const secondary: Array<[string, string, () => string[], string]> = [
-    ['PDF', PDF_RUNTIME_PATH, () => listPdfFiles(DOCS_DIR), 'docs:index:pdf'],
-    ['文献', LIT_INDEX_PATH, () => listPdfFilesSafe(LIT_DIR), 'docs:index:lit'],
+  const secondary: Array<[string, string, () => string[], string, string]> = [
+    ['PDF', PDF_RUNTIME_PATH, () => listPdfFiles(DOCS_DIR), 'docs:index:pdf', 'PDF'],
+    ['RFC', TXT_RUNTIME_PATH, () => listRfcFiles(DOCS_DIR), 'docs:index:txt', 'RFC .txt'],
+    ['文献', LIT_INDEX_PATH, () => listPdfFilesSafe(LIT_DIR), 'docs:index:lit', 'PDF'],
   ];
-  for (const [label, indexPath, listSources, rebuild] of secondary) {
+  for (const [label, indexPath, listSources, rebuild, sourceLabel] of secondary) {
     const indexMtime = mtimeOf(indexPath);
     if (!indexMtime) {
-      // 两条索引都是可选的：PDF 缺了面板降级为只查 Markdown，文献缺了不影响前端。
+      // 三条副索引都是可选的：PDF/RFC 缺了面板降级为只查 Markdown，文献缺了不影响前端。
       warnings.push(`${label} 索引不存在（可选，跳过）：${rebuild}`);
       continue;
     }
     const sources = listSources();
     if (sources.length === 0) {
       // 源整份不在（例如只检出代码、没带文献 PDF）时无从比较，跳过而不是报红。
-      warnings.push(`${label} 源目录没有 PDF（跳过新鲜度比较）：${rebuild}`);
+      warnings.push(`${label} 源目录没有 ${sourceLabel}（跳过新鲜度比较）：${rebuild}`);
       continue;
     }
     const stored = readSourceHash(indexPath);
@@ -626,6 +704,7 @@ const command = process.argv[2];
 const rest = process.argv.slice(3);
 if (command === 'index') commandIndex();
 else if (command === 'index:pdf') commandIndexPdf();
+else if (command === 'index:txt') commandIndexTxt();
 else if (command === 'index:lit') commandIndexLit();
 else if (command === 'check') commandCheck();
 else if (command === 'stats') commandStats();

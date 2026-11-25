@@ -11548,3 +11548,115 @@ holdout6  9      2     22%      5       0
    下轮要么给这两条各配一个正例一个反例写进标注手册，要么合并成二分（可用/不可用）。
 4. **`off-topic` 28 条要单独立靶**：它们是「选句逻辑」而非「阈值」问题，下一轮改答案层
    应以这批题为回归集，而不是继续在七套集上追 ±2。
+
+## 174. R2 落地：RFC 原文进索引，recall@5 +1 且零回归（2026-11-24，接 §173）
+
+§172.7 登记过一条缺口：`docs/standards/` 下 11 个 `.txt` 一个未进索引，Base64 的
+76 字符换行这类条款在 md 侧 0 命中。本节把它做完，并交代两处**没有照做**的判断。
+
+### 174.1 先分清两类 `.txt`，只收其中一类
+
+11 个 `.txt` 不是同一类东西：
+
+| 类别 | 数量 | 状况 | 处置 |
+| --- | --- | --- | --- |
+| RFC 原文（rfc2315/4648/5869/5903/6979/7748/8017/8032/9106） | 9 | 文本层完好；其中 8 个目录只有 `README.md` + `.txt`，原文条款只在这里 | **进索引** |
+| GB/T 标准（gbt32918-SM2、gbt33133-ZUC 的 `part1.txt`） | 2 | 文本层坏：公式被拆到下一行、`3.1` 拆成 `3.` + `1 有限域`（既有踩坑 `159`）；且这两个目录已有完整结构化 md 页 | **不进索引** |
+
+GB 那两个不进的理由不是「嫌麻烦」：它们已有 `01-SM2.md`、`02-Curve-Operations.md` 等
+结构化页，把坏文本塞进去会用噪声冲掉结构化页的排序，收益为负。判据取 RFC 头部固有字段
+`Request for Comments:`，不靠文件名或目录名猜。
+
+### 174.2 新增的切分规则：RFC 有编号章节，不是 Markdown
+
+`splitSections` 按 `#` 切，对 RFC 无效——整篇 4 万字会挤成一段，检索精度与答案抽取同时废掉。
+新增 `scripts/ai-helper-rfc.ts`：
+
+- `isRfcText`：头部含 `Request for Comments:` 即认定；
+- `splitRfcSections`：按 `1.` / `2.3.` / `Appendix A.` 切段，层级由编号点数推导；
+- `rfcTitle`：取抬头区居中标题行，取不到退回文件名。
+
+同时剔除三类噪声行，都是「不剔就静默退化」的：
+
+1. **每页页眉** `RFC 4648    Base-N Encodings    October 2006`；
+2. **每页页脚** `Josefsson    Standards Track    [Page 3]`；
+3. **目录点线行** `   1. Introduction .....3`——它与正文标题字面几乎一样，单测专门钉了
+   「`1. Introduction` 只能出现一次」。
+
+第 3 条是本轮单测抓出来的：第一版只过滤页眉页脚，目录点线行被当作前言正文进了索引。
+
+### 174.3 索引与链路
+
+- 新索引 `src/services/ai-helper/doc-index-txt.json`（0.34 MB）与 PDF 索引并列，双副本
+  （运行时 + `experiments/.../out/`）逐字节相同（md5 `f8a9b61d…`）；
+- 新增 `npm run docs:index:txt`；`docs:index:check` 纳入它的新鲜度比较，测源是 `.txt` 字节摘要；
+- `DocHit.kind` 增加 `'txt'`；`TXT_WEIGHT = 0.6`，与 `PDF_WEIGHT` 同级——都是未拆分的第三方原文；
+- 跳转决策 `planDocHit` 的 `pdf-reference` 改名 `reference`，`.txt` 交回 `路径:行号`
+  （RFC 是纯文本，行号就是它自己的定位单位，不用 `#page=`）；
+- 答案层：`hit.kind !== 'md'` 统一走摘录降级，与 PDF 同一条分支；
+- 面板：三份索引并行加载，`TXT` 徽标，`?raw` 动态 import 仍拆独立分块，入口包 40301 字节未变。
+
+### 174.4 读数：+1 且零回归
+
+七套集 108 道正例，按 recall@5 逐题对比「只有 md」与「md + txt」：
+
+```text
+仅有 md          recall@5 = 97
+加 txt 后        recall@5 = 98
+变化             1 题，方向为新增命中，无回归
+  + RSA 的 OAEP 编码怎么做 → docs/standards/rfc8017-pkcs1/
+```
+
+七套集正式复跑逐格与 §173 交接时相同（eval 24 答 23 对、holdout6 9 答 7 对等），
+说明主索引未受影响。
+
+缺口的最小复现也闭合了：
+
+```text
+改前  "line length 76 characters base64" 前 5 名无 rfc4648（全落在 00-Standard-Source 页）
+改后  第 1 名 docs/standards/rfc4648-base64/rfc4648.txt [3.1. Line Feeds in Encoded Data]
+```
+
+### 174.5 边界：中文问法仍未命中，这不是索引的问题
+
+同一道 Base64 题用中文问「Base64 的填充字符和换行规则」，前 4 名里没有 `.txt`：
+
+```text
+1 md  rfc4648-base64/README.md
+2 md  blocks/symmetric.md [填充]
+3 md  fips180-4-SHA2/02-Padding.md
+4 txt rfc4648-base64/rfc4648.txt [11. ISO C99 Implementation of Base64]   ← 第 4 名，段落不对
+```
+
+原因是跨语言词面不通：问句给的是「换行」，RFC 正文写的是 `Line Feeds`。`doc-glossary`
+里没有「换行 → line feed」这条对照。**这是词表层缺口，不是索引缺口**——登记为下一步，
+不在本节改（改词表会影响全部七套集，必须单独立靶重跑基线）。
+
+### 174.6 门禁
+
+```text
+lint:check        rc=0
+type-check        rc=0   （修了两处 AnswerCard/AnswerSection 的 kind 收窄签名）
+test:unit         218 files / 2236 passed, 1 skipped   rc=0   （新增 8 项）
+build             rc=0
+build:check-bundle entry=index-CCpD-PJJ.js 40301 / 65536   rc=0
+verify:all        模板 29/29 PASS、DEMO 60/60 PASS   rc=0
+docs:check-links  453 files, 0 broken
+standards:check   entries=40 directories=40 structured=229 errors=0
+cycles:check      912 modules / 2088 deps, no violations
+```
+
+阴性对照（证明新鲜度门禁真的会红）：往 `rfc4648.txt` 末尾追加一行 → `DOC_INDEX_CHECK fail:
+RFC 索引过期…`；恢复后回绿。
+
+### 174.7 顺带把两个文件拆回 500 行以内
+
+本轮改动让两个文件越过 `R-FILE-01` 的 500 行阈值（`DocSearchPanel.vue` 496 → 513、
+`doc-search.ts` 490 → 506）。按规则这不能登记技术债了事，已拆：
+
+- 索引的加载、缓存与降级语义抽成 `src/composables/useDocIndexes.ts`——它本来就是一件事
+  （三份索引的加载口径各不相同，且都是有意为之），与面板的渲染、键盘、答案展示无关。
+  `DocSearchPanel.vue` 回到 **459 行**。
+- `doc-search.ts` 压缩本轮新增的注释回到 **498 行**（只删冗余解释，不动代码）。
+
+两个文件现在都在阈值内，`find src -name '*.ts' -o -name '*.vue' | xargs wc -l` 无新增超限。

@@ -3,14 +3,15 @@
  *
  * 两类命中走两条路：
  * - Markdown：`#/docs?doc=…&line=…` 深链，DocsView 会渲染并按行定位。
- * - PDF：原文是第三方标准稿，**不随应用分发**，文档页没有可渲染内容。
- *   直接跳过去只会得到一张空白页，所以只交回「路径 + 页码」让宿主提示/复制。
+ * - 未随应用分发的原文（PDF / RFC `.txt`）：文档页只收 `.md`，跳过去只有空白页，
+ *   所以只交回「路径 + 位置」让宿主提示/复制。PDF 用页码（`#page=N`），
+ *   `.txt` 用行号（`:N`）——RFC 是纯文本，行号就是它自己的定位单位。
  */
 import type { DocHit } from './doc-search';
 
 export type DocHitPlan =
   | { kind: 'navigate'; href: string }
-  | { kind: 'pdf-reference'; reference: string };
+  | { kind: 'reference'; reference: string };
 
 /**
  * Markdown 深链：`#/docs?doc=…&line=…`（DocsView 会打开文档并按行定位）。
@@ -35,7 +36,11 @@ export function planDocHit(hit: DocHit, basePath: string): DocHitPlan {
   if (hit.kind === 'pdf') {
     // 页码措辞与提示文案由宿主按当前界面语言拼，决策层只管「位置在哪」。
     // `#page=N` 是 PDF 阅读器通用的页码锚点；用 `:N` 会和 Markdown 的行号混淆。
-    return { kind: 'pdf-reference', reference: `${path}#page=${hit.line}` };
+    return { kind: 'reference', reference: `${path}#page=${hit.line}` };
+  }
+  if (hit.kind === 'txt') {
+    // RFC 纯文本没有分页锚点，行号就是它自己的定位单位，与 Markdown 用同一套 `:N` 写法。
+    return { kind: 'reference', reference: `${path}:${hit.line}` };
   }
   return planDocLine(path, hit.line, basePath);
 }

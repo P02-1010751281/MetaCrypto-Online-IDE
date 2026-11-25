@@ -18,7 +18,7 @@ import { queryPlan, queryTerms } from './doc-tokenize';
 export interface DocIndex {
   v: 1;
   /** 语料类型：Markdown 正文 / PDF 页 / 合并索引。 */
-  kind?: 'md' | 'pdf' | 'mixed';
+  kind?: 'md' | 'pdf' | 'txt' | 'mixed';
   corpus: {
     files: number;
     sections: number;
@@ -50,8 +50,11 @@ export interface DocHit {
   line: number;
   score: number;
   excerpt: string;
-  /** 命中来源：`.pdf` 路径为 pdf（`line` 是页码），其余为 md（`line` 是行号）。 */
-  kind: 'md' | 'pdf';
+  /**
+   * 命中来源：`.pdf` 为 pdf（`line` 是页码）、RFC 原文 `.txt` 为 txt（`line` 是行号），
+   * 其余为 md。后两者同属「第三方原文、应用内不可渲染」，走「只交回位置」的降级路径。
+   */
+  kind: 'md' | 'pdf' | 'txt';
   /** 命中的查询词（按首次出现顺序，最多 6 个）。 */
   terms: string[];
 }
@@ -74,6 +77,8 @@ const COVERAGE_WEIGHT = 0.35;
 const EXPANSION_SCALE = 0.55;
 /** PDF 页的固定折扣：原始标准整页信息密度低，作为补充证据，不压过拆分好的章节页。 */
 const PDF_WEIGHT = 0.6;
+/** RFC 原文（`.txt`）与 PDF 同级：同为未拆分的第三方原文，属补充证据，不压过拆分好的章节页。 */
+const TXT_WEIGHT = 0.6;
 /** 稀有词（提问的主语）的 df 上限：命中段必须包含它，否则不算这一段在讲这件事。 */
 const ANCHOR_DF = 20;
 /** 认定「用户已点名具体对象」的拉丁词 df 上限。 */
@@ -361,8 +366,11 @@ export function searchDocs(index: DocIndex, query: string, options: DocSearchOpt
     const [path, title] = index.docs[docIdx];
     if (options.prefix && !path.startsWith(options.prefix)) continue;
     if (options.lang && docLang(path) !== options.lang) continue;
-    const isPdf = path.toLowerCase().endsWith('.pdf');
+    const lower = path.toLowerCase();
+    const isPdf = lower.endsWith('.pdf');
+    const isTxt = lower.endsWith('.txt');
     if (isPdf) scores[section] *= PDF_WEIGHT;
+    else if (isTxt) scores[section] *= TXT_WEIGHT;
     entries.push({
       gated: mustHave.every((term) => matched[section].has(term)),
       hit: {
@@ -372,7 +380,7 @@ export function searchDocs(index: DocIndex, query: string, options: DocSearchOpt
         line,
         score: Number(scores[section].toFixed(4)),
         excerpt,
-        kind: path.toLowerCase().endsWith('.pdf') ? 'pdf' : 'md',
+        kind: isPdf ? 'pdf' : isTxt ? 'txt' : 'md',
         terms: [...matched[section]].slice(0, 6),
       },
     });

@@ -90,16 +90,17 @@ export function useEditorPanels(options: Options) {
 
   /**
    * 打开检索结果：决策在 `planDocHit`（纯函数、有单测），这里只产生副作用。
-   * PDF 命中不跳转，只提示/复制「路径 + 页码」（原文不随应用分发）。
+   * PDF / RFC 原文命中不跳转，只提示/复制「路径 + 位置」——它们不随应用分发，
+   * 文档页没有可渲染内容，跳过去只会得到一张空白页。
    */
   function onOpenDocHit(hit: DocHit): void {
-    if (hit.kind !== 'pdf') {
+    if (hit.kind === 'md') {
       openDocLine(hit.path, hit.line);
       return;
     }
     activePanel.value = DEFAULT_PANEL;
     const plan = planDocHit(hit, window.location.pathname);
-    if (plan.kind === 'pdf-reference') {
+    if (plan.kind === 'reference') {
       void navigator.clipboard
         ?.writeText(plan.reference)
         .then(() =>

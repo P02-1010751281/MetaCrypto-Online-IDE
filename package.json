@@ -72,6 +72,7 @@
     "verdicts:index:check": "node scripts/build-verdicts-index.mjs --check",
     "docs:index": "AIVERIFY_ENTRY=scripts/ai-helper-docindex.ts AIVERIFY_OUTDIR=dist-verify/track-docindex vite build --config vite.verify.config.ts && node dist-verify/track-docindex/ai-helper-docindex.js index",
     "docs:index:pdf": "AIVERIFY_ENTRY=scripts/ai-helper-docindex.ts AIVERIFY_OUTDIR=dist-verify/track-docindex vite build --config vite.verify.config.ts && node dist-verify/track-docindex/ai-helper-docindex.js index:pdf",
+    "docs:index:txt": "AIVERIFY_ENTRY=scripts/ai-helper-docindex.ts AIVERIFY_OUTDIR=dist-verify/track-docindex vite build --config vite.verify.config.ts && node dist-verify/track-docindex/ai-helper-docindex.js index:txt",
     "docs:index:lit": "AIVERIFY_ENTRY=scripts/ai-helper-docindex.ts AIVERIFY_OUTDIR=dist-verify/track-docindex vite build --config vite.verify.config.ts && node dist-verify/track-docindex/ai-helper-docindex.js index:lit",
     "docs:index:check": "AIVERIFY_ENTRY=scripts/ai-helper-docindex.ts AIVERIFY_OUTDIR=dist-verify/track-docindex vite build --config vite.verify.config.ts && node dist-verify/track-docindex/ai-helper-docindex.js check",
     "reverse:templates": "AIVERIFY_ENTRY=scripts/ai-helper-variants.ts AIVERIFY_OUTDIR=dist-verify/track-variants vite build --config vite.verify.config.ts && node dist-verify/track-variants/ai-helper-variants.js",
