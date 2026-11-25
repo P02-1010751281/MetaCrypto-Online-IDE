@@ -365,7 +365,8 @@ async function main() {
   ])) {
     throw new Error(`模板与基础块重合身份异常：${templateOverlap.join(', ')}`);
   }
-  // 194 活动块 + 29 模板身份 − 3 重合 = 220 去重类型；文档必须写明该数字且与代码一致。
+  // 活动块 + 模板身份 − 重合 = 去重类型；文档必须写明该数字且与代码一致。
+  // 数字不再写死在注释里：它随块清单增长而变，写死过一次（194/220）就与实测脱节了。
   const unionBlockTypeCount = new Set<string>([...ALL_BLOCK_TYPES, ...TEMPLATE_TYPES]).size;
   const unionMarker = `去重后共 **${unionBlockTypeCount} 个**`;
   if (!inventory.includes(unionMarker)) {
