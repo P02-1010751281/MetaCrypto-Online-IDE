@@ -138,6 +138,9 @@ export const SYNONYM_GROUPS: string[][] = [
 
 const CJK = /[\u3400-\u9fff]/;
 
+/** 语种连续串：中文串与拉丁/数字串分开。`ECB用哪个块` 整串是一个 chunk，靠它切出 `ecb`。 */
+const SCRIPT_RUN = /[\u3400-\u9fff]+|[^\u3400-\u9fff]+/gu;
+
 /** 归一化：NFKC + 小写，并去掉中英之间的空格（「16 字节」→「16字节」）。 */
 export function normalizeQuery(raw: string): string {
   return raw
@@ -180,6 +183,14 @@ export function buildTerms(raw: string): WeightedTerm[] {
           const bigram = chunk.slice(i, i + 2);
           if (bigram.length === 2 && CJK.test(bigram)) add(bigram, 0.4);
         }
+      }
+      // 语种边界就是词边界：`ECB用哪个块` 的 `ecb`、`GCM认证加密` 的 `gcm` 此前从不成为词项，
+      // 只剩 `b用`/`用哪` 这类跨语种二元组。这里只做加法（原 chunk 词项保留，`s盒` 这类
+      // 混合词项仍要能触发同义词组），把切出的连续串补成词项。
+      for (const run of chunk.match(SCRIPT_RUN) ?? []) {
+        if (run === chunk) continue;
+        add(run, 1);
+        for (const part of run.split(/[-_.]+/)) if (part.length > 1 && part !== run) add(part, 0.8);
       }
     }
   }
