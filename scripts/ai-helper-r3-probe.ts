@@ -45,6 +45,26 @@ const PROBED_TEMPLATES = [
   'crypto_hash_func',
 ];
 
+/**
+ * 模板成熟度：`template-prefill.ts` 的注释自己写明哪些是空循环/残缺骨架。
+ *
+ * 为什么必须单列：只看「不在索引」会得出「补进索引就好了」的错误结论。
+ * `proc_sm4_key_schedule` 是 32 次空循环、不算轮密钥；`proc_mode_gcm` 只有 CTR 核心、
+ * 没有 GHASH/认证标签——它们补进索引也不算出正确结果，反而制造「查到了但搭不对」。
+ * 分级明细与证据见 `proposals/R3-TASK-QUESTION-CRITERIA.md` §2.1。
+ */
+const SKELETON_TEMPLATES = new Set([
+  'proc_aes_key_schedule',
+  'proc_sm4_key_schedule',
+  'proc_md_iterate',
+  'proc_mode_gcm',
+  'proc_pbkdf2',
+  'proc_hkdf',
+  'proc_sponge_duplex',
+  'proc_pq_mat_mul',
+]);
+
+
 function loadIndex(): BlockIndex {
   return JSON.parse(
     readFileSync(resolve(ROOT, 'src/services/ai-helper/block-index.json'), 'utf8'),
@@ -72,7 +92,8 @@ function main(): void {
   const types = new Set(index.blocks.map((block) => block.blockType));
   console.log('\n### 过程模板可见性（在 block-index.json 里）');
   for (const name of PROBED_TEMPLATES) {
-    console.log(`  ${name.padEnd(24)} ${types.has(name) ? '在索引' : '不在索引'}`);
+    const maturity = SKELETON_TEMPLATES.has(name) ? '骨架/残缺' : '含真实计算';
+    console.log(`  ${name.padEnd(24)} ${types.has(name) ? '在索引' : '不在索引'}  [${maturity}]`);
   }
   const procInIndex = index.blocks.filter((block) => block.blockType.startsWith('proc_')).length;
   const cryptoInIndex = index.blocks.filter((block) => block.blockType.startsWith('crypto_')).length;
