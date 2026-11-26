@@ -283,7 +283,7 @@ npm run standards:check
 npm run cycles:check
 ```
 
-`verify:all` 会加载全部 29 个函数模板，并执行 `demos/tests.json` 注册的 60 个 Demo；其中会分别检查 JavaScript 和 Python 生成结果。Python 子进程默认在 Linux/macOS 使用 `python3`，Windows 使用 `python`，也可通过 `CIPHER_CAT_PYTHON` 指定解释器。浏览器手动检查仍用于 UI 交互，但不能替代平台后端随机性测评。
+`verify:all` 会加载全部 29 个函数模板，并执行 `demos/tests.json` 注册的 60 个 Demo；其中会分别检查 JavaScript 和 Python 生成结果。Python 子进程默认在 Linux/macOS 使用 `python3`，Windows 使用 `python`，也可通过 `METACRYPTO_PYTHON` 指定解释器（旧名 `CIPHER_CAT_PYTHON` 仍然识别）。浏览器手动检查仍用于 UI 交互，但不能替代平台后端随机性测评。
 
 当前 Vitest 单元测试覆盖 `utils/markdown`、工作区迁移、错误处理和类型兼容规则；新增稳定的 `utils/`、`composables/` 或生成器公共 API 后，应继续补充边界/异常用例。随机性测评则在 `metacrypt_server` 后端隔离环境中执行。
 

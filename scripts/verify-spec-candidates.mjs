@@ -42,7 +42,7 @@ const root = process.cwd();
 const standardsRoot = resolve(root, 'docs/standards');
 const contractPath = resolve(root, 'docs/blocks/BLOCK-IO-CONTRACT.json');
 const candidatesRoot = resolve(root, 'spec-runs/candidates');
-const PLAN_SCHEMA = 'ciphercat-spec-scaffold/1';
+const PLAN_SCHEMA = 'metacrypto-spec-scaffold/1';
 const PLAN_FILENAME = 'plan.json';
 const REQUIRED_FILES = [
   'plan.json',
@@ -374,7 +374,7 @@ function checkCandidate(dir, context) {
 const NEGATIVE_CONTROLS = [
   ['plan-missing', (dir) => rmSync(join(dir, PLAN_FILENAME), { force: true })],
   ['plan-corrupt', (dir) => writeFileSync(join(dir, PLAN_FILENAME), '{', 'utf-8')],
-  ['schema-wrong', (dir) => mutatePlan(dir, (plan) => ({ ...plan, schema: 'ciphercat-spec-scaffold/0' }))],
+  ['schema-wrong', (dir) => mutatePlan(dir, (plan) => ({ ...plan, schema: 'metacrypto-spec-scaffold/0' }))],
   ['unknown-card', (dir) => mutatePlan(dir, (plan) => ({ ...plan, card: 'no-such-card' }))],
   ['unknown-entry', (dir) => mutatePlan(dir, (plan) => ({ ...plan, entry: { ...plan.entry, key: 'no-such-entry' } }))],
   ['block-not-in-entry', (dir) => mutatePlan(dir, (plan) => ({ ...plan, block: `${plan.block}_drifted` }))],

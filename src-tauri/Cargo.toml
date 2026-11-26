@@ -1,13 +1,13 @@
 [package]
-name = "ciphercat"
+name = "metacrypto-online-ide"
 version = "2.0.0"
 description = "MetaCrypto Online IDE - Post-quantum cryptography visual programming platform"
-authors = [""]
+authors = ["呼啸山庄 <1010751281@qq.com>"]
 edition = "2021"
 rust-version = "1.90"
 
 [lib]
-name = "ciphercat_lib"
+name = "metacrypto_online_ide_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

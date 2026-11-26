@@ -52,7 +52,11 @@ const CHECKER = resolve(ROOT, 'dist-verify/track-kat/pinned/ai-helper-typecheck.
 const CHECKER_SOURCE = resolve(ROOT, 'scripts/ai-helper-typecheck.ts');
 const CONTRACT_FILE = resolve(ROOT, 'docs/blocks/BLOCK-IO-CONTRACT.json');
 const TESTS_FILE = resolve(ROOT, 'demos/tests.json');
-const PYTHON = process.env.CIPHER_CAT_PYTHON ?? (process.platform === 'win32' ? 'python' : 'python3');
+// 旧变量名沿用一轮，新名优先（与 scripts/verify-demo.ts 同口径）。
+const PYTHON =
+  process.env.METACRYPTO_PYTHON ??
+  process.env.CIPHER_CAT_PYTHON ??
+  (process.platform === 'win32' ? 'python' : 'python3');
 const KAT_TIMEOUT_MS = 30_000;
 const CHECKER_TIMEOUT_MS = 60_000;
 
@@ -150,13 +154,13 @@ function generatePython(
       generator.forBlock[type] = (block: unknown, inner: unknown): unknown => {
         const result = original(block, inner);
         if (!Array.isArray(result)) throw new Error(`Bytes block ${type} did not generate a value expression`);
-        return [`_ciphercat_assert_bytes_output(${String(result[0])}, ${JSON.stringify(type)})`, result[1]];
+        return [`_metacrypto_assert_bytes_output(${String(result[0])}, ${JSON.stringify(type)})`, result[1]];
       };
       patched.push(type);
     }
     let code = generator.workspaceToCode(workspace);
     if (byteTypes.size > 0) {
-      const helper = 'def _ciphercat_assert_bytes_output(value, block_type):\n    if type(value) is not bytes:\n        raise TypeError(f"{block_type} declares Bytes but returned {type(value).__name__}")\n    return value\n\n';
+      const helper = 'def _metacrypto_assert_bytes_output(value, block_type):\n    if type(value) is not bytes:\n        raise TypeError(f"{block_type} declares Bytes but returned {type(value).__name__}")\n    return value\n\n';
       code = helper + code;
     }
     return { code, error: null };

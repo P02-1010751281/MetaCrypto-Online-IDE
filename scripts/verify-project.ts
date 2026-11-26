@@ -242,7 +242,7 @@ async function main(): Promise<void> {
 
   // 4. 双语言执行
   const spec = project.metadata?.aiHelper?.tests as AiHelperTests;
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ciphercat-project-'));
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'metacrypto-project-'));
   const results: Array<{ lang: string; pass: boolean; got: string; expect: string }> = [];
   const execDriver = (lang: 'py' | 'js', code: string, driver: string): { got: string; error: string } => {
     try {

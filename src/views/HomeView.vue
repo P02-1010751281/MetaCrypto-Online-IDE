@@ -11,6 +11,7 @@ import { useRouter } from 'vue-router';
 import { indexedDbProjectStore } from '@/services/projects/indexedDbProjectStore';
 import type { ProjectRecord } from '@/services/projects/ProjectStore';
 import { ui } from '@/composables/locale';
+import { LAST_PROJECT, readKey } from '@/constants/storage-keys';
 
 /**
  * 开屏不再停在项目列表：直接进入编辑器。
@@ -19,14 +20,14 @@ import { ui } from '@/composables/locale';
  * 项目列表收在编辑器侧栏的「项目」面板里，不再有独立的 /projects 页。
  */
 
-const LAST_PROJECT_KEY = 'ciphercat:last-project';
+const LAST_PROJECT_KEY = LAST_PROJECT;
 
 const router = useRouter();
 const message = ref(ui('openingProject'));
 
 onMounted(async () => {
   try {
-    const lastId = Number(window.localStorage.getItem(LAST_PROJECT_KEY));
+    const lastId = Number(readKey(window.localStorage, LAST_PROJECT_KEY));
     if (Number.isFinite(lastId) && lastId > 0) {
       const last = await indexedDbProjectStore.get(lastId);
       if (last) {

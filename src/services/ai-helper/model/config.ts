@@ -15,10 +15,21 @@
  * 本模块不碰 DOM 全局：storage 由调用方传入，单测用内存实现即可跑。
  */
 
-/** 会话档（默认）：关标签页即失。 */
-export const MODEL_SESSION_KEY = 'ciphercat.ai-model.session';
-/** 持久档（用户显式勾「记住」才写）。 */
-export const MODEL_PERSIST_KEY = 'ciphercat.ai-model.persist';
+import {
+  MODEL_PERSIST,
+  MODEL_SESSION,
+  readKey,
+  removeKey,
+  writeKey,
+} from '@/constants/storage-keys';
+
+/** 会话档（默认）：关标签页即失；持久档（用户显式勾「记住」才写）。
+ *  两组键名与旧品牌键的读回退统一在 `@/constants/storage-keys` 维护。 */
+export { MODEL_PERSIST, MODEL_SESSION } from '@/constants/storage-keys';
+
+/** 兼容导出：新键名（字符串），给只需要键名的调用方与测试用。 */
+export const MODEL_PERSIST_KEY = MODEL_PERSIST.key;
+export const MODEL_SESSION_KEY = MODEL_SESSION.key;
 
 /** D 档的一次调用上限（§3.4）：20 s、≤300 输出 token、0 次重试。 */
 export const DEFAULT_TIMEOUT_MS = 20_000;
@@ -196,9 +207,9 @@ export interface LoadedModelConfig {
  * 即使两份同时存在（旧版本残留）也不会读到过期的会话档。
  */
 export function loadModelConfig(session: StorageLike, local: StorageLike): LoadedModelConfig {
-  const persisted = parseStored(local.getItem(MODEL_PERSIST_KEY));
+  const persisted = parseStored(readKey(local, MODEL_PERSIST));
   if (persisted) return { config: persisted, remembered: true };
-  const volatile = parseStored(session.getItem(MODEL_SESSION_KEY));
+  const volatile = parseStored(readKey(session, MODEL_SESSION));
   return { config: volatile, remembered: false };
 }
 
@@ -215,16 +226,16 @@ export function saveModelConfig(
 ): void {
   const text = JSON.stringify(target.config satisfies StoredConfig);
   if (target.remember) {
-    local.setItem(MODEL_PERSIST_KEY, text);
-    session.removeItem(MODEL_SESSION_KEY);
+    writeKey(local, MODEL_PERSIST, text);
+    removeKey(session, MODEL_SESSION);
     return;
   }
-  session.setItem(MODEL_SESSION_KEY, text);
-  local.removeItem(MODEL_PERSIST_KEY);
+  writeKey(session, MODEL_SESSION, text);
+  removeKey(local, MODEL_PERSIST);
 }
 
 /** 清除：两个档位一起清（「一键清除」不能让持久档残留）。 */
 export function clearModelConfig(session: StorageLike, local: StorageLike): void {
-  session.removeItem(MODEL_SESSION_KEY);
-  local.removeItem(MODEL_PERSIST_KEY);
+  removeKey(session, MODEL_SESSION);
+  removeKey(local, MODEL_PERSIST);
 }

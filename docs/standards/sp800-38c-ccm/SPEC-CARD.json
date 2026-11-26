@@ -1,5 +1,5 @@
 {
-  "schema": "ciphercat.spec-card/v0",
+  "schema": "metacrypto.spec-card/v0",
   "id": "sp800-38c-ccm",
   "kind": "standard",
   "standard": {

@@ -1,5 +1,5 @@
 {
-  "schema": "ciphercat.spec-run/v0",
+  "schema": "metacrypto.spec-run/v0",
   "run_id": "2026-11-13-ccm-xts-extract",
   "created_at": "2026-11-13T21:22:00+08:00",
   "inputs": [

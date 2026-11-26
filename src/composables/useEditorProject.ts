@@ -8,6 +8,7 @@ import {
 import { indexedDbProjectStore } from '@/services/projects/indexedDbProjectStore';
 import type { ProjectFileRecord, ProjectRecord, ProjectStore } from '@/services/projects/ProjectStore';
 import { ui } from '@/composables/locale';
+import { LAST_PROJECT, writeKey } from '@/constants/storage-keys';
 
 /** 编辑器的文档级状态：保存成功 / 有未保存改动 / 保存失败 / 加载失败。
  *
@@ -293,7 +294,7 @@ export function useEditorProject<TLanguage extends string>(
       if (!record) throw new Error(`Project ${id} was not found`);
       // 记住上次打开的项目，供开屏页（HomeView）直接进入。
       try {
-        window.localStorage.setItem('ciphercat:last-project', String(id));
+        writeKey(window.localStorage, LAST_PROJECT, String(id));
       } catch (err) {
         // 隐私模式或配额受限时只影响开屏偏好，不阻断项目加载。
         console.warn('记录上次打开的项目失败:', err);

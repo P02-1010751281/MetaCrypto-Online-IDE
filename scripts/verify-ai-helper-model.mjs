@@ -329,13 +329,18 @@ const READ_ANSWER = `(() => {
   };
 })()`;
 
+/** 键名已从 ciphercat.* 改为 metacrypto.*：先读新键，空则回退旧键（与 src/constants/storage-keys.ts 同口径）。 */
+const readKeyJs = (store, name) =>
+  `((${store}.getItem('metacrypto.${name}') ?? ${store}.getItem('ciphercat.${name}')))`;
+
 const READ_STORAGE = `(() => ({
-  session: window.sessionStorage.getItem('ciphercat.ai-model.session'),
-  persist: window.localStorage.getItem('ciphercat.ai-model.persist'),
+  session: ${readKeyJs('window.sessionStorage', 'ai-model.session')},
+  persist: ${readKeyJs('window.localStorage', 'ai-model.persist')},
 }))()`;
 
 /** 单价存本机 localStorage（不是密钥，不随「记住」开关，也不随「清除」删除）。 */
-const READ_PRICING = '(() => window.localStorage.getItem(\'ciphercat.ai-model.pricing\'))()';
+const READ_PRICING =
+  "(() => (window.localStorage.getItem('metacrypto.ai-model.pricing') ?? window.localStorage.getItem('ciphercat.ai-model.pricing')))()";
 
 const READ_DIALOG_ERROR = 'document.querySelector(\'.dsp .msd .msd-error\')?.textContent?.trim() ?? \'\'';
 

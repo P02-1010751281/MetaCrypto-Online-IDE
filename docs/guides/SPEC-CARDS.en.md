@@ -19,7 +19,7 @@ The field contract lives in [`scripts/spec-card.schema.json`](../../scripts/spec
 
 ```json
 {
-  "schema": "ciphercat.spec-card/v0",
+  "schema": "metacrypto.spec-card/v0",
   "id": "sp800-38b-cmac",
   "kind": "standard",
   "standard": { "name": "...", "version": "...", "source_url": "https://...", "dir": ".", "artifacts": [{ "path": "...pdf", "sha256": "<64 hex>" }] },

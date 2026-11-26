@@ -284,7 +284,7 @@ npm run standards:check
 npm run cycles:check
 ```
 
-`verify:all` loads all 29 function templates and executes the 60 demos registered in `demos/tests.json`, checking JavaScript and Python generation separately. Python subprocesses default to `python3` on Linux/macOS and `python` on Windows; set `CIPHER_CAT_PYTHON` when the interpreter has another name. Browser checks remain useful for UI interaction, but they cannot replace trusted backend assessment.
+`verify:all` loads all 29 function templates and executes the 60 demos registered in `demos/tests.json`, checking JavaScript and Python generation separately. Python subprocesses default to `python3` on Linux/macOS and `python` on Windows; set `METACRYPTO_PYTHON` when the interpreter has another name (the older `CIPHER_CAT_PYTHON` is still recognised). Browser checks remain useful for UI interaction, but they cannot replace trusted backend assessment.
 
 Vitest currently covers `utils/markdown`, workspace migration, error handling and type compatibility. When stable public APIs are added under `utils/`, `composables/` or the generators, continue adding boundary and error cases. Randomness assessment belongs in the isolated `metacrypt_server` backend.
 

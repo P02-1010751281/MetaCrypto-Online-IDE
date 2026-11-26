@@ -29,7 +29,7 @@ const standardsRoot = resolve(root, 'docs/standards');
 const contractPath = resolve(root, 'docs/blocks/BLOCK-IO-CONTRACT.json');
 const candidatesRoot = resolve(root, 'spec-runs/candidates');
 const CARD_FILENAME = 'SPEC-CARD.json';
-const SCHEMA = 'ciphercat-spec-scaffold/1';
+const SCHEMA = 'metacrypto-spec-scaffold/1';
 
 // Blockly 的输入类型常量：1/3/5 即 VALUE/STATEMENT/DUMMY（见 verify-templates.ts 的导出逻辑）。
 const INPUT_VALUE = 1;

@@ -1,5 +1,5 @@
 {
-  "schema": "ciphercat.spec-run/v0",
+  "schema": "metacrypto.spec-run/v0",
   "run_id": "2026-11-13-ccm-decrypt",
   "created_at": "2026-11-13T23:15:00+08:00",
   "inputs": [

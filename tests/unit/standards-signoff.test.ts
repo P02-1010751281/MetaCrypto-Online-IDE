@@ -24,6 +24,7 @@ import {
   type SignoffBook,
   type StorageLike,
 } from '@/services/ai-helper/signoff';
+import { SIGNOFF_BOOK } from '@/constants/storage-keys';
 import type { ClauseVerdict, VerdictsIndex } from '@/services/ai-helper/verdicts';
 
 const clause = (overrides: Partial<ClauseVerdict> = {}): ClauseVerdict => ({
@@ -234,19 +235,19 @@ describe('持久化', () => {
 
   it('坏 JSON / 坏 schema 报错并退回空记录（不静默吞掉）', () => {
     const storage = memoryStorage();
-    storage.setItem('ciphercat:standards-signoff:v1', '{oops');
+    storage.setItem(SIGNOFF_BOOK.legacyKey!, '{oops');
     const broken = loadSignoffBook(storage);
     expect(broken.book.records).toEqual([]);
     expect(broken.error).toMatch(/JSON/);
 
-    storage.setItem('ciphercat:standards-signoff:v1', JSON.stringify({ schemaVersion: 9, records: [] }));
+    storage.setItem(SIGNOFF_BOOK.key, JSON.stringify({ schemaVersion: 9, records: [] }));
     expect(loadSignoffBook(storage).error).toMatch(/schema/);
   });
 
   it('逐条丢弃字段不全的记录，保留合法项', () => {
     const storage = memoryStorage();
     storage.setItem(
-      'ciphercat:standards-signoff:v1',
+      SIGNOFF_BOOK.key,
       JSON.stringify({
         schemaVersion: 1,
         indexFingerprint: 'idx-1',

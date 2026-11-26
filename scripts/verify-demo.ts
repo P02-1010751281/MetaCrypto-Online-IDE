@@ -71,7 +71,10 @@ async function main() {
   const os = await import('node:os');
   const path = await import('node:path');
   const { execFileSync } = await import('node:child_process');
-  const pythonCommand = process.env.CIPHER_CAT_PYTHON ||
+  // 旧变量名沿用一轮：已有脚本或 shell 配置里导出的 CIPHER_CAT_PYTHON 仍然有效，
+  // 新名优先。下个大版本再删旧名。
+  const pythonCommand = process.env.METACRYPTO_PYTHON ||
+    process.env.CIPHER_CAT_PYTHON ||
     (process.platform === 'win32' ? 'python' : 'python3');
 
   const json = JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -93,12 +96,12 @@ async function main() {
       javascriptGenerator.forBlock[type] = function (block, generator) {
         const result = jsOriginal(block, generator);
         if (!Array.isArray(result)) throw new Error(`Bytes block ${type} did not generate a value expression`);
-        return [`_ciphercat_assert_bytes_output(${result[0]}, ${JSON.stringify(type)})`, result[1]];
+        return [`_metacrypto_assert_bytes_output(${result[0]}, ${JSON.stringify(type)})`, result[1]];
       };
       pythonGenerator.forBlock[type] = function (block, generator) {
         const result = pyOriginal(block, generator);
         if (!Array.isArray(result)) throw new Error(`Bytes block ${type} did not generate a value expression`);
-        return [`_ciphercat_assert_bytes_output(${result[0]}, ${JSON.stringify(type)})`, result[1]];
+        return [`_metacrypto_assert_bytes_output(${result[0]}, ${JSON.stringify(type)})`, result[1]];
       };
     }
   }
@@ -111,7 +114,7 @@ async function main() {
   if (execMode) {
     if (byteBlockTypes.size > 0) {
       pyCode = [
-        'def _ciphercat_assert_bytes_output(value, block_type):',
+        'def _metacrypto_assert_bytes_output(value, block_type):',
         '    if type(value) is not bytes:',
         '        raise TypeError(f"{block_type} declares Bytes but returned {type(value).__name__}")',
         '    return value',
@@ -119,7 +122,7 @@ async function main() {
         pyCode,
       ].join('\n');
       jsCode = [
-        'function _ciphercat_assert_bytes_output(value, blockType) {',
+        'function _metacrypto_assert_bytes_output(value, blockType) {',
         '  var typedArrayName = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(Uint8Array.prototype), Symbol.toStringTag).get;',
         '  if (!ArrayBuffer.isView(value) || typedArrayName.call(value) !== "Uint8Array" || Object.getPrototypeOf(value) !== Uint8Array.prototype) throw new TypeError(blockType + " declares Bytes but returned " + Object.prototype.toString.call(value));',
         '  return value;',

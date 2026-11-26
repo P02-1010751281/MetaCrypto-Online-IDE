@@ -13,6 +13,7 @@
  */
 
 import type { ClauseVerdict, StandardVerdict, VerdictsIndex } from './verdicts';
+import { SIGNOFF_BOOK, SIGNOFF_OPERATOR, readKey, writeKey } from '@/constants/storage-keys';
 
 export type SignoffDecision = 'signed' | 'rejected';
 
@@ -36,8 +37,11 @@ export interface SignoffBook {
   records: SignoffRecord[];
 }
 
-export const SIGNOFF_STORAGE_KEY = 'ciphercat:standards-signoff:v1';
-export const SIGNOFF_OPERATOR_KEY = 'ciphercat:standards-signoff:operator';
+/** 键名与旧品牌键的读回退统一在 `@/constants/storage-keys` 维护。 */
+export {
+  SIGNOFF_BOOK as SIGNOFF_STORAGE_KEY,
+  SIGNOFF_OPERATOR as SIGNOFF_OPERATOR_KEY,
+} from '@/constants/storage-keys';
 
 const EMPTY_BOOK: SignoffBook = { schemaVersion: 1, indexFingerprint: '', records: [] };
 
@@ -109,7 +113,7 @@ export interface LoadResult {
 
 export function loadSignoffBook(storage: StorageLike | null = defaultStorage()): LoadResult {
   if (!storage) return { book: { ...EMPTY_BOOK, records: [] } };
-  const raw = storage.getItem(SIGNOFF_STORAGE_KEY);
+  const raw = readKey(storage, SIGNOFF_BOOK);
   if (!raw) return { book: { ...EMPTY_BOOK, records: [] } };
   try {
     const parsed = JSON.parse(raw) as unknown;
@@ -140,17 +144,17 @@ export function loadSignoffBook(storage: StorageLike | null = defaultStorage()):
 
 export function saveSignoffBook(book: SignoffBook, storage: StorageLike | null = defaultStorage()): void {
   if (!storage) return;
-  storage.setItem(SIGNOFF_STORAGE_KEY, JSON.stringify(book));
+  writeKey(storage, SIGNOFF_BOOK, JSON.stringify(book));
 }
 
 export function loadOperator(storage: StorageLike | null = defaultStorage()): string {
   if (!storage) return '';
-  return storage.getItem(SIGNOFF_OPERATOR_KEY) ?? '';
+  return readKey(storage, SIGNOFF_OPERATOR) ?? '';
 }
 
 export function saveOperator(operator: string, storage: StorageLike | null = defaultStorage()): void {
   if (!storage) return;
-  storage.setItem(SIGNOFF_OPERATOR_KEY, operator);
+  writeKey(storage, SIGNOFF_OPERATOR, operator);
 }
 
 export interface ClauseSignoffState {

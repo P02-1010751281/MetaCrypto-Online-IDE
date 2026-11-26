@@ -454,7 +454,7 @@ try {
 
   // 把 fetch 换成固定回复：只验接线与「一次请求一次调用」，不依赖真实 provider。
   await js(`(() => {
-    sessionStorage.setItem('ciphercat.ai-model.session', JSON.stringify({
+    sessionStorage.setItem('metacrypto.ai-model.session', JSON.stringify({
       baseUrl: 'https://api.example.com/v1',
       modelId: 'test-model',
       apiKey: 'sk-test-only',

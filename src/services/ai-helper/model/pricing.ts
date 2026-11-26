@@ -18,9 +18,12 @@
  */
 import type { StorageLike } from './config';
 import type { TokenUsage } from './provider';
+import { MODEL_PRICING, readKey, removeKey, writeKey } from '@/constants/storage-keys';
 
-/** 单价存本机 localStorage：不是密钥，没必要每开一个标签页重填。 */
-export const MODEL_PRICING_KEY = 'ciphercat.ai-model.pricing';
+/** 单价存本机 localStorage：不是密钥，没必要每开一个标签页重填。
+ *  键名与旧品牌键的读回退统一在 `@/constants/storage-keys` 维护。 */
+/** 兼容导出：仍是新键名（字符串），给只需要键名的调用方用。 */
+export const MODEL_PRICING_KEY = MODEL_PRICING.key;
 
 export const DEFAULT_CURRENCY = 'USD';
 /** 币种标签上限：金额要拼进一行状态位，不能让它无限长。 */
@@ -145,7 +148,7 @@ export function formatCost(estimate: CostEstimate): string {
 
 /** 读单价：坏数据当没填过（一处损坏的 JSON 不该卡住整个面板）。 */
 export function loadModelPricing(local: StorageLike): ModelPricing | null {
-  const raw = local.getItem(MODEL_PRICING_KEY);
+  const raw = readKey(local, MODEL_PRICING);
   if (!raw) return null;
   let parsed: unknown;
   try {
@@ -169,8 +172,8 @@ export function loadModelPricing(local: StorageLike): ModelPricing | null {
 /** 写单价：null 表示用户清空了单价，直接从存储里删掉而不是留一份 0。 */
 export function saveModelPricing(pricing: ModelPricing | null, local: StorageLike): void {
   if (!pricing) {
-    local.removeItem(MODEL_PRICING_KEY);
+    removeKey(local, MODEL_PRICING);
     return;
   }
-  local.setItem(MODEL_PRICING_KEY, JSON.stringify(pricing));
+  writeKey(local, MODEL_PRICING, JSON.stringify(pricing));
 }
