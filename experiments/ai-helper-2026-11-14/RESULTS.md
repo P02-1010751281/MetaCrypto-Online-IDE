@@ -14174,3 +14174,41 @@ changed: ['sbox_variables_get', 'sbox_variables_set']   ← §196.2 的探针修
 也就是说产物里没有第三方夹带，`+1 块` 与 `+2 修复`正好对上。配套口径：
 `ALL_BLOCK_TYPES=258`（实跑）、`BLOCK-IO-CONTRACT` 258 键、`tests.json`/`evidence.json` 各 61 条、
 demo 文件 61 个、`standards-manifest` entries=41。**这次提交集自身闭合，干净检出不会出现 258≠257。**
+
+### 197.6 落库与「干净检出」实测
+
+提交四次，每次都只带 falcon 这条线：
+
+```
+f892cd7 feat(falcon): Falcon v1.2 SamplerZ 块入库，补齐 41 个标准目录的计数同步
+69c46cd fix(falcon): 补入 Falcon SamplerZ 的 demo 工作区文件
+d8e6997 fix(demos): 端点级矩阵补入 Falcon SamplerZ 行
+f89fd3e docs(references): 归档 Falcon Specification v1.2 原文 PDF
+```
+
+后三次不是拆分提交，而是**干净检出替工作区抓出来的三个真实缺口**。工作区里它们都「看起来正常」：
+
+| 缺口 | 工作区为什么看不见 | 干净检出怎么暴露 |
+|---|---|---|
+| demo 文件未入库 | 文件在盘上、`tests.json` 也登记了 | `git worktree add` 后 `demos/procedures/` 少这一份 → 注册表陈旧 |
+| `ENDPOINT-MATRIX.md` 未随同提交 | 该文件工作区已改且内容正确 | 干净树跑 `verify-templates` → 「端点级矩阵与证据台账/清单不一致」 |
+| `paper/references/Falcon-spec-v1.2.pdf` 未入库 | `paper/*` 被 gitignore，文件照旧躺在盘上 | 干净树无此 PDF，README 却已登记 SHA-256 |
+
+三次都是我漏了 `git add`，不是内容有错。**只跑工作区门禁发现不了这类缺口**——工作区里「已改但未提交」与「已提交」在门禁眼里没有区别。
+
+干净检出（`git worktree add --detach d8e6997`，软链 `node_modules`）实跑：
+
+```
+npx vite build --config vite.verify.config.ts   ✓ built
+verify-templates.js       模板: 29/29 PASS
+ai-helper-variants check  FIELD_CHECK ok blocks=258
+                          FIELD_SUMMARY blocks=258 with_template=258 errors=0
+check-block-contract.mjs  CONTRACT_GATE_SUMMARY demos=61 blocks=2231 errors=0
+verify-demos.mjs          DEMO_SUMMARY total=61 pass=61 fail=0
+RC=0
+```
+
+四个标准脚本在干净树也一致：`directories=41 entries=247 line=199 pdf=41 split=141 pages=257`。
+**§196 卡住的那个 258≠257 没有复现**，提交集自身闭合。
+
+一个方法上的收获：**提交前应先建 detached worktree 跑门禁，再宣布完成**。工作区全绿只证明「代码对」，不证明「提交完整」。
