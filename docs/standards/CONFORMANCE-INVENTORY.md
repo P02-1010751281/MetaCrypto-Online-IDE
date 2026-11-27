@@ -10,15 +10,15 @@
 
 | 对象 | 数量 | 权威身份来源 | 当前测试入口 |
 |---|---:|---|---|
-| 唯一自定义 Blockly 块（活动清单） | 257 | [`ALL_BLOCK_TYPES`](../../src/blocks/index.ts) 及各块族导出 | `npm run verify:demos`、`npm run verify:templates`、Vitest |
+| 唯一自定义 Blockly 块（活动清单） | 258 | [`ALL_BLOCK_TYPES`](../../src/blocks/index.ts) 及各块族导出 | `npm run verify:demos`、`npm run verify:templates`、Vitest |
 | 已废弃/兼容注册身份 | 1 | [`COMPAT_BLOCK_TYPES`](../../src/blocks/ctrl/index.ts) | `npm run verify:templates`（登记一致性）；详见下方兼容身份章节 |
 | Procedure 模板注册身份 | 29 | [`TEMPLATE_REGISTRY`](../../src/blocks/procedure/blocks/shared.ts) | `scripts/verify-templates.ts` |
 | 与基础块同名的模板身份 | 3 | `crypto_encrypt_func`、`crypto_decrypt_func`、`crypto_hash_func` | 模板注入与生成测试；计数时不重复加入唯一块数 |
 | Demo 工作区 | 60 | [`demos/tests.json`](../../demos/tests.json) 的键与 `demos/**/*.json` 文件 | `scripts/verify-demos.mjs`；每项登记 Python、JavaScript 用例 |
 
-因此当前对象总数为 **257 个活动块 + 1 个已登记的兼容身份 + 29 个模板身份 + 60 个 Demo**。模板身份是单独的产品对象，即使其中 3 项与基础块同名，也要分别核对其模板参数/预填行为。`verify:demos` 检查工作区文件与测试登记一致并执行双语言用例；它本身不判定测试期望值是否来自完整官方测试集。
+因此当前对象总数为 **258 个活动块 + 1 个已登记的兼容身份 + 29 个模板身份 + 61 个 Demo**。模板身份是单独的产品对象，即使其中 3 项与基础块同名，也要分别核对其模板参数/预填行为。`verify:demos` 检查工作区文件与测试登记一致并执行双语言用例；它本身不判定测试期望值是否来自完整官方测试集。
 
-按身份去重的口径：257 个活动块与 29 个模板身份有 3 项重合（`crypto_encrypt_func`、`crypto_decrypt_func`、`crypto_hash_func`），合并去重后共 **283 个** 类型；`npm run verify:templates` 会重算该数字并核对本行说明。
+按身份去重的口径：258 个活动块与 29 个模板身份有 3 项重合（`crypto_encrypt_func`、`crypto_decrypt_func`、`crypto_hash_func`），合并去重后共 **284 个** 类型；`npm run verify:templates` 会重算该数字并核对本行说明。
 
 ## 工具箱类目口径
 
@@ -42,19 +42,19 @@
 
 ## 兼容与已废弃注册身份
 
-下表列出**不进入 257 项活动清单**、但代码中仍然注册的 Blockly 身份。它们仅为加载存量工作区而保留，不出现在工具箱，也不作为可认证或可独立测试的算法构件；每项必须同时具备 Blockly 定义与 JS/Python 生成器，否则应从仓库删除。门禁 `npm run verify:templates` 会枚举全部已注册类型：既不在 257 项活动清单、也不在本表的类型将直接导致失败，防止出现未登记的“影子身份”。
+下表列出**不进入 258 项活动清单**、但代码中仍然注册的 Blockly 身份。它们仅为加载存量工作区而保留，不出现在工具箱，也不作为可认证或可独立测试的算法构件；每项必须同时具备 Blockly 定义与 JS/Python 生成器，否则应从仓库删除。门禁 `npm run verify:templates` 会枚举全部已注册类型：既不在 258 项活动清单、也不在本表的类型将直接导致失败，防止出现未登记的“影子身份”。
 
 | 身份 | 关系/适用范围 |
 |---|---|
 | `ctrl_assign` | 已废弃赋值块；`src/blocks/ctrl/deprecated.ts` 保留定义，JS/Python 生成器保留以支持 `migration.ts` 对复杂左值的重建（见 `src/utils/migration.ts` 的 `ctrl_assign` 分支）；不进入 `ALL_BLOCK_TYPES`，不在工具箱出现，无独立规范依据 |
 
-`257` 的准确含义是“当前 `ALL_BLOCK_TYPES` 活动身份数”；加上兼容身份后，项目实际注册的自定义 Blockly 类型为 258 个。
+`258` 的准确含义是“当前 `ALL_BLOCK_TYPES` 活动身份数”；加上兼容身份后，项目实际注册的自定义 Blockly 类型为 259 个。
 
 ## Blockly 块清单与适用类别
 
-下表逐项列出当前 `ALL_BLOCK_TYPES` 中的 257 个唯一块类型。类别表示应采用的验证边界：规范算法端点按算法测试；标准内部原语按其规范语义、接口契约和父算法关系测试；通用构件测试接口与组合语义；研究数学块不冒称为标准化算法。规范目录和当前聚合映射见[标准覆盖矩阵](./COVERAGE.md)。矩阵列出资产不等于对应块已获得逐块测试证据。
+下表逐项列出当前 `ALL_BLOCK_TYPES` 中的 258 个唯一块类型。类别表示应采用的验证边界：规范算法端点按算法测试；标准内部原语按其规范语义、接口契约和父算法关系测试；通用构件测试接口与组合语义；研究数学块不冒称为标准化算法。规范目录和当前聚合映射见[标准覆盖矩阵](./COVERAGE.md)。矩阵列出资产不等于对应块已获得逐块测试证据。
 
-每个块的实际端口、字段、连接类型由 `src/blocks/` 中相应类型的 `Blockly.Blocks[type].init` 定义；Python 与 JavaScript 语义分别由 `src/generators/python/`、`src/generators/javascript/` 的同类型生成器定义。为让“输入输出契约”本身可机器复核，仓库从**真实 Blockly 块**生成 [`BLOCK-IO-CONTRACT.json`](../blocks/BLOCK-IO-CONTRACT.json)（257 个活动块的端口名/输入类型/连接检查/输出检查/字段签名），`npm run verify:all` 每次重算并与该文件逐字节比对——代码里的签名一改而契约未同步就会直接失败；有意变更后用 `npm run block-io:write` 重新生成并复核差异。下表保留精确类型 ID，不复制一份可能漂移的 I/O 规格。
+每个块的实际端口、字段、连接类型由 `src/blocks/` 中相应类型的 `Blockly.Blocks[type].init` 定义；Python 与 JavaScript 语义分别由 `src/generators/python/`、`src/generators/javascript/` 的同类型生成器定义。为让“输入输出契约”本身可机器复核，仓库从**真实 Blockly 块**生成 [`BLOCK-IO-CONTRACT.json`](../blocks/BLOCK-IO-CONTRACT.json)（258 个活动块的端口名/输入类型/连接检查/输出检查/字段签名），`npm run verify:all` 每次重算并与该文件逐字节比对——代码里的签名一改而契约未同步就会直接失败；有意变更后用 `npm run block-io:write` 重新生成并复核差异。下表保留精确类型 ID，不复制一份可能漂移的 I/O 规格。
 
 仍待逐项完成的是**规范语义级**比对：确认每个块的签名与其规范条款要求的接口/参数域一致（例如标准规定某参数为固定长度字节串，块是否以该类型/约束表达），而不仅是“有端口、有双语言生成器”。该工作按「已核对的逐块测试证据」的 158 行逐条推进，当前状态见每行的“未由这些测试证明”列；门禁已强制每行的“规范语义范围”**要么给出标准族依据（FIPS/SP 800/GB\/T/GM\/T/RFC/ISO\/IEC/IEEE），要么明确标注为通用/教学/研究/项目构件（无独立规范依据）**，两者皆无即失败（已用负向测试验证）。
 
@@ -111,10 +111,11 @@
 | `MLDSA_PRIMITIVE_BLOCK_TYPES` | FIPS 204 ML-DSA 内部算法原语；按数学语义及父算法组合验证 | `pq_power2round` · `pq_decompose` · `pq_make_hint` · `pq_use_hint` · `pq_sample_in_ball` |
 | `SM9_BLOCK_TYPES` | GB/T 38635 中实际实现的密钥与签名端点；其他功能不得由签名样例外推 | `sm9_master_key` · `sm9_user_key` · `sm9_sign` · `sm9_verify` |
 | `RSA_BLOCK_TYPES` | `rsa_encrypt/decrypt/sign/verify` 是 RFC 8017 方案的教学实现；`rsa_sign/verify` 另有 FIPS 186-5 约束。`rsa_keygen` 是项目自定义教学辅助，不属于 RFC 8017，且未实现/验证 FIPS 186-5 附录 A.1/B.3 要求；任何互操作测试都不是认证证据 | `rsa_mgf1` · `rsa_emsa_pkcs1_v15_encode` · `rsa_keygen` · `rsa_encrypt` · `rsa_decrypt` · `rsa_sign` · `rsa_verify` |
+| `FALCON_BLOCK_TYPES` | Falcon 提交版规格 v1.2 Algorithm 15 `SamplerZ`；σ′ 限定在 `[1.277833697, 1.8205]`，随机字节流作为显式输入按原文顺序消费；原文 Table 3.2 的 16 组向量在 JavaScript 与 Python 两侧逐条通过。该规格不是 FIPS 206 定稿 | `falcon_samplerz` |
 
 ### 跨语言 `Bytes` 输出容器
 
-Blockly 输出检查为 `Bytes` 的运行结果约定为 JavaScript `Uint8Array`、Python `bytes`。`verify-demo.ts --exec` 会为 Demo 工作区中声明为 `Bytes` 的块加运行时断言；只有实际执行到的块输出会被检查。单独运行 `npm run verify:demos` 会先构建校验器，避免复用过期的 `dist-verify`。目前 60 个 Demo 均通过该门禁；它验证的是输出容器与登记的回归结果，不是完整官方测试集或认证证据。
+Blockly 输出检查为 `Bytes` 的运行结果约定为 JavaScript `Uint8Array`、Python `bytes`。`verify-demo.ts --exec` 会为 Demo 工作区中声明为 `Bytes` 的块加运行时断言；只有实际执行到的块输出会被检查。单独运行 `npm run verify:demos` 会先构建校验器，避免复用过期的 `dist-verify`。目前 61 个 Demo 均通过该门禁；它验证的是输出容器与登记的回归结果，不是完整官方测试集或认证证据。
 
 本轮修正的公开块出口包括 RSA 密钥生成/加密/解密/签名，ECDSA、EdDSA、SM2 签名与 SM2 解密，SM9 主密钥/用户密钥/签名，X25519、ML-DSA 签名，HMAC-DRBG、GM RNG、HKDF、PBKDF2，Ascon 加密/解密/哈希/XOF/CXOF，Argon2，ECB/CBC/CTR 模式，AES-GCM/CCM/XTS，以及 AES/SM4-CMAC。包装只在公开 Blockly 表达式边界完成；SM9 内部输入校验同时接受其公开块产生的 `Uint8Array`。[`symmetric-bytes-output-contract.test.ts`](../../tests/unit/symmetric-bytes-output-contract.test.ts)、[`pq-bytes-output-contract.test.ts`](../../tests/unit/pq-bytes-output-contract.test.ts)、[`hmac-block-contract.test.ts`](../../tests/unit/hmac-block-contract.test.ts) 与 Demo 门禁分别记录有限实测范围；未被这些测试或 Demo 实际执行覆盖的块不能据此推定容器契约已验证。
 
@@ -169,9 +170,9 @@ Blockly 输出检查为 `Bytes` 的运行结果约定为 JavaScript `Uint8Array`
 
 ## Demo 身份与关系
 
-Demo 身份以 [`demos/tests.json`](../../demos/tests.json) 的 60 个键为准，每个键都对应一个实际 JSON 工作区，并登记 `py`、`js` 两套驱动和期望输出。工作区 JSON 是“Demo 使用了哪些块”的事实来源；[`demos/README.md`](../../demos/README.md) 给出其标准向量、固定输入回归、性质断言或结构展示分组。不得只因某块出现在工作区中，就把 Demo 计作该块的规范语义覆盖。
+Demo 身份以 [`demos/tests.json`](../../demos/tests.json) 的 61 个键为准，每个键都对应一个实际 JSON 工作区，并登记 `py`、`js` 两套驱动和期望输出。工作区 JSON 是“Demo 使用了哪些块”的事实来源；[`demos/README.md`](../../demos/README.md) 给出其标准向量、固定输入回归、性质断言或结构展示分组。不得只因某块出现在工作区中，就把 Demo 计作该块的规范语义覆盖。
 
-当前 60 个登记身份（路径相对于 `demos/`）：
+当前 61 个登记身份（路径相对于 `demos/`）：
 
 ```text
 procedures/SM4-Sbox.json
@@ -197,6 +198,7 @@ procedures/ECDSA.json
 procedures/ARGON2.json
 procedures/GM-RNG.json
 procedures/ML-DSA-Sign.json
+procedures/Falcon-SamplerZ.json
 procedures/SM9-Sign.json
 procedures/RSA-Encrypt.json
 procedures/RSA-Sign.json
@@ -300,13 +302,14 @@ procedures/SM2-KeyExchange.json
 | `procedures/Tree-Index.json` | `fors_leaf_index` · `merkle_auth_path` · `merkle_node` · `merkle_root` · `slh_addr` |
 | `procedures/ML-DSA-NTT.json` | `pq_intt` · `pq_ntt` · `pq_ntt_mul` |
 | `procedures/SM2-KeyExchange.json` | `sm2_key_exchange` |
+| `procedures/Falcon-SamplerZ.json` | `data_value` · `falcon_samplerz` |
 
 `RSA-Encrypt.json` 的密钥来自教学用 `rsa_keygen`。该 Demo 验证所选输入下的教学流程/互操作，不构成 FIPS 186-5 密钥生成、密钥管理或算法认证证据。
 
 ## 当前映射边界与待补证据
 
 - [标准覆盖矩阵](./COVERAGE.md) 当前是标准目录维度的聚合映射。块名称存在缩写、参数化家族和跨标准复用，矩阵中“列出块/Demo”不能自动解释为完整、逐项且参数集准确的适用性证明。
-- 60 个 Demo 的证据类别与依据登记在 [`demos/evidence.json`](../../demos/evidence.json)：`official-vector`（32，期望值来自标准附录/示例/TC/官方 ACVP 用例，且必须给出条款或用例定位）、`property`（12，正文断言代数或结构性质）、`fixed-regression`（13，项目固定输入输出，明确非官方向量；ML-KEM Encaps 的 Demo 属于此类，其官方 ACVP 核对在单测中单独进行）、`cross-implementation`（3，与独立实现交叉：PBKDF2 的 SHA-256 变体与 SHA3-256）。`npm run verify:all` 会核对台账与登记 Demo 完全一致、类别受控、类别计数与本文一致，并要求 `official-vector` 条目同时标注标准来源、条款/示例定位与参数集/变体。台账记录的是“声明的证据基础”：散列族、HMAC、HKDF、PBKDF2、AES 模式与 P-256 ECDH 的期望值已用独立实现复算确认；参数集写明到实际覆盖范围（如 CCM 为 AES-128 的 Example 1-3 参数、GCM 为 96-bit IV 的 TC2/TC13、RSA 为项目教学用的 512-bit 模数而**不是**可用密钥长度）。XTS 因 IEEE 1619-2007 为付费且未随仓库分发、无离线可核来源，已从 `official-vector` 降级为 `fixed-regression`；SHA3-256 的 `abc` 示例值改记为 `cross-implementation`（FIPS 202 正文不含附录向量）。
+- 61 个 Demo 的证据类别与依据登记在 [`demos/evidence.json`](../../demos/evidence.json)：`official-vector`（33，期望值来自标准附录/示例/TC/官方 ACVP 用例，且必须给出条款或用例定位）、`property`（12，正文断言代数或结构性质）、`fixed-regression`（13，项目固定输入输出，明确非官方向量；ML-KEM Encaps 的 Demo 属于此类，其官方 ACVP 核对在单测中单独进行）、`cross-implementation`（3，与独立实现交叉：PBKDF2 的 SHA-256 变体与 SHA3-256）。`npm run verify:all` 会核对台账与登记 Demo 完全一致、类别受控、类别计数与本文一致，并要求 `official-vector` 条目同时标注标准来源、条款/示例定位与参数集/变体。台账记录的是“声明的证据基础”：散列族、HMAC、HKDF、PBKDF2、AES 模式与 P-256 ECDH 的期望值已用独立实现复算确认；参数集写明到实际覆盖范围（如 CCM 为 AES-128 的 Example 1-3 参数、GCM 为 96-bit IV 的 TC2/TC13、RSA 为项目教学用的 512-bit 模数而**不是**可用密钥长度）。XTS 因 IEEE 1619-2007 为付费且未随仓库分发、无离线可核来源，已从 `official-vector` 降级为 `fixed-regression`；SHA3-256 的 `abc` 示例值改记为 `cross-implementation`（FIPS 202 正文不含附录向量）。
 - **独立复算证据（2026-10-08 新增）**：[`demo-vector-crosscheck.test.ts`](../../tests/unit/demo-vector-crosscheck.test.ts) 用 Python 标准库与 `cryptography` 独立实现重算 14 组**已登记期望值**（含 `official-vector` 与 `cross-implementation` 两类，不等同于“官方向量”）并与 `demos/tests.json` 逐字节比较——SP 800-38C Example 1/2/3、SP 800-38D TC2 与 TC13、SHA-256/384/512、SHA3-256、HMAC-SHA256（RFC 4231 TC1）、HKDF-SHA256（RFC 5869 A.1）、PBKDF2-HMAC-SHA-256、RFC 5903 §8.1 P-256 ECDH 两方向——当前全部一致；环境缺少 `cryptography` 时整组跳过，不记为通过。
 - **本轮纠正的过度声称**：GCM 相关文档与**用户可见工具提示**原称“官方向量 SP 800-38D TC2/TC3/TC16 + pycryptodome 交叉验证通过”。逐组复算后确认：Demo 实际覆盖 **TC2 与 TC13**（空 AAD、64 字节明文），**TC3 从未覆盖**，且仓库任何位置都不存在 pycryptodome 依赖或调用。同一轮还清掉了同类残留：CMAC、CCM 的 README 也写了不存在的 pycryptodome 交叉（分别改为 SP 800-38B 向量测试与独立复算）；ECDH 原先无证据的“cryptography 交叉”已由上述独立复算真正兑现；XTS 与 RSA 没有可兑现的证据，分别改为“向量来源 + Demo 回归”和 `fixed-regression`（并写明仓库内无第三方交叉复算）。涉及文件：`demos/README.md`（中英）、`COVERAGE.md`（中英）、`docs/blocks/symmetric.md`、`docs/blocks/ecc-sbox.md`（中英）、`docs/standards/rfc5903-ecdh/*`、`docs/standards/sp800-38b-cmac/README.md`、`docs/standards/sp800-38c-ccm/README.md`、`docs/standards/rfc8017-pkcs1/README.md`，以及 GCM/ECDH 块与生成器注释和两者的工具提示。
 - `verify-templates.ts` 将 29 个测试身份与模板注册表作集合核对，并对每个模板调用实际 `onchange` 预填处理器，核对实际 RETURN 表达式链、BODY/RETURN 块集合、循环次数；对同一 handler 二次调用后比较完整 Blockly 序列化状态，确保工作区状态不变。ML-KEM 封装模板另用独立于生产状态配置的期望值，核对 28 条 BODY 赋值的顺序、变量名、每条语句的表达式根块类型及 `return ret`。检查在真实 Blockly 块/连接上运行，仅将 SVG 初始化/绘制方法替换为空操作；它没有逐一断言 ML-KEM 每个表达式内部的所有嵌套连接，也不等于鼠标拖放 UI 验收或完整算法符合性证明。
@@ -334,7 +337,7 @@ ITEM-2 要求“不能离线分发官方数据时，记录正式验证系统路�
 
 ### 尚未出现在 Demo 工作区的块
 
-静态比对 60 个工作区后，有 **124 个**注册块没有出现在任一 Demo 中。该结果只表示“没有 Demo 直接引用”，不能据此断言没有其他测试；后续须逐项查找单元/模板测试，或新增最小接口、边界、性质测试。当前集合如下：
+静态比对 61 个工作区后，有 **124 个**注册块没有出现在任一 Demo 中。该结果只表示“没有 Demo 直接引用”，不能据此断言没有其他测试；后续须逐项查找单元/模板测试，或新增最小接口、边界、性质测试。当前集合如下：
 
 ```text
 ctrl_iterate
@@ -623,6 +626,7 @@ slh_sign
 | `comb` · `gauss_elim` · `gauss_pmf` · `lll_reduce` · `mv_quad_eval` · `poly_scale` · `vec_dot` · `nt_mod_pow` | 通用/研究数学构件：组合数、高斯消元、离散高斯 PMF、LLL、二次型求值、多项式缩放、点积、模幂 | `Multivariate-Math.json`、`Research-Math.json`、`Wrap-Up-Math.json`、`PQC-Gaps.json` 分别断言线性方程组、二次式、组合数、GF(2⁸) 算例、LLL 行列式保持、PMF 对称归一、FORS 确定性与 `2^(q−1)≡1 (mod q)`；`nt_mod_pow` 另有 `generator-contracts.test.ts` 覆盖 | 项目固定回归与性质断言；无独立密码标准条款，`q=12289` 等为教学分支 |
 | `ecdh_shared_secret` | RFC 5903 §8.1 P-256 ECDH（i→r 与 r→i 两方向） | `procedures/ECDH.json` 双语言回归两个方向；`demo-vector-crosscheck.test.ts` 用 `cryptography` 的 P-256 ECDH 独立复算一致 | 只覆盖该附录向量；不覆盖其它曲线、协议层全零共享密钥检查或侧信道 |
 | `eddsa_sign` · `eddsa_verify` | RFC 8032 §7.1 Ed25519 签名与验签 | `procedures/EDDSA.json` 回归 TEST 1-3；`public-key-bytes-output-contract.test.ts` 核对签名输出的 `Bytes` 容器 | 只覆盖 Ed25519 的三组样例；不覆盖 Ed448、上下文相关变体或侧信道 |
+| `falcon_samplerz` | Falcon 提交版规格 v1.2（非标准定稿）§3.5 Table 3.2 的 16 组 SamplerZ 已知答案向量 `(µ, σ′, randombytes, z)` | `procedures/Falcon-SamplerZ.json` 在 Python 与 JavaScript 两侧逐组断言（`npm run verify:demos`）；`node dist-verify/verify-demo.js demos/procedures/Falcon-SamplerZ.json --exec` 可直接复核 | 只覆盖这 16 组输入；不覆盖 σ′ 全域分布、采样分布的统计性质与完整签名流程，也不是 FIPS 206 定稿的合规证据 |
 | `sm2_sign` | GB/T 32918.2-2016 附录 A 示例 1（ZA/e/r/s） | `procedures/SM2-Sign.json` 回归该示例；`sm2-verification.test.ts` 与 `sm2-nonce.test.ts` 覆盖验签与随机数路径；`public-key-bytes-output-contract.test.ts` 核对签名容器 | 不覆盖其它 ID、曲线参数或完整标准测试集 |
 | `sm2_encrypt` · `sm2_decrypt` | GB/T 32918.4-2016 附录 A 示例 2（输出 C1‖C3‖C2） | `procedures/SM2-Encrypt.json` 回归该示例；`public-key-bytes-output-contract.test.ts` 核对解密输出的 `Bytes` 容器 | 不覆盖其它参数集、密钥管理或侧信道 |
 | `sm2_key_exchange` | GB/T 32918.3-2016 附录 A.2 示例 1（B 侧共享密钥） | `SM2-KeyExchange.json` 与 `sm2-key-exchange.test.ts` 覆盖该示例的单方向计算 | 未覆盖完整协议双方与密钥确认流程 |
@@ -632,7 +636,7 @@ slh_sign
 
 SM2 验签定向回归最近一次为 1 个文件、13 项通过；SM9 四块定向回归最近一次为 4 个文件、61 项通过。逐块条款到测试来源的全量台账、标准版本/勘误盘点及其它对象仍在 ITEM-1/ITEM-2 中继续核对。
 
-**证据入口覆盖盘点（自动核对）**：257 个活动块**全部**在本表有逐块证据行（本轮补齐后为 **257 个**），其中相当一部分块的直接证据来自其登记的 Demo 而非独立单测；既无逐块证据行、也不被任何登记 Demo 执行的块为 **0 个**。`npm run verify:all` 会用同一口径重算并拒绝出现“零证据块”；该口径只证明“存在可追溯的证据入口”，不证明该证据已达到完整标准测试集，也不改变各行的“未由这些测试证明”边界。
+**证据入口覆盖盘点（自动核对）**：258 个活动块**全部**在本表有逐块证据行（本轮补齐后为 **258 个**），其中相当一部分块的直接证据来自其登记的 Demo 而非独立单测；既无逐块证据行、也不被任何登记 Demo 执行的块为 **0 个**。`npm run verify:all` 会用同一口径重算并拒绝出现“零证据块”；该口径只证明“存在可追溯的证据入口”，不证明该证据已达到完整标准测试集，也不改变各行的“未由这些测试证明”边界。
 | `gcm_gf128_mul` | SP 800-38D Algorithm 1（GF(2¹²⁸) 块乘法） | [`gcm-primitives-contract.test.ts`](../../tests/unit/gcm-primitives-contract.test.ts) 通过真实 Blockly 块在 JS/Python 执行 Test Case 3 派生乘法值 `5e2ec746…`，并核对两语言一致 | 只覆盖单块乘法与该派生向量；不覆盖多块 GHASH 全谱或其他域约定 |
 | `gcm_ghash` | SP 800-38D Algorithm 2（GHASH_H(A, C)） | [`gcm-primitives-contract.test.ts`](../../tests/unit/gcm-primitives-contract.test.ts) 双语言执行单块 GHASH，并与 Test Case 3 标签推导值 `f38cbb1a…` 比对 | 单块输入；不覆盖 AAD/密文长度组合全谱、标签截断或认证流程 |
 | `gcm_gctr` | SP 800-38D Algorithm 3（GCTR_K(ICB, X)） | [`gcm-primitives-contract.test.ts`](../../tests/unit/gcm-primitives-contract.test.ts) 双语言以 ICB = J0+1 复现 Test Case 3 密文块 `0388dace…`，且拒绝非 16 字节密钥 | 一个分组的 AES-128 路径；不覆盖其它密钥长度、调用上限或完整数据集 |

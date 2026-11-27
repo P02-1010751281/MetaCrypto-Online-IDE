@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "updated_at": "2026-11-18",
+  "updated_at": "2026-11-26",
   "status_values": [
     "current",
     "tracking",
@@ -825,6 +825,23 @@
           "path": "rfc6979.txt",
           "sha256": "456e8f17558fdbd206f968b96fc6f1b4a71ea331ab30ad17f711ab3adaa7d701",
           "kind": "rfc-text"
+        }
+      ]
+    },
+    {
+      "id": "falcon-v1.2",
+      "kind": "standard",
+      "standard": "Falcon Specification v1.2 (NTRU lattice signature; submission spec, not FIPS 206)",
+      "version": "v1.2 (2020-10-01)",
+      "status": "tracking",
+      "source_url": "https://falcon-sign.info/",
+      "source_checked_at": "2026-11-26",
+      "errata_url": "https://falcon-sign.info/",
+      "errata_status": "landing-page-only",
+      "artifacts": [
+        {
+          "path": "Falcon-spec-v1.2.pdf",
+          "sha256": "f887f3f9f367c664fb36639a830bf24390f19b3505abeac2e2c076fd1ad6c6f3"
         }
       ]
     }

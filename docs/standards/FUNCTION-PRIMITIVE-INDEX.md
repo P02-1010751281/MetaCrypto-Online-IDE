@@ -64,7 +64,7 @@
 
 ## 结构化条目验收入口
 
-以下页面列为结构化验收入口；其中 123 个编号算法页已按统一字段保留原文算法块，组合页仍可能明确标注缺项、提取损坏或待 PDF 视觉核对：
+以下页面列为结构化验收入口；其中 141 个编号算法页已按统一字段保留原文算法块，组合页仍可能明确标注缺项、提取损坏或待 PDF 视觉核对：
 
 | 领域 | 独立条目页 | 条目内容 |
 |---|---|---|
@@ -79,7 +79,7 @@
 现行覆盖由 `npm run standards:split-check` 机械核对，统一字段及新增条目要求见
 [STRUCTURED-ENTRY-SCHEMA.md](./STRUCTURED-ENTRY-SCHEMA.md)。
 
-本索引不是“所有标准条款均已逐字转录”的声明。当前已为 40 个目录、229 个结构化条目建立统一清单，GB/T 32915 的原件拆分仍待补；标准原文锚点共 222 个（187 个 source 行号、35 个精确 PDF 页码）。研究书目回链不计作标准原文锚点。逐条状态见
+本索引不是“所有标准条款均已逐字转录”的声明。当前已为 41 个目录、247 个结构化条目建立统一清单，GB/T 32915 的原件拆分仍待补；标准原文锚点共 240 个（199 个 source 行号、41 个精确 PDF 页码）。研究书目回链不计作标准原文锚点。逐条状态见
 [SOURCE-SPLIT-INVENTORY.md](../audits/standards/SOURCE-SPLIT-INVENTORY.md)，验收口径见
 [SOURCE-SPLIT-COVERAGE.md](../audits/standards/SOURCE-SPLIT-COVERAGE.md)。
 

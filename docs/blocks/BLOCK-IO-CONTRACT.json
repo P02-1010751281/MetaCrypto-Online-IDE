@@ -2802,6 +2802,44 @@
     "hasPreviousStatement": false,
     "hasNextStatement": false
   },
+  "falcon_samplerz": {
+    "inputs": [
+      {
+        "name": "MU",
+        "type": 1,
+        "check": [
+          "Number"
+        ]
+      },
+      {
+        "name": "SIGMA",
+        "type": 1,
+        "check": [
+          "Number"
+        ]
+      },
+      {
+        "name": "RANDOMBYTES",
+        "type": 1,
+        "check": [
+          "Bytes"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "Number"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
   "fors_leaf_index": {
     "inputs": [
       {

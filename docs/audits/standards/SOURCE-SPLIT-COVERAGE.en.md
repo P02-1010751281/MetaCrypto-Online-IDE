@@ -2,8 +2,8 @@
 
 Checked: 2026-09-30
 
-The 25 local-PDF standard directories preserve their source evidence,
-including multi-volume source sections. All 38 directories and 229 structured
+The 26 local-PDF standard directories preserve their source evidence,
+including multi-volume source sections. All 41 directories and 247 structured
 entries now have a unified inventory. The GB/T 32915 directory currently has
 only a status entry; its source and structured split remain pending. This does not mean every clause has been
 transcribed verbatim into its own page.
@@ -17,11 +17,11 @@ transcribed verbatim into its own page.
 | FIPS 205 SLH-DSA | 25/25 numbered algorithms |
 | SP 800-232 Ascon | 7/7 numbered algorithms |
 | SP 800-38D GCM | 5/5 numbered algorithms |
-| Total | 123/123 numbered algorithms |
+| Total | 141/141 numbered algorithms |
 
-The 123/123 figure covers only source headings that are independently numbered
+The 141/141 figure covers only source headings that are independently numbered
 `Algorithm N`; it does not claim that every function, primitive, formula, or
-table in all 38 directories has been split.
+table in all 41 directories has been split.
 
 ## Additional named primitives
 
@@ -32,19 +32,19 @@ table in all 38 directories has been split.
 | FIPS 197 | SubBytes, ShiftRows, MixColumns, AddRoundKey | [AES transformation index](../../standards/fips197-AES/README.md) | Components of the AES round function |
 | FIPS 205 | ADRS member functions, WOTS+/FORS tree components | [SLH-DSA implementation overview](../../standards/fips205-SLH-DSA/README.md) | Structural blocks or top-level internals; see Algorithms 1–25 |
 
-Additional field acceptance: the inventory counts 229 structured entries:
-222 with normative-source anchors and 7 with other evidence statuses (2 RFC
+Additional field acceptance: the inventory counts 247 structured entries:
+240 with normative-source anchors and 7 with other evidence statuses (2 RFC
 text items, 2 bibliography-only links, 1 official-record-only item, 1 scanned-
 source gap, and 1 non-normative project note). The backend-evaluation note is
 located in a standard-source directory but does not correspond to a normative
-clause, so it is not counted among the 222 source anchors. Six entries also
+clause, so it is not counted among the 240 source anchors. Ten entries also
 have structured English counterparts. The formula checker covers all
-235 Chinese/English pages; all have a `Formula or Pseudocode` field and 211
+257 Chinese/English pages; all have a `Formula or Pseudocode` field and 230
 contain a Markdown code block. Twenty canonical entries explicitly identify
 themselves as composite/boundary/gap pages or state that no single source
 artifact can currently be verified; the page-level checker counts 22: 20 canonical
-entries plus two English counterparts. The 222 normative-source anchors comprise
-187 line and 35 exact physical PDF-page anchors.
+entries plus two English counterparts. The 240 normative-source anchors comprise
+199 line and 41 exact physical PDF-page anchors.
 Bibliography links do not count as normative-source anchors. Entry-by-entry
 evidence status is recorded in
 [SOURCE-SPLIT-INVENTORY.en.md](./SOURCE-SPLIT-INVENTORY.en.md).

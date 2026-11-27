@@ -26,14 +26,14 @@ implementation, Blockly blocks, demos, and verification boundaries.
 ## Current inventory
 
 The seven source directories with independently numbered algorithms have
-passed the mechanical split check: 123/123 algorithm entries. Ascon `pC/pS/pL`
+passed the mechanical split check: 141/141 algorithm entries. Ascon `pC/pS/pL`
 and GCM `inc32` are also separate primitive pages.
 
 FIPS 186-5 RSA references: [signature-key generation](./fips186-5-ecdsa/05-RSA-Key-Generation.en.md) and [Miller–Rabin primality testing](./fips186-5-ecdsa/06-RSA-Primality-Testing.en.md). Both document the standard boundary and the current educational implementation; neither is a conformance claim.
 
 This is not a claim that every standard clause has been transcribed verbatim.
-All 40 directories and 229 structured entries now have a unified audit
-inventory. There are 222 normative-source anchors (187 source-line and 35 exact
+All 41 directories and 247 structured entries now have a unified audit
+inventory. There are 240 normative-source anchors (199 source-line and 41 exact
 PDF-page anchors), plus 2 RFC full-text evidence items, 2 bibliography-only
 links, and 2 entries without an original source. Bibliography links do not
 count as normative-source anchors. See

@@ -1,0 +1,109 @@
+/**
+ * Falcon SamplerZ 生成器（Python）
+ *
+ * 与 JavaScript 生成器逐条对齐的实现约定（同一组输入必须给出同一个整数）：
+ *   1. UniformBits(72) 把 9 个随机字节按大端装配成 72 位无符号整数；
+ *   2. 拒绝采样的指数是 x = (z − r)²/(2σ′²) − z₀²/(2σmax²)，第二项是 z₀²；
+ *   3. 常量 LN2、σmin、σmax 与 JS 侧写成同一组字面量，避免两语言各算一遍；
+ *   4. BerExp 从最高字节开始逐字节比较，相等才继续消费下一个字节；
+ *   5. 先判 σ′ 范围与字节耗尽，再进入采样循环：越界输入抛错，不静默返回可疑值。
+ */
+import { pythonGenerator, Order } from 'blockly/python';
+import type { Block } from 'blockly/core';
+
+function registerFalcon(): string {
+  return pythonGenerator.provideFunction_('falconSamplerZ', [
+    'def ' + pythonGenerator.FUNCTION_NAME_PLACEHOLDER_ + '():',
+    '    RCDT = [3024686241123004913666, 1564742784480091954050, 636254429462080897535,',
+    '        199560484645026482916, 47667343854657281903, 8595902006365044063,',
+    '        1163297957344668388, 117656387352093658, 8867391802663976,',
+    '        496969357462633, 20680885154299, 638331848991, 14602316184,',
+    '        247426747, 3104126, 28824, 198, 1]',
+    '    COEF = [0x00000004741183A3, 0x00000036548CFC06, 0x0000024FDCBF140A,',
+    '        0x0000171D939DE045, 0x0000D00CF58F6F84, 0x000680681CF796E3,',
+    '        0x002D82D8305B0FEA, 0x011111110E066FD0, 0x0555555555070F00,',
+    '        0x155555555581FF00, 0x400000000002B400, 0x7FFFFFFFFFFF4800,',
+    '        0x8000000000000000]',
+    '    LN2 = 0.6931471805599453',
+    '    SIGMA_MIN = 1.277833697',
+    '    SIGMA_MAX = 1.8205',
+    '    INV_2SIGMA2 = 1 / (2 * SIGMA_MAX * SIGMA_MAX)',
+    '',
+    '    def approx_exp(x, ccs):',
+    '        y = COEF[0]',
+    '        z = int(x * 9223372036854775808)',
+    '        for c in COEF[1:]:',
+    '            y = c - ((z * y) >> 63)',
+    '        zc = int(ccs * 9223372036854775808) << 1',
+    '        return (zc * y) >> 63',
+    '',
+    '    def ber_exp(x, ccs, nxt):',
+    '        s = int(x / LN2)',
+    '        r = x - s * LN2',
+    '        if s > 63:',
+    '            s = 63',
+    '        z = (approx_exp(r, ccs) - 1) >> s',
+    '        for i in range(56, -8, -8):',
+    '            w = nxt() - ((z >> i) & 0xFF)',
+    '            if w != 0:',
+    '                return w < 0',
+    '        return False',
+    '',
+    '    def sampler_z(mu, sigma, rb):',
+    '        if isinstance(mu, bool) or not isinstance(mu, (int, float)):',
+    '            raise TypeError("SamplerZ: mu must be a number")',
+    '        if mu != mu or mu in (float("inf"), float("-inf")):',
+    '            raise ValueError("SamplerZ: mu must be finite")',
+    '        if not (SIGMA_MIN <= sigma <= SIGMA_MAX):',
+    '            raise ValueError("SamplerZ: sigma must lie in [1.277833697, 1.8205]")',
+    '        data = bytes(rb)',
+    '        pos = 0',
+    '',
+    '        def nxt():',
+    '            nonlocal pos',
+    '            if pos >= len(data):',
+    '                raise ValueError("SamplerZ: randombytes exhausted")',
+    '            v = data[pos]',
+    '            pos += 1',
+    '            return v',
+    '',
+    '        base = int(mu // 1)',
+    '        frac = mu - base',
+    '        dss = 1 / (2 * sigma * sigma)',
+    '        ccs = SIGMA_MIN / sigma',
+    '        for _ in range(1000):',
+    '            u = 0',
+    '            for _k in range(9):',
+    '                u = (u << 8) | nxt()',
+    '            z0 = 0',
+    '            for e in RCDT:',
+    '                if u < e:',
+    '                    z0 += 1',
+    '            b = nxt() & 1',
+    '            z = b + (2 * b - 1) * z0',
+    '            x = (z - frac) * (z - frac) * dss - (z0 * z0) * INV_2SIGMA2',
+    '            if x < 0:',
+    '                x = 0.0',
+    '            if ber_exp(x, ccs, nxt):',
+    '                return z + base',
+    '        raise ValueError("SamplerZ: no acceptance within 1000 iterations")',
+    '',
+    '    return {"sampler_z": sampler_z}',
+  ]);
+}
+
+pythonGenerator.forBlock['falcon_samplerz'] = function (
+  block: Block,
+): [string, number] {
+  const mu = pythonGenerator.valueToCode(block, 'MU', Order.ATOMIC) || '0';
+  const sigma =
+    pythonGenerator.valueToCode(block, 'SIGMA', Order.ATOMIC) || '1.8205';
+  const rb =
+    pythonGenerator.valueToCode(block, 'RANDOMBYTES', Order.ATOMIC) ||
+    'bytes()';
+  const fn = registerFalcon();
+  return [
+    fn + '()["sampler_z"](' + mu + ', ' + sigma + ', ' + rb + ')',
+    Order.ATOMIC,
+  ];
+};

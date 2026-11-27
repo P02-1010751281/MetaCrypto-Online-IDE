@@ -1,14 +1,14 @@
 # 标准原文到结构化条目清单
 
-核对日期：2026-11-23
+核对日期：2026-11-26
 
 > 本清单由所有结构化条目的元数据块生成，是证据索引，不代表每一份标准的全部条款都已逐字转录。
 
 ## 汇总
 
-- 目录：**40** 个；含标准原文提取层：**25** 个；仅含研究/参考索引：**1** 个。
-- 结构化条目：**229** 个；有标准原文锚点：**222** 个；RFC 文本证据：**2** 个；仅回链研究书目：**2** 个；仅有官方记录：**1** 个；扫描 PDF 提取缺项：**1** 个；非规范性项目说明：**1** 个；无来源回链：**0** 个。
-- 标准原文行号锚点：**181** 个；精确 PDF 页码锚点：**41** 个；仅章节级定位：**0** 个。
+- 目录：**41** 个；含标准原文提取层：**26** 个；仅含研究/参考索引：**1** 个。
+- 结构化条目：**247** 个；有标准原文锚点：**240** 个；RFC 文本证据：**2** 个；仅回链研究书目：**2** 个；仅有官方记录：**1** 个；扫描 PDF 提取缺项：**1** 个；非规范性项目说明：**1** 个；无来源回链：**0** 个。
+- 标准原文行号锚点：**199** 个；精确 PDF 页码锚点：**41** 个；仅章节级定位：**0** 个。
 
 ## 状态含义
 
@@ -26,6 +26,29 @@
 ### `china-pqc-tracking` — source 例外或缺项
 
 没有结构化条目页。
+
+### `falcon-v1.2` — 有标准原文提取层
+
+| 条目 | 标准定位 | 原文位置 | 证据状态 |
+|---|---|---|---|
+| [falcon-v1.2/01-splitfft.md](../../standards/falcon-v1.2/01-splitfft.md) | Falcon Specification v1.2 §3.6，Algorithm 1 `splitfft` | `00-Standard-Source.md` 第 1185 行起；PDF 物理页以 PDF 视觉版式核对 | `source line anchor` |
+| [falcon-v1.2/02-mergefft.md](../../standards/falcon-v1.2/02-mergefft.md) | Falcon Specification v1.2 §3.6，Algorithm 2 `mergefft` | `00-Standard-Source.md` 第 1198 行起；PDF 物理页以 PDF 视觉版式核对 | `source line anchor` |
+| [falcon-v1.2/03-hashtopoint.md](../../standards/falcon-v1.2/03-hashtopoint.md) | Falcon Specification v1.2 §3.7，Algorithm 3 `HashToPoint` | `00-Standard-Source.md` 第 1297 行起；PDF 物理页以 PDF 视觉版式核对 | `source line anchor` |
+| [falcon-v1.2/04-keygen.md](../../standards/falcon-v1.2/04-keygen.md) | Falcon Specification v1.2 §3.8.1，Algorithm 4 `Keygen` | `00-Standard-Source.md` 第 1385 行起；PDF 物理页以 PDF 视觉版式核对 | `source line anchor` |
+| [falcon-v1.2/05-ntrugen.md](../../standards/falcon-v1.2/05-ntrugen.md) | Falcon Specification v1.2 §3.8.2，Algorithm 5 `NTRUGen` | `00-Standard-Source.md` 第 1430 行起；PDF 物理页以 PDF 视觉版式核对 | `source line anchor` |
+| [falcon-v1.2/06-ntrusolve.md](../../standards/falcon-v1.2/06-ntrusolve.md) | Falcon Specification v1.2 §3.8.2，Algorithm 6 `NTRUSolven` | `00-Standard-Source.md` 第 1479 行起；PDF 物理页以 PDF 视觉版式核对 | `source line anchor` |
+| [falcon-v1.2/07-reduce.md](../../standards/falcon-v1.2/07-reduce.md) | Falcon Specification v1.2 §3.8.2，Algorithm 7 `Reduce` | `00-Standard-Source.md` 第 1509 行起；PDF 物理页以 PDF 视觉版式核对 | `source line anchor` |
+| [falcon-v1.2/08-ldl.md](../../standards/falcon-v1.2/08-ldl.md) | Falcon Specification v1.2 §3.8.3，Algorithm 8 `LDL⋆` | `00-Standard-Source.md` 第 1573 行起；PDF 物理页以 PDF 视觉版式核对 | `source line anchor` |
+| [falcon-v1.2/09-ffldl.md](../../standards/falcon-v1.2/09-ffldl.md) | Falcon Specification v1.2 §3.8.3，Algorithm 9 `ﬀLDL⋆` | `00-Standard-Source.md` 第 1590 行起；PDF 物理页以 PDF 视觉版式核对 | `source line anchor` |
+| [falcon-v1.2/10-sign.md](../../standards/falcon-v1.2/10-sign.md) | Falcon Specification v1.2 §3.9.1，Algorithm 10 `Sign` | `00-Standard-Source.md` 第 1673 行起；PDF 物理页以 PDF 视觉版式核对 | `source line anchor` |
+| [falcon-v1.2/11-ffsampling.md](../../standards/falcon-v1.2/11-ffsampling.md) | Falcon Specification v1.2 §3.9.2，Algorithm 11 `ffSampling` | `00-Standard-Source.md` 第 1704 行起；PDF 物理页以 PDF 视觉版式核对 | `source line anchor` |
+| [falcon-v1.2/12-basesampler.md](../../standards/falcon-v1.2/12-basesampler.md) | Falcon Specification v1.2 §3.9.3，Algorithm 12 `BaseSampler` | `00-Standard-Source.md` 第 1784 行起；PDF 物理页以 PDF 视觉版式核对 | `source line anchor` |
+| [falcon-v1.2/13-approxp.md](../../standards/falcon-v1.2/13-approxp.md) | Falcon Specification v1.2 §3.9.3，Algorithm 13 `ApproxExp` | `00-Standard-Source.md` 第 1818 行起；PDF 物理页以 PDF 视觉版式核对 | `source line anchor` |
+| [falcon-v1.2/14-berexp.md](../../standards/falcon-v1.2/14-berexp.md) | Falcon Specification v1.2 §3.9.3，Algorithm 14 `BerExp` | `00-Standard-Source.md` 第 1846 行起；PDF 物理页以 PDF 视觉版式核对 | `source line anchor` |
+| [falcon-v1.2/15-samplerz.md](../../standards/falcon-v1.2/15-samplerz.md) | Falcon Specification v1.2 §3.9.3，Algorithm 15 `SamplerZ` | `00-Standard-Source.md` 第 1860 行起；PDF 物理页以 PDF 视觉版式核对 | `source line anchor` |
+| [falcon-v1.2/16-verify.md](../../standards/falcon-v1.2/16-verify.md) | Falcon Specification v1.2 §3.10.2，Algorithm 16 `Verify` | `00-Standard-Source.md` 第 1964 行起；PDF 物理页以 PDF 视觉版式核对 | `source line anchor` |
+| [falcon-v1.2/17-compress.md](../../standards/falcon-v1.2/17-compress.md) | Falcon Specification v1.2 §3.11.2，Algorithm 17 `Compress` | `00-Standard-Source.md` 第 2034 行起；PDF 物理页以 PDF 视觉版式核对 | `source line anchor` |
+| [falcon-v1.2/18-decompress.md](../../standards/falcon-v1.2/18-decompress.md) | Falcon Specification v1.2 §3.11.3，Algorithm 18 `Decompress` | `00-Standard-Source.md` 第 2071 行起；PDF 物理页以 PDF 视觉版式核对 | `source line anchor` |
 
 ### `fips180-4-SHA2` — 有标准原文提取层
 

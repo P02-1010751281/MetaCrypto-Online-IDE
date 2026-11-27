@@ -4,7 +4,7 @@
 > **原子块**（`src/blocks/` 注册的块）、**Demo**（`demos/` 预构建工作区）、**模板**（`src/blocks/procedure/blocks/` 的 `proc_*` 预填模板）、**搭建指南**（`standards/*/guides/`）。
 > 文档提取质量、原件可检索性和未完成项另见 [DOCUMENT-STATUS.md](./DOCUMENT-STATUS.md)，不要把本矩阵当作标准全文覆盖证明。
 > 函数/原语页的拆分规则和入口见 [FUNCTION-PRIMITIVE-INDEX.md](./FUNCTION-PRIMITIVE-INDEX.md)。
-> 对象总册（254 个活动块 + 1 个已登记兼容身份、29 个模板身份、60 个 Demo）见 [CONFORMANCE-INVENTORY.md](./CONFORMANCE-INVENTORY.md)；本矩阵是标准维度的聚合映射，不替代对象级测试证据。
+> 对象总册（258 个活动块 + 1 个已登记兼容身份、29 个模板身份、61 个 Demo）见 [CONFORMANCE-INVENTORY.md](./CONFORMANCE-INVENTORY.md)；本矩阵是标准维度的聚合映射，不替代对象级测试证据。
 >
 > 块与模板注册清单按 2026-09-29 核对；Demo 文件清单及测试分类见 [demos/README.md](../../demos/README.md) 和 [`demos/tests.json`](../../demos/tests.json)；搭建步骤教程见 [docs/demos/](../demos/) 与 [docs/guides/DEMO.md](../guides/DEMO.md)。`standards/papers/` 是研究材料索引，不计入下方算法标准目录。
 
@@ -28,6 +28,7 @@
 | ML-KEM | `fips203-ML-KEM/` | `pq_sample_poly_cbd` · `pq_sample_ntt` · `pq_prf`(PRFη：SHAKE256) · `pq_ntt` · `pq_intt` · `pq_ntt_mul` · `pq_ntt_butterfly` · `pq_poly_add/sub` · `pq_compress/decompress` · `pq_byte_encode/decode` · `pq_bytes_to_bits` · `pq_bits_to_bytes` · `pq_byte_concat` · `pq_bytes_slice` · `pq_seed_with_nonce` · `nt_mod_pow`(q=3329) | `demos/ML-KEM-Atomic.json` · `procedures/ML-KEM-Encaps.json`（ML-KEM-512 固定向量） | `proc_mlkem_keygen`（CBD→NTT 片段）· `proc_mlkem_encaps`（固定 ML-KEM-512；结构模板检查仅冒烟）· `proc_ntt_vec` · `proc_pq_cbd` · `proc_pq_sample` · `proc_pq_vec_add` · `proc_pq_vec_sub` | ✅ [ML-KEM-768-Encaps-搭建指南](fips203-ML-KEM/guides/ML-KEM-768-Encaps-搭建指南.md)（该指南为 768 参数集；+ [en](fips203-ML-KEM/guides/ML-KEM-768-Encaps-build-guide.md)） |
 | ML-DSA | `fips204-ML-DSA/` | `mldsa_sign` · `mldsa_verify` · `pq_power2round` · `pq_decompose` · `pq_make_hint` · `pq_use_hint` · `pq_sample_in_ball` · `pq_rej_sample` · 共享构件 `pq_xof/prf`、`pq_sample_ntt`、`pq_ntt/intt/ntt_mul`、`pq_poly_add/sub`（逐项范围见 Inventory） | `demos/procedures/ML-DSA-Sign.json` · `procedures/ML-DSA-Primitives.json` · `procedures/ML-DSA-NTT.json` | —（复用 `proc_ntt_vec` 等 pq 模板） | ✅ [ML-DSA-Sign-搭建指南](fips204-ML-DSA/guides/ML-DSA-Sign-搭建指南.md)（+ [en](fips204-ML-DSA/guides/ML-DSA-Sign-搭建指南.en.md)） |
 | SLH-DSA | `fips205-SLH-DSA/` | `slh_sign`（FIPS 205 §10.2 签名端点，SHAKE 参数集，ACVP sigGen 向量核对） · `slh_xmss_root` · `slh_msg_randomness`（ACVP keyGen/sigGen 向量核对） · `hash_chain` · `merkle_leaf` · `merkle_node` · `merkle_root` · `merkle_auth_path` · `slh_addr` · `slh_adrs_full` · `wots_checksum` · `fors_sign` · `fors_verify` · `fors_pk_from_sk` · `fors_root` · `fors_leaf_index` | `demos/procedures/Hash-Based-Structures.json` · `FORS-Sign.json` · `Tree-Index.json` | — | — |
+| Falcon（提交版规格，部分实现） | `falcon-v1.2/` | `falcon_samplerz`（18 个条目中 1 个已实现，其余条目为「未实现」） | — | — | — |
 | McEliece（Goppa 码） | `mceliece-goppa/` | `gf2_poly_mul/div/mod/gcd` · `bin_mat_mul/inv` · `ham_weight` · `ham_dist` · `goppa_gen_poly` · `syndrome_calc` · `gf2m_mul/add/inv` · `gf2m_poly_add/mul/mod/xgcd/eval` · `goppa_decode` · `berlekamp_massey` · `arr_slice` | `demos/procedures/Code-Based-Math.json` · `GF2m-Poly.json` · `Goppa-Decode.json` · `PQC-Gaps.json` | — | — |
 | ECDSA | `fips186-5-ecdsa/` | `ecdsa_sign` · `ecdsa_verify` · `ecdsa_k_rfc6979`(RFC 6979) · `ecc_load_curve_params` · `ecc_load_point` · `ecc_add` · `ecc_point_double` · `ecc_multiply` | `demos/procedures/ECDSA.json` | — | — |
 | SP 800-38A 分组模式 | `sp800-38a-modes/` | `mode_ecb_encrypt/decrypt` · `mode_cbc_encrypt` · `mode_ctr_encrypt` · `pad_pkcs7` · `pad_zero` | `demos/procedures/Mode-ECB.json` · `Mode-CBC.json` · `Mode-CTR.json` | `proc_mode_ecb`（AES-128；key 留空）· `proc_mode_cbc`（AES-128；key/IV 留空）· `proc_mode_ctr`（AES-128；key/nonce 留空） | — |
@@ -71,9 +72,9 @@
 
 RSA 的 `rsa_keygen` 是项目自定义教学块，不属于 RFC 8017；FIPS 186-5 RSA 页提供规范参照，不证明当前块或 Demo 符合标准。矩阵中的资产映射仅表示功能/方案对应关系。
 
-- 覆盖矩阵目录映射：**40** 个标准与参考目录（不含下方单列的 `papers/`；含 `randomness-certification-sources/` 与 `rfc6979-ecdsa/`）
+- 覆盖矩阵目录映射：**41** 个标准与参考目录（不含下方单列的 `papers/`；含 `randomness-certification-sources/` 与 `rfc6979-ecdsa/`）
 - 研究材料目录：**1**（`standards/papers/`，不计入覆盖矩阵）
-- 有原子块覆盖：**35**（无覆盖 5：GB/T 36624 AEAD、GM/T 0005 随机性检测、GB/T 32915 二元序列随机性检测、中国抗量子密码进展追踪、`randomness-certification-sources/`；35 + 5 = 40，与 `directories=` 口径一致）
+- 有原子块覆盖：**36**（无覆盖 5：GB/T 36624 AEAD、GM/T 0005 随机性检测、GB/T 32915 二元序列随机性检测、中国抗量子密码进展追踪、`randomness-certification-sources/`；36 + 5 = 41，与 `directories=` 口径一致）
 - 有 Demo：**32**
 - 有 `proc_*` 模板：**15**（另有 ML-DSA 复用 pq 模板）
 - 有搭建指南：**3**（ML-KEM、ML-DSA、ZUC）

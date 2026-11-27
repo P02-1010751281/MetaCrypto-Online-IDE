@@ -294,5 +294,10 @@
     "class": "official-vector",
     "evidence": "RFC 4493 §4 Example vectors（AES-128 CMAC：0/16/40/64 字节消息；同节子密钥 L→K1→K2 的 K1‖K2 与 NIST SP 800-38B §6.1 对应）；与 NIST SP 800-38B §6.2 的 CMAC 语义对应",
     "parameterSet": "AES-128（16 字节密钥，128-bit 标签；子密钥 K1‖K2）"
+  },
+  "procedures/Falcon-SamplerZ.json": {
+    "class": "official-vector",
+    "evidence": "Falcon 提交版规格 v1.2 §3.5 Table 3.2（FIPS 206/FN-DSA 候选规格，16 组 SamplerZ 已知答案向量）",
+    "parameterSet": "σmin = 1.277833697；16 组向量的 σ′ ∈ [1.6955, 1.7038]（Falcon-512 参数集区间）"
   }
 }

@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-11-23T15:04:05.182Z",
+  "generatedAt": "2026-11-26T14:55:48.554Z",
   "stats": {
-    "blocks": 257,
-    "withTemplate": 255,
+    "blocks": 258,
+    "withTemplate": 258,
     "blocksWithVisibleFields": 75,
     "blocksWithVariants": 67,
     "variantCount": 215,
@@ -14,7 +14,7 @@
     "unprobedFieldCount": 0,
     "constantFieldCount": 6,
     "collisionsAfterVariants": 4,
-    "errors": 2
+    "errors": 0
   },
   "collisions": [
     {
@@ -2271,6 +2271,23 @@
       "constant": [],
       "unprobed": [],
       "fieldized": "list(reversed(zzsigv_INPUT))"
+    },
+    {
+      "type": "falcon_samplerz",
+      "template": "falconSamplerZ()[\"sampler_z\"](zzsigv_MU, zzsigv_SIGMA, zzsigv_RANDOMBYTES)",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "falconSamplerZ()[\"sampler_z\"](zzsigv_MU, zzsigv_SIGMA, zzsigv_RANDOMBYTES)"
     },
     {
       "type": "fors_leaf_index",
@@ -5961,8 +5978,8 @@
     },
     {
       "type": "sbox_variables_get",
-      "template": null,
-      "error": "Cannot read properties of null (reading 'toLowerCase')",
+      "template": "scan_SBox",
+      "error": null,
       "io": {
         "output": true,
         "previous": false,
@@ -5972,8 +5989,12 @@
         {
           "name": "VAR",
           "kind": "variable",
-          "defaultValue": "",
-          "options": null
+          "defaultValue": "scan_SBox_id",
+          "options": [
+            "scan_SBox_id",
+            "RENAME_VARIABLE_ID",
+            "DELETE_VARIABLE_ID"
+          ]
         }
       ],
       "probes": [],
@@ -5981,12 +6002,12 @@
       "invisible": [],
       "constant": [],
       "unprobed": [],
-      "fieldized": null
+      "fieldized": "scan_SBox"
     },
     {
       "type": "sbox_variables_set",
-      "template": null,
-      "error": "Cannot read properties of null (reading 'toLowerCase')",
+      "template": "scan_SBox = zzsigv_VALUE\n",
+      "error": null,
       "io": {
         "output": false,
         "previous": true,
@@ -5996,8 +6017,12 @@
         {
           "name": "VAR",
           "kind": "variable",
-          "defaultValue": "",
-          "options": null
+          "defaultValue": "scan_SBox_id",
+          "options": [
+            "scan_SBox_id",
+            "RENAME_VARIABLE_ID",
+            "DELETE_VARIABLE_ID"
+          ]
         }
       ],
       "probes": [],
@@ -6005,7 +6030,7 @@
       "invisible": [],
       "constant": [],
       "unprobed": [],
-      "fieldized": null
+      "fieldized": "scan_SBox = zzsigv_VALUE\n"
     },
     {
       "type": "seed_bytes",

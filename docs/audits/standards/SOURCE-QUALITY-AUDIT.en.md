@@ -7,26 +7,26 @@ used for search and trace-back. It is not a visual substitute for the PDF.
 Font mapping, mathematical glyphs, tables, figures, and scanned pages require
 PDF review.
 
-The inventory contains 229 structured entries: 222 have normative-source
+The inventory contains 247 structured entries: 240 have normative-source
 anchors and 7 have other evidence statuses (2 RFC text items, 2 bibliography
 links, 1 official-record-only item, 1 scanned-source gap, and 1 non-normative
-project note). Only 6 entries currently have structured
-English counterparts. The formula checker covers 235 Chinese and English
-pages, not 235 distinct standard entries. Of the canonical entries, 123
+project note). Ten entries currently have structured
+English counterparts. The formula checker covers 257 Chinese and English
+pages, not 257 distinct standard entries. Of the canonical entries, 141
 numbered algorithms preserve complete source algorithm blocks. Ascon
 `pC/pS/pL` and GCM `inc32` are separate primitive entries.
 
-All 235 Chinese/English pages have an explicit `Formula or Pseudocode` field;
-211 contain a Markdown code block, 2 are RFC `.txt` evidence-layer pages that
+All 257 Chinese/English pages have an explicit `Formula or Pseudocode` field;
+230 contain a Markdown code block, 2 are RFC `.txt` evidence-layer pages that
 link the complete local text, and 22 pages state that there is no independent
 formula/pseudocode unit or no single source artifact can currently be verified
-(20 canonical entries plus two English counterparts). All 123 numbered
+(20 canonical entries plus two English counterparts). All 141 numbered
 algorithm entries are checked for complete source algorithm blocks. This field
 coverage does not mean that every PDF table, figure, or distorted formula has
 completed visual verification.
 
-The citation inventory contains 222 normative-source entries: 187 classified
-by source-line anchor and 35 by exact physical PDF-page anchor. When both are
+The citation inventory contains 240 normative-source entries: 199 classified
+by source-line anchor and 41 by exact physical PDF-page anchor. When both are
 present, the inventory classifies the entry by the exact PDF page while the
 line link remains visible in its source-location field.
 
@@ -73,7 +73,7 @@ font glyph, but it is not guaranteed to render consistently in Markdown.
 
 ## Entries without a unified PDF extraction page
 
-Six entries in the 229-entry inventory do not use a uniform
+Six entries in the 247-entry inventory do not use a uniform
 `00-Standard-Source.md` PDF-extraction page; they are not six additional gaps.
 The [RFC 5903](../../standards/rfc5903-ecdh/rfc5903.txt) and
 [RFC 8017](../../standards/rfc8017-pkcs1/rfc8017.txt) entries link to complete local RFC

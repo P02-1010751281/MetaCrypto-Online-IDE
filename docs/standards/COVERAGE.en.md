@@ -5,9 +5,9 @@
 > Extraction quality, source-artifact availability, and unfinished items are tracked separately in [DOCUMENT-STATUS.en.md](./DOCUMENT-STATUS.en.md); this matrix is not proof of full-text standards coverage.
 > Function/primitive page split rules and entry points are listed in [FUNCTION-PRIMITIVE-INDEX.en.md](./FUNCTION-PRIMITIVE-INDEX.en.md); source-layer boundaries are listed in [SOURCE-LAYERS.en.md](../audits/standards/SOURCE-LAYERS.en.md).
 >
-> Block facts verified against code (2026-09-29); demo file inventory in [demos/README.en.md](../../demos/README.en.md); step-by-step tutorials in [guides/TUTORIALS.en.md](../guides/TUTORIALS.en.md) and [guides/DEMO.en.md](../guides/DEMO.en.md). `standards/papers/` is a research-material index and is not counted among the standard and reference directories reported by `npm run standards:check` (`directories=`, currently 40, including `randomness-certification-sources/` and `rfc6979-ecdsa/`).
+> Block facts verified against code (2026-09-29); demo file inventory in [demos/README.en.md](../../demos/README.en.md); step-by-step tutorials in [guides/TUTORIALS.en.md](../guides/TUTORIALS.en.md) and [guides/DEMO.en.md](../guides/DEMO.en.md). `standards/papers/` is a research-material index and is not counted among the standard and reference directories reported by `npm run standards:check` (`directories=`, currently 41, including `randomness-certification-sources/` and `rfc6979-ecdsa/`).
 >
-> The object-level register (254 active blocks plus 1 compat identity, 29 template identities, 60 demos) is [CONFORMANCE-INVENTORY.md](./CONFORMANCE-INVENTORY.md); this matrix is a standards-dimension aggregate mapping and does not replace per-object test evidence.
+> The object-level register (258 active blocks plus 1 compat identity, 29 template identities, 61 demos) is [CONFORMANCE-INVENTORY.md](./CONFORMANCE-INVENTORY.md); this matrix is a standards-dimension aggregate mapping and does not replace per-object test evidence.
 
 ---
 
@@ -29,6 +29,7 @@
 | ML-KEM | `fips203-ML-KEM/` | `pq_sample_poly_cbd` · `pq_sample_ntt` · `pq_prf`(PRFη: SHAKE256) · `pq_ntt` · `pq_intt` · `pq_ntt_mul` · `pq_ntt_butterfly` · `pq_poly_add/sub` · `pq_compress/decompress` · `pq_byte_encode/decode` · `pq_bytes_to_bits` · `pq_bits_to_bytes` · `pq_byte_concat` · `pq_bytes_slice` · `pq_seed_with_nonce` · `nt_mod_pow`(q=3329) | `demos/ML-KEM-Atomic.json` · `procedures/ML-KEM-Encaps.json` (fixed ML-KEM-512 vector) | `proc_mlkem_keygen` (CBD→NTT fragment) · `proc_mlkem_encaps` (fixed ML-KEM-512; template structure/smoke only) · `proc_ntt_vec` · `proc_pq_cbd` · `proc_pq_sample` · `proc_pq_vec_add` · `proc_pq_vec_sub` | ✅ [ML-KEM-768-Encaps build guide](fips203-ML-KEM/guides/ML-KEM-768-Encaps-build-guide.md) (for parameter set 768; + [ZH](fips203-ML-KEM/guides/ML-KEM-768-Encaps-搭建指南.md)) |
 | ML-DSA | `fips204-ML-DSA/` | `mldsa_sign` · `mldsa_verify` · `pq_power2round` · `pq_decompose` · `pq_make_hint` · `pq_use_hint` · `pq_sample_in_ball` · `pq_rej_sample` · shared helpers `pq_xof/prf`, `pq_sample_ntt`, `pq_ntt/intt/ntt_mul`, `pq_poly_add/sub` (see Inventory for per-block scope) | `demos/procedures/ML-DSA-Sign.json` · `procedures/ML-DSA-Primitives.json` · `procedures/ML-DSA-NTT.json` | —（reuses pq templates like `proc_ntt_vec`） | ✅ [ML-DSA-Sign build guide](fips204-ML-DSA/guides/ML-DSA-Sign-搭建指南.en.md)（+ [ZH](fips204-ML-DSA/guides/ML-DSA-Sign-搭建指南.md)） |
 | SLH-DSA | `fips205-SLH-DSA/` | `slh_sign` (FIPS 205 §10.2 signing endpoint, SHAKE parameter sets, verified against ACVP sigGen) · `slh_xmss_root` · `slh_msg_randomness` (ACVP keyGen/sigGen) · `hash_chain` · `merkle_leaf` · `merkle_node` · `merkle_root` · `merkle_auth_path` · `slh_addr` · `slh_adrs_full` · `wots_checksum` · `fors_sign` · `fors_verify` · `fors_pk_from_sk` · `fors_root` · `fors_leaf_index` | `demos/procedures/Hash-Based-Structures.json` · `FORS-Sign.json` · `Tree-Index.json` | — | — |
+| Falcon (submission spec, partially implemented) | `falcon-v1.2/` | `falcon_samplerz` (1 of 18 entries implemented; the rest remain unimplemented) | — | — | — |
 | McEliece (Goppa codes) | `mceliece-goppa/` | `gf2_poly_mul/div/mod/gcd` · `bin_mat_mul/inv` · `ham_weight` · `ham_dist` · `goppa_gen_poly` · `syndrome_calc` · `gf2m_mul/add/inv` · `gf2m_poly_add/mul/mod/xgcd/eval` · `goppa_decode` · `berlekamp_massey` · `arr_slice` | `demos/procedures/Code-Based-Math.json` · `GF2m-Poly.json` · `Goppa-Decode.json` · `PQC-Gaps.json` | — | — |
 | ECDSA | `fips186-5-ecdsa/` | `ecdsa_sign` · `ecdsa_verify` · `ecdsa_k_rfc6979`(RFC 6979) · `ecc_load_curve_params` · `ecc_load_point` · `ecc_add` · `ecc_point_double` · `ecc_multiply` | `demos/procedures/ECDSA.json` | — | — |
 | SP 800-38A block modes | `sp800-38a-modes/` | `mode_ecb_encrypt/decrypt` · `mode_cbc_encrypt` · `mode_ctr_encrypt` · `pad_pkcs7` · `pad_zero` | `demos/procedures/Mode-ECB.json` · `Mode-CBC.json` · `Mode-CTR.json` | `proc_mode_ecb` (AES-128; key unset) · `proc_mode_cbc` (AES-128; key/IV unset) · `proc_mode_ctr` (AES-128; key/nonce unset) | — |
@@ -72,9 +73,9 @@
 
 RSA `rsa_keygen` is project-specific teaching code and is not defined by RFC 8017. The FIPS 186-5 RSA page is a normative reference, not evidence that the current block or demos conform. Matrix mappings indicate scheme/function relationships only.
 
-- Total standards directories: **40**
+- Total standards directories: **41**
 - Research-material directories: **1** (`standards/papers/`, excluded from the algorithm count)
-- With atomic-block coverage: **35** (no coverage 5: GB/T 36624 AEAD, GM/T 0005 randomness testing, GB/T 32915 binary-sequence randomness testing, China PQC public-information tracking, `randomness-certification-sources/`; 35 + 5 = 40, matching the `directories=` scope).
+- With atomic-block coverage: **36** (no coverage 5: GB/T 36624 AEAD, GM/T 0005 randomness testing, GB/T 32915 binary-sequence randomness testing, China PQC public-information tracking, `randomness-certification-sources/`; 36 + 5 = 41, matching the `directories=` scope).
 - With demos: **32**
 - With `proc_*` templates: **15**（ML-DSA additionally reuses pq templates）
 - With build guides: **3**（ML-KEM, ML-DSA, ZUC）

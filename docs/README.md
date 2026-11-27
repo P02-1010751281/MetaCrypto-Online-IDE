@@ -44,7 +44,7 @@
 
 ### 🔬 算法规范
 
-覆盖矩阵（标准 ↔ 块 ↔ Demo ↔ 模板 ↔ 指南）：[standards/COVERAGE.md](./standards/COVERAGE.md)。标准原文提取层与结构化用户参照层的关系见 [standards/SOURCE-LAYERS.md](./audits/standards/SOURCE-LAYERS.md)。标准义务级的条目对照（每条标准条目由哪个 Demo 工作区/过程执行、哪些还没被执行）见生成物 [standards/SPEC-CARD-MATRIX.md](./standards/SPEC-CARD-MATRIX.md)，由 `npm run spec:matrix` 复核。文档 i18n 按 `.en.md` 配对；英文翻译尚未存在的标准页在英文界面保留 source 语言 fallback，不伪装成已翻译文本。以下为 40 个标准与参考目录；`standards/papers/` 是文献索引，不计入算法目录：
+覆盖矩阵（标准 ↔ 块 ↔ Demo ↔ 模板 ↔ 指南）：[standards/COVERAGE.md](./standards/COVERAGE.md)。标准原文提取层与结构化用户参照层的关系见 [standards/SOURCE-LAYERS.md](./audits/standards/SOURCE-LAYERS.md)。标准义务级的条目对照（每条标准条目由哪个 Demo 工作区/过程执行、哪些还没被执行）见生成物 [standards/SPEC-CARD-MATRIX.md](./standards/SPEC-CARD-MATRIX.md)，由 `npm run spec:matrix` 复核。文档 i18n 按 `.en.md` 配对；英文翻译尚未存在的标准页在英文界面保留 source 语言 fallback，不伪装成已翻译文本。以下为 41 个标准与参考目录；`standards/papers/` 是文献索引，不计入算法目录：
 
 | 文档 | 说明 |
 |------|------|
@@ -66,6 +66,7 @@
 | [fips203-ML-KEM/](./standards/fips203-ML-KEM/README.md) | FIPS 203 ML-KEM (Kyber) |
 | [fips204-ML-DSA/](./standards/fips204-ML-DSA/README.md) | FIPS 204 ML-DSA (Dilithium) |
 | [fips205-SLH-DSA/](./standards/fips205-SLH-DSA/README.md) | FIPS 205 SLH-DSA 无状态哈希签名 |
+| [falcon-v1.2/](./standards/falcon-v1.2/README.md) | Falcon 提交版规格 v1.2（NTRU 格签名，非 FIPS 206 定稿；仅 SamplerZ 一块已实现） |
 | [mceliece-goppa/](./standards/mceliece-goppa/README.md) | McEliece / Goppa 码（基于纠错码的公钥密码） |
 | [rfc4648-base64/](./standards/rfc4648-base64/README.md) | RFC 4648 Base64 编码 |
 | [rfc2315-pkcs7/](./standards/rfc2315-pkcs7/README.md) | RFC 2315 PKCS#7 填充 |
@@ -110,8 +111,8 @@
 | [FUNCTION-PRIMITIVE-INDEX.md](./standards/FUNCTION-PRIMITIVE-INDEX.md) | 标准文档按函数/原语族的结构化拆分索引 |
 | [STRUCTURED-ENTRY-SCHEMA.md](./standards/STRUCTURED-ENTRY-SCHEMA.md) | 函数、原语、公式和算法阶段的统一条目字段 |
 | [SOURCE-SPLIT-COVERAGE.md](./audits/standards/SOURCE-SPLIT-COVERAGE.md) | source 原文到结构化条目的覆盖审计与验收标准 |
-| [SOURCE-SPLIT-INVENTORY.md](./audits/standards/SOURCE-SPLIT-INVENTORY.md) | 229 个结构化条目的逐项 source 回链清单 |
-| [CONFORMANCE-INVENTORY.md](./standards/CONFORMANCE-INVENTORY.md) | 254 个活动块（另 1 个兼容身份）、29 个 Procedure 模板和 60 个 Demo 的验证对象与证据范围 |
+| [SOURCE-SPLIT-INVENTORY.md](./audits/standards/SOURCE-SPLIT-INVENTORY.md) | 247 个结构化条目的逐项 source 回链清单 |
+| [CONFORMANCE-INVENTORY.md](./standards/CONFORMANCE-INVENTORY.md) | 258 个活动块（另 1 个兼容身份）、29 个 Procedure 模板和 61 个 Demo 的验证对象与证据范围 |
 | [ENDPOINT-MATRIX.md](./demos/ENDPOINT-MATRIX.md) | 块端点（标准公开算法接口）对照表 |
 | [PRODUCT-CERTIFICATION-FEASIBILITY.md](./standards/PRODUCT-CERTIFICATION-FEASIBILITY.md) | 正式认证路径、候选产品边界、当前缺口与决策顺序 |
 

@@ -38,6 +38,7 @@ import { DRBG_BLOCK_TYPES } from '@/blocks/drbg';
 import { ARGON2_BLOCK_TYPES } from '@/blocks/argon2';
 import { GMDRBG_BLOCK_TYPES } from '@/blocks/gmdrbg';
 import { MLDSA_BLOCK_TYPES, MLDSA_PRIMITIVE_BLOCK_TYPES } from '@/blocks/mldsa';
+import { FALCON_BLOCK_TYPES } from '@/blocks/falcon';
 import { SM9_BLOCK_TYPES } from '@/blocks/sm9';
 import { RSA_BLOCK_TYPES } from '@/blocks/rsa';
 
@@ -287,6 +288,10 @@ export function createToolboxConfig() {
       })),
       ...MLDSA_BLOCK_TYPES.map((type) => ({ kind: 'block' as const, type })),
       ...MLDSA_PRIMITIVE_BLOCK_TYPES.map((type) => ({
+        kind: 'block' as const,
+        type,
+      })),
+      ...FALCON_BLOCK_TYPES.map((type) => ({
         kind: 'block' as const,
         type,
       })),

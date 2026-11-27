@@ -15,15 +15,15 @@
 
 | 范围 | 当前状态 | 证据 |
 |---|---|---|
-| 标准目录 | 全部标准/参考目录（数量以 `npm run standards:check` 的 `directories=` 为准，当前 40，不含 `papers/`）均有 `README.md` 和 manifest 条目；GB/T 32915 当前仅有状态入口，原件与拆分待办未完成 | `npm run standards:check` |
-| 本地标准 PDF | 37 份（算法/参考目录 35 + `standards/papers/` 2）；目录内 PDF 由 manifest 登记，研究材料另由相应 README 登记 SHA-256 | `standards-manifest.json`、`papers/README.md` |
+| 标准目录 | 全部标准/参考目录（数量以 `npm run standards:check` 的 `directories=` 为准，当前 41，不含 `papers/`）均有 `README.md` 和 manifest 条目；GB/T 32915 当前仅有状态入口，原件与拆分待办未完成 | `npm run standards:check` |
+| 本地标准 PDF | 46 份（算法/参考目录 44 + `standards/papers/` 2）；目录内 PDF 由 manifest 登记，研究材料另由相应 README 登记 SHA-256 | `standards-manifest.json`、`papers/README.md` |
 | 另存调研 PDF | `docs/research/sources/` 3 份、`paper/references/` 19 份；连同标准目录共 59 个文件，按 SHA-256 统计有 6 组重复、53 份不同内容 | `docs/research/sources/README.md`、`paper/references/README.md` |
-| 含文本层的 PDF | 35 份；源质量分级覆盖 25 个有标准原文 source 的目录，其中 8 个 A 级、10 个 B 级、7 个 C 级；C 级国标不能把提取稿当作可读正文 | `SOURCE-QUALITY-AUDIT.md`、`pdftotext`、渲染页复核 |
+| 含文本层的 PDF | 42 份；源质量分级覆盖 26 个有标准原文 source 的目录，其中 8 个 A 级、10 个 B 级、7 个 C 级；C 级国标不能把提取稿当作可读正文 | `SOURCE-QUALITY-AUDIT.md`、`pdftotext`、渲染页复核 |
 | 扫描版 PDF | 2 份：GB/T 36624-2018 标准和 McEliece 1978 论文，均无可靠文本层 | `gbt36624-aead/README.md`、`mceliece-goppa/00-Research-Source.md` |
-| 原文/研究证据层 | 25 个标准目录有 `00-Standard-Source.md`；1 个 Classic McEliece 参考目录有 `00-Research-Source.md`，另有研究文献目录。研究索引不计作标准原文提取层；GB/T 36624 扫描件、GB/T 15852 无本地 PDF 的目录不伪造正文 | `SOURCE-LAYERS.md`、各目录 `00-*.md` |
+| 原文/研究证据层 | 26 个标准目录有 `00-Standard-Source.md`；1 个 Classic McEliece 参考目录有 `00-Research-Source.md`，另有研究文献目录。研究索引不计作标准原文提取层；GB/T 36624 扫描件、GB/T 15852 无本地 PDF 的目录不伪造正文 | `SOURCE-LAYERS.md`、各目录 `00-*.md` |
 | 结构化主参考页 | 已重写 AES、SM3、SM2、ZUC、SM4、SHA-2、ECDSA、HMAC、PBKDF2、CMAC、CCM、GCM、XTS、DRBG、Ascon、GM/T 0005、GM/T 0103 及 ML-DSA NTT 页 | 各目录 `01-*.md` |
-| 结构化条目字段 | 清单统计 229 个结构化条目：222 个有标准原文锚点，另有 7 个其他证据状态（2 个 RFC 文本证据项、2 个书目回链项、1 个官方记录项、1 个扫描件提取缺项、1 个非规范性项目说明）；6 个条目另有英文对应页。公式检查覆盖 235 个中英文页面，均有 `公式或伪代码` 字段，其中 211 个含 Markdown 代码块；20 个条目明确说明无独立公式/伪代码或暂无可核对的单一原件，按页面统计为 22 页（含两个英文对应页）；123 个编号算法页逐页保留完整算法块并指向 source 行号 | `SOURCE-QUALITY-AUDIT.md`、`SOURCE-SPLIT-COVERAGE.md`、`STRUCTURED-ENTRY-SCHEMA.md` |
-| 函数/原语族拆分 | 全部标准/参考目录（以 `npm run standards:check` 的 `directories=` 为准，当前 40）共 229 个结构化条目已有统一清单；其中 123 个编号算法逐页通过。GB/T 32915 尚无本地原文拆分。标准原文锚点共 222 个（187 个行号、35 个精确 PDF 物理页）；同时具备行号和页码的条目按 PDF 页码分类，两个链接仍都保留；条目分类见生成的 inventory。另有外部来源参考项；0 个条目缺少来源/出处链接 | `FUNCTION-PRIMITIVE-INDEX.md`、`SOURCE-SPLIT-INVENTORY.md`、`SOURCE-SPLIT-COVERAGE.md` |
+| 结构化条目字段 | 清单统计 247 个结构化条目：240 个有标准原文锚点，另有 7 个其他证据状态（2 个 RFC 文本证据项、2 个书目回链项、1 个官方记录项、1 个扫描件提取缺项、1 个非规范性项目说明）；6 个条目另有英文对应页。公式检查覆盖 257 个中英文页面，均有 `公式或伪代码` 字段，其中 230 个含 Markdown 代码块；20 个条目明确说明无独立公式/伪代码或暂无可核对的单一原件，按页面统计为 22 页（含两个英文对应页）；141 个编号算法页逐页保留完整算法块并指向 source 行号 | `SOURCE-QUALITY-AUDIT.md`、`SOURCE-SPLIT-COVERAGE.md`、`STRUCTURED-ENTRY-SCHEMA.md` |
+| 函数/原语族拆分 | 全部标准/参考目录（以 `npm run standards:check` 的 `directories=` 为准，当前 41）共 247 个结构化条目已有统一清单；其中 141 个编号算法逐页通过。GB/T 32915 尚无本地原文拆分。标准原文锚点共 240 个（199 个行号、41 个精确 PDF 物理页）；同时具备行号和页码的条目按 PDF 页码分类，两个链接仍都保留；条目分类见生成的 inventory。另有外部来源参考项；0 个条目缺少来源/出处链接 | `FUNCTION-PRIMITIVE-INDEX.md`、`SOURCE-SPLIT-INVENTORY.md`、`SOURCE-SPLIT-COVERAGE.md` |
 | 文档导航 | 根文档、研究报告、标准索引、嵌套指南和文献目录纳入 Docs 页面 | `src/views/DocsView.vue` |
 
 ## 尚未补齐的内容

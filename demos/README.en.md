@@ -42,6 +42,7 @@ The demos below wrap atomic-block chains with `procedures_defreturn` (custom fun
 | X25519 | `procedures/X25519.json` | RFC 7748 §5.2 V1/V2 |
 | ML-KEM.Encaps | `procedures/ML-KEM-Encaps.json` | Project fixed-input/output regression (ML-KEM-512, output layout `c‖K`); the same implementation is separately checked against the official ACVP cases (ML-KEM-encapDecap-FIPS203 internalProjection tgId=1, tcId 1–3) in a unit test, not a complete ACVP session or certification |
 | ML-DSA sign | `procedures/ML-DSA-Sign.json` | Official ACVP cases: ML-DSA-sigGen-FIPS204 internalProjection, ML-DSA-44 deterministic (hashAlg=none, empty context), tgId=1 tcId 5 and 8 (2 cases); not a complete ACVP session or certification |
+| Falcon SamplerZ | `procedures/Falcon-SamplerZ.json` | Asserts the 16 known-answer tuples `(µ, σ′, randombytes, z)` of Falcon submission-specification v1.2 Table 3.2 one by one; this is differential evidence for the sampler, not the final FIPS 206 standard, and it does not cover the full signing flow |
 | RSA encrypt/decrypt | `procedures/RSA-Encrypt.json` | PKCS#1 v1.5 teaching implementation (512-bit modulus); the demo checks the round trip and output container, with no third-party cross-computation in-repo |
 | RSA sign | `procedures/RSA-Sign.json` | PKCS#1 v1.5 SHA-256 teaching implementation (512-bit modulus); the demo checks verification results, with no third-party cross-computation in-repo |
 | DRBG | `procedures/DRBG.json` | Three fixed outputs covering direct generation, instantiate/generate, and reseed/generate; not the full CAVP suite |

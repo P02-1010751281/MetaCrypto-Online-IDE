@@ -35,6 +35,7 @@ import './gmdrbg';
 import './mldsa';
 import './rsa';
 import './sm9';
+import './falcon';
 
 import { Block } from 'blockly/core';
 import { pythonGenerator, Order } from 'blockly/python';

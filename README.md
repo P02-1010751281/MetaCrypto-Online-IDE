@@ -14,7 +14,7 @@
 - 🔮 **Post-quantum cryptography** — lattice-focused components and algorithm stages such as NTT/INTT, encode/compress, and SampleNTT
 - 🔐 **Crypto teaching coverage** — AES/SM4 rounds and block modes, S-Box and bitwise operations, hash functions (SM3/SHA/HMAC) and number-theoretic operations
 - 🧮 **Algorithm templates** — 29 pre-filled teaching starter templates; parameters or algorithm steps still have to be completed as annotated after dragging them out
-- ✅ **Vector and regression checks** — function templates receive structural/executability checks and 60 demos have registered output regressions in both JavaScript and Python; selected cases such as SM4/SM3/SM2/ML-KEM are checked against standard vectors, which is not an algorithm certification
+- ✅ **Vector and regression checks** — function templates receive structural/executability checks and 61 demos have registered output regressions in both JavaScript and Python; selected cases such as SM4/SM3/SM2/ML-KEM are checked against standard vectors, which is not an algorithm certification
 - 🧩 **Visual programming** — drag and drop blocks to write crypto code like building with LEGO
 - 🌐 **Multilingual** — Chinese/English UI, Blockly blocks switch in sync
 - 💻 **Code generation** — generate executable JavaScript / Python code in one click
@@ -105,11 +105,11 @@ src/
 ├── utils/                      # Utility functions (toolbox-config / migration / markdown)
 ├── styles/                     # Global styles / CSS variables
 └── assets/                     # Static assets
-docs/                           # Documentation (guides/ core + blocks/ index + demos/ + 40 standards directories + papers/ index)
+docs/                           # Documentation (guides/ core + blocks/ index + demos/ + 41 standards directories + papers/ index)
 demos/                          # Blockly workspace examples (with official-vector expectations)
 ```
 
-## Supported Crypto Modules (254 custom blocks, 17 toolbox categories)
+## Supported Crypto Modules (258 custom blocks, 17 toolbox categories)
 
 | Category | Representative capabilities |
 |------|--------|
@@ -125,7 +125,7 @@ demos/                          # Blockly workspace examples (with official-vect
 | Post-quantum cryptography | ML-KEM/ML-DSA lattice components and stages; SLH-DSA and code-based teaching components |
 | Functions and Blockly built-in categories | 29 function-template registrations; 5 of the 17 toolbox categories carry Blockly built-in blocks |
 
-> Counts: **254** active custom block types (dedup of `ALL_BLOCK_TYPES`) and **280** merged types, the 29 function templates adding 26 `proc_*` types on top of 3 `crypto_*` blocks already inside 254; the legacy-load identity `ctrl_assign` counts in neither. 17 toolbox categories: Variables and Math are Blockly built-in only, Control Flow, Arrays and Data Processing mix built-in blocks with project blocks, and the other 12 are project-only. Rules and the itemized list: [CONFORMANCE-INVENTORY.md](docs/standards/CONFORMANCE-INVENTORY.md), guarded by `npm run verify:templates` and `tests/unit/toolbox-category-taxonomy.test.ts`; counts track main, the `v2.0.0` tree records 222 / 248. A teaching surface, not a CAVP/ACVTS, CMVP/FIPS 140-3 or formal-verification claim.
+> Counts: **258** active custom block types (dedup of `ALL_BLOCK_TYPES`) and **284** merged types, the 29 function templates adding 26 `proc_*` types on top of 3 `crypto_*` blocks already inside 258; the legacy-load identity `ctrl_assign` counts in neither. 17 toolbox categories: Variables and Math are Blockly built-in only, Control Flow, Arrays and Data Processing mix built-in blocks with project blocks, and the other 12 are project-only. Rules and the itemized list: [CONFORMANCE-INVENTORY.md](docs/standards/CONFORMANCE-INVENTORY.md), guarded by `npm run verify:templates` and `tests/unit/toolbox-category-taxonomy.test.ts`; counts track main, the `v2.0.0` tree records 222 / 248. A teaching surface, not a CAVP/ACVTS, CMVP/FIPS 140-3 or formal-verification claim.
 
 The browser is for Blockly editing, code generation and user trials. Trusted randomness assessment, statistical testing, isolated execution and final reports belong to the `metacrypt_server` backend.
 

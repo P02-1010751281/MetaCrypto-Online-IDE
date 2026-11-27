@@ -1,16 +1,16 @@
 # Standard Source-to-Entry Inventory
 
-Checked: 2026-11-23
+Checked: 2026-11-26
 
 > Generated from every structured entry metadata block. This is an evidence index, not a claim that every standard clause has been transcribed.
 
-> The 229 canonical entries are listed once; 10 have structured English counterparts. Translated rows use English entry links, standard positions, and source locations; entries without a translation retain their canonical-language metadata.
+> The 247 canonical entries are listed once; 10 have structured English counterparts. Translated rows use English entry links, standard positions, and source locations; entries without a translation retain their canonical-language metadata.
 
 ## Summary
 
-- Directories: **40**; standard-source directories: **25**; research-reference directories: **1**.
-- Structured entries: **229**; entries with standard-source evidence: **222**; RFC text evidence: **2**; bibliography-only links: **2**; official-record-only entries: **1**; scanned-PDF extraction gaps: **1**; non-normative project notes: **1**; entries without a source link: **0**.
-- Standard-source line anchors: **181**; exact PDF-page anchors: **41**; section-only anchors: **0**.
+- Directories: **41**; standard-source directories: **26**; research-reference directories: **1**.
+- Structured entries: **247**; entries with standard-source evidence: **240**; RFC text evidence: **2**; bibliography-only links: **2**; official-record-only entries: **1**; scanned-PDF extraction gaps: **1**; non-normative project notes: **1**; entries without a source link: **0**.
+- Standard-source line anchors: **199**; exact PDF-page anchors: **41**; section-only anchors: **0**.
 
 ## Status semantics
 
@@ -28,6 +28,29 @@ Checked: 2026-11-23
 ### `china-pqc-tracking` — source exception / gap
 
 No structured entry pages.
+
+### `falcon-v1.2` — standard source present
+
+| Entry | Standard position | Source location | Evidence status |
+|---|---|---|---|
+| [falcon-v1.2/01-splitfft.md](../../standards/falcon-v1.2/01-splitfft.md) | Falcon Specification v1.2 §3.6，Algorithm 1 `splitfft` | `00-Standard-Source.md` 第 1185 行起；PDF 物理页以 PDF 视觉版式核对 | `source line anchor` |
+| [falcon-v1.2/02-mergefft.md](../../standards/falcon-v1.2/02-mergefft.md) | Falcon Specification v1.2 §3.6，Algorithm 2 `mergefft` | `00-Standard-Source.md` 第 1198 行起；PDF 物理页以 PDF 视觉版式核对 | `source line anchor` |
+| [falcon-v1.2/03-hashtopoint.md](../../standards/falcon-v1.2/03-hashtopoint.md) | Falcon Specification v1.2 §3.7，Algorithm 3 `HashToPoint` | `00-Standard-Source.md` 第 1297 行起；PDF 物理页以 PDF 视觉版式核对 | `source line anchor` |
+| [falcon-v1.2/04-keygen.md](../../standards/falcon-v1.2/04-keygen.md) | Falcon Specification v1.2 §3.8.1，Algorithm 4 `Keygen` | `00-Standard-Source.md` 第 1385 行起；PDF 物理页以 PDF 视觉版式核对 | `source line anchor` |
+| [falcon-v1.2/05-ntrugen.md](../../standards/falcon-v1.2/05-ntrugen.md) | Falcon Specification v1.2 §3.8.2，Algorithm 5 `NTRUGen` | `00-Standard-Source.md` 第 1430 行起；PDF 物理页以 PDF 视觉版式核对 | `source line anchor` |
+| [falcon-v1.2/06-ntrusolve.md](../../standards/falcon-v1.2/06-ntrusolve.md) | Falcon Specification v1.2 §3.8.2，Algorithm 6 `NTRUSolven` | `00-Standard-Source.md` 第 1479 行起；PDF 物理页以 PDF 视觉版式核对 | `source line anchor` |
+| [falcon-v1.2/07-reduce.md](../../standards/falcon-v1.2/07-reduce.md) | Falcon Specification v1.2 §3.8.2，Algorithm 7 `Reduce` | `00-Standard-Source.md` 第 1509 行起；PDF 物理页以 PDF 视觉版式核对 | `source line anchor` |
+| [falcon-v1.2/08-ldl.md](../../standards/falcon-v1.2/08-ldl.md) | Falcon Specification v1.2 §3.8.3，Algorithm 8 `LDL⋆` | `00-Standard-Source.md` 第 1573 行起；PDF 物理页以 PDF 视觉版式核对 | `source line anchor` |
+| [falcon-v1.2/09-ffldl.md](../../standards/falcon-v1.2/09-ffldl.md) | Falcon Specification v1.2 §3.8.3，Algorithm 9 `ﬀLDL⋆` | `00-Standard-Source.md` 第 1590 行起；PDF 物理页以 PDF 视觉版式核对 | `source line anchor` |
+| [falcon-v1.2/10-sign.md](../../standards/falcon-v1.2/10-sign.md) | Falcon Specification v1.2 §3.9.1，Algorithm 10 `Sign` | `00-Standard-Source.md` 第 1673 行起；PDF 物理页以 PDF 视觉版式核对 | `source line anchor` |
+| [falcon-v1.2/11-ffsampling.md](../../standards/falcon-v1.2/11-ffsampling.md) | Falcon Specification v1.2 §3.9.2，Algorithm 11 `ffSampling` | `00-Standard-Source.md` 第 1704 行起；PDF 物理页以 PDF 视觉版式核对 | `source line anchor` |
+| [falcon-v1.2/12-basesampler.md](../../standards/falcon-v1.2/12-basesampler.md) | Falcon Specification v1.2 §3.9.3，Algorithm 12 `BaseSampler` | `00-Standard-Source.md` 第 1784 行起；PDF 物理页以 PDF 视觉版式核对 | `source line anchor` |
+| [falcon-v1.2/13-approxp.md](../../standards/falcon-v1.2/13-approxp.md) | Falcon Specification v1.2 §3.9.3，Algorithm 13 `ApproxExp` | `00-Standard-Source.md` 第 1818 行起；PDF 物理页以 PDF 视觉版式核对 | `source line anchor` |
+| [falcon-v1.2/14-berexp.md](../../standards/falcon-v1.2/14-berexp.md) | Falcon Specification v1.2 §3.9.3，Algorithm 14 `BerExp` | `00-Standard-Source.md` 第 1846 行起；PDF 物理页以 PDF 视觉版式核对 | `source line anchor` |
+| [falcon-v1.2/15-samplerz.md](../../standards/falcon-v1.2/15-samplerz.md) | Falcon Specification v1.2 §3.9.3，Algorithm 15 `SamplerZ` | `00-Standard-Source.md` 第 1860 行起；PDF 物理页以 PDF 视觉版式核对 | `source line anchor` |
+| [falcon-v1.2/16-verify.md](../../standards/falcon-v1.2/16-verify.md) | Falcon Specification v1.2 §3.10.2，Algorithm 16 `Verify` | `00-Standard-Source.md` 第 1964 行起；PDF 物理页以 PDF 视觉版式核对 | `source line anchor` |
+| [falcon-v1.2/17-compress.md](../../standards/falcon-v1.2/17-compress.md) | Falcon Specification v1.2 §3.11.2，Algorithm 17 `Compress` | `00-Standard-Source.md` 第 2034 行起；PDF 物理页以 PDF 视觉版式核对 | `source line anchor` |
+| [falcon-v1.2/18-decompress.md](../../standards/falcon-v1.2/18-decompress.md) | Falcon Specification v1.2 §3.11.3，Algorithm 18 `Decompress` | `00-Standard-Source.md` 第 2071 行起；PDF 物理页以 PDF 视觉版式核对 | `source line anchor` |
 
 ### `fips180-4-SHA2` — standard source present
 

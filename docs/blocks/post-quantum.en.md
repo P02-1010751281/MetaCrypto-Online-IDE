@@ -44,6 +44,15 @@ Both `pq_compress` and `pq_decompress` operate on integer lists; they are not by
 | `pq_sample_ntt` | 1 | value(→) | Bytes→IntList | q=3329 maps to FIPS 203 Alg 7; q=8380417 maps to FIPS 204 Alg 30. The implementation consumes a fixed 768 bytes; full sampling conformance remains to be checked. |
 | `pq_sample_poly_cbd` | 1 | value(→) | Bytes→IntList | q=3329 and η∈{2,3} map to FIPS 203 Alg 8; q=8380417 is not a standard ML-KEM parameter combination. |
 
+## Falcon Sampling (Falcon Specification v1.2)
+
+| Block | Layer | Connection | Input→Output | Notes |
+|----|----|------|----------|----------|
+| `falcon_samplerz` | 1 | value(→) | Number&Number&Bytes→Number | Algorithm 15 `SamplerZ`; σ′ must lie in `[1.277833697, 1.8205]`; the random byte stream is an explicit input, so results can be compared one by one against the 16 known-answer vectors of Table 3.2 |
+
+> Falcon is not yet a finalised FIPS 206 standard; the repository holds submission-specification v1.2. This block implements the single normative unit `SamplerZ`; key generation, signing and verification remain unimplemented entries. `gauss_pmf` only returns a probability mass value and is not a substitute for this block.
+
+
 ## NTT / INTT Transforms
 
 | Block | Layer | Connection | Input→Output | Notes |

@@ -44,6 +44,15 @@
 | `pq_sample_ntt` | 1 | value(→) | Bytes→IntList | q=3329 对应 FIPS 203 Alg 7；q=8380417 对应 FIPS 204 Alg 30；实现固定吸收 768 字节，仍需对照完整采样规范核验 |
 | `pq_sample_poly_cbd` | 1 | value(→) | Bytes→IntList | q=3329、η∈{2,3} 对应 FIPS 203 Alg 8；q=8380417 不是 ML-KEM 标准参数组合 |
 
+## Falcon 采样（Falcon Specification v1.2）
+
+| 块 | 层 | 连接 | 输入→输出 | 说明 |
+|----|----|------|----------|----------|
+| `falcon_samplerz` | 1 | value(→) | Number&Number&Bytes→Number | Algorithm 15 `SamplerZ`；σ′ 限定在 `[1.277833697, 1.8205]`；随机字节流作为显式输入，结果可与原文 Table 3.2 的 16 组已知答案向量逐条比对 |
+
+> Falcon 尚未成为 FIPS 206 定稿标准，仓库保存的是提交版规格 v1.2；该块只实现 `SamplerZ` 一个规范单元，密钥生成、签名与验签仍是「未实现」条目。`gauss_pmf` 只给出概率质量函数，不是本块的前置替代。
+
+
 ## NTT / INTT 变换
 
 | 块 | 层 | 连接 | 输入→输出 | 说明 |

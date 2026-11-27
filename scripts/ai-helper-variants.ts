@@ -274,6 +274,44 @@ async function main(): Promise<void> {
   };
   workspace.getVariableMap().createVariable('scan_var', '', 'scan_var_id');
 
+  /** 字段自己声明的变量类型；取不到或抛错时按「没有类型约束」处理。 */
+  function variableTypesOf(field: FieldLike): string[] {
+    const fieldWithTypes = field as unknown as { getVariableTypes?: () => string[] };
+    try {
+      return fieldWithTypes.getVariableTypes?.() ?? [];
+    } catch {
+      return [];
+    }
+  }
+
+  /**
+   * 按字段自己声明的类型补建变量。
+   *
+   * 为什么需要：`sbox_variables_get/set` 是**全仓唯一**声明了 `variableTypes: ['SBox']`
+   * 的块。Blockly 的 `FieldVariable.typeIsAllowed` 只接受声明过的类型，探测变量若建在
+   * `''` 类型上，`setFieldValue('scan_var_id')` 会被拒绝（只留一行 console.warn），
+   * `getFieldValue('VAR')` 随后返回 null，生成器里的 `getName(null)` 抛
+   * 「Cannot read properties of null (reading 'toLowerCase')」。这个报错读起来像块坏了，
+   * 实际是探针没按块声明的类型建变量——所以要先读 `getVariableTypes()` 再建。
+   */
+  const ensureTypedVariables = (block: BlockLike): void => {
+    for (const input of block.inputList) {
+      for (const field of input.fieldRow) {
+        if (typeof field.name !== 'string' || !field.name) continue;
+        if (kindOf(field) !== 'variable') continue;
+        const types = variableTypesOf(field);
+        for (const type of types) {
+          if (!type) continue;
+          try {
+            workspace.getVariableMap().createVariable(`scan_${type}`, type, `scan_${type}_id`);
+          } catch {
+            // 已存在就复用；建不出来时保持原状，错误仍会在 collect 里被记录
+          }
+        }
+      }
+    }
+  };
+
   /** 每次采集前重置生成器：nameDB_ 会为重复函数名加后缀，必须干净重来。 */
   const collect = (block: BlockLike): CollectResult => {
     pythonGen.init(workspace);
@@ -300,13 +338,21 @@ async function main(): Promise<void> {
 
   const makeBlock = (type: string): BlockLike => {
     const block = workspace.newBlock(type);
+    // 先按字段声明的类型建变量，再填值：否则带类型的变量字段会拒收探测变量，
+    // getFieldValue 返回 null，生成器在 getName(null) 处崩掉（见 ensureTypedVariables）。
+    ensureTypedVariables(block);
     for (const input of block.inputList) {
       for (const field of input.fieldRow) {
         if (typeof field.name !== 'string' || !field.name) continue;
         // 变量字段指向探测变量；空文本字段默认空串会让生成器抛「must be a variable
         // name」，先填合法标识符，让每个块至少能量到形态。
         const current = field.getValue?.();
-        const replacement = kindOf(field) === 'variable' ? 'scan_var_id' : kindOf(field) === 'text' && current === '' ? 'scan_out' : null;
+        const replacement =
+          kindOf(field) === 'variable'
+            ? variableIdFor(field)
+            : kindOf(field) === 'text' && current === ''
+              ? 'scan_out'
+              : null;
         if (replacement === null) continue;
         try {
           block.setFieldValue(replacement, field.name);
@@ -317,6 +363,12 @@ async function main(): Promise<void> {
     }
     return block;
   };
+
+  /** 字段声明了几种类型就取对应那个探测变量的 id；没有声明类型时退回通用变量。 */
+  function variableIdFor(field: FieldLike): string {
+    const typed = variableTypesOf(field).find((type) => Boolean(type));
+    return typed ? `scan_${typed}_id` : 'scan_var_id';
+  }
 
   const describeFields = (block: BlockLike): FieldDescriptor[] => {
     const fields: FieldDescriptor[] = [];
