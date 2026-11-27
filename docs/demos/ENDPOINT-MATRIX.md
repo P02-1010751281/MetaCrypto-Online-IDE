@@ -29,6 +29,7 @@
 | `procedures/ARGON2.json` | `argon2_hash` · `data_value` | `official-vector` | Argon2d / Argon2i / Argon2id v1.3（RFC §5.1–5.3） | RFC 9106 §5.1–5.3 三组向量 | 仅覆盖所列参数集/用例，非完整测试集 |
 | `procedures/GM-RNG.json` | `data_value` · `gm_rng` | `fixed-regression` | — | 固定输入/输出项目回归；非官方向量，也不是 RNG/熵源验证 | 项目固定回归，未登记官方来源 |
 | `procedures/ML-DSA-Sign.json` | `data_value` · `mldsa_sign` · `mldsa_verify` | `official-vector` | ML-DSA-44（确定性签名，rnd=0，空上下文） | NIST ACVP ML-DSA-sigGen-FIPS204 internalProjection：ML-DSA-44、hashAlg=none 且空 context 的确定性用例，tgId=1 的 tcId 5、8（共 2 例） | 仅覆盖所列参数集/用例，非完整测试集 |
+| `procedures/Falcon-SamplerZ.json` | `data_value` · `falcon_samplerz` | `official-vector` | σmin = 1.277833697；16 组向量的 σ′ ∈ [1.6955, 1.7038]（Falcon-512 参数集区间） | Falcon 提交版规格 v1.2 §3.5 Table 3.2（FIPS 206/FN-DSA 候选规格，16 组 SamplerZ 已知答案向量） | 仅覆盖所列参数集/用例，非完整测试集 |
 | `procedures/SM9-Sign.json` | `data_value` · `sm9_master_key` · `sm9_sign` · `sm9_user_key` | `official-vector` | GB/T 38635.1-2020 系统参数（256-bit） | GB/T 38635.2-2020 附录 A | 仅覆盖所列参数集/用例，非完整测试集 |
 | `procedures/RSA-Encrypt.json` | `data_value` · `rsa_decrypt` · `rsa_encrypt` · `rsa_keygen` | `fixed-regression` | 项目教学参数：512-bit 模数（密文 64B）；`rsa_keygen` 为项目自定义，不满足 FIPS 186-5 密钥生成要求，也不代表可用密钥长度 | PKCS#1 v1.5 教学实现的加解密往返与长度固定回归（明文恢复 'hello RSA'）；仓库内无第三方实现交叉复算 | 项目固定回归，未登记官方来源 |
 | `procedures/RSA-Sign.json` | `data_value` · `rsa_sign` · `rsa_verify` | `fixed-regression` | 项目教学参数：512-bit 模数（签名 64B）+ SHA-256 | PKCS#1 v1.5 SHA-256 教学实现的签名固定回归与验签正/负例（True/False）；仓库内无第三方实现交叉复算 | 项目固定回归，未登记官方来源 |
