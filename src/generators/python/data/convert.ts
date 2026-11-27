@@ -97,3 +97,34 @@ pythonGenerator.forBlock['data_int_list_to_bytes'] = function(block: Block): [st
   const convert = registerIntListToBytes();
   return [`${convert}(${input})`, Order.FUNCTION_CALL];
 };
+
+/**
+ * `data_int_list_to_words32`：显式 IntList → Words32。
+ *
+ * 会话记录：Words32 表示 8 个 uint32 状态字（SHA-256 的 V）。这里的处理
+ *   - 长度必须为 8，否则运期抛 ValueError（比生成期报错离学习者更近）；
+ *   - 每个元素约到 mod 2^32 的规范代表元：`x & 0xFFFFFFFF`，负值按补码回绕。
+ *
+ * 拒绝 bool（Python 里 True/False 是 int 子类），拒绝非整数（含 3.0 以外的浮点）。
+ */
+function registerIntListToWords32(): string {
+  return pythonGenerator.provideFunction_('crypto_int_list_to_words32', [
+    'def ' + pythonGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(value):',
+    '    if not isinstance(value, (list, tuple)): raise TypeError("Words32 expects a list of 8 unsigned 32-bit words")',
+    '    if len(value) != 8: raise ValueError("Words32 must contain exactly 8 words, got %d" % len(value))',
+    '    out = []',
+    '    for word in value:',
+    '        if isinstance(word, bool) or not isinstance(word, (int, float)) or (isinstance(word, float) and not word.is_integer()):',
+    '            raise ValueError("Words32 elements must be integers, got %r" % (word,))',
+    '        out.append(int(word) & 0xFFFFFFFF)',
+    '    return out',
+    '',
+  ]);
+}
+
+/** `data_int_list_to_words32`：显式 IntList → Words32，约减语义与 JS / C 侧一致。 */
+pythonGenerator.forBlock['data_int_list_to_words32'] = function(block: Block): [string, Order] {
+  const input = pythonGenerator.valueToCode(block, 'INT_LIST', Order.ATOMIC) || '[]';
+  const convert = registerIntListToWords32();
+  return [`${convert}(${input})`, Order.FUNCTION_CALL];
+};

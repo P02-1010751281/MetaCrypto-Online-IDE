@@ -22,6 +22,7 @@
 | `data_convert_bytes_to_bits` | 1 | stmt(→→) | null&null→— |
 | `data_bytes_to_int_list` | 1 | value(→) | Bytes→IntList |
 | `data_int_list_to_bytes` | 1 | value(→) | IntList→Bytes |
+| `data_int_list_to_words32` | 1 | value(→) | IntList→Words32 |
 
 ## Byte-string operations
 
@@ -60,6 +61,7 @@
 - `data_convert_bytes_to_bits`: accepts byte sequences (`Uint8Array`, `ArrayBuffer`, or a byte array in JavaScript; `bytes`, `bytearray`, or a list in Python). Every item must have an integral value from 0 to 255. Each byte becomes eight binary digits, including leading zeroes; invalid byte values raise an error.
 - The destination sockets on all three conversion statement blocks must be connected to an assignable variable name (for example, `result` or `结果`), not a number, constant, function call, or language-reserved/non-writable name (such as JavaScript's `undefined`, `NaN`, or `Infinity`). Connect expressions only to source sockets.
 - `data_int_list_to_bytes`: the reverse of `data_bytes_to_int_list`; packs 0..255 integers into a byte string element by element. It is neither FIPS 203 `ByteEncode_d` (fixed 256 coefficients, d-bit packing) nor `hash_state_to_bytes` (32/64-bit word concatenation) — both also declare `IntList→Bytes`, but neither has a byte-wise domain, so the type gate accepts them while the values are wrong (RESULTS §163).
+- `data_int_list_to_words32`: reduces eight integers to their canonical residues mod 2^32 (`-1` becomes `4294967295`) for the `V` slot of `hash_sha256_compress`. It is not a relabelling cast: two-complement wraparound is the domain of SH-family state words, and a length other than eight raises at runtime in both target languages instead of zero-padding or truncating. The criterion follows the `TYPE_U64` precedent — a lossy conversion must be an explicit block, because implicit coercion would let negative `IntList` values reach the C backend as illegal literals.
 - `data_bytes_xor`: both inputs must have the same length; the result is the element-wise XOR and has that length. A length mismatch or any element outside 0..255 raises instead of padding or truncating. It is a raw byte XOR: no CMAC final-block `10^j` padding and no CCM tag truncation.
 - `seed_bytes` / `seed_hex`: expose the runtime-injected seed as bytes and lowercase hexadecimal, respectively.
 - `cipher_key_from_seed`: takes the first 16 seed bytes and splits them into four unsigned 32-bit big-endian integers. It is not a key-derivation function (KDF) and must not replace a standard KDF.

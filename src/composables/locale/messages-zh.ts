@@ -158,6 +158,9 @@ export const MESSAGES_ZH_HANS: Record<string, string> = {
   CRYPTO_INT_LIST_TO_BYTES: '整数列表 → 字节(',
   CRYPTO_INT_LIST_TO_BYTES_TOOLTIP:
     '把 0..255 的整数列表逐元素拼成字节串（顺序不变；显式转换，不做 d 位打包、不按 32/64 位字串接）',
+  CRYPTO_INT_LIST_TO_WORDS32: '整数列表 → 状态字(',
+  CRYPTO_INT_LIST_TO_WORDS32_TOOLTIP:
+    '把 8 个整数约到 mod 2^32 的规范代表元（0…2^32−1），供 SHA-256 等哈希的状态槽位使用；长度不等于 8 时运行期报错',
   CRYPTO_BYTES_XOR: '逐字节异或(',
   CRYPTO_BYTES_XOR_TOOLTIP:
     'A ⊕ B：两段字节必须等长，结果等长；长度不等或元素越界一律报错，不补零、不截断',

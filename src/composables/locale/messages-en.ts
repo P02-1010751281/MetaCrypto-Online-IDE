@@ -180,6 +180,9 @@ export const MESSAGES_EN: Record<string, string> = {
   CRYPTO_INT_LIST_TO_BYTES: 'Int List → Bytes(',
   CRYPTO_INT_LIST_TO_BYTES_TOOLTIP:
     'Packs a list of 0..255 integers into a byte string element by element (order preserved; an explicit conversion, no d-bit packing and no 32/64-bit word concatenation)',
+  CRYPTO_INT_LIST_TO_WORDS32: 'Int List → State Words(',
+  CRYPTO_INT_LIST_TO_WORDS32_TOOLTIP:
+    'Reduces 8 integers to their canonical residues mod 2^32 (0…2^32−1) for hash state slots such as SHA-256; a length other than 8 raises at runtime',
   CRYPTO_BYTES_XOR: 'Byte XOR(',
   CRYPTO_BYTES_XOR_TOOLTIP:
     'A ⊕ B byte by byte: both inputs must be the same length; a length mismatch or out-of-range element raises instead of padding or truncating',

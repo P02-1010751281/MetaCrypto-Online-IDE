@@ -2348,6 +2348,30 @@
     "hasPreviousStatement": false,
     "hasNextStatement": false
   },
+  "data_int_list_to_words32": {
+    "inputs": [
+      {
+        "name": "INT_LIST",
+        "type": 1,
+        "check": [
+          "IntList"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "Words32"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
   "data_value": {
     "inputs": [
       {
@@ -4028,7 +4052,9 @@
       {
         "name": "V",
         "type": 1,
-        "check": null
+        "check": [
+          "Words32"
+        ]
       },
       {
         "name": "W",
@@ -4038,7 +4064,7 @@
     ],
     "fields": [],
     "outputCheck": [
-      "IntList"
+      "Words32"
     ],
     "previousStatement": null,
     "nextStatement": null,
@@ -4055,7 +4081,9 @@
       {
         "name": "V",
         "type": 1,
-        "check": null
+        "check": [
+          "Words32"
+        ]
       },
       {
         "name": "W",
@@ -4072,7 +4100,7 @@
     ],
     "fields": [],
     "outputCheck": [
-      "IntList"
+      "Words32"
     ],
     "previousStatement": null,
     "nextStatement": null,

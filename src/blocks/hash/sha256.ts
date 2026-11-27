@@ -6,7 +6,7 @@
  *
  * 参考: https://csrc.nist.gov/pubs/fips/180-4/upd1/final
  */
-import { TYPE_BYTES, TYPE_INT_LIST } from '@cc/constants/block-types';
+import { TYPE_BYTES, TYPE_INT_LIST, TYPE_WORDS32 } from '@cc/constants/block-types';
 import * as Blockly from 'blockly/core';
 
 export const SHA256_BLOCK_TYPES = [
@@ -74,10 +74,15 @@ Blockly.Blocks['hash_sha256_compress'] = {
     this.appendDummyInput().appendField(
       Blockly.Msg.CRYPTO_SHA256_COMPRESS || 'SHA-256 Compress',
     );
-    this.appendValueInput('V').setCheck(null).appendField('V=');
+    // V 收紧为 Words32（8×uint32 状态字）；W 仍是填充后的 512-bit 分组，来源多样
+    //（hash_sha256_pad 的输出或 data_value 的数组字面量），收紧会破坏既有 demo。
+    // Words32 的唯一生产者是 data_int_list_to_words32（显式约减到 mod 2^32）。
+    this.appendValueInput('V').setCheck(TYPE_WORDS32).appendField('V=');
     this.appendValueInput('W').setCheck(null).appendField('W=');
     this.setInputsInline(true);
-    this.setOutput(true, TYPE_INT_LIST);
+    // 输出也是 8 个状态字：Merkle–Damgård 链要求上一块的结果能直接喂下一块的 V。
+    // 若留 IntList，多分组哈希（compress → 下一个 compress 的 V）会在连接期被拒。
+    this.setOutput(true, TYPE_WORDS32);
     this.setColour(200);
     this.setTooltip(
       Blockly.Msg.CRYPTO_SHA256_COMPRESS_TOOLTIP ||
@@ -112,11 +117,13 @@ Blockly.Blocks['hash_sha256_compress_w'] = {
     this.appendDummyInput().appendField(
       Blockly.Msg.CRYPTO_SHA256_COMPRESS_W || 'SHA256-CompressW(',
     );
-    this.appendValueInput('V').setCheck(null).appendField('v:');
+    this.appendValueInput('V').setCheck(TYPE_WORDS32).appendField('v:');
     this.appendValueInput('W').setCheck(TYPE_INT_LIST).appendField(' w:');
     this.appendDummyInput().appendField(')');
     this.setInputsInline(true);
-    this.setOutput(true, TYPE_INT_LIST);
+    // 与 hash_sha256_compress 保持一致：V 进、状态字出，两者都是 Words32。
+    // 曾经 V 是 setCheck(null)、输出是 IntList，两个变体对同一个算法给出不同契约。
+    this.setOutput(true, TYPE_WORDS32);
     this.setColour(200);
     this.setTooltip(
       Blockly.Msg.CRYPTO_SHA256_COMPRESS_W_TOOLTIP ||

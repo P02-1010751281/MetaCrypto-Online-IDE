@@ -56,6 +56,7 @@
     "crypto_convert_to_int",
     "crypto_idiv64",
     "crypto_int_list_to_bytes",
+    "crypto_int_list_to_words32",
     "crypto_load_u16_be",
     "crypto_load_u32_be",
     "crypto_load_u64_be",
@@ -94,6 +95,7 @@
     "eddsa_sha512_modq",
     "eddsa_sign",
     "eddsa_verify",
+    "falconSamplerZ",
     "field_operation",
     "fors_core",
     "gcm_encrypt",
@@ -245,10 +247,10 @@
     "zuc_s32"
   ],
   "stats": {
-    "blockTypes": 257,
-    "fromBlocks": 195,
-    "fromRaw": 191,
-    "fromDemos": 185,
-    "procedures": 124
+    "blockTypes": 259,
+    "fromBlocks": 197,
+    "fromRaw": 193,
+    "fromDemos": 186,
+    "procedures": 140
   }
 }

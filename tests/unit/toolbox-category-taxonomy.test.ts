@@ -142,11 +142,11 @@ describe('toolbox category taxonomy', () => {
     for (const row of staticProjectOnly) expect(row.total).toBeGreaterThan(0);
     expect(staticBuiltinOnly.map((row) => row.total)).toEqual([10]);
 
-    // 混用：Control Flow 11+2、Arrays 11+2、Data & Convert 11+13。
+    // 混用：Control Flow 11+2、Arrays 11+2、Data & Convert 11+14。
     expect(mixed.map((row) => [row.builtin, row.project])).toEqual([
       [11, 2],
       [11, 2],
-      [11, 13],
+      [11, 14],
     ]);
     expect(mixed.map((row) => row.projectNames)).toEqual([
       ['ctrl_iterate', 'ctrl_range'],
@@ -159,6 +159,7 @@ describe('toolbox category taxonomy', () => {
         'data_convert_bytes_to_bits',
         'data_bytes_to_int_list',
         'data_int_list_to_bytes',
+        'data_int_list_to_words32',
         'data_bytes_xor',
         'data_value',
         'data_int_list',

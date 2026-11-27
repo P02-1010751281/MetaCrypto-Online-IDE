@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-11-26T14:55:48.554Z",
+  "generatedAt": "2026-11-27T13:29:09.763Z",
   "stats": {
-    "blocks": 258,
-    "withTemplate": 258,
+    "blocks": 259,
+    "withTemplate": 259,
     "blocksWithVisibleFields": 75,
     "blocksWithVariants": 67,
     "variantCount": 215,
@@ -1941,6 +1941,23 @@
       "constant": [],
       "unprobed": [],
       "fieldized": "crypto_int_list_to_bytes(zzsigv_INT_LIST)"
+    },
+    {
+      "type": "data_int_list_to_words32",
+      "template": "crypto_int_list_to_words32(zzsigv_INT_LIST)",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "crypto_int_list_to_words32(zzsigv_INT_LIST)"
     },
     {
       "type": "data_value",

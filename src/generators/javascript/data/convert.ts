@@ -127,3 +127,33 @@ javascriptGenerator.forBlock['data_int_list_to_bytes'] = function(block: Block):
   const convert = registerIntListToBytes();
   return [`${convert}(${input})`, Order.FUNCTION_CALL];
 };
+
+/**
+ * `data_int_list_to_words32`：显式 IntList → Words32。
+ *
+ * 与 Python 侧同口径：长度必须为 8；每个元素为整数，约到 mod 2^32 的规范代表元。
+ * JS 侧用 `x >>> 0`（ToUint32）实现约减，对负值同样按补码回绕，与 Python 的
+ * `x & 0xFFFFFFFF` 结果一致。
+ */
+function registerIntListToWords32(): string {
+  return javascriptGenerator.provideFunction_('crypto_int_list_to_words32', [
+    'function ' + javascriptGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(value) {',
+    '  if (!Array.isArray(value)) throw new TypeError("Words32 expects an array of 8 unsigned 32-bit words");',
+    '  if (value.length !== 8) throw new RangeError("Words32 must contain exactly 8 words, got " + value.length);',
+    '  var out = new Array(8);',
+    '  for (var i = 0; i < 8; i++) {',
+    '    var word = value[i];',
+    '    if (!Number.isSafeInteger(word)) throw new TypeError("Words32 elements must be integers, got " + word);',
+    '    out[i] = word >>> 0;',
+    '  }',
+    '  return out;',
+    '}',
+  ]);
+}
+
+/** `data_int_list_to_words32`：显式 IntList → Words32，约减语义与 Python / C 侧一致。 */
+javascriptGenerator.forBlock['data_int_list_to_words32'] = function(block: Block): [string, Order] {
+  const input = javascriptGenerator.valueToCode(block, 'INT_LIST', Order.ATOMIC) || '[]';
+  const convert = registerIntListToWords32();
+  return [`${convert}(${input})`, Order.FUNCTION_CALL];
+};

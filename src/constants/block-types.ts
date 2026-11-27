@@ -13,8 +13,25 @@
 /** 字节序列 — Uint8Array / bytes / bytearray */
 export const TYPE_BYTES = 'Bytes';
 
-/** 整数列表 — number[] / list[int] / 多项式系数数组 */
+/** 整数列表 — number[] / list[int] / 多项式系数数组；元素可为负数（如 LLL 约减输出），无位宽约束 */
 export const TYPE_INT_LIST = 'IntList';
+
+/**
+ * 8×uint32 状态字 — 如 SHA-256 的中间状态 `V = [H0..H7]`。
+ *
+ * 与 `IntList` 的区别有两个独立维度，不要压成一个：
+ *
+ *   - **代数**：`IntList` 是 ℤⁿ（自由阿贝尔群，无界，有无穷阶元素）；
+ *     `Words32` 是 (ℤ/2³²)⁸（商环上的模）。位宽属于代数——ℤ/2³² 与 ℤ/2⁶⁴ 是不同商环；
+ *     而 `uint32_t` 与 `int32_t` 是同一 ℤ/2³² 的两种代表元系，**属于表示**。
+ *   - **运算契约**：`>>>`、循环移位与 mod 2³² 回绕只在规范代表元（0…2³²−1）上封闭，
+ *     所以端口要求无符号。这是契约要求，不是代数要求。
+ *
+ * 所以本标签真正固定的是「长度为 8 的定宽无符号字序列」这一**契约 + 表示**组合，
+ * 而不是某个纯代数结构。转换判据同全仓库：保结构且单射可隐式，有损必须显式块
+ * （见 `TYPE_U64` 的同款理由与 `data_int_list_to_words32`）。
+ */
+export const TYPE_WORDS32 = 'Words32';
 
 /** S-box 查找表 — 需与 blocks/sbox 中的类型字符串保持一致 */
 export const TYPE_SBOX = 'SBox';
@@ -142,6 +159,16 @@ export const TYPE_MAP: Record<string, TypeMapping> = {
     pythonHint: 'list[int]',
     javascript: 'number[]',
     mcl: 'BITS',
+  },
+  [TYPE_WORDS32]: {
+    blockly: TYPE_WORDS32,
+    python: 'list[int]',
+    pythonHint: 'list[int]',
+    javascript: 'number[]',
+    mcl: 'INT_LIST',
+    // 约到规范代表元：Python 侧 & 掩码，JS 侧 >>> 0。只在显式转换块里调用。
+    pythonCoerce: '[(x) & 0xFFFFFFFF for x in (_v)]' as const,
+    jsCoerce: 'Array.from(_v, (x) => (x >>> 0))' as const,
   },
 };
 

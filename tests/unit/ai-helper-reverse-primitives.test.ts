@@ -38,8 +38,10 @@ describe('原语调用索引：真载荷', () => {
   // 72 → 75（同日 §161）：hash_sha1_schedule / hash_sha1_hash / hash_state_to_bytes 同为单行调用签名。
   // 75 → 77（同日 §163 后）：data_int_list_to_bytes / data_bytes_xor 的模板也是单行调用签名
   // （crypto_int_list_to_bytes / crypto_bytes_xor），各进一条。
-  it('索引规模与歧义：77 条、无撞名', () => {
-    expect(index.size).toBe(77);
+  // 77 → 78（2026-11-27）：`data_int_list_to_words32` 的模板同为单行调用签名
+  // （crypto_int_list_to_words32），进一条。
+  it('索引规模与歧义：78 条、无撞名', () => {
+    expect(index.size).toBe(78);
     expect(index.ambiguous).toEqual([]);
   });
 
