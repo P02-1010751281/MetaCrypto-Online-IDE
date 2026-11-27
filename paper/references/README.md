@@ -1,6 +1,6 @@
 # MetaCrypto Online IDE 密码学调研文献
 
-本目录保存本次调研实际下载并通过 `pdfinfo` 检查可读取的标准和论文 PDF。最近核验/下载日期：2026-09-25。校验值为 SHA-256；来源链接保留在表中，便于后续重新核对版本。这里的 PDF 是研究与教学依据，不代表 MetaCrypto Online IDE 已通过相应认证。
+本目录保存本次调研实际下载并通过 `pdfinfo` 检查可读取的标准和论文 PDF。最近核验/下载日期：2026-09-25；2026-11-26 新增并核验 Falcon Specification v1.2。校验值为 SHA-256；来源链接保留在表中，便于后续重新核对版本。这里的 PDF 是研究与教学依据，不代表 MetaCrypto Online IDE 已通过相应认证。
 
 随机性测评补充引用的 NIST 原文集中登记于[补充文献索引](../../docs/research/sources/README.md)，避免把同一 PDF 作为多套书目重复管理。
 
@@ -20,6 +20,7 @@
 | [CRYSTALS-Kyber-2017-634.pdf](./CRYSTALS-Kyber-2017-634.pdf) | CRYSTALS-Kyber | ML-KEM 的原始方案与 Module-LWE 背景 | [IACR ePrint 2017/634](https://eprint.iacr.org/2017/634) |
 | [CRYSTALS-Dilithium-2017-633.pdf](./CRYSTALS-Dilithium-2017-633.pdf) | CRYSTALS-Dilithium | ML-DSA 的原始方案与格签名结构 | [IACR ePrint 2017/633](https://eprint.iacr.org/2017/633) |
 | [SPHINCS-plus-2019-1086.pdf](./SPHINCS-plus-2019-1086.pdf) | The SPHINCS+ Signature Framework | SLH-DSA 的前身、FORS、可调哈希与安全分析 | [IACR ePrint 2019/1086](https://eprint.iacr.org/2019/1086) |
+| [Falcon-spec-v1.2.pdf](./Falcon-spec-v1.2.pdf) | Falcon Specification v1.2（2020-10-01） | Falcon/NTRU 格签名的原文依据：q=12289、n=512/1024、FFT 采样、签名编码与参数集；**不是** FIPS 206 定稿 | [falcon-sign.info](https://falcon-sign.info/falcon.pdf) |
 | [HACL-star-verified-library.pdf](./HACL-star-verified-library.pdf) | HACL*: A Verified Modern Cryptographic Library | 内存安全、功能正确性、秘密无关性与验证工程 | [Microsoft Research](https://www.microsoft.com/en-us/research/publication/hacl-a-verified-modern-cryptographic-library/) |
 | [machine-checked-crypto-standards-2019-1155.pdf](./machine-checked-crypto-standards-2019-1155.pdf) | Machine-Checked Proofs for Cryptographic Standards | 将标准规范与机器检查证明连接起来 | [IACR ePrint 2019/1155](https://eprint.iacr.org/2019/1155) |
 | [practical-formal-methods-crypto-2019.pdf](./practical-formal-methods-crypto-2019.pdf) | Practical Formal Methods for Real World Cryptography | HACL*、F*、Low* 等高保证密码实现方法 | [Dagstuhl / LIPIcs](https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.FSTTCS.2019.1) |
@@ -45,6 +46,7 @@ fe1f12f32a7e44ec9fdebbf400cda843a40b506dee676725234dc6f7923b6cac  NIST.FIPS.203.
 39919f9c7313c47371d7b996e97ee03ef1c4116a9dca4f3cd8af46129a7dba56  NIST.IR.8446.pdf
 0f89ee7b08f4670042a3f558fb911230af1f24fc0932fe3604cf2150a00db5eb  NIST.IR.8454.pdf
 9b49545b61bc194f0d7793556b04ca8f2257990057e229f51164ce2aafe89aa6  SPHINCS-plus-2019-1086.pdf
+f887f3f9f367c664fb36639a830bf24390f19b3505abeac2e2c076fd1ad6c6f3  Falcon-spec-v1.2.pdf
 ac0394201b88f96f21163ce08154327092d8526d158805570f1801f35351b041  constant-time-verification-2024.pdf
 463214a90569716bc29ca12dd04d4573f5d272d70da4e24b738e82c5a304003b  machine-checked-crypto-standards-2019-1155.pdf
 5376ad69425f84ea7f9cfd4748399249d4f99710b41f940a3514ad24862580fd  practical-formal-methods-crypto-2019.pdf
