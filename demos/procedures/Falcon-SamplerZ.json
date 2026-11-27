@@ -1,0 +1,823 @@
+{
+ "blocks": {
+  "languageVersion": 0,
+  "blocks": [
+   {
+    "type": "procedures_defreturn",
+    "id": "falcon_def_01",
+    "x": 40,
+    "y": 40,
+    "extraState": {
+     "params": [],
+     "hasStatements": false
+    },
+    "fields": {
+     "NAME": "SamplerZ01"
+    },
+    "inputs": {
+     "RETURN": {
+      "block": {
+       "type": "falcon_samplerz",
+       "id": "falcon_call_01",
+       "inline": true,
+       "inputs": {
+        "MU": {
+         "block": {
+          "type": "data_value",
+          "id": "falcon_mu_01",
+          "fields": {
+           "NUM": "-91.90471153063714"
+          }
+         }
+        },
+        "SIGMA": {
+         "block": {
+          "type": "data_value",
+          "id": "falcon_sg_01",
+          "fields": {
+           "NUM": "1.7037990414754918"
+          }
+         }
+        },
+        "RANDOMBYTES": {
+         "block": {
+          "type": "data_value",
+          "id": "falcon_rb_01",
+          "fields": {
+           "NUM": "[0x0f,0xc5,0x44,0x2f,0xf0,0x43,0xd6,0x6e,0x91,0xd1,0xea,0xca,0xc6,0x4e,0xa5,0x45,0x0a,0x22,0x94,0x1e,0xdc,0x6c]"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   {
+    "type": "procedures_defreturn",
+    "id": "falcon_def_02",
+    "x": 40,
+    "y": 300,
+    "extraState": {
+     "params": [],
+     "hasStatements": false
+    },
+    "fields": {
+     "NAME": "SamplerZ02"
+    },
+    "inputs": {
+     "RETURN": {
+      "block": {
+       "type": "falcon_samplerz",
+       "id": "falcon_call_02",
+       "inline": true,
+       "inputs": {
+        "MU": {
+         "block": {
+          "type": "data_value",
+          "id": "falcon_mu_02",
+          "fields": {
+           "NUM": "-8.322564895434937"
+          }
+         }
+        },
+        "SIGMA": {
+         "block": {
+          "type": "data_value",
+          "id": "falcon_sg_02",
+          "fields": {
+           "NUM": "1.7037990414754918"
+          }
+         }
+        },
+        "RANDOMBYTES": {
+         "block": {
+          "type": "data_value",
+          "id": "falcon_rb_02",
+          "fields": {
+           "NUM": "[0xf4,0xda,0x0f,0x8d,0x84,0x44,0xd1,0xa7,0x72,0x65,0xc2,0xef,0x6f,0x98,0xbb,0xbb,0x4b,0xee,0x7d,0xb8,0xd9,0xb3]"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   {
+    "type": "procedures_defreturn",
+    "id": "falcon_def_03",
+    "x": 40,
+    "y": 560,
+    "extraState": {
+     "params": [],
+     "hasStatements": false
+    },
+    "fields": {
+     "NAME": "SamplerZ03"
+    },
+    "inputs": {
+     "RETURN": {
+      "block": {
+       "type": "falcon_samplerz",
+       "id": "falcon_call_03",
+       "inline": true,
+       "inputs": {
+        "MU": {
+         "block": {
+          "type": "data_value",
+          "id": "falcon_mu_03",
+          "fields": {
+           "NUM": "-19.096516109216804"
+          }
+         }
+        },
+        "SIGMA": {
+         "block": {
+          "type": "data_value",
+          "id": "falcon_sg_03",
+          "fields": {
+           "NUM": "1.7035823083824078"
+          }
+         }
+        },
+        "RANDOMBYTES": {
+         "block": {
+          "type": "data_value",
+          "id": "falcon_rb_03",
+          "fields": {
+           "NUM": "[0xdb,0x47,0xf6,0xd7,0xfb,0x9b,0x19,0xf2,0x5c,0x36,0xd6,0xb9,0x33,0x4d,0x47,0x7a,0x8b,0xc0,0xbe,0x68,0x14,0x5d]"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   {
+    "type": "procedures_defreturn",
+    "id": "falcon_def_04",
+    "x": 40,
+    "y": 820,
+    "extraState": {
+     "params": [],
+     "hasStatements": false
+    },
+    "fields": {
+     "NAME": "SamplerZ04"
+    },
+    "inputs": {
+     "RETURN": {
+      "block": {
+       "type": "falcon_samplerz",
+       "id": "falcon_call_04",
+       "inline": true,
+       "inputs": {
+        "MU": {
+         "block": {
+          "type": "data_value",
+          "id": "falcon_mu_04",
+          "fields": {
+           "NUM": "-11.335543982423326"
+          }
+         }
+        },
+        "SIGMA": {
+         "block": {
+          "type": "data_value",
+          "id": "falcon_sg_04",
+          "fields": {
+           "NUM": "1.7035823083824078"
+          }
+         }
+        },
+        "RANDOMBYTES": {
+         "block": {
+          "type": "data_value",
+          "id": "falcon_rb_04",
+          "fields": {
+           "NUM": "[0xae,0x41,0xb4,0xf5,0x20,0x96,0x65,0xc7,0x4d,0x00,0xdc,0xc1,0xa8,0x16,0x8a,0x7b,0xb5,0x16,0xb3,0x19,0x0c,0xb4,0x2c,0x1d,0xed,0x26,0xcd,0x52,0xae,0xd7,0x70,0xec,0xa7,0xdd,0x33,0x4e,0x05,0x47,0xbc,0xc3,0xc1,0x63,0xce,0x0b]"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   {
+    "type": "procedures_defreturn",
+    "id": "falcon_def_05",
+    "x": 40,
+    "y": 1080,
+    "extraState": {
+     "params": [],
+     "hasStatements": false
+    },
+    "fields": {
+     "NAME": "SamplerZ05"
+    },
+    "inputs": {
+     "RETURN": {
+      "block": {
+       "type": "falcon_samplerz",
+       "id": "falcon_call_05",
+       "inline": true,
+       "inputs": {
+        "MU": {
+         "block": {
+          "type": "data_value",
+          "id": "falcon_mu_05",
+          "fields": {
+           "NUM": "7.9386734193997555"
+          }
+         }
+        },
+        "SIGMA": {
+         "block": {
+          "type": "data_value",
+          "id": "falcon_sg_05",
+          "fields": {
+           "NUM": "1.6984647769450156"
+          }
+         }
+        },
+        "RANDOMBYTES": {
+         "block": {
+          "type": "data_value",
+          "id": "falcon_rb_05",
+          "fields": {
+           "NUM": "[0x31,0x05,0x41,0x66,0xc1,0x01,0x27,0x80,0xc6,0x03,0xae,0x9b,0x83,0x3c,0xec,0x73,0xf2,0xf4,0x1c,0xa5,0x80,0x7c,0xc8,0x9c,0x92,0x15,0x88,0x34,0x63,0x2f,0x9b,0x15,0x55]"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   {
+    "type": "procedures_defreturn",
+    "id": "falcon_def_06",
+    "x": 40,
+    "y": 1340,
+    "extraState": {
+     "params": [],
+     "hasStatements": false
+    },
+    "fields": {
+     "NAME": "SamplerZ06"
+    },
+    "inputs": {
+     "RETURN": {
+      "block": {
+       "type": "falcon_samplerz",
+       "id": "falcon_call_06",
+       "inline": true,
+       "inputs": {
+        "MU": {
+         "block": {
+          "type": "data_value",
+          "id": "falcon_mu_06",
+          "fields": {
+           "NUM": "-28.990850086867255"
+          }
+         }
+        },
+        "SIGMA": {
+         "block": {
+          "type": "data_value",
+          "id": "falcon_sg_06",
+          "fields": {
+           "NUM": "1.6984647769450156"
+          }
+         }
+        },
+        "RANDOMBYTES": {
+         "block": {
+          "type": "data_value",
+          "id": "falcon_rb_06",
+          "fields": {
+           "NUM": "[0x73,0x7e,0x9d,0x68,0xa5,0x0a,0x06,0xdb,0xbc,0x64,0x77]"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   {
+    "type": "procedures_defreturn",
+    "id": "falcon_def_07",
+    "x": 40,
+    "y": 1600,
+    "extraState": {
+     "params": [],
+     "hasStatements": false
+    },
+    "fields": {
+     "NAME": "SamplerZ07"
+    },
+    "inputs": {
+     "RETURN": {
+      "block": {
+       "type": "falcon_samplerz",
+       "id": "falcon_call_07",
+       "inline": true,
+       "inputs": {
+        "MU": {
+         "block": {
+          "type": "data_value",
+          "id": "falcon_mu_07",
+          "fields": {
+           "NUM": "-9.071257914091655"
+          }
+         }
+        },
+        "SIGMA": {
+         "block": {
+          "type": "data_value",
+          "id": "falcon_sg_07",
+          "fields": {
+           "NUM": "1.6980782114808988"
+          }
+         }
+        },
+        "RANDOMBYTES": {
+         "block": {
+          "type": "data_value",
+          "id": "falcon_rb_07",
+          "fields": {
+           "NUM": "[0xa9,0x8d,0xdd,0x14,0xbf,0x0b,0xf2,0x20,0x61,0xd6,0x32]"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   {
+    "type": "procedures_defreturn",
+    "id": "falcon_def_08",
+    "x": 40,
+    "y": 1860,
+    "extraState": {
+     "params": [],
+     "hasStatements": false
+    },
+    "fields": {
+     "NAME": "SamplerZ08"
+    },
+    "inputs": {
+     "RETURN": {
+      "block": {
+       "type": "falcon_samplerz",
+       "id": "falcon_call_08",
+       "inline": true,
+       "inputs": {
+        "MU": {
+         "block": {
+          "type": "data_value",
+          "id": "falcon_mu_08",
+          "fields": {
+           "NUM": "-43.88754568839566"
+          }
+         }
+        },
+        "SIGMA": {
+         "block": {
+          "type": "data_value",
+          "id": "falcon_sg_08",
+          "fields": {
+           "NUM": "1.6980782114808988"
+          }
+         }
+        },
+        "RANDOMBYTES": {
+         "block": {
+          "type": "data_value",
+          "id": "falcon_rb_08",
+          "fields": {
+           "NUM": "[0x3c,0xbf,0x68,0x18,0xa6,0x8f,0x7a,0xb9,0x99,0x15,0x14]"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   {
+    "type": "procedures_defreturn",
+    "id": "falcon_def_09",
+    "x": 40,
+    "y": 2120,
+    "extraState": {
+     "params": [],
+     "hasStatements": false
+    },
+    "fields": {
+     "NAME": "SamplerZ09"
+    },
+    "inputs": {
+     "RETURN": {
+      "block": {
+       "type": "falcon_samplerz",
+       "id": "falcon_call_09",
+       "inline": true,
+       "inputs": {
+        "MU": {
+         "block": {
+          "type": "data_value",
+          "id": "falcon_mu_09",
+          "fields": {
+           "NUM": "-58.17435547946095"
+          }
+         }
+        },
+        "SIGMA": {
+         "block": {
+          "type": "data_value",
+          "id": "falcon_sg_09",
+          "fields": {
+           "NUM": "1.7010983419195522"
+          }
+         }
+        },
+        "RANDOMBYTES": {
+         "block": {
+          "type": "data_value",
+          "id": "falcon_rb_09",
+          "fields": {
+           "NUM": "[0x6f,0x86,0x33,0xf5,0xbf,0xa5,0xd2,0x68,0x48,0x66,0x8e,0x3d,0x5d,0xdd,0x46,0x95,0x8e,0x97,0x63,0x04,0x10,0x58,0x7c]"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   {
+    "type": "procedures_defreturn",
+    "id": "falcon_def_10",
+    "x": 40,
+    "y": 2380,
+    "extraState": {
+     "params": [],
+     "hasStatements": false
+    },
+    "fields": {
+     "NAME": "SamplerZ10"
+    },
+    "inputs": {
+     "RETURN": {
+      "block": {
+       "type": "falcon_samplerz",
+       "id": "falcon_call_10",
+       "inline": true,
+       "inputs": {
+        "MU": {
+         "block": {
+          "type": "data_value",
+          "id": "falcon_mu_10",
+          "fields": {
+           "NUM": "-43.58664906684732"
+          }
+         }
+        },
+        "SIGMA": {
+         "block": {
+          "type": "data_value",
+          "id": "falcon_sg_10",
+          "fields": {
+           "NUM": "1.7010983419195522"
+          }
+         }
+        },
+        "RANDOMBYTES": {
+         "block": {
+          "type": "data_value",
+          "id": "falcon_rb_10",
+          "fields": {
+           "NUM": "[0x27,0x2b,0xc6,0xc2,0x5f,0x5c,0x5e,0xe5,0x3f,0x83,0xc4,0x3a,0x36,0x1f,0xbc,0x7c,0xc9,0x1d,0xc7,0x83,0xe2,0x0a]"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   {
+    "type": "procedures_defreturn",
+    "id": "falcon_def_11",
+    "x": 40,
+    "y": 2640,
+    "extraState": {
+     "params": [],
+     "hasStatements": false
+    },
+    "fields": {
+     "NAME": "SamplerZ11"
+    },
+    "inputs": {
+     "RETURN": {
+      "block": {
+       "type": "falcon_samplerz",
+       "id": "falcon_call_11",
+       "inline": true,
+       "inputs": {
+        "MU": {
+         "block": {
+          "type": "data_value",
+          "id": "falcon_mu_11",
+          "fields": {
+           "NUM": "-34.70565203313315"
+          }
+         }
+        },
+        "SIGMA": {
+         "block": {
+          "type": "data_value",
+          "id": "falcon_sg_11",
+          "fields": {
+           "NUM": "1.7009387219711465"
+          }
+         }
+        },
+        "RANDOMBYTES": {
+         "block": {
+          "type": "data_value",
+          "id": "falcon_rb_11",
+          "fields": {
+           "NUM": "[0x45,0x44,0x3c,0x59,0x57,0x4c,0x2c,0x3b,0x07,0xe2,0xe1,0xd9,0x07,0x1e,0x6d,0x13,0x3d,0xbe,0x32,0x75,0x4b,0x0a]"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   {
+    "type": "procedures_defreturn",
+    "id": "falcon_def_12",
+    "x": 40,
+    "y": 2900,
+    "extraState": {
+     "params": [],
+     "hasStatements": false
+    },
+    "fields": {
+     "NAME": "SamplerZ12"
+    },
+    "inputs": {
+     "RETURN": {
+      "block": {
+       "type": "falcon_samplerz",
+       "id": "falcon_call_12",
+       "inline": true,
+       "inputs": {
+        "MU": {
+         "block": {
+          "type": "data_value",
+          "id": "falcon_mu_12",
+          "fields": {
+           "NUM": "-44.36009577368896"
+          }
+         }
+        },
+        "SIGMA": {
+         "block": {
+          "type": "data_value",
+          "id": "falcon_sg_12",
+          "fields": {
+           "NUM": "1.7009387219711465"
+          }
+         }
+        },
+        "RANDOMBYTES": {
+         "block": {
+          "type": "data_value",
+          "id": "falcon_rb_12",
+          "fields": {
+           "NUM": "[0x6a,0xc1,0x16,0xed,0x60,0xc2,0x58,0xe2,0xcb,0xae,0xab,0x72,0x8c,0x48,0x23,0xe6,0xda,0x36,0xe1,0x8d,0x08,0xda,0x5d,0x0c,0xc1,0x04,0xe2,0x1c,0xc7,0xfd,0x1f,0x5c,0xa8,0xd9,0xdb,0xb6,0x75,0x26,0x6c,0x92,0x84,0x48,0x05,0x9e]"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   {
+    "type": "procedures_defreturn",
+    "id": "falcon_def_13",
+    "x": 40,
+    "y": 3160,
+    "extraState": {
+     "params": [],
+     "hasStatements": false
+    },
+    "fields": {
+     "NAME": "SamplerZ13"
+    },
+    "inputs": {
+     "RETURN": {
+      "block": {
+       "type": "falcon_samplerz",
+       "id": "falcon_call_13",
+       "inline": true,
+       "inputs": {
+        "MU": {
+         "block": {
+          "type": "data_value",
+          "id": "falcon_mu_13",
+          "fields": {
+           "NUM": "-21.783037079346236"
+          }
+         }
+        },
+        "SIGMA": {
+         "block": {
+          "type": "data_value",
+          "id": "falcon_sg_13",
+          "fields": {
+           "NUM": "1.6958406126012802"
+          }
+         }
+        },
+        "RANDOMBYTES": {
+         "block": {
+          "type": "data_value",
+          "id": "falcon_rb_13",
+          "fields": {
+           "NUM": "[0x68,0x16,0x3b,0xc1,0xe2,0xcb,0xf3,0xe1,0x8e,0x74,0x26]"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   {
+    "type": "procedures_defreturn",
+    "id": "falcon_def_14",
+    "x": 40,
+    "y": 3420,
+    "extraState": {
+     "params": [],
+     "hasStatements": false
+    },
+    "fields": {
+     "NAME": "SamplerZ14"
+    },
+    "inputs": {
+     "RETURN": {
+      "block": {
+       "type": "falcon_samplerz",
+       "id": "falcon_call_14",
+       "inline": true,
+       "inputs": {
+        "MU": {
+         "block": {
+          "type": "data_value",
+          "id": "falcon_mu_14",
+          "fields": {
+           "NUM": "-39.68827784633828"
+          }
+         }
+        },
+        "SIGMA": {
+         "block": {
+          "type": "data_value",
+          "id": "falcon_sg_14",
+          "fields": {
+           "NUM": "1.6958406126012802"
+          }
+         }
+        },
+        "RANDOMBYTES": {
+         "block": {
+          "type": "data_value",
+          "id": "falcon_rb_14",
+          "fields": {
+           "NUM": "[0xd6,0xa1,0xb5,0x1d,0x76,0x22,0x2a,0x70,0x5a,0x02,0x59]"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   {
+    "type": "procedures_defreturn",
+    "id": "falcon_def_15",
+    "x": 40,
+    "y": 3680,
+    "extraState": {
+     "params": [],
+     "hasStatements": false
+    },
+    "fields": {
+     "NAME": "SamplerZ15"
+    },
+    "inputs": {
+     "RETURN": {
+      "block": {
+       "type": "falcon_samplerz",
+       "id": "falcon_call_15",
+       "inline": true,
+       "inputs": {
+        "MU": {
+         "block": {
+          "type": "data_value",
+          "id": "falcon_mu_15",
+          "fields": {
+           "NUM": "-18.488607061056847"
+          }
+         }
+        },
+        "SIGMA": {
+         "block": {
+          "type": "data_value",
+          "id": "falcon_sg_15",
+          "fields": {
+           "NUM": "1.6955259305261838"
+          }
+         }
+        },
+        "RANDOMBYTES": {
+         "block": {
+          "type": "data_value",
+          "id": "falcon_rb_15",
+          "fields": {
+           "NUM": "[0xf0,0x52,0x3b,0xfa,0xa8,0xa3,0x94,0xbf,0x4e,0xa5,0xc1,0x0f,0x84,0x23,0x66,0xfd,0xe2,0x86,0xd6,0xa3,0x08,0x03]"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   {
+    "type": "procedures_defreturn",
+    "id": "falcon_def_16",
+    "x": 40,
+    "y": 3940,
+    "extraState": {
+     "params": [],
+     "hasStatements": false
+    },
+    "fields": {
+     "NAME": "SamplerZ16"
+    },
+    "inputs": {
+     "RETURN": {
+      "block": {
+       "type": "falcon_samplerz",
+       "id": "falcon_call_16",
+       "inline": true,
+       "inputs": {
+        "MU": {
+         "block": {
+          "type": "data_value",
+          "id": "falcon_mu_16",
+          "fields": {
+           "NUM": "-48.39610939101591"
+          }
+         }
+        },
+        "SIGMA": {
+         "block": {
+          "type": "data_value",
+          "id": "falcon_sg_16",
+          "fields": {
+           "NUM": "1.6955259305261838"
+          }
+         }
+        },
+        "RANDOMBYTES": {
+         "block": {
+          "type": "data_value",
+          "id": "falcon_rb_16",
+          "fields": {
+           "NUM": "[0x87,0xbd,0x87,0xe6,0x33,0x74,0xce,0xe6,0x21,0x27,0xfc,0x69,0x31,0x10,0x4a,0xab,0x64,0xf1,0x36,0xa0,0x48,0x5b]"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  ]
+ }
+}
