@@ -52,12 +52,16 @@
 | `falcon_approx_exp` | 1 | value(→) | Number&Number→U64 | Algorithm 13 `ApproxExp`：定点计算 `⌊2^63·ccs·exp(−x)⌋`，`x ∈ [0, ln2]`、`ccs ∈ [0,1]`。输出是 64 位无符号整数（`x=0, ccs=1` 时恰为 2^63，超出 double 精度） |
 | `falcon_ber_exp` | 1 | value(→) | Number&Number&Bytes→Number | Algorithm 14 `BerExp`：用 `ApproxExp` 结果与随机字节流逐字节比较，返回 1 的概率约为 `ccs·exp(−x)`。每轮消耗字节数依赖比较结果，故随机流必须是显式输入 |
 | `falcon_samplerz` | 1 | value(→) | Number&Number&Bytes→Number | Algorithm 15 `SamplerZ`；σ′ 限定在 `[1.277833697, 1.8205]`；随机字节流作为显式输入，结果可与原文 Table 3.2 的 16 组已知答案向量逐条比对 |
+| `falcon_splitfft` | 1 | value(→) | FftPoly→FftPoly | Algorithm 1 `splitfft`：FFT 域上的拆分。输出长度与输入相同，前半 `FFT(f0)`、后半 `FFT(f1)`；`ζ_k = exp(i(2k+1)π/n)`，下标 k 与 k+m 配对（`ζ_{k+m} = −ζ_k`） |
+| `falcon_mergefft` | 1 | value(→) | FftPoly→FftPoly | Algorithm 2 `mergefft`：`splitfft` 的逆运算，按 `f(ζ) ← f0(ζ′) + ζ·f1(ζ′)` 逐点重建 |
+| `falcon_ldl` | 1 | value(→) | FftPoly&FftPoly&FftPoly→FftPoly | Algorithm 8 `LDL⋆`：`L10 = G10/G00`、`D11 = G11 − L10⊙L10⋆⊙G00`；输出 `[L10 \| D00 \| D11]` 共 6n 个 double，`G00` 为 0 处抛错 |
+| `falcon_ffldl` | 1 | value(→) | FftPoly&FftPoly&FftPoly→FftPoly | Algorithm 9 `ﬀLDL⋆`：递归 LDL 分解建 Falcon 树，先序展平 `n·(2·log₂n + 1)` 个 double；内部节点携带 `L10` 本身（原文 `T.value ← L10`），故可喂 `ffSampling` |
 | `falcon_verify` | 1 | value(→) | String&Bytes&IntList&Number&Number&Number→Boolean | Algorithm 16 `Verify`：`HashToPoint(r‖m)` 得 `c`，从签名尾部解出 `s2`，在 `Zq[x]/(x^n+1)` 里算 `s1 = c − s2·h` 并归一化到 `⌈−q/2⌉…⌊q/2⌋`，再比较 `‖(s1,s2)‖²` 与 `⌊β²⌋`。签名结构为 1 字节头 + 40 字节 nonce + 压缩的 `s`；编码非法时返回 false 而非抛错 |
 | `falcon_compress` | 1 | value(→) | IntList&Number&Number→Bytes | Algorithm 17 `Compress`：把次数 < n 的系数向量编码成 slen 位规范位串。每系数为「符号 1 位 + 低 7 位 + `\|s_i\|>>7` 个 0 加一个 1」；编码超出 slen 时返回 ⊥，不静默截断 |
 | `falcon_decompress` | 1 | value(→) | Bytes&Number&Number→IntList | Algorithm 18 `Decompress`：`Compress` 的逆运算，并执行原文的三条唯一性检查——固定位长、拒绝 `1 0000000 1`（负零）、拒绝尾部非零填充；任一不满足返回 ⊥ |
 | `falcon_hash_to_point` | 1 | value(→) | String&Number&Number→IntList&Bytes | Algorithm 3 `HashToPoint`：用 SHAKE-256 拒绝采样把消息映射成 n 个 `0..q−1` 的系数。每轮取 16 位、按 §3.7 的大端约定装配，仅当 `t < ⌊2^16/q⌋·q` 才收下 `t mod q`；`q` 限定 `[1, 65536]` |
 
-> Falcon 尚未成为 FIPS 206 定稿标准，仓库保存的是提交版规格 v1.2；上述八块覆盖 `HashToPoint`、`BaseSampler`、`ApproxExp`/`BerExp`、`SamplerZ`、`Verify` 与 `Compress`/`Decompress` 八条规范单元，密钥生成、签名与验签仍是「未实现」条目。`gauss_pmf` 只给出概率质量函数，不是这些块的前置替代。
+> Falcon 尚未成为 FIPS 206 定稿标准，仓库保存的是提交版规格 v1.2；上述十二块覆盖 `splitfft`/`mergefft`、`HashToPoint`、`LDL⋆`/`ﬀLDL⋆`、`BaseSampler`、`ApproxExp`/`BerExp`、`SamplerZ`、`Verify` 与 `Compress`/`Decompress` 十二条规范单元，密钥生成、签名与验签仍是「未实现」条目。`gauss_pmf` 只给出概率质量函数，不是这些块的前置替代。
 
 
 ## NTT / INTT 变换

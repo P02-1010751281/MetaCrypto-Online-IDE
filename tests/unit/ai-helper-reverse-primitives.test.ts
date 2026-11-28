@@ -43,11 +43,12 @@ describe('原语调用索引：真载荷', () => {
   // 78 → 80（2026-11-28）：`falcon_compress` / `falcon_decompress` 各进一条单行调用签名。
   // 80 → 81（2026-11-28）：`falcon_hash_to_point` 的模板同为单行调用签名
   // （falcon_hash_to_point），进一条。
-  it('索引规模与歧义：85 条、无撞名', () => {
+  it('索引规模与歧义：87 条、无撞名', () => {
     // 81 → 84（2026-11-28）：`falcon_base_sampler` / `falcon_approx_exp` / `falcon_ber_exp`
     // 的模板同为单行调用签名，各进一条（`falcon_hash_to_point` 已在上一轮计入）。
     // 84 → 85（2026-11-28）：`falcon_verify` 的模板同为单行调用签名，进一条。
-    expect(index.size).toBe(85);
+    // 84 → 87（2026-11-28）：FFT 四块中 ldl / ffldl / splitfft 的模板为单行调用签名。
+    expect(index.size).toBe(87);
     expect(index.ambiguous).toEqual([]);
   });
 

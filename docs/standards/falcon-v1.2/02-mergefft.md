@@ -8,7 +8,7 @@
 | 标准定位 | Falcon Specification v1.2 §3.6，Algorithm 2 `mergefft` |
 | 原文证据 | [Falcon v1.2 source](./00-Standard-Source.md#L1198) · [PDF](./Falcon-spec-v1.2.pdf) |
 | 原文位置 | `00-Standard-Source.md` 第 1198 行起；PDF 物理页以 PDF 视觉版式核对 |
-| 项目状态 | 未实现（仓库内无对应积木） |
+| 项目状态 | 已实现（`falcon_mergefft`） |
 
 ## 标准定义
 
@@ -94,10 +94,11 @@ sentation and the (inverse) fast Fourier transform are illustrated in the commut
 
 ## 项目映射
 
-无对应积木。同 Algorithm 1。
+已实现：`falcon_mergefft`（`PARTS`（`FftPoly`，4n 中后 2n 的布局即 `[FFT(f0) | FFT(f1)]`）→ `FftPoly`）。按原文 `f(ζ) ← f0(ζ′) + ζ·f1(ζ′)` 逐点重建，是 `splitfft` 的逆运算。
 
 ## 核验与缺项
 
-- 原文覆盖：Algorithm 2 已独立定位到 source 第 1198 行。
-- 结构核验：实现/教学块不得以同名替换标准算法；必须区分"标准算法""项目映射"和"未实现"。
-- 向量核验：本算法当前无项目实现，故无向量核验；引用原文给出的 KAT 前须先在仓库内落地。
+- 原文覆盖：已独立定位到 source 对应行。
+- 结构核验：实现/教学块不得以同名替换标准算法；必须区分“标准算法”“项目映射”和“未实现”。
+- 向量核验：与 `splitfft` 同一测试文件：往返恒等与反向恒等式均实跑。原文没有 mergefft 的向量，故不是标准 KAT。
+- 边界：同 `splitfft`：跨语言为数值等价而非逐位相等；与 `ldl.ts` 的根路径不同，不能逐位组合。

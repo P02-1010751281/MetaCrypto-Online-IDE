@@ -54,6 +54,19 @@ export const TYPE_U64 = 'U64';
 export const TYPE_I64 = 'I64';
 
 
+/**
+ * FFT 表示的多项式：`Z[x]/(x^n+1)` 在复数域上的求值向量。
+ *
+ * 表示为**扁平的实数数组** `[re0, im0, re1, im1, …]`，长度恒为 `2n`。选它而不是
+ * 对象数组，是为了让两语言表示完全一致（JS `number[]` / Python `list[float]`）、
+ * 可以直接用 `IntList`/`Bytes` 的既有桥接与 JSON 往返，不需要引入新的容器约定。
+ *
+ * 这是 Falcon §3.5 的 `FFT(f) = (f(ζ))` 的落点：`ζ = exp((2k+1)πi/n)`（原文 eq. 3.19）。
+ * 与 `IntList` 的区别是**语义域**不同（复数值 vs 整数系数），不能直接混用；
+ * `splitfft` / `mergefft` / `LDL⋆` / `ﬀLDL⋆` / `Reduce` 的输入输出都用它。
+ */
+export const TYPE_FFT_POLY = 'FftPoly';
+
 /** Blockly 原生字符串类型 */
 export const TYPE_STRING = 'String';
 
@@ -159,6 +172,15 @@ export const TYPE_MAP: Record<string, TypeMapping> = {
     pythonHint: 'list[int]',
     javascript: 'number[]',
     mcl: 'BITS',
+  },
+  [TYPE_FFT_POLY]: {
+    blockly: TYPE_FFT_POLY,
+    python: 'list[float]',
+    pythonHint: 'list[float]',
+    javascript: 'number[]',
+    mcl: 'INT_LIST',
+    pythonCoerce: '[float(x) for x in (_v)]' as const,
+    jsCoerce: 'Array.from(_v, Number)' as const,
   },
   [TYPE_WORDS32]: {
     blockly: TYPE_WORDS32,

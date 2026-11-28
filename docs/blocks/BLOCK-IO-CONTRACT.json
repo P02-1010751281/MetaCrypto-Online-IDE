@@ -2995,6 +2995,44 @@
     "hasPreviousStatement": false,
     "hasNextStatement": false
   },
+  "falcon_ffldl": {
+    "inputs": [
+      {
+        "name": "G00",
+        "type": 1,
+        "check": [
+          "FftPoly"
+        ]
+      },
+      {
+        "name": "G10",
+        "type": 1,
+        "check": [
+          "FftPoly"
+        ]
+      },
+      {
+        "name": "G11",
+        "type": 1,
+        "check": [
+          "FftPoly"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "FftPoly"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
   "falcon_hash_to_point": {
     "inputs": [
       {
@@ -3034,6 +3072,68 @@
     "hasPreviousStatement": false,
     "hasNextStatement": false
   },
+  "falcon_ldl": {
+    "inputs": [
+      {
+        "name": "G00",
+        "type": 1,
+        "check": [
+          "FftPoly"
+        ]
+      },
+      {
+        "name": "G10",
+        "type": 1,
+        "check": [
+          "FftPoly"
+        ]
+      },
+      {
+        "name": "G11",
+        "type": 1,
+        "check": [
+          "FftPoly"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "FftPoly"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
+  "falcon_mergefft": {
+    "inputs": [
+      {
+        "name": "PARTS",
+        "type": 1,
+        "check": [
+          "FftPoly"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "FftPoly"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
   "falcon_samplerz": {
     "inputs": [
       {
@@ -3066,6 +3166,30 @@
     "fields": [],
     "outputCheck": [
       "Number"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
+  "falcon_splitfft": {
+    "inputs": [
+      {
+        "name": "FFT",
+        "type": 1,
+        "check": [
+          "FftPoly"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "FftPoly"
     ],
     "previousStatement": null,
     "nextStatement": null,

@@ -32,6 +32,10 @@ export const FALCON_BLOCK_TYPES = [
   'falcon_ber_exp',
   'falcon_base_sampler',
   'falcon_verify',
+  'falcon_splitfft',
+  'falcon_mergefft',
+  'falcon_ldl',
+  'falcon_ffldl',
 ] as const;
 
 export type FalconBlockType = (typeof FALCON_BLOCK_TYPES)[number];

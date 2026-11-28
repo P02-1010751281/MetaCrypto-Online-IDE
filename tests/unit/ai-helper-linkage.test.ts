@@ -74,7 +74,9 @@ describe('派生规则', () => {
     // 485 → 494（2026-11-28）：`falcon_hash_to_point`（point）、`falcon_base_sampler`
     // （base / sampler）、`falcon_approx_exp`（exp / ccs）、`falcon_ber_exp`（berexp / ccs）
     // 四块进索引带入的新 token。派生量，不是放宽断言。
-    expect(blockVocabulary(blockIndex).size).toBe(494);
+    // 494 → 504（2026-11-28）：FFT 四块带入 splitfft / mergefft / ldl / ffldl /
+    // negacyclic / conjugate 等新 token。派生量，不是放宽断言。
+    expect(blockVocabulary(blockIndex).size).toBe(504);
     expect(vocabulary.has('sm4')).toBe(true);
     expect(vocabulary.has('addroundkey')).toBe(true);
 

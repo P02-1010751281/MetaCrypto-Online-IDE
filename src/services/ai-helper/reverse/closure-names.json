@@ -102,9 +102,13 @@
     "falcon_ber_exp",
     "falcon_compress",
     "falcon_decompress",
+    "falcon_fft_real_array",
     "falcon_hash_to_point",
+    "falcon_ldl_core",
+    "falcon_merge_fft",
     "falcon_negacyclic_mul",
     "falcon_normalize",
+    "falcon_split_fft",
     "falcon_verify",
     "field_operation",
     "fors_core",
@@ -258,9 +262,9 @@
     "zuc_s32"
   ],
   "stats": {
-    "blockTypes": 266,
-    "fromBlocks": 208,
-    "fromRaw": 204,
+    "blockTypes": 270,
+    "fromBlocks": 212,
+    "fromRaw": 208,
     "fromDemos": 186,
     "procedures": 140
   }

@@ -8,7 +8,7 @@
 | 标准定位 | Falcon Specification v1.2 §3.6，Algorithm 1 `splitfft` |
 | 原文证据 | [Falcon v1.2 source](./00-Standard-Source.md#L1185) · [PDF](./Falcon-spec-v1.2.pdf) |
 | 原文位置 | `00-Standard-Source.md` 第 1185 行起；PDF 物理页以 PDF 视觉版式核对 |
-| 项目状态 | 未实现（仓库内无对应积木） |
+| 项目状态 | 已实现（`falcon_splitfft`） |
 
 ## 标准定义
 
@@ -60,10 +60,11 @@ Format: All polynomials are in FFT representation.
 
 ## 项目映射
 
-无对应积木。现有 `pq_ntt` 是 Z_q 上的 NTT（n=256），与 Falcon 使用的实数 FFT 不是同一对象。
+已实现：`falcon_splitfft`（`FFT`（`FftPoly`）→ `FftPoly`，长度与输入相同：前半 `FFT(f0)`、后半 `FFT(f1)`）。按原文 eq. (3.19) 取 `ζ_k = exp(i(2k+1)π/n)`、k=0..n−1 的存储次序；`splitfft` 把下标 k 与 k+m 配对，因为 `ζ_{k+m} = −ζ_k`。这个配对约定是本块与 `ffLDL⋆`/`ffSampling` 唯一的跨块契约。
 
 ## 核验与缺项
 
-- 原文覆盖：Algorithm 1 已独立定位到 source 第 1185 行。
-- 结构核验：实现/教学块不得以同名替换标准算法；必须区分"标准算法""项目映射"和"未实现"。
-- 向量核验：本算法当前无项目实现，故无向量核验；引用原文给出的 KAT 前须先在仓库内落地。
+- 原文覆盖：已独立定位到 source 对应行。
+- 结构核验：实现/教学块不得以同名替换标准算法；必须区分“标准算法”“项目映射”和“未实现”。
+- 向量核验：原文没有 splitfft 的向量。`tests/unit/falcon-fft-contract.test.ts` 六例：往返恒等（`mergefft(splitfft(x)) == x`）、**原文核心恒等式**（`splitfft(FFT(f))` 与独立 Python 参考实现直接按 eq. 3.19/3.20 算出的 `(FFT(f0), FFT(f1))` 对比，n=4 最大绝对差 2.22e-16、n=8 为 3.11e-15）、非法输入。**跨语言是数值等价（≤8ε·scale，实测最坏 1.50ε·scale）而非逐位相等**，原因是 V8 与 CPython 的 libm 在部分角度差 1 ulp（实测 cos 71 处、sin 68 处）；经裁决不采用手写三角核。
+- 边界：与 `ffLDL⋆`（`ldl.ts`）的根路径不同：本块用 `cos/sin` 直接求值（精度约 1.6e-16），`ldl.ts` 用半角递推 + Newton（跨语言可逐位相等，精度约 1e-12）。两块**不能逐位组合**——若将来要把树与 `mergefft` 输出拼在一起做逐位比较，必须先统一根路径。
