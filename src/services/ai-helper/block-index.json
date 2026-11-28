@@ -3,7 +3,7 @@
   "sources": {
     "contract": {
       "path": "docs/blocks/BLOCK-IO-CONTRACT.json",
-      "contentFnv1a64": "69164cfbc3b0f29a"
+      "contentFnv1a64": "5d5945951ddb4312"
     },
     "signatures": {
       "path": "experiments/ai-helper-2026-11-14/out/code-signatures.json",
@@ -11,17 +11,17 @@
     }
   },
   "stats": {
-    "blockTypes": 262,
+    "blockTypes": 265,
     "localizedZh": 38,
     "creationErrors": [],
     "labelCoverage": {
       "en": {
-        "labeled": 262,
-        "total": 262
+        "labeled": 265,
+        "total": 265
       },
       "zh": {
-        "labeled": 262,
-        "total": 262
+        "labeled": 265,
+        "total": 265
       }
     },
     "unlabeled": {
@@ -3752,6 +3752,144 @@
       "tooltips": {
         "en": "字节序转换",
         "zh": "字节序转换"
+      }
+    },
+    {
+      "blockType": "falcon_approx_exp",
+      "inputs": [
+        {
+          "name": "X",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
+          "name": "CCS",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "U64"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "ApproxExp(x =",
+          ", ccs ="
+        ],
+        "zh": [
+          "ApproxExp(x =",
+          ", ccs ="
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "ApproxExp: fixed-point approximation of 2^63 * ccs * exp(-x) (Falcon v1.2, Algorithm 13). Requires x in [0, ln2] and ccs in [0, 1]; the 13-entry coefficient table and the 63-bit shifts are done in exact integer arithmetic and the result is a U64 value (BigInt in JavaScript, int in Python).",
+        "zh": "ApproxExp: fixed-point approximation of 2^63 * ccs * exp(-x) (Falcon v1.2, Algorithm 13). Requires x in [0, ln2] and ccs in [0, 1]; the 13-entry coefficient table and the 63-bit shifts are done in exact integer arithmetic and the result is a U64 value (BigInt in JavaScript, int in Python)."
+      }
+    },
+    {
+      "blockType": "falcon_base_sampler",
+      "inputs": [
+        {
+          "name": "RANDOMBYTES",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "Number"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "BaseSampler(randombytes ="
+        ],
+        "zh": [
+          "BaseSampler(randombytes ="
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "BaseSampler: sample z0 in {0, ..., 18} from 9 uniform random bytes (Falcon v1.2, Algorithm 12). The 72-bit value u is assembled big-endian and compared with the 18 entries of the reverse cumulative distribution table RCDT; an input that is not exactly 9 bytes throws instead of silently truncating or padding.",
+        "zh": "BaseSampler: sample z0 in {0, ..., 18} from 9 uniform random bytes (Falcon v1.2, Algorithm 12). The 72-bit value u is assembled big-endian and compared with the 18 entries of the reverse cumulative distribution table RCDT; an input that is not exactly 9 bytes throws instead of silently truncating or padding."
+      }
+    },
+    {
+      "blockType": "falcon_ber_exp",
+      "inputs": [
+        {
+          "name": "X",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
+          "name": "CCS",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
+          "name": "RANDOMBYTES",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "Number"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "BerExp(x =",
+          ", ccs =",
+          ", randombytes ="
+        ],
+        "zh": [
+          "BerExp(x =",
+          ", ccs =",
+          ", randombytes ="
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "BerExp: rejection test equal to 1 with probability ~ ccs * exp(-x) (Falcon v1.2, Algorithm 14). Requires x >= 0 and ccs in [0, 1]; consumes randombytes one byte per comparison, starting from the highest byte of z, and throws when the stream runs out. Returns the bit 0 or 1.",
+        "zh": "BerExp: rejection test equal to 1 with probability ~ ccs * exp(-x) (Falcon v1.2, Algorithm 14). Requires x >= 0 and ccs in [0, 1]; consumes randombytes one byte per comparison, starting from the highest byte of z, and throws when the stream runs out. Returns the bit 0 or 1."
       }
     },
     {

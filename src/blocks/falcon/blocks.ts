@@ -28,6 +28,9 @@ export const FALCON_BLOCK_TYPES = [
   'falcon_compress',
   'falcon_decompress',
   'falcon_hash_to_point',
+  'falcon_approx_exp',
+  'falcon_ber_exp',
+  'falcon_base_sampler',
 ] as const;
 
 export type FalconBlockType = (typeof FALCON_BLOCK_TYPES)[number];

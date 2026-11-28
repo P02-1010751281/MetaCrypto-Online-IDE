@@ -2826,6 +2826,99 @@
     "hasPreviousStatement": false,
     "hasNextStatement": false
   },
+  "falcon_approx_exp": {
+    "inputs": [
+      {
+        "name": "X",
+        "type": 1,
+        "check": [
+          "Number"
+        ]
+      },
+      {
+        "name": "CCS",
+        "type": 1,
+        "check": [
+          "Number"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "U64"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
+  "falcon_base_sampler": {
+    "inputs": [
+      {
+        "name": "RANDOMBYTES",
+        "type": 1,
+        "check": [
+          "Bytes"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "Number"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
+  "falcon_ber_exp": {
+    "inputs": [
+      {
+        "name": "X",
+        "type": 1,
+        "check": [
+          "Number"
+        ]
+      },
+      {
+        "name": "CCS",
+        "type": 1,
+        "check": [
+          "Number"
+        ]
+      },
+      {
+        "name": "RANDOMBYTES",
+        "type": 1,
+        "check": [
+          "Bytes"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "Number"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
   "falcon_compress": {
     "inputs": [
       {

@@ -8,7 +8,7 @@
 | 标准定位 | Falcon Specification v1.2 §3.9.3，Algorithm 14 `BerExp` |
 | 原文证据 | [Falcon v1.2 source](./00-Standard-Source.md#L1846) · [PDF](./Falcon-spec-v1.2.pdf) |
 | 原文位置 | `00-Standard-Source.md` 第 1846 行起；PDF 物理页以 PDF 视觉版式核对 |
-| 项目状态 | 未实现（仓库内无对应积木） |
+| 项目状态 | 已实现（`falcon_ber_exp`） |
 
 ## 标准定义
 
@@ -64,10 +64,11 @@ Ensure: A single bit, equal to 1 with probability ≈ ccs · exp(−x)
 
 ## 项目映射
 
-无对应积木。
+已实现：`falcon_ber_exp`（`X`（`Number`）、`CCS`（`Number`）、`RANDOMBYTES`（`Bytes`）→ `Number`（0 或 1））。按原文逐字节比较 `ApproxExp(x, ccs)` 与随机字节流：高位相等才继续消费下一个字节，因此每轮消耗的字节数依赖比较结果，不能用固定长度一次性读取。`s = ⌊x/ln2⌋` 封顶 63。随机字节不足时两侧抛错。
 
 ## 核验与缺项
 
-- 原文覆盖：Algorithm 14 已独立定位到 source 第 1846 行。
-- 结构核验：实现/教学块不得以同名替换标准算法；必须区分"标准算法""项目映射"和"未实现"。
-- 向量核验：本算法当前无项目实现，故无向量核验；引用原文给出的 KAT 前须先在仓库内落地。
+- 原文覆盖：已独立定位到 source 对应行。
+- 结构核验：实现/教学块不得以同名替换标准算法；必须区分“标准算法”“项目映射”和“未实现”。
+- 向量核验：原文没有 BerExp 的独立向量。`tests/unit/falcon-berexp-contract.test.ts` 的 13 组期望值由独立 Python 参考实现算出后写死，按「前缀与 z 相同、靠后面字节定 0/1」设计，含 `s=0`、`s=1`、`s` 封顶 63（`x=100`）与 `ccs=0` 的回绕边界。这**不是**标准 KAT。
+- 边界：`ccs=0` 时原文的 `2·0 − 1` 在 64 位无符号承载下回绕成全 1，实际几乎必返 1；这是原文该分支的真实行为，不是笔误，已写用例锁定。

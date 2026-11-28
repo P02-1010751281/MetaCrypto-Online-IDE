@@ -48,19 +48,21 @@ describe('索引新鲜度', () => {
     expect(readFileSync(PRODUCT_INDEX)).toEqual(readFileSync(ARCHIVE_INDEX));
   });
 
-  it('规模与块清单一致（262 块、中英标签各 262、66 个块带下拉选项）', () => {
+  it('规模与块清单一致（265 块、中英标签各 265、66 个块带下拉选项）', () => {
     // 257 → 261（2026-11-28）：索引此前未跟上两次已提交的块登记——`falcon_samplerz`
     // （§197）与 `data_int_list_to_words32`（bf90dc3）都在代码里但没进索引；本次重建补上这 2 块，
     // 再加上新增的 `falcon_compress` / `falcon_decompress`（§199），合计 257 + 4 = 261。
     // `localizedZh` 37 → 38 同样来自 `data_int_list_to_words32`：它的中英标签不同
     // （「整数列表 → 状态字(」/「Int List → State Words(」），此前没进索引所以没被计入。
     // 带下拉选项的块数不变（66）：这 4 块都没有下拉字段。
-    // 261 → 262（2026-11-28）：`falcon_hash_to_point`（Falcon v1.2 Algorithm 3）进索引，
+    // 261 → 265（2026-11-28）：`falcon_hash_to_point`、`falcon_base_sampler`、
+    // `falcon_approx_exp`、`falcon_ber_exp` 四块进索引；中英标签齐备故 labeled 同步 +4；
+    // 四者都没有下拉字段，选项块数仍 66、localizedZh 仍 38。
     // 中英标签齐备故 labeled 同步 +1；它没有下拉字段，选项块数仍 66、localizedZh 仍 38。
-    expect(index.stats.blockTypes).toBe(262);
-    expect(index.blocks).toHaveLength(262);
-    expect(index.stats.labelCoverage.en).toEqual({ labeled: 262, total: 262 });
-    expect(index.stats.labelCoverage.zh).toEqual({ labeled: 262, total: 262 });
+    expect(index.stats.blockTypes).toBe(265);
+    expect(index.blocks).toHaveLength(265);
+    expect(index.stats.labelCoverage.en).toEqual({ labeled: 265, total: 265 });
+    expect(index.stats.labelCoverage.zh).toEqual({ labeled: 265, total: 265 });
     expect(index.stats.localizedZh).toBe(38);
     expect(index.blocks.filter((block) => block.options.length > 0)).toHaveLength(66);
     expect(index.stats.creationErrors).toHaveLength(0);

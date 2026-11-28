@@ -14294,3 +14294,35 @@ SHAKE-256 不再各写一份：把 `pq_xof` 里的注册逻辑抽成导出的 `r
 块数 261→262（契约 262 键、无 Demo 引用清单 128、去重后 288、证据入口 262）；`field-templates` 262/262、`closure-names` 248、反解析原语索引 80→81；检索索引 262 块（工作区含另一线时为 363）、词表 485（工作区 592）；Falcon README 由「三个积木」改「四个」、其余条目 15→14，`03-hashtopoint.md` 状态改「已实现」并写明「原文没有 HashToPoint 的 KAT，本页证据不是标准 KAT」。
 
 门禁（隔离提交树实测）：`verify:all` rc=0（FIELD 262/262、CLOSURE 248、模板 29/29、DEMO 61/61、contract errors=0、doc links 0 broken、索引一致）；全量单测 224 文件 2283 passed | 1 skipped；`vue-tsc` 0 error；eslint 0。
+
+## 201. Falcon 采样侧三块并行交付：BaseSampler / ApproxExp / BerExp（2026-11-28，接 §200）
+
+§200 之后剩下的 14 个条目里，`BaseSampler`(12) / `ApproxExp`(13) / `BerExp`(14) 是 `SamplerZ` 的三个子过程，原文表值齐全、纯整数运算，因此**并行**交给两个子代理各做一路（`BaseSampler` 一路，`ApproxExp`+`BerExp` 一路），文件互不重叠，接线与门禁由主线统一做。
+
+### 201.1 三块
+
+| 块 | 端口 | 依据 |
+|---|---|---|
+| `falcon_base_sampler` | `Bytes`(9 字节)→`Number` | Algorithm 12：72 位大端装配 `u`，`z₀ = Σ Ju < RCDT[i]K`（严格小于，i=0..17），输出 0..18 |
+| `falcon_approx_exp` | `Number`&`Number`→`U64` | Algorithm 13：`z=⌊2^63·x⌋`，12 轮 `y ← C[u] − ((z·y)>>63)`，再乘 `⌊2^63·ccs⌋` 右移 63 |
+| `falcon_ber_exp` | `Number`&`Number`&`Bytes`→`Number` | Algorithm 14：逐字节比较 ApproxExp 结果与随机流，`s = ⌊x/ln2⌋` 封顶 63 |
+
+`ApproxExp` 输出必须用 `U64` 而非 `Number`：`x=0, ccs=1` 时结果恰为 2^63，double 只有 53 位有效位根本表示不了。Python 侧用原生 `int` 并 `& 0xFFFFFFFFFFFFFFFF` 归一，JS 侧 `BigInt` + `BigInt.asUintN(64, …)`，跨语言比较走十进制串，不经 JSON 数字。
+
+### 201.2 证据
+
+- `falcon-basesampler-contract.test.ts` 七例：期望值由独立 Python 参考实现算出后写死；另有 54 组「`u = RCDT[i]`、`RCDT[i] ± 1` → `i`/`i+1`/`i`」的表边界输入把「严格小于」逐项钉死；三次变异（比较方向 `<`→`<=` 红 2、大端改小端红 4、单表项 +1 红 1）都只红对应断言。第 3 次变异还说明：9 组已知向量没落在这 1 单位区间内，单表项改动只有表边界用例能抓到，所以那条用例不可省。
+- `falcon-berexp-contract.test.ts` 十五例：ApproxExp 8 组 + BerExp 13 组已知答案（独立参考实现算出后写死，含 `x=0`→2^63、`x=ln2`、`s` 封顶 63、`ccs=0` 的回绕边界）；三次变异（`>>63`→`>>62` 红 6、Python 表项 +1 红 2、BerExp 比较方向反转红 4）。
+- `falcon-block-registry.test.ts` 四例：新增的**防漂移**断言——`FALCON_BLOCK_TYPES` 与真实注册的 `falcon_*` 块互为全集、`ALL_BLOCK_TYPES` 的 falcon 段与族清单相同、各切片子模块常量被族清单包含。漏登记一个块会让它不进工具箱/契约/索引，是全静默的失败，这条把它变成红灯。
+
+RCDT 表来源已核对：原文 Table 3.1 第 5 列 = `falcon_samplerz` 闭包里的同名表 = 三个新文件里的表，三处逐项一致。
+
+### 201.3 一个由本项目自身引入、又被判据抓住的假阳性
+
+首轮 `block-search` 的缺席判定测试红了：`Falcon 签名用哪个块` 本应报 `function-missing`（Falcon 的 Keygen/Sign/Verify 仍未实现），却因新块 tooltip 里写了 **`unsigned`** 与 **`significant`** ——这两个词都含子串 `sign` ——被当成「已有签名能力」担保掉了。`absenceCorpus` 只抹掉 `sign bit` / `signed of` / `符号位` 这类固定短语，抹不掉这两个词。改 tooltip 措辞（`unsigned integer` → `U64 value`，`most significant byte` → `highest byte`）后恢复正常。**判据没错，是措辞撞了同形异义**；新块 tooltip 里不要再出现以 sign 开头的普通英文词。
+
+### 201.4 连带更新
+
+块数 262→265（契约 265 键、无 Demo 引用 131、去重 291、证据入口 265）；`field-templates` 265/265、`closure-names` 252、反解析原语 84；检索索引按提交树口径 262→265、词表 485→494。**注意两套索引数字**：工作区现场因另一条未提交线的 `scripts/ai-helper-blocksearch.ts`（索引收进 `proc_*` 模板与 Blockly 原生块）实测是 366 块 / 601 词，提交树按 HEAD 脚本口径是 265 / 494。§199 曾把工作区观察值当成提交值记错一次，这里按提交树落。Falcon README 由「四个积木」改「七个」、其余条目 14→11；`12-basesampler` / `13-approxp` / `14-berexp` 三页状态改「已实现」并写明原文无对应向量、证据不是标准 KAT。
+
+门禁（隔离提交树，从 5092c88 起算）：`verify:all` rc=0（FIELD 265/265、CLOSURE 252、模板 29/29、DEMO 61/61、contract errors=0、doc links 0 broken、索引一致）；全量单测 227 文件 2309 passed | 1 skipped；`vue-tsc` 0 error；新增文件 eslint 0。工作区现场是 232 文件 / 2397 例，差额来自那条未提交线的测试文件，不属本提交。

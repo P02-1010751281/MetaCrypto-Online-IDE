@@ -96,6 +96,10 @@
     "eddsa_sign",
     "eddsa_verify",
     "falconSamplerZ",
+    "falcon_approx_exp",
+    "falcon_approx_exp_core",
+    "falcon_base_sampler",
+    "falcon_ber_exp",
     "falcon_compress",
     "falcon_decompress",
     "falcon_hash_to_point",
@@ -251,9 +255,9 @@
     "zuc_s32"
   ],
   "stats": {
-    "blockTypes": 262,
-    "fromBlocks": 201,
-    "fromRaw": 197,
+    "blockTypes": 265,
+    "fromBlocks": 205,
+    "fromRaw": 201,
     "fromDemos": 186,
     "procedures": 140
   }

@@ -8,7 +8,7 @@
 | 标准定位 | Falcon Specification v1.2 §3.9.3，Algorithm 13 `ApproxExp` |
 | 原文证据 | [Falcon v1.2 source](./00-Standard-Source.md#L1818) · [PDF](./Falcon-spec-v1.2.pdf) |
 | 原文位置 | `00-Standard-Source.md` 第 1818 行起；PDF 物理页以 PDF 视觉版式核对 |
-| 项目状态 | 未实现（仓库内无对应积木） |
+| 项目状态 | 已实现（`falcon_approx_exp`） |
 
 ## 标准定义
 
@@ -94,10 +94,11 @@ its subroutines, Table 3.2 provides test vectors. Let σmin = 1.277 833 697 (the
 
 ## 项目映射
 
-无对应积木。`gauss_pmf` 的指数形式与之相近，但不含 ccs 定点与 63 位精度约定。
+已实现：`falcon_approx_exp`（`X`（`Number`）、`CCS`（`Number`）→ `U64`）。多项式求值按原文用整数运算：`z = ⌊2^63·x⌋`，12 轮 `y ← C[u] − ((z·y) >> 63)`，末轮再乘 `⌊2^63·ccs⌋` 并右移 63 位。输出是 64 位无符号整数，故用 `U64` 而非 `Number`——`x=0, ccs=1` 时结果恰为 2^63，double 只有 53 位有效位表示不了。
 
 ## 核验与缺项
 
-- 原文覆盖：Algorithm 13 已独立定位到 source 第 1818 行。
-- 结构核验：实现/教学块不得以同名替换标准算法；必须区分"标准算法""项目映射"和"未实现"。
-- 向量核验：本算法当前无项目实现，故无向量核验；引用原文给出的 KAT 前须先在仓库内落地。
+- 原文覆盖：已独立定位到 source 对应行。
+- 结构核验：实现/教学块不得以同名替换标准算法；必须区分“标准算法”“项目映射”和“未实现”。
+- 向量核验：原文没有 ApproxExp 的独立向量。`tests/unit/falcon-berexp-contract.test.ts` 的 8 组期望值由独立 Python 参考实现（标准库整数运算 + C 表写死）算出后写死，覆盖 `x=0`、`x=ln2`、`ccs=0`/`0.25`/`0.5`/`0.9`/`1` 与中间值。这**不是**标准 KAT。
+- 边界：与 `falcon_samplerz` 闭包内的同名 helper 口径不同：闭包把 BerExp 需要的 ×2 折叠进 `ccs` 一步（2^64 尺度），本块按原文 Algorithm 13 返回 2^63 尺度、×2 留在 BerExp 的 `2·ApproxExp − 1`。两者在约 8% 的采样点上相差 1。采样器的 16 组 KAT 仍全部通过，故未改动该闭包。

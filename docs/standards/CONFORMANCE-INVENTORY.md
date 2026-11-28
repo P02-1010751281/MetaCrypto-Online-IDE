@@ -10,15 +10,15 @@
 
 | 对象 | 数量 | 权威身份来源 | 当前测试入口 |
 |---|---:|---|---|
-| 唯一自定义 Blockly 块（活动清单） | 262 | [`ALL_BLOCK_TYPES`](../../src/blocks/index.ts) 及各块族导出 | `npm run verify:demos`、`npm run verify:templates`、Vitest |
+| 唯一自定义 Blockly 块（活动清单） | 265 | [`ALL_BLOCK_TYPES`](../../src/blocks/index.ts) 及各块族导出 | `npm run verify:demos`、`npm run verify:templates`、Vitest |
 | 已废弃/兼容注册身份 | 1 | [`COMPAT_BLOCK_TYPES`](../../src/blocks/ctrl/index.ts) | `npm run verify:templates`（登记一致性）；详见下方兼容身份章节 |
 | Procedure 模板注册身份 | 29 | [`TEMPLATE_REGISTRY`](../../src/blocks/procedure/blocks/shared.ts) | `scripts/verify-templates.ts` |
 | 与基础块同名的模板身份 | 3 | `crypto_encrypt_func`、`crypto_decrypt_func`、`crypto_hash_func` | 模板注入与生成测试；计数时不重复加入唯一块数 |
 | Demo 工作区 | 60 | [`demos/tests.json`](../../demos/tests.json) 的键与 `demos/**/*.json` 文件 | `scripts/verify-demos.mjs`；每项登记 Python、JavaScript 用例 |
 
-因此当前对象总数为 **262 个活动块 + 1 个已登记的兼容身份 + 29 个模板身份 + 61 个 Demo**。模板身份是单独的产品对象，即使其中 3 项与基础块同名，也要分别核对其模板参数/预填行为。`verify:demos` 检查工作区文件与测试登记一致并执行双语言用例；它本身不判定测试期望值是否来自完整官方测试集。
+因此当前对象总数为 **265 个活动块 + 1 个已登记的兼容身份 + 29 个模板身份 + 61 个 Demo**。模板身份是单独的产品对象，即使其中 3 项与基础块同名，也要分别核对其模板参数/预填行为。`verify:demos` 检查工作区文件与测试登记一致并执行双语言用例；它本身不判定测试期望值是否来自完整官方测试集。
 
-按身份去重的口径：262 个活动块与 29 个模板身份有 3 项重合（`crypto_encrypt_func`、`crypto_decrypt_func`、`crypto_hash_func`），合并去重后共 **288 个** 类型；`npm run verify:templates` 会重算该数字并核对本行说明。
+按身份去重的口径：265 个活动块与 29 个模板身份有 3 项重合（`crypto_encrypt_func`、`crypto_decrypt_func`、`crypto_hash_func`），合并去重后共 **291 个** 类型；`npm run verify:templates` 会重算该数字并核对本行说明。
 
 ## 工具箱类目口径
 
@@ -42,19 +42,19 @@
 
 ## 兼容与已废弃注册身份
 
-下表列出**不进入 262 项活动清单**、但代码中仍然注册的 Blockly 身份。它们仅为加载存量工作区而保留，不出现在工具箱，也不作为可认证或可独立测试的算法构件；每项必须同时具备 Blockly 定义与 JS/Python 生成器，否则应从仓库删除。门禁 `npm run verify:templates` 会枚举全部已注册类型：既不在 262 项活动清单、也不在本表的类型将直接导致失败，防止出现未登记的“影子身份”。
+下表列出**不进入 265 项活动清单**、但代码中仍然注册的 Blockly 身份。它们仅为加载存量工作区而保留，不出现在工具箱，也不作为可认证或可独立测试的算法构件；每项必须同时具备 Blockly 定义与 JS/Python 生成器，否则应从仓库删除。门禁 `npm run verify:templates` 会枚举全部已注册类型：既不在 265 项活动清单、也不在本表的类型将直接导致失败，防止出现未登记的“影子身份”。
 
 | 身份 | 关系/适用范围 |
 |---|---|
 | `ctrl_assign` | 已废弃赋值块；`src/blocks/ctrl/deprecated.ts` 保留定义，JS/Python 生成器保留以支持 `migration.ts` 对复杂左值的重建（见 `src/utils/migration.ts` 的 `ctrl_assign` 分支）；不进入 `ALL_BLOCK_TYPES`，不在工具箱出现，无独立规范依据 |
 
-`262` 的准确含义是“当前 `ALL_BLOCK_TYPES` 活动身份数”；加上兼容身份后，项目实际注册的自定义 Blockly 类型为 263 个。
+`265` 的准确含义是“当前 `ALL_BLOCK_TYPES` 活动身份数”；加上兼容身份后，项目实际注册的自定义 Blockly 类型为 266 个。
 
 ## Blockly 块清单与适用类别
 
-下表逐项列出当前 `ALL_BLOCK_TYPES` 中的 262 个唯一块类型。类别表示应采用的验证边界：规范算法端点按算法测试；标准内部原语按其规范语义、接口契约和父算法关系测试；通用构件测试接口与组合语义；研究数学块不冒称为标准化算法。规范目录和当前聚合映射见[标准覆盖矩阵](./COVERAGE.md)。矩阵列出资产不等于对应块已获得逐块测试证据。
+下表逐项列出当前 `ALL_BLOCK_TYPES` 中的 265 个唯一块类型。类别表示应采用的验证边界：规范算法端点按算法测试；标准内部原语按其规范语义、接口契约和父算法关系测试；通用构件测试接口与组合语义；研究数学块不冒称为标准化算法。规范目录和当前聚合映射见[标准覆盖矩阵](./COVERAGE.md)。矩阵列出资产不等于对应块已获得逐块测试证据。
 
-每个块的实际端口、字段、连接类型由 `src/blocks/` 中相应类型的 `Blockly.Blocks[type].init` 定义；Python 与 JavaScript 语义分别由 `src/generators/python/`、`src/generators/javascript/` 的同类型生成器定义。为让“输入输出契约”本身可机器复核，仓库从**真实 Blockly 块**生成 [`BLOCK-IO-CONTRACT.json`](../blocks/BLOCK-IO-CONTRACT.json)（262 个活动块的端口名/输入类型/连接检查/输出检查/字段签名），`npm run verify:all` 每次重算并与该文件逐字节比对——代码里的签名一改而契约未同步就会直接失败；有意变更后用 `npm run block-io:write` 重新生成并复核差异。下表保留精确类型 ID，不复制一份可能漂移的 I/O 规格。
+每个块的实际端口、字段、连接类型由 `src/blocks/` 中相应类型的 `Blockly.Blocks[type].init` 定义；Python 与 JavaScript 语义分别由 `src/generators/python/`、`src/generators/javascript/` 的同类型生成器定义。为让“输入输出契约”本身可机器复核，仓库从**真实 Blockly 块**生成 [`BLOCK-IO-CONTRACT.json`](../blocks/BLOCK-IO-CONTRACT.json)（265 个活动块的端口名/输入类型/连接检查/输出检查/字段签名），`npm run verify:all` 每次重算并与该文件逐字节比对——代码里的签名一改而契约未同步就会直接失败；有意变更后用 `npm run block-io:write` 重新生成并复核差异。下表保留精确类型 ID，不复制一份可能漂移的 I/O 规格。
 
 仍待逐项完成的是**规范语义级**比对：确认每个块的签名与其规范条款要求的接口/参数域一致（例如标准规定某参数为固定长度字节串，块是否以该类型/约束表达），而不仅是“有端口、有双语言生成器”。该工作按「已核对的逐块测试证据」的 158 行逐条推进，当前状态见每行的“未由这些测试证明”列；门禁已强制每行的“规范语义范围”**要么给出标准族依据（FIPS/SP 800/GB\/T/GM\/T/RFC/ISO\/IEC/IEEE），要么明确标注为通用/教学/研究/项目构件（无独立规范依据）**，两者皆无即失败（已用负向测试验证）。
 
@@ -111,7 +111,7 @@
 | `MLDSA_PRIMITIVE_BLOCK_TYPES` | FIPS 204 ML-DSA 内部算法原语；按数学语义及父算法组合验证 | `pq_power2round` · `pq_decompose` · `pq_make_hint` · `pq_use_hint` · `pq_sample_in_ball` |
 | `SM9_BLOCK_TYPES` | GB/T 38635 中实际实现的密钥与签名端点；其他功能不得由签名样例外推 | `sm9_master_key` · `sm9_user_key` · `sm9_sign` · `sm9_verify` |
 | `RSA_BLOCK_TYPES` | `rsa_encrypt/decrypt/sign/verify` 是 RFC 8017 方案的教学实现；`rsa_sign/verify` 另有 FIPS 186-5 约束。`rsa_keygen` 是项目自定义教学辅助，不属于 RFC 8017，且未实现/验证 FIPS 186-5 附录 A.1/B.3 要求；任何互操作测试都不是认证证据 | `rsa_mgf1` · `rsa_emsa_pkcs1_v15_encode` · `rsa_keygen` · `rsa_encrypt` · `rsa_decrypt` · `rsa_sign` · `rsa_verify` |
-| `FALCON_BLOCK_TYPES` | Falcon 提交版规格 v1.2 的四条规范单元：Algorithm 3 `HashToPoint`（SHAKE-256 拒绝采样到 Zq[x]，§3.7 的大端位序）、Algorithm 15 `SamplerZ`（σ′ 限定在 `[1.277833697, 1.8205]`，随机字节流作为显式输入按原文顺序消费；原文 Table 3.2 的 16 组向量在 JavaScript 与 Python 两侧逐条通过）、Algorithm 17 `Compress` 与 Algorithm 18 `Decompress`（§3.11.2–§3.11.3 的位串编码及其逆运算，含固定位长、拒绝负零、拒绝尾部非零三条唯一性检查）。该规格不是 FIPS 206 定稿 | `falcon_hash_to_point` · `falcon_samplerz` · `falcon_compress` · `falcon_decompress` |
+| `FALCON_BLOCK_TYPES` | Falcon 提交版规格 v1.2 的七条规范单元：Algorithm 3 `HashToPoint`（SHAKE-256 拒绝采样到 Zq[x]，§3.7 的大端位序）、Algorithm 12 `BaseSampler`（RCDT 计数采样）、Algorithm 13 `ApproxExp` / Algorithm 14 `BerExp`（定点指数近似与拒绝判定）、Algorithm 15 `SamplerZ`（σ′ 限定在 `[1.277833697, 1.8205]`，随机字节流作为显式输入按原文顺序消费；原文 Table 3.2 的 16 组向量在 JavaScript 与 Python 两侧逐条通过）、Algorithm 17 `Compress` 与 Algorithm 18 `Decompress`（§3.11.2–§3.11.3 的位串编码及其逆运算，含固定位长、拒绝负零、拒绝尾部非零三条唯一性检查）。该规格不是 FIPS 206 定稿 | `falcon_hash_to_point` · `falcon_base_sampler` · `falcon_approx_exp` · `falcon_ber_exp` · `falcon_samplerz` · `falcon_compress` · `falcon_decompress` |
 
 ### 跨语言 `Bytes` 输出容器
 
@@ -337,7 +337,7 @@ ITEM-2 要求“不能离线分发官方数据时，记录正式验证系统路�
 
 ### 尚未出现在 Demo 工作区的块
 
-静态比对 61 个工作区后，有 **128 个**注册块没有出现在任一 Demo 中。该结果只表示“没有 Demo 直接引用”，不能据此断言没有其他测试；后续须逐项查找单元/模板测试，或新增最小接口、边界、性质测试。当前集合如下：
+静态比对 61 个工作区后，有 **131 个**注册块没有出现在任一 Demo 中。该结果只表示“没有 Demo 直接引用”，不能据此断言没有其他测试；后续须逐项查找单元/模板测试，或新增最小接口、边界、性质测试。当前集合如下：
 
 ```text
 ctrl_iterate
@@ -421,6 +421,9 @@ ecc_add
 falcon_compress
 falcon_decompress
 falcon_hash_to_point
+falcon_approx_exp
+falcon_ber_exp
+falcon_base_sampler
 zuc_s0
 zuc_s1
 zuc_l1
@@ -472,7 +475,7 @@ slh_sign
 
 ### 既无 Demo 也无单测字面量命中的块
 
-在上述 128 个无 Demo 直接引用的块中，进一步要求 `tests/unit/**/*.ts` 以字符串字面量引用块类型。两者都没有的共 **0 个**：
+在上述 131 个无 Demo 直接引用的块中，进一步要求 `tests/unit/**/*.ts` 以字符串字面量引用块类型。两者都没有的共 **0 个**：
 
 ```text
 ```
@@ -635,6 +638,9 @@ slh_sign
 | `falcon_compress` | Falcon 提交版规格 v1.2（非标准定稿）§3.11.2 Algorithm 17：符号 1 位 + 低 7 位 + 一元高位的位串编码，超出 slen 返回 ⊥ | [`falcon-compress-contract.test.ts`](../../tests/unit/falcon-compress-contract.test.ts) 用真实 Blockly 块生成双语言代码执行：按原文规则手推位串（`[0]` → `000000001`、`[1,-1]` → `000000011100000011`、127/128 的一元进位）与实现逐位比对，并断言超长输入返回 ⊥ 而非截断 | 只证明该编码对上述输入的输出；不证明 Falcon 签名的整体编码格式（头部字节、nonce、填充），也不证明压缩后的范数界 |
 | `falcon_decompress` | Falcon 提交版规格 v1.2（非标准定稿）§3.11.3 Algorithm 18：`Compress` 的逆运算，含固定位长、拒绝负零、拒绝尾部非零三条唯一性检查 | 同一 [`falcon-compress-contract.test.ts`](../../tests/unit/falcon-compress-contract.test.ts)：五组系数向量的往返 `Decompress(Compress(s)) = s` 在双语言各自成立且跨语言同值；三条唯一性检查各配一条阴性用例（容器字节数不符、`1 0000000 1`、尾部置 1），三次变异分别只红对应断言 | 只证明该逆运算与三条检查；不证明对恶意构造位串的完整拒绝面，也不证明签名验签流程 |
 | `falcon_hash_to_point` | Falcon 提交版规格 v1.2（非标准定稿）§3.7 Algorithm 3：SHAKE-256 拒绝采样，16 位大端装配、`t < ⌊2^16/q⌋·q` 才收下 `t mod q` | [`falcon-hashtopoint-contract.test.ts`](../../tests/unit/falcon-hashtopoint-contract.test.ts) 用真实块生成双语言代码执行：五组参数的期望系数由 Python 标准库按原文规则独立算出后写死；跨语言同值覆盖 n=64/512；前缀一致性、值域、确定性、高拒绝率参数（q=40000）与非法参数各有用例；字节序/拒绝检查/SHAKE 速率三处变异分别红 4/3/4 条 | 原文没有 HashToPoint 的已知答案向量，故这不是标准 KAT；不证明常量时间，也不证明拒绝采样的分布统计性质 |
+| `falcon_base_sampler` | Falcon 提交版规格 v1.2（非标准定稿）§3.9.3 Algorithm 12：72 位大端装配 + 原文 Table 3.1 的 RCDT 表做严格小于计数 | [`falcon-basesampler-contract.test.ts`](../../tests/unit/falcon-basesampler-contract.test.ts) 七例：期望值由独立 Python 参考实现算出后写死；另有 54 组「u = RCDT[i]、±1 → i/i+1/i」表边界输入钉死严格小于；比较方向/字节序/单表项三处变异分别红 2/4/1 条 | 原文无 BaseSampler 向量，故不是标准 KAT；不证明 `UniformBits(72)` 的字节序（原文未规定，本实现取大端） |
+| `falcon_approx_exp` | Falcon 提交版规格 v1.2（非标准定稿）§3.9.3 Algorithm 13：定点计算 `⌊2^63·ccs·exp(−x)⌋`，输出 U64 | [`falcon-berexp-contract.test.ts`](../../tests/unit/falcon-berexp-contract.test.ts) 八组已知答案（独立 Python 参考实现算出后写死，双语言）；`>>63` 与单表项变异各红若干条 | 原文无 ApproxExp 向量，不是标准 KAT；与 `falcon_samplerz` 闭包内同名 helper 口径差一位（闭包把 ×2 折叠进 ccs） |
+| `falcon_ber_exp` | Falcon 提交版规格 v1.2（非标准定稿）§3.9.3 Algorithm 14：逐字节比较 ApproxExp 结果与随机流，返回 0/1 | 同一测试文件的 13 组已知答案（独立参考实现算出后写死，含 s 封顶 63 与 ccs=0 回绕边界）；比较方向变异红 4 条 | 原文无 BerExp 向量，不是标准 KAT；不证明拒绝采样的统计分布 |
 | `sm2_sign` | GB/T 32918.2-2016 附录 A 示例 1（ZA/e/r/s） | `procedures/SM2-Sign.json` 回归该示例；`sm2-verification.test.ts` 与 `sm2-nonce.test.ts` 覆盖验签与随机数路径；`public-key-bytes-output-contract.test.ts` 核对签名容器 | 不覆盖其它 ID、曲线参数或完整标准测试集 |
 | `sm2_encrypt` · `sm2_decrypt` | GB/T 32918.4-2016 附录 A 示例 2（输出 C1‖C3‖C2） | `procedures/SM2-Encrypt.json` 回归该示例；`public-key-bytes-output-contract.test.ts` 核对解密输出的 `Bytes` 容器 | 不覆盖其它参数集、密钥管理或侧信道 |
 | `sm2_key_exchange` | GB/T 32918.3-2016 附录 A.2 示例 1（B 侧共享密钥） | `SM2-KeyExchange.json` 与 `sm2-key-exchange.test.ts` 覆盖该示例的单方向计算 | 未覆盖完整协议双方与密钥确认流程 |
@@ -644,7 +650,7 @@ slh_sign
 
 SM2 验签定向回归最近一次为 1 个文件、13 项通过；SM9 四块定向回归最近一次为 4 个文件、61 项通过。逐块条款到测试来源的全量台账、标准版本/勘误盘点及其它对象仍在 ITEM-1/ITEM-2 中继续核对。
 
-**证据入口覆盖盘点（自动核对）**：262 个活动块**全部**在本表有逐块证据行（本轮补齐后为 **262 个**），其中相当一部分块的直接证据来自其登记的 Demo 而非独立单测；既无逐块证据行、也不被任何登记 Demo 执行的块为 **0 个**。`npm run verify:all` 会用同一口径重算并拒绝出现“零证据块”；该口径只证明“存在可追溯的证据入口”，不证明该证据已达到完整标准测试集，也不改变各行的“未由这些测试证明”边界。
+**证据入口覆盖盘点（自动核对）**：265 个活动块**全部**在本表有逐块证据行（本轮补齐后为 **265 个**），其中相当一部分块的直接证据来自其登记的 Demo 而非独立单测；既无逐块证据行、也不被任何登记 Demo 执行的块为 **0 个**。`npm run verify:all` 会用同一口径重算并拒绝出现“零证据块”；该口径只证明“存在可追溯的证据入口”，不证明该证据已达到完整标准测试集，也不改变各行的“未由这些测试证明”边界。
 | `gcm_gf128_mul` | SP 800-38D Algorithm 1（GF(2¹²⁸) 块乘法） | [`gcm-primitives-contract.test.ts`](../../tests/unit/gcm-primitives-contract.test.ts) 通过真实 Blockly 块在 JS/Python 执行 Test Case 3 派生乘法值 `5e2ec746…`，并核对两语言一致 | 只覆盖单块乘法与该派生向量；不覆盖多块 GHASH 全谱或其他域约定 |
 | `gcm_ghash` | SP 800-38D Algorithm 2（GHASH_H(A, C)） | [`gcm-primitives-contract.test.ts`](../../tests/unit/gcm-primitives-contract.test.ts) 双语言执行单块 GHASH，并与 Test Case 3 标签推导值 `f38cbb1a…` 比对 | 单块输入；不覆盖 AAD/密文长度组合全谱、标签截断或认证流程 |
 | `gcm_gctr` | SP 800-38D Algorithm 3（GCTR_K(ICB, X)） | [`gcm-primitives-contract.test.ts`](../../tests/unit/gcm-primitives-contract.test.ts) 双语言以 ICB = J0+1 复现 Test Case 3 密文块 `0388dace…`，且拒绝非 16 字节密钥 | 一个分组的 AES-128 路径；不覆盖其它密钥长度、调用上限或完整数据集 |

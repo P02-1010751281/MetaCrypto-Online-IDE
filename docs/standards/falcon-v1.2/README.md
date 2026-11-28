@@ -12,12 +12,12 @@
 > PQC 项目页也未出现 FIPS 206 字样。因此本目录**只能**支撑「实现 Falcon v1.2」这一表述，
 > 不能写成「FIPS 206 合规」或「FN-DSA 已实现」。
 >
-> 仓库当前有**四个 Falcon 积木**：`falcon_samplerz` 实现 Algorithm 15 `SamplerZ`，
-> 并用原文 Table 3.2 的 16 组已知答案向量在 JavaScript 与 Python 两侧逐条比对通过；
-> `falcon_compress` / `falcon_decompress` 实现 Algorithm 17 / 18 的位串编码与逆运算，
-> 含原文要求的三条唯一性检查；`falcon_hash_to_point` 实现 Algorithm 3 的 SHAKE-256
-> 拒绝采样映射。其余 14 个条目仍未实现；`gauss_pmf` 只算概率、不抽样，
-> 不是 Falcon 采样实现。
+> 仓库当前有**七个 Falcon 积木**：`falcon_hash_to_point`（Algorithm 3，SHAKE-256 拒绝采样）、
+> `falcon_base_sampler`（Algorithm 12，RCDT 计数采样）、`falcon_approx_exp` / `falcon_ber_exp`
+> （Algorithm 13 / 14，定点指数近似与拒绝判定）、`falcon_samplerz`（Algorithm 15，`SamplerZ`，
+> 用原文 Table 3.2 的 16 组已知答案向量在两侧逐条比对通过）、`falcon_compress` / `falcon_decompress`
+> （Algorithm 17 / 18，位串编码与逆运算，含三条唯一性检查）。其余 11 个条目仍未实现；
+> `gauss_pmf` 只算概率、不抽样，不是 Falcon 采样实现。
 > 本目录同时承载原文证据层与拆分条目，条目状态以「项目状态」列为准。
 
 ## 参数集（原文 §3.13 Table 3.3）
@@ -49,9 +49,9 @@
 | [ﬀLDL⋆（Falcon v1.2）](./09-ffldl.md) | 9 | §3.8.3 | [1590](./00-Standard-Source.md#L1590) | 未实现 |
 | [Sign（Falcon v1.2）](./10-sign.md) | 10 | §3.9.1 | [1673](./00-Standard-Source.md#L1673) | 未实现 |
 | [ffSampling（Falcon v1.2）](./11-ffsampling.md) | 11 | §3.9.2 | [1704](./00-Standard-Source.md#L1704) | 未实现 |
-| [BaseSampler（Falcon v1.2）](./12-basesampler.md) | 12 | §3.9.3 | [1784](./00-Standard-Source.md#L1784) | 未实现 |
-| [ApproxExp（Falcon v1.2）](./13-approxp.md) | 13 | §3.9.3 | [1818](./00-Standard-Source.md#L1818) | 未实现 |
-| [BerExp（Falcon v1.2）](./14-berexp.md) | 14 | §3.9.3 | [1846](./00-Standard-Source.md#L1846) | 未实现 |
+| [BaseSampler（Falcon v1.2）](./12-basesampler.md) | 12 | §3.9.3 | [1784](./00-Standard-Source.md#L1784) | 已实现（`falcon_base_sampler`） |
+| [ApproxExp（Falcon v1.2）](./13-approxp.md) | 13 | §3.9.3 | [1818](./00-Standard-Source.md#L1818) | 已实现（`falcon_approx_exp`） |
+| [BerExp（Falcon v1.2）](./14-berexp.md) | 14 | §3.9.3 | [1846](./00-Standard-Source.md#L1846) | 已实现（`falcon_ber_exp`） |
 | [SamplerZ（Falcon v1.2）](./15-samplerz.md) | 15 | §3.9.3 | [1860](./00-Standard-Source.md#L1860) | 已实现（`falcon_samplerz`） |
 | [Verify（Falcon v1.2）](./16-verify.md) | 16 | §3.10.2 | [1964](./00-Standard-Source.md#L1964) | 未实现 |
 | [Compress（Falcon v1.2）](./17-compress.md) | 17 | §3.11.2 | [2034](./00-Standard-Source.md#L2034) | 已实现（`falcon_compress`） |
@@ -72,6 +72,6 @@
 ## 与项目的关系
 
 - **原文证据**：本目录的 `00-Standard-Source.md` 是 PDF 的可搜索文本层，行号即条目里的 `#L` 锚点。
-- **已实现 4 个**：`SamplerZ`（Algorithm 15）对应积木 `falcon_samplerz`，原文 Table 3.2 的 16 组向量在 JavaScript 与 Python 两侧逐条通过；`Compress` / `Decompress`（Algorithm 17 / 18）对应 `falcon_compress` / `falcon_decompress`；`HashToPoint`（Algorithm 3）对应 `falcon_hash_to_point`。其余 14 个条目仍未实现，补块按「原文 → 条目 → 块 → 契约 → 双生成器 → 官方向量」推进。
-- **唯一现成的官方向量表**：原文 §3.5 Table 3.2 给出 `SamplerZ`（Algorithm 15）的已知答案测试向量 `(µ, σ′, randombytes, z)`。Compress / Decompress 没有向量表，其证据是**按原文编码规则手推位串**再与 JavaScript、Python 两侧实现比对；HashToPoint 同样没有向量表，期望系数由 Python 标准库按原文规则**独立算出后写死**，再做跨语言同值对照。两者的判定强度都弱于已知答案向量，不能等同。
+- **已实现 7 个**：`HashToPoint`（Algorithm 3）→ `falcon_hash_to_point`；`BaseSampler`（12）→ `falcon_base_sampler`；`ApproxExp`（13）/ `BerExp`（14）→ `falcon_approx_exp` / `falcon_ber_exp`；`SamplerZ`（15）→ `falcon_samplerz`，原文 Table 3.2 的 16 组向量在两侧逐条通过；`Compress` / `Decompress`（17 / 18）→ `falcon_compress` / `falcon_decompress`。其余 11 个条目仍未实现，补块按「原文 → 条目 → 块 → 契约 → 双生成器 → 官方向量」推进。
+- **唯一现成的官方向量表**：原文 §3.5 Table 3.2 给出 `SamplerZ`（Algorithm 15）的已知答案测试向量 `(µ, σ′, randombytes, z)`。Compress / Decompress 没有向量表，其证据是**按原文编码规则手推位串**再与 JavaScript、Python 两侧实现比对；HashToPoint、BaseSampler、ApproxExp、BerExp 同样没有向量表，期望值由 Python 标准库按原文规则**独立算出后写死**，再做跨语言同值对照。它们的判定强度都弱于已知答案向量，不能等同。
 - **不要用教学参数反推原文参数**：`q=12289` 在 `pq_ntt`/`poly-mul` 里只是 n=256 的教学分支，与 Falcon 的 n=512/1024 不是同一对象。

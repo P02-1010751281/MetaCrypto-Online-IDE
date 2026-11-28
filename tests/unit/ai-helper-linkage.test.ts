@@ -71,7 +71,10 @@ describe('派生规则', () => {
     // 这一派生物，块进索引或显示词改变就必然改这一行，不是放宽断言。
     // 484 → 485（2026-11-28）：`falcon_hash_to_point` 的标签「HashToPoint(str =」带入 point
     // （hash / to / str 已在词表里）。块进索引就必然改这一行，是派生量不是判据。
-    expect(blockVocabulary(blockIndex).size).toBe(485);
+    // 485 → 494（2026-11-28）：`falcon_hash_to_point`（point）、`falcon_base_sampler`
+    // （base / sampler）、`falcon_approx_exp`（exp / ccs）、`falcon_ber_exp`（berexp / ccs）
+    // 四块进索引带入的新 token。派生量，不是放宽断言。
+    expect(blockVocabulary(blockIndex).size).toBe(494);
     expect(vocabulary.has('sm4')).toBe(true);
     expect(vocabulary.has('addroundkey')).toBe(true);
 

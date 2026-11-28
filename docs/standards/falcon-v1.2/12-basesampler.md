@@ -8,7 +8,7 @@
 | 标准定位 | Falcon Specification v1.2 §3.9.3，Algorithm 12 `BaseSampler` |
 | 原文证据 | [Falcon v1.2 source](./00-Standard-Source.md#L1784) · [PDF](./Falcon-spec-v1.2.pdf) |
 | 原文位置 | `00-Standard-Source.md` 第 1784 行起；PDF 物理页以 PDF 视觉版式核对 |
-| 项目状态 | 未实现（仓库内无对应积木） |
+| 项目状态 | 已实现（`falcon_base_sampler`） |
 
 ## 标准定义
 
@@ -104,10 +104,12 @@ it easy to represent x, y using, for example, the C type uint64_t.
 
 ## 项目映射
 
-无对应积木。`gauss_pmf` 只计算概率，不抽样。
+已实现：`falcon_base_sampler`（`RANDOMBYTES`（`Bytes`，9 字节 = 72 位）→ `Number`）。75 例中 18 次 `Ju < RCDT[i]K` 计数直接得到 z₀；随机字节是显式输入，块内部不生成随机数。72 位装配与比较用 `BigInt`（JS）/ 原生 `int`（Python）；长度不是 9 字节时两侧抛错。
 
 ## 核验与缺项
 
-- 原文覆盖：Algorithm 12 已独立定位到 source 第 1784 行。
-- 结构核验：实现/教学块不得以同名替换标准算法；必须区分"标准算法""项目映射"和"未实现"。
-- 向量核验：本算法当前无项目实现，故无向量核验；引用原文给出的 KAT 前须先在仓库内落地。
+- 原文覆盖：已独立定位到 source 对应行。
+- 结构核验：实现/教学块不得以同名替换标准算法；必须区分“标准算法”“项目映射”和“未实现”。
+- 表值来源：RCDT 取自原文 Table 3.1（第 5 列），并与 `falcon_samplerz` 闭包内已通过 16 组 KAT 的同名表逐项核对一致。
+- 向量核验：原文没有 BaseSampler 的单测向量。`tests/unit/falcon-basesampler-contract.test.ts` 的期望值由独立 Python 参考实现按原文公式算出后写死，并另用「u = RCDT[i]、RCDT[i] ± 1 → i/i+1/i」的 54 组表边界输入把「严格小于」钉死。这**不是**标准 KAT。
+- 边界：未证明：`UniformBits(72)` 的字节序在原文未规定（本实现取大端，与 `falcon_samplerz` 闭包一致）；若日后引入官方 BaseSampler 向量，须先确认其字节序。
