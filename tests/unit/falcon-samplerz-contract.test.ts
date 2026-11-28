@@ -99,7 +99,9 @@ function connectValue(
 
 describe('falcon_samplerz 块契约', () => {
   it('登记在 ALL_BLOCK_TYPES 与 FALCON_BLOCK_TYPES 里', () => {
-    expect(FALCON_BLOCK_TYPES).toEqual(['falcon_samplerz']);
+    // 该族现在有三个块：本文件只钉 SamplerZ 的契约，另两个由
+    // `falcon-compress-contract.test.ts` 覆盖，这里只断言本块在其中。
+    expect(FALCON_BLOCK_TYPES).toContain('falcon_samplerz');
     expect(ALL_BLOCK_TYPES).toContain('falcon_samplerz');
   });
 

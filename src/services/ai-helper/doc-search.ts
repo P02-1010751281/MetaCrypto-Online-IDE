@@ -14,6 +14,7 @@
 
 import { expandQuery } from './doc-glossary';
 import { queryPlan, queryTerms } from './doc-tokenize';
+import { applyPhraseCooccurrenceBonus } from './doc-phrase';
 
 export interface DocIndex {
   v: 1;
@@ -335,6 +336,7 @@ export function searchDocs(index: DocIndex, query: string, options: DocSearchOpt
     }
   }
 
+  applyPhraseCooccurrenceBonus(text, index.post, scores, 3); // 4 字 CJK 复合术语同现加成（doc-phrase.ts），每段一次
   // 短语加成：整句出现在标题里几乎就是目标段；出现在摘录里给小幅加成。
   const phrase = plain(text).toLowerCase();
   if (phrase.length >= 2) {

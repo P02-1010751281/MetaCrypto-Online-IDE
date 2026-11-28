@@ -3,8 +3,13 @@
  * 浏览器端工作区类型检查器的回归基线（用户侧 AI Helper · 类型检查器）。
  *
  * 数字来自 Node 脚本 scripts/ai-helper-typecheck.ts 的实测基线（加载模式 check-loaded）：
- * 60 个 demo、pairs=1237、ok=1234、mismatch=0、unknown=3、unknown_rate=0.2%。
+ * 61 个 demo、pairs=1287、ok=1284、mismatch=0、unknown=3、unknown_rate=0.2%。
  * 这些数字是回归基线，不是可调参数——对不上说明移植有偏差，要查模块而不是改期望值。
+ *
+ * 1285 → 1287（2026-11-27）：`hash_sha256_compress` 的 `V` 由 `setCheck(null)` 收紧为
+ * `Words32`。配对只统计「有明确 check 的值输入」（见 typecheck.ts 的 `expected === null`
+ * 续跑），收紧前这两处根本不进分母。两个 demo 各一个 `V`，故 +2 对、+2 ok，
+ * mismatch 仍 0、unknown 仍 3。这是统计口径随类型收紧而扩大，不是放宽判定。
  *
  * 剩下的 3 条 unknown 全部是 `vocab_unmapped`（形参类型词表里没有 poly/seed 这类名字），
  * 不是字面量：字面量已按「形状 → 可表示它的类型」定型（见 literal-shape.ts）。
@@ -60,10 +65,10 @@ function findDef(workspace: WorkspaceJson): BlockJson {
   return def;
 }
 
-describe('checkWorkspace：60 个 demo 的回归基线', () => {
+describe('checkWorkspace：61 个 demo 的回归基线', () => {
   it('五个数字与 Node 基线逐字一致', () => {
     const files = listDemos();
-    expect(files).toHaveLength(60);
+    expect(files).toHaveLength(61);
 
     const totals = { pairs: 0, ok: 0, mismatch: 0, unknown: 0, varByParamId: 0 };
     for (const file of files) {
@@ -76,8 +81,8 @@ describe('checkWorkspace：60 个 demo 的回归基线', () => {
       expect(report.issues, `${relative(DEMOS_ROOT, file)} 不应有 mismatch`).toHaveLength(0);
     }
 
-    expect(totals.pairs).toBe(1237);
-    expect(totals.ok).toBe(1234);
+    expect(totals.pairs).toBe(1287);
+    expect(totals.ok).toBe(1284);
     expect(totals.mismatch).toBe(0);
     expect(totals.unknown).toBe(3);
     // 252 个 variables_get 没有赋值来源，靠「变量 id ↔ 过程形参 id」拿到声明类型；

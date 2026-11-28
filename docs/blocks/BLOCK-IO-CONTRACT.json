@@ -2826,6 +2826,82 @@
     "hasPreviousStatement": false,
     "hasNextStatement": false
   },
+  "falcon_compress": {
+    "inputs": [
+      {
+        "name": "COEFFS",
+        "type": 1,
+        "check": [
+          "IntList"
+        ]
+      },
+      {
+        "name": "SLEN",
+        "type": 1,
+        "check": [
+          "Number"
+        ]
+      },
+      {
+        "name": "N",
+        "type": 1,
+        "check": [
+          "Number"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "Bytes"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
+  "falcon_decompress": {
+    "inputs": [
+      {
+        "name": "STR",
+        "type": 1,
+        "check": [
+          "Bytes"
+        ]
+      },
+      {
+        "name": "SLEN",
+        "type": 1,
+        "check": [
+          "Number"
+        ]
+      },
+      {
+        "name": "N",
+        "type": 1,
+        "check": [
+          "Number"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "IntList"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
   "falcon_samplerz": {
     "inputs": [
       {

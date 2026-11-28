@@ -65,7 +65,11 @@ describe('派生规则', () => {
     // BE / LE 都已在词表里）。
     // 468 → 473（2026-11-23，§161）：摘要装配与 SHA-1 五块带入 `state`/`truncate`/`sha1` 等 token。
     // 473 → 477（2026-11-23，§165）：cmac_last_mask 带入 last / mask / k1 / k2 四个新 token。
-    expect(blockVocabulary(blockIndex).size).toBe(477);
+    // 477 → 484（2026-11-28）：索引补上此前未纳入的 `falcon_samplerz`（samplerz / mu / sigma）
+    // 与 `data_int_list_to_words32`（words 一个 token），再加 `falcon_compress`（compress /
+    // slen）与 `falcon_decompress`（decompress / str），合计 +7。词表是「索引里所有块的显示词」
+    // 这一派生物，块进索引或显示词改变就必然改这一行，不是放宽断言。
+    expect(blockVocabulary(blockIndex).size).toBe(484);
     expect(vocabulary.has('sm4')).toBe(true);
     expect(vocabulary.has('addroundkey')).toBe(true);
 
@@ -109,7 +113,10 @@ describe('文档 → 积木（真实索引）', () => {
     // 386 → 388（2026-11-21，C3.30）：新增 32 位整数块参考页（中英两页）。
     // 388 → 390（2026-11-21，C3.33）：新增 16 位整数块参考页（中英两页）。
     // 390 → 392（2026-11-22）：新增两仓工作区审查报告（中英两页）。
-    expect(linked.length).toBe(392);
+    // 392 → 412（2026-11-28）：词表 477 → 484 后，`docs/standards/falcon-v1.2/` 的 20 页
+    // 才第一次能派生出块词（compress / decompress / slen / str 等新 token 才与它们相交）。
+    // 文档总数未变，变的是可链接页数；这与「词表 = 索引里所有块的显示词」是同一派生关系。
+    expect(linked.length).toBe(412);
     const empty = linked.filter(([path, title]) => blockHitOf(docToBlockQuery({ path, title }, vocabulary)).length === 0);
     expect(empty.map(([path]) => path)).toEqual([]);
   });

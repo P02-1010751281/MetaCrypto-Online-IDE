@@ -96,6 +96,8 @@
     "eddsa_sign",
     "eddsa_verify",
     "falconSamplerZ",
+    "falcon_compress",
+    "falcon_decompress",
     "field_operation",
     "fors_core",
     "gcm_encrypt",
@@ -247,9 +249,9 @@
     "zuc_s32"
   ],
   "stats": {
-    "blockTypes": 259,
-    "fromBlocks": 197,
-    "fromRaw": 193,
+    "blockTypes": 261,
+    "fromBlocks": 199,
+    "fromRaw": 195,
     "fromDemos": 186,
     "procedures": 140
   }

@@ -4,7 +4,7 @@
  * 这份 160 KB 的产物是反解析的词汇表：缺一个块类型，那段代码就永远判成 UNRESOLVED；
  * 多一个已退场的类型，匹配器就会去追一段不可能出现的代码。所以这里钉三件事：
  *   1. 类型集合与 `ALL_BLOCK_TYPES` 逐项相等（不靠数字碰巧相等）；
- *   2. 有生成器却没采到模板的类型只能是被点名的已知例外（sbox 旧变量块），
+ *   2. 有生成器却没采到模板的类型只能是被点名的已知例外（现为空名单），
  *      新增一个这样的块必须先改这份名单；
  *   3. 载入层的 `parseFieldPayload` 对结构不对的文本必须抛错，不许半份模板上岗。
  */
@@ -20,8 +20,15 @@ const PAYLOAD_PATH = resolve(process.cwd(), 'src/services/ai-helper/reverse/fiel
 const text = readFileSync(PAYLOAD_PATH, 'utf8');
 const payload = parseFieldPayload(text);
 
-/** 有生成器但采不到模板的两个旧变量块（生成器拿 null 名字调 toLowerCase）。 */
-const KNOWN_UNTEMPLATED = ['sbox_variables_get', 'sbox_variables_set'];
+/**
+ * 有生成器但采不到模板的已知例外。
+ *
+ * 2026-11-27 清空：`sbox_variables_get/set` 曾因探针拿 null 变量名调 `toLowerCase`
+ * 而采不到模板，`f892cd7` 按变量类型建探测变量后两者转为 `with_template`，
+ * 这份名单却没有同步收紧。现在 259 个块类型全部采到模板，名单为空；
+ * 若日后又有块采不到，必须先在下面点名再谈放过。
+ */
+const KNOWN_UNTEMPLATED: string[] = [];
 
 describe('字段模板载荷', () => {
   it('覆盖全部块类型，且没有多余类型', () => {

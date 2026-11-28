@@ -1,6 +1,6 @@
 # 后量子密码（格基与共享构件）
 
-ML-KEM 的封装链完全由原语拼出；ML-DSA 的签名接口是单块，底层原语另有示例。
+ML-KEM 的封装链完全由原语拼出；ML-DSA 的签名接口是单块，底层原语另有示例；Falcon 采样给出 Algorithm 15 的单块示例，结果可与规格 Table 3.2 的 16 组向量逐条比对。
 
 ## 本页覆盖的工作区
 
@@ -11,6 +11,7 @@ ML-KEM 的封装链完全由原语拼出；ML-DSA 的签名接口是单块，底
 | `ML-DSA-NTT` | `demos/procedures/ML-DSA-NTT.json` |
 | `ML-DSA-Primitives` | `demos/procedures/ML-DSA-Primitives.json` |
 | `ML-DSA-Sign` | `demos/procedures/ML-DSA-Sign.json` |
+| `Falcon-SamplerZ` | `demos/procedures/Falcon-SamplerZ.json` |
 
 ### ML-KEM-Atomic
 
@@ -516,4 +517,206 @@ ML-KEM 的封装链完全由原语拼出；ML-DSA 的签名接口是单块，底
     - 常量 `[0xdd,0x36,0xeb,0xcc,0x94,0xcd,0x88,0x34,0xe1,0x71,0x32,0xb…`
 
 **该函数用到的算法块**：`mldsa_verify`
+
+### Falcon-SamplerZ
+
+- 证据类别：标准/官方用例
+- 参数范围：σmin = 1.277833697；16 组向量的 σ′ ∈ [1.6955, 1.7038]（Falcon-512 参数集区间）
+- 依据：Falcon 提交版规格 v1.2 §3.5 Table 3.2（FIPS 206/FN-DSA 候选规格，16 组 SamplerZ 已知答案向量）
+- 核对入口：`want = [-92, -8, -20, -12, 8, -30, -10, -41, -61, -46, -34, -44, -23, -40, -22, -50]`
+- 期望结果：`FALCON_SAMPLERZ 16/16`
+
+#### 拼装步骤
+
+**函数 `SamplerZ01()` 的返回值**
+
+- `falcon_samplerz`（Algorithm 15 `SamplerZ`；σ′ 限定在 `[1.277833697, 1.8205]`；随机字节流作为显式输入，结果可与…）
+  - `MU` ←
+    - 常量 `-91.90471153063714`
+  - `SIGMA` ←
+    - 常量 `1.7037990414754918`
+  - `RANDOMBYTES` ←
+    - 常量 `[0x0f,0xc5,0x44,0x2f,0xf0,0x43,0xd6,0x6e,0x91,0xd1,0xea,0xc…`
+
+**该函数用到的算法块**：`falcon_samplerz`
+
+**函数 `SamplerZ02()` 的返回值**
+
+- `falcon_samplerz`（Algorithm 15 `SamplerZ`；σ′ 限定在 `[1.277833697, 1.8205]`；随机字节流作为显式输入，结果可与…）
+  - `MU` ←
+    - 常量 `-8.322564895434937`
+  - `SIGMA` ←
+    - 常量 `1.7037990414754918`
+  - `RANDOMBYTES` ←
+    - 常量 `[0xf4,0xda,0x0f,0x8d,0x84,0x44,0xd1,0xa7,0x72,0x65,0xc2,0xe…`
+
+**该函数用到的算法块**：`falcon_samplerz`
+
+**函数 `SamplerZ03()` 的返回值**
+
+- `falcon_samplerz`（Algorithm 15 `SamplerZ`；σ′ 限定在 `[1.277833697, 1.8205]`；随机字节流作为显式输入，结果可与…）
+  - `MU` ←
+    - 常量 `-19.096516109216804`
+  - `SIGMA` ←
+    - 常量 `1.7035823083824078`
+  - `RANDOMBYTES` ←
+    - 常量 `[0xdb,0x47,0xf6,0xd7,0xfb,0x9b,0x19,0xf2,0x5c,0x36,0xd6,0xb…`
+
+**该函数用到的算法块**：`falcon_samplerz`
+
+**函数 `SamplerZ04()` 的返回值**
+
+- `falcon_samplerz`（Algorithm 15 `SamplerZ`；σ′ 限定在 `[1.277833697, 1.8205]`；随机字节流作为显式输入，结果可与…）
+  - `MU` ←
+    - 常量 `-11.335543982423326`
+  - `SIGMA` ←
+    - 常量 `1.7035823083824078`
+  - `RANDOMBYTES` ←
+    - 常量 `[0xae,0x41,0xb4,0xf5,0x20,0x96,0x65,0xc7,0x4d,0x00,0xdc,0xc…`
+
+**该函数用到的算法块**：`falcon_samplerz`
+
+**函数 `SamplerZ05()` 的返回值**
+
+- `falcon_samplerz`（Algorithm 15 `SamplerZ`；σ′ 限定在 `[1.277833697, 1.8205]`；随机字节流作为显式输入，结果可与…）
+  - `MU` ←
+    - 常量 `7.9386734193997555`
+  - `SIGMA` ←
+    - 常量 `1.6984647769450156`
+  - `RANDOMBYTES` ←
+    - 常量 `[0x31,0x05,0x41,0x66,0xc1,0x01,0x27,0x80,0xc6,0x03,0xae,0x9…`
+
+**该函数用到的算法块**：`falcon_samplerz`
+
+**函数 `SamplerZ06()` 的返回值**
+
+- `falcon_samplerz`（Algorithm 15 `SamplerZ`；σ′ 限定在 `[1.277833697, 1.8205]`；随机字节流作为显式输入，结果可与…）
+  - `MU` ←
+    - 常量 `-28.990850086867255`
+  - `SIGMA` ←
+    - 常量 `1.6984647769450156`
+  - `RANDOMBYTES` ←
+    - 常量 `[0x73,0x7e,0x9d,0x68,0xa5,0x0a,0x06,0xdb,0xbc,0x64,0x77]`
+
+**该函数用到的算法块**：`falcon_samplerz`
+
+**函数 `SamplerZ07()` 的返回值**
+
+- `falcon_samplerz`（Algorithm 15 `SamplerZ`；σ′ 限定在 `[1.277833697, 1.8205]`；随机字节流作为显式输入，结果可与…）
+  - `MU` ←
+    - 常量 `-9.071257914091655`
+  - `SIGMA` ←
+    - 常量 `1.6980782114808988`
+  - `RANDOMBYTES` ←
+    - 常量 `[0xa9,0x8d,0xdd,0x14,0xbf,0x0b,0xf2,0x20,0x61,0xd6,0x32]`
+
+**该函数用到的算法块**：`falcon_samplerz`
+
+**函数 `SamplerZ08()` 的返回值**
+
+- `falcon_samplerz`（Algorithm 15 `SamplerZ`；σ′ 限定在 `[1.277833697, 1.8205]`；随机字节流作为显式输入，结果可与…）
+  - `MU` ←
+    - 常量 `-43.88754568839566`
+  - `SIGMA` ←
+    - 常量 `1.6980782114808988`
+  - `RANDOMBYTES` ←
+    - 常量 `[0x3c,0xbf,0x68,0x18,0xa6,0x8f,0x7a,0xb9,0x99,0x15,0x14]`
+
+**该函数用到的算法块**：`falcon_samplerz`
+
+**函数 `SamplerZ09()` 的返回值**
+
+- `falcon_samplerz`（Algorithm 15 `SamplerZ`；σ′ 限定在 `[1.277833697, 1.8205]`；随机字节流作为显式输入，结果可与…）
+  - `MU` ←
+    - 常量 `-58.17435547946095`
+  - `SIGMA` ←
+    - 常量 `1.7010983419195522`
+  - `RANDOMBYTES` ←
+    - 常量 `[0x6f,0x86,0x33,0xf5,0xbf,0xa5,0xd2,0x68,0x48,0x66,0x8e,0x3…`
+
+**该函数用到的算法块**：`falcon_samplerz`
+
+**函数 `SamplerZ10()` 的返回值**
+
+- `falcon_samplerz`（Algorithm 15 `SamplerZ`；σ′ 限定在 `[1.277833697, 1.8205]`；随机字节流作为显式输入，结果可与…）
+  - `MU` ←
+    - 常量 `-43.58664906684732`
+  - `SIGMA` ←
+    - 常量 `1.7010983419195522`
+  - `RANDOMBYTES` ←
+    - 常量 `[0x27,0x2b,0xc6,0xc2,0x5f,0x5c,0x5e,0xe5,0x3f,0x83,0xc4,0x3…`
+
+**该函数用到的算法块**：`falcon_samplerz`
+
+**函数 `SamplerZ11()` 的返回值**
+
+- `falcon_samplerz`（Algorithm 15 `SamplerZ`；σ′ 限定在 `[1.277833697, 1.8205]`；随机字节流作为显式输入，结果可与…）
+  - `MU` ←
+    - 常量 `-34.70565203313315`
+  - `SIGMA` ←
+    - 常量 `1.7009387219711465`
+  - `RANDOMBYTES` ←
+    - 常量 `[0x45,0x44,0x3c,0x59,0x57,0x4c,0x2c,0x3b,0x07,0xe2,0xe1,0xd…`
+
+**该函数用到的算法块**：`falcon_samplerz`
+
+**函数 `SamplerZ12()` 的返回值**
+
+- `falcon_samplerz`（Algorithm 15 `SamplerZ`；σ′ 限定在 `[1.277833697, 1.8205]`；随机字节流作为显式输入，结果可与…）
+  - `MU` ←
+    - 常量 `-44.36009577368896`
+  - `SIGMA` ←
+    - 常量 `1.7009387219711465`
+  - `RANDOMBYTES` ←
+    - 常量 `[0x6a,0xc1,0x16,0xed,0x60,0xc2,0x58,0xe2,0xcb,0xae,0xab,0x7…`
+
+**该函数用到的算法块**：`falcon_samplerz`
+
+**函数 `SamplerZ13()` 的返回值**
+
+- `falcon_samplerz`（Algorithm 15 `SamplerZ`；σ′ 限定在 `[1.277833697, 1.8205]`；随机字节流作为显式输入，结果可与…）
+  - `MU` ←
+    - 常量 `-21.783037079346236`
+  - `SIGMA` ←
+    - 常量 `1.6958406126012802`
+  - `RANDOMBYTES` ←
+    - 常量 `[0x68,0x16,0x3b,0xc1,0xe2,0xcb,0xf3,0xe1,0x8e,0x74,0x26]`
+
+**该函数用到的算法块**：`falcon_samplerz`
+
+**函数 `SamplerZ14()` 的返回值**
+
+- `falcon_samplerz`（Algorithm 15 `SamplerZ`；σ′ 限定在 `[1.277833697, 1.8205]`；随机字节流作为显式输入，结果可与…）
+  - `MU` ←
+    - 常量 `-39.68827784633828`
+  - `SIGMA` ←
+    - 常量 `1.6958406126012802`
+  - `RANDOMBYTES` ←
+    - 常量 `[0xd6,0xa1,0xb5,0x1d,0x76,0x22,0x2a,0x70,0x5a,0x02,0x59]`
+
+**该函数用到的算法块**：`falcon_samplerz`
+
+**函数 `SamplerZ15()` 的返回值**
+
+- `falcon_samplerz`（Algorithm 15 `SamplerZ`；σ′ 限定在 `[1.277833697, 1.8205]`；随机字节流作为显式输入，结果可与…）
+  - `MU` ←
+    - 常量 `-18.488607061056847`
+  - `SIGMA` ←
+    - 常量 `1.6955259305261838`
+  - `RANDOMBYTES` ←
+    - 常量 `[0xf0,0x52,0x3b,0xfa,0xa8,0xa3,0x94,0xbf,0x4e,0xa5,0xc1,0x0…`
+
+**该函数用到的算法块**：`falcon_samplerz`
+
+**函数 `SamplerZ16()` 的返回值**
+
+- `falcon_samplerz`（Algorithm 15 `SamplerZ`；σ′ 限定在 `[1.277833697, 1.8205]`；随机字节流作为显式输入，结果可与…）
+  - `MU` ←
+    - 常量 `-48.39610939101591`
+  - `SIGMA` ←
+    - 常量 `1.6955259305261838`
+  - `RANDOMBYTES` ←
+    - 常量 `[0x87,0xbd,0x87,0xe6,0x33,0x74,0xce,0xe6,0x21,0x27,0xfc,0x6…`
+
+**该函数用到的算法块**：`falcon_samplerz`
 

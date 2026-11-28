@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-11-27T13:29:09.763Z",
+  "generatedAt": "2026-11-28T07:09:47.797Z",
   "stats": {
-    "blocks": 259,
-    "withTemplate": 259,
+    "blocks": 261,
+    "withTemplate": 261,
     "blocksWithVisibleFields": 75,
     "blocksWithVariants": 67,
     "variantCount": 215,
@@ -2288,6 +2288,40 @@
       "constant": [],
       "unprobed": [],
       "fieldized": "list(reversed(zzsigv_INPUT))"
+    },
+    {
+      "type": "falcon_compress",
+      "template": "falcon_compress(zzsigv_COEFFS, zzsigv_SLEN, zzsigv_N)",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "falcon_compress(zzsigv_COEFFS, zzsigv_SLEN, zzsigv_N)"
+    },
+    {
+      "type": "falcon_decompress",
+      "template": "falcon_decompress(zzsigv_STR, zzsigv_SLEN, zzsigv_N)",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "falcon_decompress(zzsigv_STR, zzsigv_SLEN, zzsigv_N)"
     },
     {
       "type": "falcon_samplerz",

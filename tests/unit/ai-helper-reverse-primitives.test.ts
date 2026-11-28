@@ -40,8 +40,9 @@ describe('原语调用索引：真载荷', () => {
   // （crypto_int_list_to_bytes / crypto_bytes_xor），各进一条。
   // 77 → 78（2026-11-27）：`data_int_list_to_words32` 的模板同为单行调用签名
   // （crypto_int_list_to_words32），进一条。
-  it('索引规模与歧义：78 条、无撞名', () => {
-    expect(index.size).toBe(78);
+  // 78 → 80（2026-11-28）：`falcon_compress` / `falcon_decompress` 各进一条单行调用签名。
+  it('索引规模与歧义：80 条、无撞名', () => {
+    expect(index.size).toBe(80);
     expect(index.ambiguous).toEqual([]);
   });
 

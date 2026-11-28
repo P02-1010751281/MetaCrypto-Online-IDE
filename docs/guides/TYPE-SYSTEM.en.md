@@ -216,7 +216,7 @@ All three labels make bit width or word width **part of the connection check**. 
 
 ```text
 Definition: unsigned/signed 64-bit integer.
-Cryptographic semantics: 64-bit word loads and stores (8 bytes ↔ integer with a selectable byte order), 64-bit lengths and counters, and explicit conversion between width families.
+Cryptographic semantics: 64-bit word loads and stores (8 bytes ↔ integer with a selectable byte order), fixed-width 64-bit arithmetic and bitwise operations, and explicit conversion between width families.
 ```
 
 | Property | `U64` | `I64` |
@@ -232,9 +232,9 @@ Cryptographic semantics: 64-bit word loads and stores (8 bytes ↔ integer with 
 
 | From | To | Block | Result |
 |----|----|----|------|
-| `Number` | `U64` | `u64_from_u32` | zero-extension, value unchanged |
+| `Number` (reduced to 32-bit unsigned) | `U64` | `u64_from_u32` | take 32-bit unsigned via `>>> 0` / `& 0xFFFFFFFF`, then zero-extend; value unchanged within the 32-bit domain |
 | `U64` | `Number` | `u32_from_u64` | low 32 bits |
-| `Number` | `I64` | `i64_from_i32` | sign-extension, value unchanged |
+| `Number` (reduced to 32-bit signed) | `I64` | `i64_from_i32` | take 32-bit signed via `>> 0` / two's complement, then sign-extend; value unchanged within the 32-bit domain |
 | `I64` | `Number` | `i32_from_i64` | low 32 bits read back as two's complement |
 | `I64` | `U64` | `u64_from_i64` | bit pattern reinterpreted as two's complement |
 | `U64` | `I64` | `i64_from_u64` | bit pattern reinterpreted as two's complement |
@@ -247,7 +247,7 @@ Cryptographic semantics: 64-bit word loads and stores (8 bytes ↔ integer with 
 
 ```text
 Definition: a sequence of exactly 8 unsigned 32-bit words, such as the SHA-256 intermediate state V = [H0..H7].
-Cryptographic semantics: the chaining-value slots of SH-family compression functions.
+Cryptographic semantics: the chaining-value slots of the SHA-256 compression function (the only hash function using this type today).
 ```
 
 | Property | Value |
@@ -272,7 +272,7 @@ What the label therefore fixes is the **contract + representation** combination 
 | `IntList` | `Words32` | `data_int_list_to_words32` | reduce each element to its canonical residue mod 2³² (`-1` → `4294967295`); a length other than 8 raises at runtime instead of zero-padding or truncating |
 | `Words32` | `Words32` | direct connection | same type connects |
 
-`data_int_list_to_words32` is the **only producer** of `Words32`. `data_int_list` is the only block that can emit 8 integers, but it outputs `IntList` and permits negatives, so it cannot connect straight to the `V` input of `hash_sha256_compress`; the connection check rejects that at build time (see the last item of the checklist in section 5). This is deliberate: a lossy conversion must be an explicit block, because implicit coercion would let negatives reach the C backend as illegal literals.
+`data_int_list_to_words32` is the **only producer** of `Words32`. Any block that outputs `IntList` (such as the `data_int_list` literal or `data_bytes_to_int_list`) can emit 8 integers, but all of them output `IntList` and permit negatives, so none can connect straight to the `V` input of `hash_sha256_compress`; the connection check rejects that at build time (see the last item of the checklist in section 5). This is deliberate: a lossy conversion must be an explicit block, because implicit coercion would let negatives reach a fixed-width container that accepts only unsigned words as illegal literals.
 
 **Blocks that use Words32:** `data_int_list_to_words32` (output → Words32), `hash_sha256_compress` and `hash_sha256_compress_w` (`V` input ← Words32, output → Words32)
 

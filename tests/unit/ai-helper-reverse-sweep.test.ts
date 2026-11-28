@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 /**
- * 代码 → 工作区（B1b）全量回归：把 60 个 demo 工作区生成 Python，再反解析回工作区，
+ * 代码 → 工作区（B1b）全量回归：把 61 个 demo 工作区生成 Python，再反解析回工作区，
  * 第二次生成的代码必须与第一次**逐块相等**（每个 def + 每条顶层语句；块的先后放宽，
  * 因为工作区坐标顺序不是证据）。
  *
- * 分母是 60 = demos/ 下 6 个工作区 + demos/procedures/ 54 个；tests.json 与 evidence.json
+ * 分母是 61 = demos/ 下 6 个工作区 + demos/procedures/ 55 个；tests.json 与 evidence.json
  * 是数据文件不是工作区，按 `blocks` 键判别排除。诊断必须为 0——有诊断就说明有语句没认出来，
  * 「部分成功」不能用这条判据掩盖。
  */
@@ -74,10 +74,13 @@ function generate(state: unknown): string {
   }
 }
 
-describe('反解析全量回归（60 个 demo）', () => {
+describe('反解析全量回归（61 个 demo）', () => {
   it('每个 demo 生成 → 反解析 → 再生成，代码块逐块相等且零诊断', () => {
     const files = workspaceFiles();
-    expect(files).toHaveLength(60);
+    // 60 → 61（2026-11-26）：`demos/procedures/Falcon-SamplerZ.json`（SamplerZ，
+    // Falcon v1.2 Algorithm 15）登记为第 61 个演示工作区；分母口径不变
+    // （demos/ 6 个 + demos/procedures/ 55 个，tests.json 与 evidence.json 按 `blocks` 键排除）。
+    expect(files).toHaveLength(61);
     const failures: string[] = [];
     for (const file of files) {
       const original = generate(JSON.parse(readFileSync(file, 'utf8')));

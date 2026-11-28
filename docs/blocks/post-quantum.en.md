@@ -49,6 +49,8 @@ Both `pq_compress` and `pq_decompress` operate on integer lists; they are not by
 | Block | Layer | Connection | Input→Output | Notes |
 |----|----|------|----------|----------|
 | `falcon_samplerz` | 1 | value(→) | Number&Number&Bytes→Number | Algorithm 15 `SamplerZ`; σ′ must lie in `[1.277833697, 1.8205]`; the random byte stream is an explicit input, so results can be compared one by one against the 16 known-answer vectors of Table 3.2 |
+| `falcon_compress` | 1 | value(→) | IntList&Number&Number→Bytes | Algorithm 17 `Compress`: encode a coefficient vector of degree < n into a canonical slen-bit string. Each coefficient is a sign bit + the low 7 bits + `\|s_i\|>>7` zeros followed by a one; an encoding longer than slen returns ⊥ instead of being silently truncated |
+| `falcon_decompress` | 1 | value(→) | Bytes&Number&Number→IntList | Algorithm 18 `Decompress`: the inverse of `Compress`, enforcing the specification's three unique-encoding checks — fixed bit length, rejection of `1 0000000 1` (negative zero), and rejection of non-zero trailing padding; any violation returns ⊥ |
 
 > Falcon is not yet a finalised FIPS 206 standard; the repository holds submission-specification v1.2. This block implements the single normative unit `SamplerZ`; key generation, signing and verification remain unimplemented entries. `gauss_pmf` only returns a probability mass value and is not a substitute for this block.
 

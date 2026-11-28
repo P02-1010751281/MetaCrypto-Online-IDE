@@ -15,10 +15,14 @@
  * 参考: Falcon: Fast-Fourier Lattice-based Compact Signatures over NTRU,
  *       Specification v1.2 (2020-10-01) — https://falcon-sign.info/falcon.pdf
  */
-import { TYPE_BYTES, TYPE_NUMBER } from '@cc/constants/block-types';
+import { TYPE_BYTES, TYPE_INT_LIST, TYPE_NUMBER } from '@cc/constants/block-types';
 import * as Blockly from 'blockly/core';
 
-export const FALCON_BLOCK_TYPES = ['falcon_samplerz'] as const;
+export const FALCON_BLOCK_TYPES = [
+  'falcon_samplerz',
+  'falcon_compress',
+  'falcon_decompress',
+] as const;
 
 export type FalconBlockType = (typeof FALCON_BLOCK_TYPES)[number];
 
@@ -41,6 +45,55 @@ Blockly.Blocks['falcon_samplerz'] = {
     this.setColour(230);
     this.setTooltip(
       'SamplerZ: sample an integer z ~ D_{Z,mu,sigma} from a random byte stream (Falcon v1.2, Algorithm 15). sigma must lie in [1.277833697, 1.8205]; consumes 9 bytes for BaseSampler, 1 byte for the sign bit and 1+ bytes for BerExp per iteration. Reproduces the 16 known-answer vectors of the specification Table 3.2.',
+    );
+    this.setHelpUrl('https://falcon-sign.info/falcon.pdf');
+  },
+};
+
+// Compress (Algorithm 17)：把系数向量 s ∈ Z[x]（次数 < n）按 §3.11.2 压成 slen 位的
+// 规范位串，超长时返回 ⊥。每个系数依次编码为「符号 1 位 + 低 7 位 + |s_i|>>7 个 0 加一个 1」。
+// 输出用 Bytes 承载位串（每字节 8 位、高位在前），slen 不必是 8 的倍数。
+Blockly.Blocks['falcon_compress'] = {
+  init: function () {
+    this.appendValueInput('COEFFS')
+      .setCheck(TYPE_INT_LIST)
+      .appendField('Falcon Compress(s =');
+    this.appendValueInput('SLEN')
+      .setCheck(TYPE_NUMBER)
+      .appendField(', slen =');
+    this.appendValueInput('N')
+      .setCheck(TYPE_NUMBER)
+      .appendField(', n =');
+    this.appendDummyInput().appendField(')');
+    this.setInputsInline(true);
+    this.setOutput(true, TYPE_BYTES);
+    this.setColour(230);
+    this.setTooltip(
+      'Falcon Compress: encode a polynomial s (degree < n) into a slen-bit string (Falcon v1.2, Algorithm 17). Each coefficient is sign bit + low 7 bits + unary high bits. Returns a failure marker when the encoding exceeds slen bits instead of silently truncating.',
+    );
+    this.setHelpUrl('https://falcon-sign.info/falcon.pdf');
+  },
+};
+
+// Decompress (Algorithm 18)：Compress 的逆运算，并执行原文要求的三条唯一性检查——
+// 固定位长、拒绝 si = 0 的负号位为 1 的编码、拒绝尾部非零填充。任一不满足返回 ⊥。
+Blockly.Blocks['falcon_decompress'] = {
+  init: function () {
+    this.appendValueInput('STR')
+      .setCheck(TYPE_BYTES)
+      .appendField('Falcon Decompress(str =');
+    this.appendValueInput('SLEN')
+      .setCheck(TYPE_NUMBER)
+      .appendField(', slen =');
+    this.appendValueInput('N')
+      .setCheck(TYPE_NUMBER)
+      .appendField(', n =');
+    this.appendDummyInput().appendField(')');
+    this.setInputsInline(true);
+    this.setOutput(true, TYPE_INT_LIST);
+    this.setColour(230);
+    this.setTooltip(
+      'Falcon Decompress: recover the polynomial s from a slen-bit compressed string (Falcon v1.2, Algorithm 18). Enforces the three unique-encoding checks: fixed bit length, no negative zero, and zero trailing padding. Returns a failure marker on any violation.',
     );
     this.setHelpUrl('https://falcon-sign.info/falcon.pdf');
   },

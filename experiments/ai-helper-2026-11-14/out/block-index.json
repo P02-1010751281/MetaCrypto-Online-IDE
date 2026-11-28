@@ -3,7 +3,7 @@
   "sources": {
     "contract": {
       "path": "docs/blocks/BLOCK-IO-CONTRACT.json",
-      "contentFnv1a64": "d03ec2545aba10ac"
+      "contentFnv1a64": "2315ac7c19960eae"
     },
     "signatures": {
       "path": "experiments/ai-helper-2026-11-14/out/code-signatures.json",
@@ -11,17 +11,17 @@
     }
   },
   "stats": {
-    "blockTypes": 257,
-    "localizedZh": 37,
+    "blockTypes": 261,
+    "localizedZh": 38,
     "creationErrors": [],
     "labelCoverage": {
       "en": {
-        "labeled": 257,
-        "total": 257
+        "labeled": 261,
+        "total": 261
       },
       "zh": {
-        "labeled": 257,
-        "total": 257
+        "labeled": 261,
+        "total": 261
       }
     },
     "unlabeled": {
@@ -3036,6 +3036,43 @@
       }
     },
     {
+      "blockType": "data_int_list_to_words32",
+      "inputs": [
+        {
+          "name": "INT_LIST",
+          "type": 1,
+          "check": [
+            "IntList"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "Words32"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "Int List → State Words("
+        ],
+        "zh": [
+          "整数列表 → 状态字("
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Reduces 8 integers to their canonical residues mod 2^32 (0…2^32−1) for hash state slots such as SHA-256; a length other than 8 raises at runtime",
+        "zh": "把 8 个整数约到 mod 2^32 的规范代表元（0…2^32−1），供 SHA-256 等哈希的状态槽位使用；长度不等于 8 时运行期报错"
+      }
+    },
+    {
       "blockType": "data_value",
       "inputs": [
         {
@@ -3715,6 +3752,171 @@
       "tooltips": {
         "en": "字节序转换",
         "zh": "字节序转换"
+      }
+    },
+    {
+      "blockType": "falcon_compress",
+      "inputs": [
+        {
+          "name": "COEFFS",
+          "type": 1,
+          "check": [
+            "IntList"
+          ]
+        },
+        {
+          "name": "SLEN",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
+          "name": "N",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "Bytes"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "Falcon Compress(s =",
+          ", slen =",
+          ", n ="
+        ],
+        "zh": [
+          "Falcon Compress(s =",
+          ", slen =",
+          ", n ="
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Falcon Compress: encode a polynomial s (degree < n) into a slen-bit string (Falcon v1.2, Algorithm 17). Each coefficient is sign bit + low 7 bits + unary high bits. Returns a failure marker when the encoding exceeds slen bits instead of silently truncating.",
+        "zh": "Falcon Compress: encode a polynomial s (degree < n) into a slen-bit string (Falcon v1.2, Algorithm 17). Each coefficient is sign bit + low 7 bits + unary high bits. Returns a failure marker when the encoding exceeds slen bits instead of silently truncating."
+      }
+    },
+    {
+      "blockType": "falcon_decompress",
+      "inputs": [
+        {
+          "name": "STR",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "SLEN",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
+          "name": "N",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "IntList"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "Falcon Decompress(str =",
+          ", slen =",
+          ", n ="
+        ],
+        "zh": [
+          "Falcon Decompress(str =",
+          ", slen =",
+          ", n ="
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Falcon Decompress: recover the polynomial s from a slen-bit compressed string (Falcon v1.2, Algorithm 18). Enforces the three unique-encoding checks: fixed bit length, no negative zero, and zero trailing padding. Returns a failure marker on any violation.",
+        "zh": "Falcon Decompress: recover the polynomial s from a slen-bit compressed string (Falcon v1.2, Algorithm 18). Enforces the three unique-encoding checks: fixed bit length, no negative zero, and zero trailing padding. Returns a failure marker on any violation."
+      }
+    },
+    {
+      "blockType": "falcon_samplerz",
+      "inputs": [
+        {
+          "name": "MU",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
+          "name": "SIGMA",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
+          "name": "RANDOMBYTES",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "Number"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "SamplerZ(μ =",
+          ", σ′ =",
+          ", randombytes ="
+        ],
+        "zh": [
+          "SamplerZ(μ =",
+          ", σ′ =",
+          ", randombytes ="
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "SamplerZ: sample an integer z ~ D_{Z,mu,sigma} from a random byte stream (Falcon v1.2, Algorithm 15). sigma must lie in [1.277833697, 1.8205]; consumes 9 bytes for BaseSampler, 1 byte for the sign bit and 1+ bytes for BerExp per iteration. Reproduces the 16 known-answer vectors of the specification Table 3.2.",
+        "zh": "SamplerZ: sample an integer z ~ D_{Z,mu,sigma} from a random byte stream (Falcon v1.2, Algorithm 15). sigma must lie in [1.277833697, 1.8205]; consumes 9 bytes for BaseSampler, 1 byte for the sign bit and 1+ bytes for BerExp per iteration. Reproduces the 16 known-answer vectors of the specification Table 3.2."
       }
     },
     {
@@ -5420,7 +5622,9 @@
         {
           "name": "V",
           "type": 1,
-          "check": null
+          "check": [
+            "Words32"
+          ]
         },
         {
           "name": "W",
@@ -5429,7 +5633,7 @@
         }
       ],
       "outputCheck": [
-        "IntList"
+        "Words32"
       ],
       "previousStatement": null,
       "nextStatement": null,
@@ -5464,7 +5668,9 @@
         {
           "name": "V",
           "type": 1,
-          "check": null
+          "check": [
+            "Words32"
+          ]
         },
         {
           "name": "W",
@@ -5480,7 +5686,7 @@
         }
       ],
       "outputCheck": [
-        "IntList"
+        "Words32"
       ],
       "previousStatement": null,
       "nextStatement": null,

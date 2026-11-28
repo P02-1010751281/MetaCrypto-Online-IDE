@@ -49,6 +49,8 @@
 | 块 | 层 | 连接 | 输入→输出 | 说明 |
 |----|----|------|----------|----------|
 | `falcon_samplerz` | 1 | value(→) | Number&Number&Bytes→Number | Algorithm 15 `SamplerZ`；σ′ 限定在 `[1.277833697, 1.8205]`；随机字节流作为显式输入，结果可与原文 Table 3.2 的 16 组已知答案向量逐条比对 |
+| `falcon_compress` | 1 | value(→) | IntList&Number&Number→Bytes | Algorithm 17 `Compress`：把次数 < n 的系数向量编码成 slen 位规范位串。每系数为「符号 1 位 + 低 7 位 + `\|s_i\|>>7` 个 0 加一个 1」；编码超出 slen 时返回 ⊥，不静默截断 |
+| `falcon_decompress` | 1 | value(→) | Bytes&Number&Number→IntList | Algorithm 18 `Decompress`：`Compress` 的逆运算，并执行原文的三条唯一性检查——固定位长、拒绝 `1 0000000 1`（负零）、拒绝尾部非零填充；任一不满足返回 ⊥ |
 
 > Falcon 尚未成为 FIPS 206 定稿标准，仓库保存的是提交版规格 v1.2；该块只实现 `SamplerZ` 一个规范单元，密钥生成、签名与验签仍是「未实现」条目。`gauss_pmf` 只给出概率质量函数，不是本块的前置替代。
 

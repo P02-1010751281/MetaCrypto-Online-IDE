@@ -2,11 +2,11 @@
 /**
  * 代码 → 工作区（B1c）形变回归：用户从 LLM 拿到的代码不会与生成器逐字相同。
  *
- * 60 个 demo 的生成代码各做一次**单项形变**（其余不动），判据与全量回归相同：
+ * 61 个 demo 的生成代码各做一次**单项形变**（其余不动），判据与全量回归相同：
  * 0 诊断 + 反解析结果再生成的代码块与形变后原文逐块相等。形变只改不影响语义的东西：
  * 插注释、删文档串、换引号、十六进制写十进制、关键字实参两侧加空格、插空行、行尾空格。
  *
- * 分母 60 = demos/ 的 6 个工作区 + demos/procedures/ 的 54 个。基线必须 60/60；
+ * 分母 61 = demos/ 的 6 个工作区 + demos/procedures/ 的 55 个。基线必须 61/61；
  * 其余各项的通过数就是「这一层现在能吃多少」，改动下降即为回归（RESULTS §37/§38）。
  */
 
@@ -148,10 +148,13 @@ const TRANSFORMS: Array<{ name: string; apply: (code: string) => string }> = [
   { name: 'trailing-spaces', apply: (code) => code.split('\n').map((line) => (line.trim() ? `${line}   ` : line)).join('\n') },
 ];
 
-describe('形变回归（60 个 demo × 8 种形变）', () => {
+describe('形变回归（61 个 demo × 8 种形变）', () => {
   it('每种形变的通过数与基线', { timeout: 300_000 }, () => {
     const files = workspaceFiles();
-    expect(files).toHaveLength(60);
+    // 60 → 61（2026-11-26）：`demos/procedures/Falcon-SamplerZ.json`（SamplerZ，
+    // Falcon v1.2 Algorithm 15）登记为第 61 个演示工作区；分母口径不变
+    // （demos/ 6 个 + demos/procedures/ 55 个，tests.json 与 evidence.json 按 `blocks` 键排除）。
+    expect(files).toHaveLength(61);
     const sources = files.map((file) => ({ file, code: generate(JSON.parse(readFileSync(file, 'utf8'))) }));
     const summary: Record<string, { ok: number; failures: string[] }> = {};
     for (const transform of TRANSFORMS) {
@@ -181,16 +184,16 @@ describe('形变回归（60 个 demo × 8 种形变）', () => {
       console.log(`PERTURB ${transform.name}: ok=${ok}/${sources.length} ${JSON.stringify(failures.slice(0, 3))}`);
     }
     // 基线是硬判据：归一化与宽容比较不许把原本能反解析的代码弄坏。
-    expect(summary.baseline.ok).toBe(60);
+    expect(summary.baseline.ok).toBe(61);
     // 其余各项是「当前能吃多少」，只准升不准降；数字与 RESULTS §38 的表一致。
-    expect(summary['comment-lines'].ok).toBe(60);
-    expect(summary['double-to-single-quote'].ok).toBe(60);
-    expect(summary['hex-to-decimal'].ok).toBe(60);
-    expect(summary['spaces-around-kwargs'].ok).toBe(60);
-    expect(summary['blank-lines'].ok).toBe(60);
-    expect(summary['trailing-spaces'].ok).toBe(60);
+    expect(summary['comment-lines'].ok).toBe(61);
+    expect(summary['double-to-single-quote'].ok).toBe(61);
+    expect(summary['hex-to-decimal'].ok).toBe(61);
+    expect(summary['spaces-around-kwargs'].ok).toBe(61);
+    expect(summary['blank-lines'].ok).toBe(61);
+    expect(summary['trailing-spaces'].ok).toBe(61);
     // 删掉 docstring 后靠「闭包名单反选」判别 procedure（§39）：名单内是内嵌实现，
-    // 名单外才是用户函数，60/60 与基线一致。
-    expect(summary['docstring-strip'].ok).toBe(60);
+    // 名单外才是用户函数，61/61 与基线一致。
+    expect(summary['docstring-strip'].ok).toBe(61);
   });
 });

@@ -105,3 +105,93 @@ javascriptGenerator.forBlock['falcon_samplerz'] = function (
   const fn = registerFalcon();
   return [fn + '().samplerZ(' + mu + ', ' + sigma + ', ' + rb + ')', Order.ATOMIC];
 };
+
+/**
+ * Falcon Compress / Decompress（Algorithm 17 / 18，§3.11.2–§3.11.3）。
+ *
+ * 位串以 `Uint8Array` 承载：位 i 落在字节 `i >> 3` 的 `7 - (i & 7)` 位（高位在前），
+ * 这样 `slen` 不必是 8 的倍数，尾部未用位保持 0。
+ *
+ * 失败语义按原文返回 ⊥：JS 侧用 `null` 表示（与 Python 侧 `None` 对应），调用方必须判空；
+ * 不静默截断或补零，否则唯一编码检查会被绕过。
+ */
+function registerFalconCompress(): string {
+  return javascriptGenerator.provideFunction_('falconCompress', [
+    'function ' + javascriptGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(coeffs, slen, n) {',
+    '  if (!Array.isArray(coeffs)) throw new TypeError("Falcon Compress: s must be an array");',
+    '  if (coeffs.length !== n) throw new RangeError("Falcon Compress: expected " + n + " coefficients, got " + coeffs.length);',
+    '  if (!Number.isSafeInteger(slen) || slen < 0) throw new RangeError("Falcon Compress: slen must be a non-negative integer");',
+    '  var bits = [];',
+    '  function push(bit) { bits.push(bit); }',
+    '  for (var i = 0; i < n; i += 1) {',
+    '    var si = coeffs[i];',
+    '    if (!Number.isSafeInteger(si)) throw new TypeError("Falcon Compress: coefficient " + i + " is not an integer");',
+    '    push(si < 0 ? 1 : 0);',
+    '    var abs = Math.abs(si);',
+    '    for (var j = 6; j >= 0; j -= 1) push((abs >>> j) & 1);',
+    '    var k = Math.floor(abs / 128);',
+    '    for (var t = 0; t < k; t += 1) push(0);',
+    '    push(1);',
+    '    if (bits.length > slen) return null;',
+    '  }',
+    '  while (bits.length < slen) push(0);',
+    '  var out = new Uint8Array(Math.ceil(slen / 8));',
+    '  for (var b = 0; b < bits.length; b += 1) {',
+    '    if (bits[b]) out[b >> 3] |= 0x80 >> (b & 7);',
+    '  }',
+    '  return out;',
+    '}',
+  ]);
+}
+
+function registerFalconDecompress(): string {
+  return javascriptGenerator.provideFunction_('falconDecompress', [
+    'function ' + javascriptGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(str, slen, n) {',
+    '  if (!(str instanceof Uint8Array)) throw new TypeError("Falcon Decompress: str must be a Uint8Array");',
+    '  if (!Number.isSafeInteger(slen) || slen < 0) throw new RangeError("Falcon Decompress: slen must be a non-negative integer");',
+    '  if (str.length !== Math.ceil(slen / 8)) return null;',
+    '  var at = function (pos) { return (str[pos >> 3] >>> (7 - (pos & 7))) & 1; };',
+    '  var pos = 0;',
+    '  var out = [];',
+    '  for (var i = 0; i < n; i += 1) {',
+    '    if (pos + 8 > slen) return null;',
+    '    var sign = at(pos);',
+    '    var low = 0;',
+    '    for (var j = 0; j < 7; j += 1) low = (low << 1) | at(pos + 1 + j);',
+    '    pos += 8;',
+    '    var k = 0;',
+    '    while (pos < slen && at(pos) === 0) { k += 1; pos += 1; }',
+    '    if (pos >= slen) return null;',
+    '    pos += 1;',
+    '    var value = low + 128 * k;',
+    '    if (value === 0 && sign === 1) return null;',
+    '    out.push(sign === 1 ? -value : value);',
+    '  }',
+    '  while (pos < slen) { if (at(pos) !== 0) return null; pos += 1; }',
+    '  return out;',
+    '}',
+  ]);
+}
+
+javascriptGenerator.forBlock['falcon_compress'] = function (
+  block: Block,
+): [string, number] {
+  const coeffs =
+    javascriptGenerator.valueToCode(block, 'COEFFS', Order.ATOMIC) || '[]';
+  const slen = javascriptGenerator.valueToCode(block, 'SLEN', Order.ATOMIC) || '0';
+  const n = javascriptGenerator.valueToCode(block, 'N', Order.ATOMIC) || '0';
+  const fn = registerFalconCompress();
+  return [fn + '(' + coeffs + ', ' + slen + ', ' + n + ')', Order.ATOMIC];
+};
+
+javascriptGenerator.forBlock['falcon_decompress'] = function (
+  block: Block,
+): [string, number] {
+  const str =
+    javascriptGenerator.valueToCode(block, 'STR', Order.ATOMIC) ||
+    'new Uint8Array(0)';
+  const slen = javascriptGenerator.valueToCode(block, 'SLEN', Order.ATOMIC) || '0';
+  const n = javascriptGenerator.valueToCode(block, 'N', Order.ATOMIC) || '0';
+  const fn = registerFalconDecompress();
+  return [fn + '(' + str + ', ' + slen + ', ' + n + ')', Order.ATOMIC];
+};

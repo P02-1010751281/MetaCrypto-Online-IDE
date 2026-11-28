@@ -2,7 +2,7 @@
 /**
  * 代码 → 工作区（B1b）字段变异回归：demo 里的字段取值只是「一种取值」，不是形态本身。
  *
- * 60 个 demo 往返全等（ai-helper-reverse-sweep）证明的是「demo 里那些字段值能还原」；
+ * 61 个 demo 往返全等（ai-helper-reverse-sweep）证明的是「demo 里那些字段值能还原」；
  * 用户真正会遇到的是同一批块、不同取值的工作区。这里把每个 demo 的字段按类型改掉，
  * 再走同一条链（生成 Python → 反解析 → 再生成），代码块必须逐块相等、诊断必须为 0。
  *
@@ -176,10 +176,13 @@ function roundTrip(raw: unknown, mutate: Mutation, shift: number): { changed: nu
   return { changed, failures: [] };
 }
 
-describe('反解析字段变异回归（60 个 demo）', () => {
+describe('反解析字段变异回归（61 个 demo）', () => {
   it('下拉四轮 / 文本 / 数字变异后往返全等且零诊断', () => {
     const files = workspaceFiles();
-    expect(files).toHaveLength(60);
+    // 60 → 61（2026-11-26）：`demos/procedures/Falcon-SamplerZ.json`（SamplerZ，
+    // Falcon v1.2 Algorithm 15）登记为第 61 个演示工作区；分母口径不变
+    // （demos/ 6 个 + demos/procedures/ 55 个，tests.json 与 evidence.json 按 `blocks` 键排除）。
+    expect(files).toHaveLength(61);
     const failures: string[] = [];
     let dropdownRuns = 0;
     let textRuns = 0;
@@ -208,6 +211,7 @@ describe('反解析字段变异回归（60 个 demo）', () => {
 
     expect(failures).toEqual([]);
     // 覆盖量钉子：demo 或块定义变动导致变异面缩水时直接红。
-    expect({ dropdownRuns, textRuns, numberRuns }).toEqual({ dropdownRuns: 76, textRuns: 35, numberRuns: 2 });
+    // textRuns 35 → 36：Falcon SamplerZ 的 def 名被文本变异覆盖到（+1）；下拉与数字变异面不变。
+    expect({ dropdownRuns, textRuns, numberRuns }).toEqual({ dropdownRuns: 76, textRuns: 36, numberRuns: 2 });
   });
 });

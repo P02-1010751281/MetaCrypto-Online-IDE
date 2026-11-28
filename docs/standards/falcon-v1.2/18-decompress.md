@@ -8,7 +8,7 @@
 | 标准定位 | Falcon Specification v1.2 §3.11.3，Algorithm 18 `Decompress` |
 | 原文证据 | [Falcon v1.2 source](./00-Standard-Source.md#L2071) · [PDF](./Falcon-spec-v1.2.pdf) |
 | 原文位置 | `00-Standard-Source.md` 第 2071 行起；PDF 物理页以 PDF 视觉版式核对 |
-| 项目状态 | 未实现（仓库内无对应积木） |
+| 项目状态 | 已实现（`falcon_decompress`） |
 
 ## 标准定义
 

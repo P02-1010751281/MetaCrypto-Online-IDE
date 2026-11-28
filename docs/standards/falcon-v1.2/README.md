@@ -12,9 +12,11 @@
 > PQC 项目页也未出现 FIPS 206 字样。因此本目录**只能**支撑「实现 Falcon v1.2」这一表述，
 > 不能写成「FIPS 206 合规」或「FN-DSA 已实现」。
 >
-> 仓库当前**只有一个 Falcon 积木**：`falcon_samplerz` 实现 Algorithm 15 `SamplerZ`，
-> 并用原文 Table 3.2 的 16 组已知答案向量在 JavaScript 与 Python 两侧逐条比对通过。
-> 其余 17 个条目仍未实现；`gauss_pmf` 只算概率、不抽样，不是 Falcon 采样实现。
+> 仓库当前有**三个 Falcon 积木**：`falcon_samplerz` 实现 Algorithm 15 `SamplerZ`，
+> 并用原文 Table 3.2 的 16 组已知答案向量在 JavaScript 与 Python 两侧逐条比对通过；
+> `falcon_compress` / `falcon_decompress` 实现 Algorithm 17 / 18 的位串编码与逆运算，
+> 含原文要求的三条唯一性检查。其余 15 个条目仍未实现；`gauss_pmf` 只算概率、不抽样，
+> 不是 Falcon 采样实现。
 > 本目录同时承载原文证据层与拆分条目，条目状态以「项目状态」列为准。
 
 ## 参数集（原文 §3.13 Table 3.3）
@@ -51,8 +53,8 @@
 | [BerExp（Falcon v1.2）](./14-berexp.md) | 14 | §3.9.3 | [1846](./00-Standard-Source.md#L1846) | 未实现 |
 | [SamplerZ（Falcon v1.2）](./15-samplerz.md) | 15 | §3.9.3 | [1860](./00-Standard-Source.md#L1860) | 已实现（`falcon_samplerz`） |
 | [Verify（Falcon v1.2）](./16-verify.md) | 16 | §3.10.2 | [1964](./00-Standard-Source.md#L1964) | 未实现 |
-| [Compress（Falcon v1.2）](./17-compress.md) | 17 | §3.11.2 | [2034](./00-Standard-Source.md#L2034) | 未实现 |
-| [Decompress（Falcon v1.2）](./18-decompress.md) | 18 | §3.11.3 | [2071](./00-Standard-Source.md#L2071) | 未实现 |
+| [Compress（Falcon v1.2）](./17-compress.md) | 17 | §3.11.2 | [2034](./00-Standard-Source.md#L2034) | 已实现（`falcon_compress`） |
+| [Decompress（Falcon v1.2）](./18-decompress.md) | 18 | §3.11.3 | [2071](./00-Standard-Source.md#L2071) | 已实现（`falcon_decompress`） |
 
 ## 章节与条目对应
 
@@ -69,6 +71,6 @@
 ## 与项目的关系
 
 - **原文证据**：本目录的 `00-Standard-Source.md` 是 PDF 的可搜索文本层，行号即条目里的 `#L` 锚点。
-- **已实现 1 个**：`SamplerZ`（Algorithm 15）对应积木 `falcon_samplerz`，原文 Table 3.2 的 16 组向量在 JavaScript 与 Python 两侧逐条通过。其余 17 个条目仍未实现，补块按「原文 → 条目 → 块 → 契约 → 双生成器 → 官方向量」推进。
-- **唯一现成的官方向量**：原文 §3.5 Table 3.2 给出 `SamplerZ`（Algorithm 15）的已知答案测试向量 `(µ, σ′, randombytes, z)`，是这批条目里唯一可以立刻做差分验证的单元。
+- **已实现 3 个**：`SamplerZ`（Algorithm 15）对应积木 `falcon_samplerz`，原文 Table 3.2 的 16 组向量在 JavaScript 与 Python 两侧逐条通过；`Compress` / `Decompress`（Algorithm 17 / 18）对应 `falcon_compress` / `falcon_decompress`。其余 15 个条目仍未实现，补块按「原文 → 条目 → 块 → 契约 → 双生成器 → 官方向量」推进。
+- **唯一现成的官方向量表**：原文 §3.5 Table 3.2 给出 `SamplerZ`（Algorithm 15）的已知答案测试向量 `(µ, σ′, randombytes, z)`。Compress / Decompress 没有向量表，其证据是**按原文编码规则手推位串**再与 JavaScript、Python 两侧实现比对，判定强度弱于已知答案向量，不能等同。
 - **不要用教学参数反推原文参数**：`q=12289` 在 `pq_ntt`/`poly-mul` 里只是 n=256 的教学分支，与 Falcon 的 n=512/1024 不是同一对象。
