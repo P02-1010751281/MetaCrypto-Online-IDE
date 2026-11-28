@@ -17,21 +17,14 @@ function registerShakeInputBytes(): string {
   ]);
 }
 
-// XOF: Extendable Output Function (SHAKE128/SHAKE256)
-javascriptGenerator.forBlock['pq_xof'] = function (
-  block: Block,
-): [string, number] {
-  const seed =
-    javascriptGenerator.valueToCode(block, 'SEED', Order.ATOMIC) || '[]';
-  const outLen =
-    javascriptGenerator.valueToCode(block, 'OUTLEN', Order.ATOMIC) || '168';
-  const algo = block.getFieldValue('ALGO') || 'SHAKE128';
-  const rate = algo === 'SHAKE128' ? 168 : 136;
-
+/**
+ * 注册 SHAKE XOF（rate 由调用方传入）：`pq_xof` 与 Falcon `HashToPoint` 共用同一实现，
+ * 避免两处各写一份 Keccak 海绵而出现分歧。
+ */
+export function registerShakeXOF(): string {
   const inputBytesName = registerShakeInputBytes();
   const keccakFName = registerKeccakF1600();
-
-  const shakeName = javascriptGenerator.provideFunction_('shakeXOF', [
+  return javascriptGenerator.provideFunction_('shakeXOF', [
     'function ' +
       javascriptGenerator.FUNCTION_NAME_PLACEHOLDER_ +
       '(inp, outBytes, rate) {',
@@ -70,6 +63,20 @@ javascriptGenerator.forBlock['pq_xof'] = function (
     '  return out;',
     '}',
   ]);
+}
+
+// XOF: Extendable Output Function (SHAKE128/SHAKE256)
+javascriptGenerator.forBlock['pq_xof'] = function (
+  block: Block,
+): [string, number] {
+  const seed =
+    javascriptGenerator.valueToCode(block, 'SEED', Order.ATOMIC) || '[]';
+  const outLen =
+    javascriptGenerator.valueToCode(block, 'OUTLEN', Order.ATOMIC) || '168';
+  const algo = block.getFieldValue('ALGO') || 'SHAKE128';
+  const rate = algo === 'SHAKE128' ? 168 : 136;
+
+  const shakeName = registerShakeXOF();
 
   return [`${shakeName}(${seed}, ${outLen}, ${rate})`, Order.ATOMIC];
 };

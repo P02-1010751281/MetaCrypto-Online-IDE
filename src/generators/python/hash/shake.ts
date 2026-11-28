@@ -14,6 +14,23 @@ function registerShakeInputBytes(): string {
   ]);
 }
 
+/**
+ * 注册 SHAKE XOF（`tag` 为 '128' 或 '256'）：`pq_xof` 与 Falcon `HashToPoint` 共用同一实现。
+ */
+export function registerXofSha(tag: '128' | '256'): string {
+  const inputBytesName = registerShakeInputBytes();
+  return pythonGenerator.provideFunction_('xof_shake' + tag, [
+    'def ' +
+      pythonGenerator.FUNCTION_NAME_PLACEHOLDER_ +
+      '(seed, out_len=168):',
+    '    if isinstance(out_len, bool) or not isinstance(out_len, (int, float)) or not 0 <= out_len <= 9007199254740991 or int(out_len) != out_len: raise ValueError("SHAKE output length must be a non-negative safe integer number of bytes")',
+    '    out_len = int(out_len)',
+    '    import hashlib',
+    '    seed = ' + inputBytesName + '(seed)',
+    '    return hashlib.shake_' + tag + '(seed).digest(out_len)',
+  ]);
+}
+
 // XOF: Extendable Output Function (SHAKE128/SHAKE256)
 pythonGenerator.forBlock['pq_xof'] = function (block: Block): [string, number] {
   const seed =
@@ -23,17 +40,7 @@ pythonGenerator.forBlock['pq_xof'] = function (block: Block): [string, number] {
   const algo = block.getFieldValue('ALGO') || 'SHAKE128';
   const suffix = algo === 'SHAKE128' ? '128' : '256';
 
-  const inputBytesName = registerShakeInputBytes();
-  const funcName = pythonGenerator.provideFunction_('xof_shake' + suffix, [
-    'def ' +
-      pythonGenerator.FUNCTION_NAME_PLACEHOLDER_ +
-      '(seed, out_len=168):',
-    '    if isinstance(out_len, bool) or not isinstance(out_len, (int, float)) or not 0 <= out_len <= 9007199254740991 or int(out_len) != out_len: raise ValueError("SHAKE output length must be a non-negative safe integer number of bytes")',
-    '    out_len = int(out_len)',
-    '    import hashlib',
-    '    seed = ' + inputBytesName + '(seed)',
-    '    return hashlib.shake_' + suffix + '(seed).digest(out_len)',
-  ]);
+  const funcName = registerXofSha(suffix);
   return [funcName + '(' + seed + ', out_len=' + outLen + ')', Order.ATOMIC];
 };
 

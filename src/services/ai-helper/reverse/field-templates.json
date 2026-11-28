@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-11-28T07:09:47.797Z",
+  "generatedAt": "2026-11-28T08:02:47.011Z",
   "stats": {
-    "blocks": 261,
-    "withTemplate": 261,
+    "blocks": 262,
+    "withTemplate": 262,
     "blocksWithVisibleFields": 75,
     "blocksWithVariants": 67,
     "variantCount": 215,
@@ -2322,6 +2322,23 @@
       "constant": [],
       "unprobed": [],
       "fieldized": "falcon_decompress(zzsigv_STR, zzsigv_SLEN, zzsigv_N)"
+    },
+    {
+      "type": "falcon_hash_to_point",
+      "template": "falcon_hash_to_point(zzsigv_STR, zzsigv_Q, zzsigv_N)",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "falcon_hash_to_point(zzsigv_STR, zzsigv_Q, zzsigv_N)"
     },
     {
       "type": "falcon_samplerz",

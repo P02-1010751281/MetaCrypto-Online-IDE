@@ -9,6 +9,7 @@
  *   5. 先判 σ′ 范围与字节耗尽，再进入采样循环：越界输入抛错，不静默返回可疑值。
  */
 import { pythonGenerator, Order } from 'blockly/python';
+import { registerXofSha } from '../hash/shake';
 import type { Block } from 'blockly/core';
 
 function registerFalcon(): string {
@@ -198,4 +199,39 @@ pythonGenerator.forBlock['falcon_decompress'] = function (
   const n = pythonGenerator.valueToCode(block, 'N', Order.ATOMIC) || '0';
   const fn = registerFalconDecompress();
   return [`${fn}(${str}, ${slen}, ${n})`, Order.FUNCTION_CALL];
+};
+
+// HashToPoint (Algorithm 3)：SHAKE-256 拒绝采样到 Zq[x]/(x^n+1)。
+// 位序按原文 §3.7「big-endian convention」：先取到的 8 位权重更高，t = (b0 << 8) | b1。
+// Python 侧用 hashlib.shake_256 的 digest(n)：SHAKE 输出前缀一致，因此「一次多取、不够翻倍重取」
+// 与逐轮抽取等价，已收下的系数不会被更长的输出改写。
+function registerFalconHashToPoint(): string {
+  const shakeName = registerXofSha('256');
+  return pythonGenerator.provideFunction_('falcon_hash_to_point', [
+    'def ' + pythonGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(s, q, n):',
+    '    if isinstance(q, bool) or not isinstance(q, int) or q < 1 or q > 65536: raise ValueError("HashToPoint: q must be an integer in [1, 65536]")',
+    '    if isinstance(n, bool) or not isinstance(n, int) or n < 1: raise ValueError("HashToPoint: n must be a positive integer")',
+    '    limit = (65536 // q) * q',
+    '    need = 2 * n',
+    '    for _ in range(64):',
+    '        buf = ' + shakeName + '(s, out_len=need)',
+    '        out = []',
+    '        for i in range(0, need - 1, 2):',
+    '            t = (buf[i] << 8) | buf[i + 1]',
+    '            if t < limit:',
+    '                out.append(t % q)',
+    '                if len(out) == n: return out',
+    '        need *= 2',
+    '    raise RuntimeError("HashToPoint: failed to collect n coefficients from SHAKE-256")',
+  ]);
+}
+
+pythonGenerator.forBlock['falcon_hash_to_point'] = function (
+  block: Block,
+): [string, number] {
+  const str = pythonGenerator.valueToCode(block, 'STR', Order.ATOMIC) || '""';
+  const q = pythonGenerator.valueToCode(block, 'Q', Order.ATOMIC) || '12289';
+  const n = pythonGenerator.valueToCode(block, 'N', Order.ATOMIC) || '512';
+  const fn = registerFalconHashToPoint();
+  return [fn + '(' + str + ', ' + q + ', ' + n + ')', Order.ATOMIC];
 };

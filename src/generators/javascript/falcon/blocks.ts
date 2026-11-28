@@ -13,6 +13,7 @@
  *   5. 常量 LN2 写成字面量，保证 JS 与 Python 两个生成器用同一个 double。
  */
 import { javascriptGenerator, Order } from 'blockly/javascript';
+import { registerShakeXOF } from '../hash/shake';
 import type { Block } from 'blockly/core';
 
 function registerFalcon(): string {
@@ -194,4 +195,49 @@ javascriptGenerator.forBlock['falcon_decompress'] = function (
   const n = javascriptGenerator.valueToCode(block, 'N', Order.ATOMIC) || '0';
   const fn = registerFalconDecompress();
   return [fn + '(' + str + ', ' + slen + ', ' + n + ')', Order.ATOMIC];
+};
+
+// HashToPoint (Algorithm 3)：SHAKE-256 拒绝采样到 Zq[x]/(x^n+1)。
+// 位序按原文 §3.7「big-endian convention」：先取到的 8 位权重更高，t = (b0 << 8) | b1。
+// 每轮只要 16 位，但 SHAKE-256 的输出是前缀一致的流，所以「一次多取若干字节、不够再翻倍重取」
+// 与逐轮抽取等价——已收下的系数不会被后续更长的输出改写。
+function registerFalconHashToPoint(): string {
+  const shakeName = registerShakeXOF();
+  return javascriptGenerator.provideFunction_('falconHashToPoint', [
+    'function ' +
+      javascriptGenerator.FUNCTION_NAME_PLACEHOLDER_ +
+      '(str, q, n) {',
+    '  if (typeof q !== "number" || !Number.isInteger(q) || q < 1 || q > 65536) {',
+    '    throw new RangeError("HashToPoint: q must be an integer in [1, 65536]");',
+    '  }',
+    '  if (typeof n !== "number" || !Number.isInteger(n) || n < 1) {',
+    '    throw new RangeError("HashToPoint: n must be a positive integer");',
+    '  }',
+    '  var limit = Math.floor(65536 / q) * q;',
+    '  var need = 2 * n;',
+    '  for (var round = 0; round < 64; round += 1) {',
+    '    var bytes = ' + shakeName + '(str, need, 136);',
+    '    var out = [];',
+    '    for (var i = 0; i + 1 < need; i += 2) {',
+    '      var t = (bytes[i] << 8) | bytes[i + 1];',
+    '      if (t < limit) {',
+    '        out.push(t % q);',
+    '        if (out.length === n) return out;',
+    '      }',
+    '    }',
+    '    need *= 2;',
+    '  }',
+    '  throw new RangeError("HashToPoint: failed to collect n coefficients from SHAKE-256");',
+    '}',
+  ]);
+}
+
+javascriptGenerator.forBlock['falcon_hash_to_point'] = function (
+  block: Block,
+): [string, number] {
+  const str = javascriptGenerator.valueToCode(block, 'STR', Order.ATOMIC) || '""';
+  const q = javascriptGenerator.valueToCode(block, 'Q', Order.ATOMIC) || '12289';
+  const n = javascriptGenerator.valueToCode(block, 'N', Order.ATOMIC) || '512';
+  const fn = registerFalconHashToPoint();
+  return [fn + '(' + str + ', ' + q + ', ' + n + ')', Order.ATOMIC];
 };

@@ -14212,3 +14212,85 @@ RC=0
 **§196 卡住的那个 258≠257 没有复现**，提交集自身闭合。
 
 一个方法上的收获：**提交前应先建 detached worktree 跑门禁，再宣布完成**。工作区全绿只证明「代码对」，不证明「提交完整」。
+
+## 198. 文档检索基线还原：4 字 CJK 短语同现加成修好「ML-DSA 拒绝采样」题的漂移（2026-11-28，接 §197）
+
+背景：HEAD 实测 doc-search 调参集 28/30（钉定 29）、doc-answer 22/23（钉定 23）。复核否证了先前「Falcon 段抬高 `post-quantum.md` 的 coverage」的归因——把 `COVERAGE_WEIGHT` 归零仍是 28（且 holdout2 8→7）；把 `TOPIC_DOC_SPAN` 放宽到 60 虽回到 29，但 holdout6 7→5。真因是语料从 4007 段涨到 4300 段后，稀有跨界二元组 `绝采` 的 idf 6.591→6.227（df 5→8）、`采样` 4.570→4.185（df 41→65）被稀释。决定性对照：**同一份 fdeff97 版 `doc-search.ts`** 配两套索引——旧索引 29/30、HEAD 索引 28/30，翻转与代码无关。
+
+改法：新增 `src/services/ai-helper/doc-phrase.ts` 的 `applyPhraseCooccurrenceBonus`——查询里的 4 字连续 CJK 片段（如「拒绝采样」），若其 3 个相邻二元组都在同一段出现，则判整词命中，对命中段每段加 3 分（每段一次，不叠乘）。等价于把被「跨界二元组更稀有即噪音」规则丢弃的 4 字复合术语恢复成整词信号。抽独立文件是为守 R-FILE-01（`doc-search.ts` 500 行，现 500）。
+
+实测（新索引 hash=`9b067a4f15778461`，语料 467 文件 / 4300 段）：
+
+| 集 | top1 | recall@5 |
+|---|---|---|
+| eval | 29/30（钉定不变） | 30/30 |
+| holdout / 2 / 3 / 4 / 5 / 6 | 12 / 8 / 8 / 8 / 9 / 7（全部不变） | 19 / 10 / 10 / 9 / 11 / 9（全部不变） |
+
+逐题差异（基线 vs 本改）：仅 3 处且全为改进——eval「ML-DSA 签名里怎么用拒绝采样」2→1、holdout「后量子积木块有哪些」5→4；doc-answer 由 22/23 回到钉定的 23/24（唯一已知例外仍是「积木之间的类型检查与转换规则 → USER-GUIDE.md」）。故 `doc-search.test.ts` / `doc-answer.test.ts` 的断言与判据一字未改。
+
+文档正确性（`bf90dc3` 新增的 TYPE-SYSTEM §2.8 有 4 处与实际不符，中英同改）：删「64 位长度与计数器」（U64 无此用途，见 int64.md:58）；「SH 族压缩函数」→「SHA-256 压缩函数」（当前唯一用户）；「`data_int_list` 是唯一能产出 8 个整数的块」→ 任一输出 `IntList` 的块（`data_int_list`/`data_bytes_to_int_list` 等）；转换表「值不变」补「先按 32 位规约、域内不变」；「进入 C 后端」→「进入只接受无符号字的定宽容器」（C 生成器仅 `scripts/c-backend` 未跟踪原型，非产品目标）。data-encoding.md/.en.md 同步后两处。
+
+门禁：相关单测 57 passed（doc-search / doc-answer / doc-hit-target / ai-helper-linkage）；`vue-tsc --noEmit` 0 error；`eslint` 0；`docs:check-links` broken=0。
+
+## 199. Falcon 补两个规范单元：Compress / Decompress（Algorithm 17/18）（2026-11-28，接 §198）
+
+Falcon v1.2 的 18 个条目此前只实现 1 个（`falcon_samplerz`，§197）。本轮补 §3.11.2–§3.11.3 的位串编码对：`falcon_compress`（IntList&Number&Number→Bytes）与 `falcon_decompress`（Bytes&Number&Number→IntList）。选这两条的理由是它们纯整数运算、原文语义完整、且能给出可判定的往返性质；同族的 ffSampling / Adler32 / NTRUGen 依赖浮点与高斯采样，留给后续单独切片。
+
+### 199.1 编码口径
+
+每个系数按原文编码为「符号 1 位 + 低 7 位 + `|s_i|>>7` 个 0 加一个 1」；位串以字节承载、高位在前，`slen` 不必是 8 的倍数。失败统一返回 ⊥（JS `null` / Python `None`），不静默截断或补零——否则唯一编码检查会被绕过。Decompress 落实原文点名的三条检查：固定位长、拒绝 `1 0000000 1`（负零）、拒绝尾部非零填充。
+
+### 199.2 证据
+
+[`tests/unit/falcon-compress-contract.test.ts`](../../../tests/unit/falcon-compress-contract.test.ts) 十一例，四层：
+
+1. 块签名：端口名/连接类型/输出类型，两个生成器都注册入口；
+2. **原文规则手推**（不是实现反推）：`[0]` → `000000001`（正是原文点名的 0 的合法编码）、`[1,-1]` → `000000011100000011`、127 需 9 位而 128 因一元进位需 10 位；
+3. 往返：五组系数向量 `Decompress(Compress(s)) = s`，双语言各自成立且跨语言同值；
+4. 三条唯一性检查各配阴性用例。
+
+三次变异都打在消费点上，且只红对应断言：删负零检查（1 红）、删尾位检查（1 红）、低 7 位改成低 6 位（5 红）。
+
+### 199.3 连带更新
+
+块数 259→261（`ALL_BLOCK_TYPES`、契约 261 键、无 Demo 引用清单 127、去重后 287、证据入口 261）；`field-templates` 261/261、`closure-names` 246；检索索引 257→261（索引此前落后于代码 2 块：`falcon_samplerz` 与 `data_int_list_to_words32` 都已提交却未进索引）、词表 477→484（两个新块带入 `compress` / `slen` / `decompress` / `str` 等 token）、可链接文档 392→412；Falcon README 与 17/18 条目状态改为「已实现」。§199 的工作区现场还叠着另一条 ai-helper 线的索引重建（362 块），所以当次观察到的再建数字是 362/591；**提交集按 261/484 落库**，与那条线无关。`block-search` 的阴性对照跳过项由 1 条清空——Falcon 族不再只有单块，删承载块后判据真正执行并正确报缺席，这是变强不是放宽。
+
+门禁：`verify:all` rc=0（FIELD 261/261、CLOSURE 246、模板 29/29、DEMO 61/61、contract errors=0、doc links 0 broken、索引一致）；全量单测 228 文件 2363 passed | 1 skipped；`vue-tsc` 0 error；eslint 0。
+
+**未做**：metacrypt 镜像同步（工作区另有未提交的 ai-helper 线，同步会把他人半成品一起镜像过去，留待该线落库后执行）。
+
+### 199.4 补记：README 正文计数漏改（2026-11-28，续会话复核时发现）
+
+§199.3 只把 `docs/standards/falcon-v1.2/README.md` 的「项目状态」列改成「已实现」，正文两处仍是旧口径：「已实现 1 个 …… 其余 17 个条目仍未实现」，以及「唯一可以立刻做差分验证的单元」。前者与同文件第 18 行的「其余 15 个」自相矛盾，后者在 Compress/Decompress 落地后不再成立。
+
+已改为「已实现 3 个 …… 其余 15 个」，并把「唯一现成的官方向量」收窄为「唯一现成的官方**向量表**」，同时写明 Compress/Decompress 的证据是**按原文编码规则手推位串**再与双语言实现比对，判定强度弱于已知答案向量、不能等同。该文件无 `.en.md` 孪生，改动只涉及中文一侧。
+
+复核：`npm run standards:inventory` rc=0（条目数与锚点未动，符合预期——本次只改正文，不涉「原文位置」与「项目状态」列）；`npm run docs:check-links` broken=0；`npm run docs:index` 重建后 hash 由 `8f29b90a1b462f81` 变为 `2e6d8fbc29f150fc`（语料 467 文件 / 4300 段），`doc-search` / `doc-answer` / `doc-hit-target` 46 passed，调参集仍 29/30、doc-answer 仍 23/24，说明这次正文改动没有扰动检索基线。
+
+## 200. Falcon HashToPoint（Algorithm 3）：补上 SHAKE-256 拒绝采样原语（2026-11-28，接 §199）
+
+选它的理由：§3.7 的 `HashToPoint` 是签名与验签共用的前置原语，纯整数运算、原文语义完整，且有明确的位序规定；同族的 `ffSampling`/`BaseSampler` 依赖浮点与 RCDT 表，仍留给后续切片。
+
+### 200.1 口径与位序
+
+原文 §3.7 明确「big-endian convention is used to interpret a chunk of b bits … the first of the b bits has numerical weight 2^(b−1)」，故每轮 16 位按 `t = (b0 << 8) | b1` 装配；`k = ⌊2^16/q⌋`，仅当 `t < kq` 时收下 `t mod q`。`q` 限定 `[1, 65536]`、`n` 为正整数，越界抛错而不返回可疑结果。
+
+SHAKE-256 不再各写一份：把 `pq_xof` 里的注册逻辑抽成导出的 `registerShakeXOF()`（JS）与 `registerXofSha(tag)`（Python），Falcon 侧直接复用。消费方式为「一次多取若干字节、不够翻倍重取」——SHAKE 输出前缀一致，因此与逐轮抽取等价。
+
+### 200.2 证据
+
+[`tests/unit/falcon-hashtopoint-contract.test.ts`](../../../tests/unit/falcon-hashtopoint-contract.test.ts) 八例：
+
+1. 块签名：`STR`(String|Bytes)/`Q`/`N` → `IntList`，双语言入口都在；
+2. **已知答案**：五组参数的期望系数由 Python 标准库按原文规则**独立算出后写死**（`q=97` 低模数、`q=40000` 高拒绝率各一组），双语言各断言一遍；
+3. 跨语言同值：`n=64` 与 `n=512` 两套 SHAKE 实现（手写 Keccak vs `hashlib`）逐项相同；
+4. 前缀一致性、值域 `[0,q)`、确定性、改一个消息字节即变；
+5. 边界 `q=65536`（不丢弃）与 `q=1`（全 0）；非法 `q`/`n` 两侧都抛错。
+
+三次变异打在消费点上：字节序反转（4 红）、删掉 `t < kq` 检查（3 红，含专门为 `q=40000` 写的那条）、SHAKE 速率错用 128（4 红）。
+
+### 200.3 连带更新
+
+块数 261→262（契约 262 键、无 Demo 引用清单 128、去重后 288、证据入口 262）；`field-templates` 262/262、`closure-names` 248、反解析原语索引 80→81；检索索引 262 块（工作区含另一线时为 363）、词表 485（工作区 592）；Falcon README 由「三个积木」改「四个」、其余条目 15→14，`03-hashtopoint.md` 状态改「已实现」并写明「原文没有 HashToPoint 的 KAT，本页证据不是标准 KAT」。
+
+门禁（隔离提交树实测）：`verify:all` rc=0（FIELD 262/262、CLOSURE 248、模板 29/29、DEMO 61/61、contract errors=0、doc links 0 broken、索引一致）；全量单测 224 文件 2283 passed | 1 skipped；`vue-tsc` 0 error；eslint 0。

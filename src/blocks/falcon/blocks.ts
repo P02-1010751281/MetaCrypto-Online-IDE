@@ -15,13 +15,19 @@
  * 参考: Falcon: Fast-Fourier Lattice-based Compact Signatures over NTRU,
  *       Specification v1.2 (2020-10-01) — https://falcon-sign.info/falcon.pdf
  */
-import { TYPE_BYTES, TYPE_INT_LIST, TYPE_NUMBER } from '@cc/constants/block-types';
+import {
+  TYPE_BYTES,
+  TYPE_INT_LIST,
+  TYPE_NUMBER,
+  TYPE_STRING,
+} from '@cc/constants/block-types';
 import * as Blockly from 'blockly/core';
 
 export const FALCON_BLOCK_TYPES = [
   'falcon_samplerz',
   'falcon_compress',
   'falcon_decompress',
+  'falcon_hash_to_point',
 ] as const;
 
 export type FalconBlockType = (typeof FALCON_BLOCK_TYPES)[number];
@@ -94,6 +100,31 @@ Blockly.Blocks['falcon_decompress'] = {
     this.setColour(230);
     this.setTooltip(
       'Falcon Decompress: recover the polynomial s from a slen-bit compressed string (Falcon v1.2, Algorithm 18). Enforces the three unique-encoding checks: fixed bit length, no negative zero, and zero trailing padding. Returns a failure marker on any violation.',
+    );
+    this.setHelpUrl('https://falcon-sign.info/falcon.pdf');
+  },
+};
+
+// HashToPoint (Algorithm 3)：把字符串经 SHAKE-256 的拒绝采样映射成 Zq[x]/(x^n+1) 的系数向量。
+// 每轮从 SHAKE-256 取 16 位、按 §3.7 规定的大端约定装配成整数 t；k = ⌊2^16/q⌋，
+// 仅当 t < kq 时收下 t mod q，否则丢弃重取。输出是长度 n 的 IntList。
+Blockly.Blocks['falcon_hash_to_point'] = {
+  init: function () {
+    this.appendValueInput('STR')
+      .setCheck([TYPE_STRING, TYPE_BYTES])
+      .appendField('HashToPoint(str =');
+    this.appendValueInput('Q')
+      .setCheck(TYPE_NUMBER)
+      .appendField(', q =');
+    this.appendValueInput('N')
+      .setCheck(TYPE_NUMBER)
+      .appendField(', n =');
+    this.appendDummyInput().appendField(')');
+    this.setInputsInline(true);
+    this.setOutput(true, TYPE_INT_LIST);
+    this.setColour(230);
+    this.setTooltip(
+      'HashToPoint: map a message string into n coefficients of Zq via SHAKE-256 rejection sampling (Falcon v1.2, Algorithm 3). q must satisfy 1 <= q <= 65536; each round extracts 16 bits in big-endian order and keeps t mod q only when t < floor(2^16/q)*q.',
     );
     this.setHelpUrl('https://falcon-sign.info/falcon.pdf');
   },

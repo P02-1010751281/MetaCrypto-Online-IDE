@@ -2902,6 +2902,45 @@
     "hasPreviousStatement": false,
     "hasNextStatement": false
   },
+  "falcon_hash_to_point": {
+    "inputs": [
+      {
+        "name": "STR",
+        "type": 1,
+        "check": [
+          "String",
+          "Bytes"
+        ]
+      },
+      {
+        "name": "Q",
+        "type": 1,
+        "check": [
+          "Number"
+        ]
+      },
+      {
+        "name": "N",
+        "type": 1,
+        "check": [
+          "Number"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "IntList"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
   "falcon_samplerz": {
     "inputs": [
       {

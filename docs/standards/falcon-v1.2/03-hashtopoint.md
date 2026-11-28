@@ -8,7 +8,7 @@
 | 标准定位 | Falcon Specification v1.2 §3.7，Algorithm 3 `HashToPoint` |
 | 原文证据 | [Falcon v1.2 source](./00-Standard-Source.md#L1297) · [PDF](./Falcon-spec-v1.2.pdf) |
 | 原文位置 | `00-Standard-Source.md` 第 1297 行起；PDF 物理页以 PDF 视觉版式核对 |
-| 项目状态 | 未实现（仓库内无对应积木） |
+| 项目状态 | 已实现（`falcon_hash_to_point`） |
 
 ## 标准定义
 
@@ -100,10 +100,13 @@ sage will hash to a different value, which breaks interoperability.
 
 ## 项目映射
 
-部分相关：`pq_xof` 覆盖 SHAKE 输出，但 HashToPoint 的拒绝采样与 mod q 映射未实现。
+已实现：`falcon_hash_to_point`（`String|Bytes`、`q`、`n` → `IntList`）。SHAKE-256 由生成器内嵌的 Keccak 海绵（JavaScript）与 `hashlib.shake_256`（Python）提供，两侧共用 `pq_xof` 的 SHAKE 注册函数，避免各写一份海绵而分歧。位序按 §3.7 的大端约定（`t = (b0 << 8) | b1`）；`q` 限定在 `[1, 65536]`、`n` 为正整数，越界抛错而不返回可疑结果。
+
+实现按「一次多取若干字节、不够翻倍重取」消费 XOF：SHAKE-256 的输出前缀一致，因此这与逐轮抽取等价，已收下的系数不会被更长的输出改写。
 
 ## 核验与缺项
 
 - 原文覆盖：Algorithm 3 已独立定位到 source 第 1297 行。
 - 结构核验：实现/教学块不得以同名替换标准算法；必须区分"标准算法""项目映射"和"未实现"。
-- 向量核验：本算法当前无项目实现，故无向量核验；引用原文给出的 KAT 前须先在仓库内落地。
+- 向量核验：原文**没有**给出 HashToPoint 的已知答案向量。`tests/unit/falcon-hashtopoint-contract.test.ts` 的期望系数由 Python 标准库按原文规则**独立算出后写死**，并另做跨语言同值、前缀一致性与高拒绝率参数（`q = 40000`）对照。这只能证明与那套独立实现一致，**不是**标准 KAT。
+- 未证明：常量时间（原文明确说本算法难以常量时间实现）；`q > 2^16` 的扩展变体；拒绝采样的输出分布统计性质。

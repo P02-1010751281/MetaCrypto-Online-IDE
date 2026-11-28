@@ -69,7 +69,9 @@ describe('派生规则', () => {
     // 与 `data_int_list_to_words32`（words 一个 token），再加 `falcon_compress`（compress /
     // slen）与 `falcon_decompress`（decompress / str），合计 +7。词表是「索引里所有块的显示词」
     // 这一派生物，块进索引或显示词改变就必然改这一行，不是放宽断言。
-    expect(blockVocabulary(blockIndex).size).toBe(484);
+    // 484 → 485（2026-11-28）：`falcon_hash_to_point` 的标签「HashToPoint(str =」带入 point
+    // （hash / to / str 已在词表里）。块进索引就必然改这一行，是派生量不是判据。
+    expect(blockVocabulary(blockIndex).size).toBe(485);
     expect(vocabulary.has('sm4')).toBe(true);
     expect(vocabulary.has('addroundkey')).toBe(true);
 

@@ -3,7 +3,7 @@
   "sources": {
     "contract": {
       "path": "docs/blocks/BLOCK-IO-CONTRACT.json",
-      "contentFnv1a64": "2315ac7c19960eae"
+      "contentFnv1a64": "69164cfbc3b0f29a"
     },
     "signatures": {
       "path": "experiments/ai-helper-2026-11-14/out/code-signatures.json",
@@ -11,17 +11,17 @@
     }
   },
   "stats": {
-    "blockTypes": 261,
+    "blockTypes": 262,
     "localizedZh": 38,
     "creationErrors": [],
     "labelCoverage": {
       "en": {
-        "labeled": 261,
-        "total": 261
+        "labeled": 262,
+        "total": 262
       },
       "zh": {
-        "labeled": 261,
-        "total": 261
+        "labeled": 262,
+        "total": 262
       }
     },
     "unlabeled": {
@@ -3862,6 +3862,62 @@
       "tooltips": {
         "en": "Falcon Decompress: recover the polynomial s from a slen-bit compressed string (Falcon v1.2, Algorithm 18). Enforces the three unique-encoding checks: fixed bit length, no negative zero, and zero trailing padding. Returns a failure marker on any violation.",
         "zh": "Falcon Decompress: recover the polynomial s from a slen-bit compressed string (Falcon v1.2, Algorithm 18). Enforces the three unique-encoding checks: fixed bit length, no negative zero, and zero trailing padding. Returns a failure marker on any violation."
+      }
+    },
+    {
+      "blockType": "falcon_hash_to_point",
+      "inputs": [
+        {
+          "name": "STR",
+          "type": 1,
+          "check": [
+            "String",
+            "Bytes"
+          ]
+        },
+        {
+          "name": "Q",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
+          "name": "N",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "IntList"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "HashToPoint(str =",
+          ", q =",
+          ", n ="
+        ],
+        "zh": [
+          "HashToPoint(str =",
+          ", q =",
+          ", n ="
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "HashToPoint: map a message string into n coefficients of Zq via SHAKE-256 rejection sampling (Falcon v1.2, Algorithm 3). q must satisfy 1 <= q <= 65536; each round extracts 16 bits in big-endian order and keeps t mod q only when t < floor(2^16/q)*q.",
+        "zh": "HashToPoint: map a message string into n coefficients of Zq via SHAKE-256 rejection sampling (Falcon v1.2, Algorithm 3). q must satisfy 1 <= q <= 65536; each round extracts 16 bits in big-endian order and keeps t mod q only when t < floor(2^16/q)*q."
       }
     },
     {

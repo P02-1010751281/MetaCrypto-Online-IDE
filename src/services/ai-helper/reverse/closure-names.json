@@ -98,6 +98,7 @@
     "falconSamplerZ",
     "falcon_compress",
     "falcon_decompress",
+    "falcon_hash_to_point",
     "field_operation",
     "fors_core",
     "gcm_encrypt",
@@ -234,6 +235,7 @@
     "wots_checksum",
     "x25519",
     "xof_shake128",
+    "xof_shake256",
     "xts_encrypt",
     "xts_tweak_mul",
     "zuc_eia3",
@@ -249,9 +251,9 @@
     "zuc_s32"
   ],
   "stats": {
-    "blockTypes": 261,
-    "fromBlocks": 199,
-    "fromRaw": 195,
+    "blockTypes": 262,
+    "fromBlocks": 201,
+    "fromRaw": 197,
     "fromDemos": 186,
     "procedures": 140
   }
