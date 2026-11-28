@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-11-28T11:16:27.101Z",
+  "generatedAt": "2026-11-28T12:02:31.526Z",
   "stats": {
-    "blocks": 265,
-    "withTemplate": 265,
+    "blocks": 266,
+    "withTemplate": 266,
     "blocksWithVisibleFields": 75,
     "blocksWithVariants": 67,
     "variantCount": 215,
@@ -2407,6 +2407,23 @@
       "constant": [],
       "unprobed": [],
       "fieldized": "falconSamplerZ()[\"sampler_z\"](zzsigv_MU, zzsigv_SIGMA, zzsigv_RANDOMBYTES)"
+    },
+    {
+      "type": "falcon_verify",
+      "template": "falcon_verify(zzsigv_MSG, zzsigv_SIG, zzsigv_PK, zzsigv_BOUND, zzsigv_Q, zzsigv_N)",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "falcon_verify(zzsigv_MSG, zzsigv_SIG, zzsigv_PK, zzsigv_BOUND, zzsigv_Q, zzsigv_N)"
     },
     {
       "type": "fors_leaf_index",

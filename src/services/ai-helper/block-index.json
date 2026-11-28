@@ -3,7 +3,7 @@
   "sources": {
     "contract": {
       "path": "docs/blocks/BLOCK-IO-CONTRACT.json",
-      "contentFnv1a64": "5d5945951ddb4312"
+      "contentFnv1a64": "596e3b7603267306"
     },
     "signatures": {
       "path": "experiments/ai-helper-2026-11-14/out/code-signatures.json",
@@ -11,17 +11,17 @@
     }
   },
   "stats": {
-    "blockTypes": 265,
+    "blockTypes": 266,
     "localizedZh": 38,
     "creationErrors": [],
     "labelCoverage": {
       "en": {
-        "labeled": 265,
-        "total": 265
+        "labeled": 266,
+        "total": 266
       },
       "zh": {
-        "labeled": 265,
-        "total": 265
+        "labeled": 266,
+        "total": 266
       }
     },
     "unlabeled": {
@@ -4111,6 +4111,89 @@
       "tooltips": {
         "en": "SamplerZ: sample an integer z ~ D_{Z,mu,sigma} from a random byte stream (Falcon v1.2, Algorithm 15). sigma must lie in [1.277833697, 1.8205]; consumes 9 bytes for BaseSampler, 1 byte for the sign bit and 1+ bytes for BerExp per iteration. Reproduces the 16 known-answer vectors of the specification Table 3.2.",
         "zh": "SamplerZ: sample an integer z ~ D_{Z,mu,sigma} from a random byte stream (Falcon v1.2, Algorithm 15). sigma must lie in [1.277833697, 1.8205]; consumes 9 bytes for BaseSampler, 1 byte for the sign bit and 1+ bytes for BerExp per iteration. Reproduces the 16 known-answer vectors of the specification Table 3.2."
+      }
+    },
+    {
+      "blockType": "falcon_verify",
+      "inputs": [
+        {
+          "name": "MSG",
+          "type": 1,
+          "check": [
+            "String",
+            "Bytes"
+          ]
+        },
+        {
+          "name": "SIG",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "PK",
+          "type": 1,
+          "check": [
+            "IntList"
+          ]
+        },
+        {
+          "name": "BOUND",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
+          "name": "Q",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
+          "name": "N",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "Boolean"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "Falcon Verify(m =",
+          ", sig =",
+          ", pk =",
+          ", ⌊β²⌋ =",
+          ", q =",
+          ", n ="
+        ],
+        "zh": [
+          "Falcon Verify(m =",
+          ", sig =",
+          ", pk =",
+          ", ⌊β²⌋ =",
+          ", q =",
+          ", n ="
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Falcon Verify: accept or reject per Falcon v1.2 Algorithm 16. Hashes r||m with HashToPoint, decompresses s from the sig tail, computes s1 = c - s2*h in Zq[x]/(x^n+1) and checks the squared norm of (s1, s2) against the bound. Returns false on any malformed encoding instead of throwing.",
+        "zh": "Falcon Verify: accept or reject per Falcon v1.2 Algorithm 16. Hashes r||m with HashToPoint, decompresses s from the sig tail, computes s1 = c - s2*h in Zq[x]/(x^n+1) and checks the squared norm of (s1, s2) against the bound. Returns false on any malformed encoding instead of throwing."
       }
     },
     {

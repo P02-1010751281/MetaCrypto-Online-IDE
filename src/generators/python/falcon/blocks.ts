@@ -146,7 +146,7 @@ function registerFalconCompress(): string {
   ]);
 }
 
-function registerFalconDecompress(): string {
+export function registerFalconDecompress(): string {
   return pythonGenerator.provideFunction_('falcon_decompress', [
     'def ' + pythonGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(str_in, slen, n):',
     '    if not isinstance(str_in, (bytes, bytearray)): raise TypeError("Falcon Decompress: str must be bytes")',
@@ -205,7 +205,7 @@ pythonGenerator.forBlock['falcon_decompress'] = function (
 // 位序按原文 §3.7「big-endian convention」：先取到的 8 位权重更高，t = (b0 << 8) | b1。
 // Python 侧用 hashlib.shake_256 的 digest(n)：SHAKE 输出前缀一致，因此「一次多取、不够翻倍重取」
 // 与逐轮抽取等价，已收下的系数不会被更长的输出改写。
-function registerFalconHashToPoint(): string {
+export function registerFalconHashToPoint(): string {
   const shakeName = registerXofSha('256');
   return pythonGenerator.provideFunction_('falcon_hash_to_point', [
     'def ' + pythonGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(s, q, n):',

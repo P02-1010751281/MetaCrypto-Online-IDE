@@ -3072,6 +3072,66 @@
     "hasPreviousStatement": false,
     "hasNextStatement": false
   },
+  "falcon_verify": {
+    "inputs": [
+      {
+        "name": "MSG",
+        "type": 1,
+        "check": [
+          "String",
+          "Bytes"
+        ]
+      },
+      {
+        "name": "SIG",
+        "type": 1,
+        "check": [
+          "Bytes"
+        ]
+      },
+      {
+        "name": "PK",
+        "type": 1,
+        "check": [
+          "IntList"
+        ]
+      },
+      {
+        "name": "BOUND",
+        "type": 1,
+        "check": [
+          "Number"
+        ]
+      },
+      {
+        "name": "Q",
+        "type": 1,
+        "check": [
+          "Number"
+        ]
+      },
+      {
+        "name": "N",
+        "type": 1,
+        "check": [
+          "Number"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "Boolean"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
   "fors_leaf_index": {
     "inputs": [
       {

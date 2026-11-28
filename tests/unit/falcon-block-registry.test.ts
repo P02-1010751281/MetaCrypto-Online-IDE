@@ -28,6 +28,7 @@ import {
   FALCON_BEREXP_BLOCK_TYPES,
   FALCON_BLOCK_TYPES,
 } from '@/blocks/falcon';
+import blockIndex from '@/services/ai-helper/block-index.json';
 import { javascriptGenerator } from 'blockly/javascript';
 import { pythonGenerator } from 'blockly/python';
 
@@ -52,6 +53,46 @@ describe('Falcon 块族登记一致性', () => {
   it('ALL_BLOCK_TYPES 里的 falcon 段与族清单逐项相同', () => {
     const fromAll = ALL_BLOCK_TYPES.filter((type) => type.startsWith('falcon_')).sort();
     expect(fromAll).toEqual([...FALCON_BLOCK_TYPES].sort());
+  });
+
+  it('族内块的语料不含会假冒「签名能力」的 sign 子串', () => {
+    // 缺席判据（`src/services/ai-helper/block-search.ts` 的 `absenceCorpus`）按子串匹配
+    // 功能词，`签名` 的同义词表里就有 `sign`。它已抹掉 `sign bit` / `符号位` 这类固定短语，
+    // 但抹不掉 `unsigned` / `significant` / `signature` 这些**含 sign 却不是签名**的词。
+    // 一旦族内某块 tooltip 出现这类词，`Falcon 签名用哪个块` 就会被误判成「已有签名能力」，
+    // 而 Sign(Algorithm 10) 实际仍未实现——本项目已被这类撞词骗过两次（§201 / §202）。
+    // 这条把「新块措辞」变成可自动核对的护栏，而不是每次靠人记得。
+    const offenders: string[] = [];
+    for (const type of FALCON_BLOCK_TYPES) {
+      const index = blockIndex as {
+        blocks: Array<{
+          blockType: string;
+          labels: { zh: string[]; en: string[] };
+          tooltips: { zh: string; en: string };
+          pythonDefinitions: string[];
+          options: string[];
+        }>;
+      };
+      const entry = index.blocks.find((block) => block.blockType === type);
+      if (!entry) continue;
+      const corpus = [
+        entry.blockType,
+        ...entry.labels.zh,
+        ...entry.labels.en,
+        entry.tooltips.zh,
+        entry.tooltips.en,
+        ...entry.pythonDefinitions,
+        ...entry.options,
+      ]
+        .join(' ')
+        .toLowerCase()
+        .replace(/_/g, '-')
+        .replace(/\bsign(?:ed)?\s+(?:bit|of|extension|magnitude)\b/g, ' ')
+        .replace(/符号位/g, ' ');
+      const hits = corpus.match(/[a-z]*sign[a-z]*/g) ?? [];
+      if (hits.length) offenders.push(`${type}: ${[...new Set(hits)].join(',')}`);
+    }
+    expect(offenders).toEqual([]);
   });
 
   it('各切片的子模块常量都被族清单包含（常量只是声明，不参与注册）', () => {

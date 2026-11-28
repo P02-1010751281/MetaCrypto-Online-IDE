@@ -8,7 +8,7 @@
 | 标准定位 | Falcon Specification v1.2 §3.10.2，Algorithm 16 `Verify` |
 | 原文证据 | [Falcon v1.2 source](./00-Standard-Source.md#L1964) · [PDF](./Falcon-spec-v1.2.pdf) |
 | 原文位置 | `00-Standard-Source.md` 第 1964 行起；PDF 物理页以 PDF 视觉版式核对 |
-| 项目状态 | 未实现（仓库内无对应积木） |
+| 项目状态 | 已实现（`falcon_verify`） |
 
 ## 标准定义
 
@@ -80,10 +80,16 @@ computed, using only integer operations, and then compared to ⌊β 2 ⌋.
 
 ## 项目映射
 
-无对应积木。
+已实现：`falcon_verify`（`MSG`(String|Bytes)、`SIG`(Bytes)、`PK`(IntList)、`BOUND`、`Q`、`N` → `Boolean`）。复用同族的 `falcon_hash_to_point` 与 `falcon_decompress`，negacyclic 乘法与归一化各自成函数，两侧逐句对应。
+
+签名结构按原文：1 字节头 + 40 字节 nonce `r` + 压缩的 `s`。原文第 2 步的 `slen = 8·sbytelen − 328` 里，`sbytelen` 是**整个签名**的字节长，展开即 `8·(sbytelen − 41)`，正好是尾部 `s` 段字节数 × 8；实现据此由尾部长度推 `slen`。
+
+参数取值来自 Table 3.3：`q = 12289`；`n = 512` 时 `⌊β²⌋ = 34034726`、`sbytelen = 666`；`n = 1024` 时 `⌊β²⌋ = 70265242`、`sbytelen = 1280`。
 
 ## 核验与缺项
 
 - 原文覆盖：Algorithm 16 已独立定位到 source 第 1964 行。
-- 结构核验：实现/教学块不得以同名替换标准算法；必须区分"标准算法""项目映射"和"未实现"。
-- 向量核验：本算法当前无项目实现，故无向量核验；引用原文给出的 KAT 前须先在仓库内落地。
+- 结构核验：实现/教学块不得以同名替换标准算法；必须区分“标准算法”“项目映射”和“未实现”。
+- 向量核验：原文没有 Verify 的已知答案向量。`tests/unit/falcon-verify-contract.test.ts` 的接受向量由独立 Python 参考实现按原文公式构造（小 `n=8` 实例，可手算核对），并配五条拒绝路径；另有把 `bound` 放大到 1e15 的对照，用来区分「`⊥` 拒」与「范数超界拒」。这**不是**标准 KAT。
+- 边界：负零编码（`1 0000000 1`）被拒走的是 `Decompress` 的 `⊥` 分支，由上述对照钉住；`negacyclic` 回绕取正（即误用普通卷积）会先在使用例上变红。
+- 未证明：真实签名的接受率与安全界、常量时间、`Keygen`/`Sign`（仍未实现）。

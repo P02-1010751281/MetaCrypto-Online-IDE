@@ -145,7 +145,7 @@ function registerFalconCompress(): string {
   ]);
 }
 
-function registerFalconDecompress(): string {
+export function registerFalconDecompress(): string {
   return javascriptGenerator.provideFunction_('falconDecompress', [
     'function ' + javascriptGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(str, slen, n) {',
     '  if (!(str instanceof Uint8Array)) throw new TypeError("Falcon Decompress: str must be a Uint8Array");',
@@ -201,7 +201,7 @@ javascriptGenerator.forBlock['falcon_decompress'] = function (
 // 位序按原文 §3.7「big-endian convention」：先取到的 8 位权重更高，t = (b0 << 8) | b1。
 // 每轮只要 16 位，但 SHAKE-256 的输出是前缀一致的流，所以「一次多取若干字节、不够再翻倍重取」
 // 与逐轮抽取等价——已收下的系数不会被后续更长的输出改写。
-function registerFalconHashToPoint(): string {
+export function registerFalconHashToPoint(): string {
   const shakeName = registerShakeXOF();
   return javascriptGenerator.provideFunction_('falconHashToPoint', [
     'function ' +
