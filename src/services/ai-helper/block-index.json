@@ -3,7 +3,7 @@
   "sources": {
     "contract": {
       "path": "docs/blocks/BLOCK-IO-CONTRACT.json",
-      "contentFnv1a64": "d42ba4705c105aae"
+      "contentFnv1a64": "49438f85ca7a8d40"
     },
     "signatures": {
       "path": "experiments/ai-helper-2026-11-14/out/code-signatures.json",
@@ -11,17 +11,17 @@
     }
   },
   "stats": {
-    "blockTypes": 279,
+    "blockTypes": 281,
     "localizedZh": 38,
     "creationErrors": [],
     "labelCoverage": {
       "en": {
-        "labeled": 279,
-        "total": 279
+        "labeled": 281,
+        "total": 281
       },
       "zh": {
-        "labeled": 279,
-        "total": 279
+        "labeled": 281,
+        "total": 281
       }
     },
     "unlabeled": {
@@ -4132,6 +4132,79 @@
       }
     },
     {
+      "blockType": "falcon_ffsampling",
+      "inputs": [
+        {
+          "name": "TREE",
+          "type": 1,
+          "check": [
+            "FftPoly"
+          ]
+        },
+        {
+          "name": "T0",
+          "type": 1,
+          "check": [
+            "FftPoly"
+          ]
+        },
+        {
+          "name": "T1",
+          "type": 1,
+          "check": [
+            "FftPoly"
+          ]
+        },
+        {
+          "name": "SIGMA",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
+          "name": "STREAM",
+          "type": 1,
+          "check": [
+            "RandomStream"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "FftPoly"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "ffSampling(tree =",
+          ", t0 =",
+          ", t1 =",
+          ", σ =",
+          ", stream ="
+        ],
+        "zh": [
+          "ffSampling(tree =",
+          ", t0 =",
+          ", t1 =",
+          ", σ =",
+          ", stream ="
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "ffSampling(tree, t0, t1, sigma, stream): fast Fourier sampling (Falcon v1.2, Algorithm 11). tree is the flat fflDL* output of length n*(2*log2(n)+1), which stores unnormalized Gram values at the leaves; sigma is the keygen sigma, used to normalize each leaf as leaf.value = sigma / sqrt(leaf.value) (Keygen lines 6-7) before sampling, so a mismatched sigma throws instead of sampling a wrong distribution. t0, t1 are FftPoly of length 2n (n a power of two >= 2). Every SamplerZ draw consumes the shared random stream in spec order. The single output is one FftPoly of length 4n: [z0 (2n) | z1 (2n)].",
+        "zh": "ffSampling(tree, t0, t1, sigma, stream): fast Fourier sampling (Falcon v1.2, Algorithm 11). tree is the flat fflDL* output of length n*(2*log2(n)+1), which stores unnormalized Gram values at the leaves; sigma is the keygen sigma, used to normalize each leaf as leaf.value = sigma / sqrt(leaf.value) (Keygen lines 6-7) before sampling, so a mismatched sigma throws instead of sampling a wrong distribution. t0, t1 are FftPoly of length 2n (n a power of two >= 2). Every SamplerZ draw consumes the shared random stream in spec order. The single output is one FftPoly of length 4n: [z0 (2n) | z1 (2n)]."
+      }
+    },
+    {
       "blockType": "falcon_fft",
       "inputs": [
         {
@@ -4351,6 +4424,61 @@
       "tooltips": {
         "en": "mergefft: rebuild FFT(f) from the concatenated FFT(f0) and FFT(f1) produced by splitfft (Falcon v1.2, Algorithm 2). Input is one FftPoly of length L holding FFT(f0) then FFT(f1); output is a flat real array of the same length L, i.e. exactly the vector splitfft started from. Each value is f(zeta_k) = f0(zeta_k^2) + zeta_k*f1(zeta_k^2) with angle = (2k+1)*pi/n on both targets; wrong length or non-finite elements throw.",
         "zh": "mergefft: rebuild FFT(f) from the concatenated FFT(f0) and FFT(f1) produced by splitfft (Falcon v1.2, Algorithm 2). Input is one FftPoly of length L holding FFT(f0) then FFT(f1); output is a flat real array of the same length L, i.e. exactly the vector splitfft started from. Each value is f(zeta_k) = f0(zeta_k^2) + zeta_k*f1(zeta_k^2) with angle = (2k+1)*pi/n on both targets; wrong length or non-finite elements throw."
+      }
+    },
+    {
+      "blockType": "falcon_ntrugen",
+      "inputs": [
+        {
+          "name": "N",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
+          "name": "Q",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
+          "name": "STREAM",
+          "type": 1,
+          "check": [
+            "RandomStream"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "BigPoly"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "NTRUGen(n =",
+          ", q =",
+          ", stream ="
+        ],
+        "zh": [
+          "NTRUGen(n =",
+          ", q =",
+          ", stream ="
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "NTRUGen(n, q, stream): generate f, g, F, G with f*G - g*F = q in Z[x]/(x^n+1) (Falcon v1.2, Algorithm 5). n is a power of two in [2, 4096]; q is a prime with 1.17*sqrt(q/8192) inside the SamplerZ range [1.277833697, 1.8205] (roughly q in [9771, 19835]; Falcon-512 uses 12289). Each coefficient sums 4096/n SamplerZ(0, sigma*) draws from the shared random stream, f and g interleaved in the order of the spec. Restarts on a non-invertible f mod q, on gamma > 1.17*sqrt(q) (gamma uses the norm convention (3.9) with the 1/n factor) and on NTRUSolve returning the bottom symbol; 64 attempts at most. The single output is one BigPoly of length 4n laid out as [f (n) | g (n) | F (n) | G (n)].",
+        "zh": "NTRUGen(n, q, stream): generate f, g, F, G with f*G - g*F = q in Z[x]/(x^n+1) (Falcon v1.2, Algorithm 5). n is a power of two in [2, 4096]; q is a prime with 1.17*sqrt(q/8192) inside the SamplerZ range [1.277833697, 1.8205] (roughly q in [9771, 19835]; Falcon-512 uses 12289). Each coefficient sums 4096/n SamplerZ(0, sigma*) draws from the shared random stream, f and g interleaved in the order of the spec. Restarts on a non-invertible f mod q, on gamma > 1.17*sqrt(q) (gamma uses the norm convention (3.9) with the 1/n factor) and on NTRUSolve returning the bottom symbol; 64 attempts at most. The single output is one BigPoly of length 4n laid out as [f (n) | g (n) | F (n) | G (n)]."
       }
     },
     {

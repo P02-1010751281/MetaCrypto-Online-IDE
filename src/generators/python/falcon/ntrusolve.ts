@@ -66,14 +66,14 @@ export function registerFalconBigLiftEven(): string {
  * Algorithm 6 本体。返回 `[F, G]` 的拼接（长度 `2n`）。
  * 递归是内部函数 `solve`，`q` 由外层捕获；每层环次数减半。
  */
-export function registerFalconBigNtruSolve(): string {
+function buildNtruSolveLines(soft: boolean): string[] {
   const intList = registerFalconBigPolyBigIntArray();
   const negX = registerFalconBigNegX();
   const norm = registerFalconBigNorm();
   const liftEven = registerFalconBigLiftEven();
   const mul = registerFalconRnsNegacyclicMul();
   const reduceFast = registerFalconBigReduceFast();
-  return pythonGenerator.provideFunction_('falcon_big_ntrusolve', [
+  return [
     'def ' + pythonGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(f, g, q):',
     '    fb = ' + intList + '(f, "falcon_ntrusolve f")',
     '    gb = ' + intList + '(g, "falcon_ntrusolve g")',
@@ -104,18 +104,44 @@ export function registerFalconBigNtruSolve(): string {
     '            v = -v',
     '            if d < 0:',
     '                d, u, v = -d, -u, -v',
-    '            if d != 1:',
-    '                raise ValueError(',
-    '                    "falcon_ntrusolve: gcd(f, g) != 1 at the bottom level, so the equation has no solution"',
-    '                )',
+    ...(soft
+      ? ['            if d != 1:', '                return None']
+      : [
+          '            if d != 1:',
+          '                raise ValueError(',
+          '                    "falcon_ntrusolve: gcd(f, g) != 1 at the bottom level, so the equation has no solution"',
+          '                )',
+        ]),
     '            return [v * qb, u * qb]',
     '        half = solve(' + norm + '(fa), ' + norm + '(ga))',
+    ...(soft ? ['        if half is None:', '            return None'] : []),
     '        upper_f = ' + mul + '(' + liftEven + '(half[: m // 2]), ' + negX + '(ga))',
     '        upper_g = ' + mul + '(' + liftEven + '(half[m // 2 :]), ' + negX + '(fa))',
     '        return ' + reduceFast + '(upper_f, upper_g, fa, ga)',
     '    return solve(fb, gb)',
     '',
-  ]);
+  ];
+}
+
+/** Algorithm 6 本体：`f, g` 是 BigPoly，返回 `[F | G]`（长度 `2n`）。 */
+export function registerFalconBigNtruSolve(): string {
+  return pythonGenerator.provideFunction_(
+    'falcon_big_ntrusolve',
+    buildNtruSolveLines(false),
+  );
+}
+
+/**
+ * 可空变体：底层 `gcd(f, g) ≠ 1` 时返回 `None`，对应原文第 3–4 行的 `abort and return ⊥`。
+ *
+ * 只给 `NTRUGen`（Algorithm 5 第 12–14 行）用：那里 `(F, G) = ⊥` 是 **restart**，
+ * 不是调用错误。参数校验（n 不是 2 的幂、q ≤ 0 等）仍然抛错，不吞成 `None`。
+ */
+export function registerFalconBigNtruSolveTry(): string {
+  return pythonGenerator.provideFunction_(
+    'falcon_big_ntrusolve_try',
+    buildNtruSolveLines(true),
+  );
 }
 
 pythonGenerator.forBlock['falcon_ntrusolve'] = function (

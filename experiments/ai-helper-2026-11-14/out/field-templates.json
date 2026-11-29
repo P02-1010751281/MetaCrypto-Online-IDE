@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-11-29T09:48:20.800Z",
+  "generatedAt": "2026-11-29T11:41:31.968Z",
   "stats": {
-    "blocks": 279,
-    "withTemplate": 279,
+    "blocks": 281,
+    "withTemplate": 281,
     "blocksWithVisibleFields": 76,
     "blocksWithVariants": 68,
     "variantCount": 216,
@@ -2426,6 +2426,23 @@
       "fieldized": "falcon_ldl_core()[\"ffldl\"](zzsigv_G00, zzsigv_G10, zzsigv_G11)"
     },
     {
+      "type": "falcon_ffsampling",
+      "template": "falcon_ff_sampling(zzsigv_TREE, zzsigv_T0, zzsigv_T1, zzsigv_SIGMA, zzsigv_STREAM)",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "falcon_ff_sampling(zzsigv_TREE, zzsigv_T0, zzsigv_T1, zzsigv_SIGMA, zzsigv_STREAM)"
+    },
+    {
       "type": "falcon_fft",
       "template": "falcon_fft_forward(zzsigv_COEFFS)",
       "error": null,
@@ -2509,6 +2526,23 @@
       "constant": [],
       "unprobed": [],
       "fieldized": "falcon_merge_fft(zzsigv_PARTS)"
+    },
+    {
+      "type": "falcon_ntrugen",
+      "template": "falcon_big_ntrugen(zzsigv_N, zzsigv_Q, zzsigv_STREAM)",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "falcon_big_ntrugen(zzsigv_N, zzsigv_Q, zzsigv_STREAM)"
     },
     {
       "type": "falcon_ntrusolve",

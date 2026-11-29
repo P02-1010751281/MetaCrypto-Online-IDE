@@ -80,7 +80,9 @@ describe('派生规则', () => {
     // 两块 BigPoly 转换）的显示词带入 reduce、fft、invfft、stream、position、bigpoly、
     // intlist 等新 token。同样是索引派生物，不是放宽断言。
     // 517 → 518（2026-11-29）：`falcon_ntrusolve` 的显示词带入 ntru。派生量，不是放宽断言。
-    expect(blockVocabulary(blockIndex).size).toBe(518);
+    // 518 → 522（2026-11-29）：`falcon_ntrugen`（Algorithm 5）与 `falcon_ffsampling`（Algorithm 11）
+    // 的块名与标识符进词表，派生量 +4。
+    expect(blockVocabulary(blockIndex).size).toBe(522);
     expect(vocabulary.has('sm4')).toBe(true);
     expect(vocabulary.has('addroundkey')).toBe(true);
 

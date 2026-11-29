@@ -3081,6 +3081,58 @@
     "hasPreviousStatement": false,
     "hasNextStatement": false
   },
+  "falcon_ffsampling": {
+    "inputs": [
+      {
+        "name": "TREE",
+        "type": 1,
+        "check": [
+          "FftPoly"
+        ]
+      },
+      {
+        "name": "T0",
+        "type": 1,
+        "check": [
+          "FftPoly"
+        ]
+      },
+      {
+        "name": "T1",
+        "type": 1,
+        "check": [
+          "FftPoly"
+        ]
+      },
+      {
+        "name": "SIGMA",
+        "type": 1,
+        "check": [
+          "Number"
+        ]
+      },
+      {
+        "name": "STREAM",
+        "type": 1,
+        "check": [
+          "RandomStream"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "FftPoly"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
   "falcon_fft": {
     "inputs": [
       {
@@ -3224,6 +3276,44 @@
     "fields": [],
     "outputCheck": [
       "FftPoly"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
+  "falcon_ntrugen": {
+    "inputs": [
+      {
+        "name": "N",
+        "type": 1,
+        "check": [
+          "Number"
+        ]
+      },
+      {
+        "name": "Q",
+        "type": 1,
+        "check": [
+          "Number"
+        ]
+      },
+      {
+        "name": "STREAM",
+        "type": 1,
+        "check": [
+          "RandomStream"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "BigPoly"
     ],
     "previousStatement": null,
     "nextStatement": null,

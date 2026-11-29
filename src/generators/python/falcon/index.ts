@@ -9,3 +9,5 @@ import './stream';
 import './bigpoly';
 import './reduce';
 import './ntrusolve';
+import './ntrugen';
+import './ffsampling';

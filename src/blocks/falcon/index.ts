@@ -9,3 +9,5 @@ export * from './stream';
 export * from './bigpoly';
 export * from './reduce';
 export * from './ntrusolve';
+export * from './ntrugen';
+export * from './ffsampling';

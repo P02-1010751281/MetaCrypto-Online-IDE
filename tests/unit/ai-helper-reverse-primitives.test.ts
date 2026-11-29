@@ -43,7 +43,7 @@ describe('原语调用索引：真载荷', () => {
   // 78 → 80（2026-11-28）：`falcon_compress` / `falcon_decompress` 各进一条单行调用签名。
   // 80 → 81（2026-11-28）：`falcon_hash_to_point` 的模板同为单行调用签名
   // （falcon_hash_to_point），进一条。
-  it('索引规模与歧义：96 条、无撞名', () => {
+  it('索引规模与歧义：98 条、无撞名', () => {
     // 81 → 84（2026-11-28）：`falcon_base_sampler` / `falcon_approx_exp` / `falcon_ber_exp`
     // 的模板同为单行调用签名，各进一条（`falcon_hash_to_point` 已在上一轮计入）。
     // 84 → 85（2026-11-28）：`falcon_verify` 的模板同为单行调用签名，进一条。
@@ -51,7 +51,8 @@ describe('原语调用索引：真载荷', () => {
     // 87 → 95（2026-11-29）：Falcon 八块（reduce / fft / invfft / 三块随机流 /
     // 两块 BigPoly 转换）的模板均为单行调用签名，各进一条。派生量，不是放宽断言。
     // 95 → 96（2026-11-29）：`falcon_ntrusolve` 的模板为单行调用签名，进一条。派生量。
-    expect(index.size).toBe(96);
+    // 96 → 98（2026-11-29）：`falcon_ntrugen` 与 `falcon_ffsampling` 各进一条单行调用签名。派生量。
+    expect(index.size).toBe(98);
     expect(index.ambiguous).toEqual([]);
   });
 

@@ -21,7 +21,7 @@ import type { Block } from 'blockly/core';
  * 流对象：校验字节容器并复制成 `bytes`，游标置 0。
  * 复制而不是共享入参，保证调用方之后修改原列表不会静默改写流的内容。
  */
-function registerFalconRandomStreamClass(): string {
+export function registerFalconRandomStreamClass(): string {
   return pythonGenerator.provideFunction_('FalconRandomStream', [
     'class ' + pythonGenerator.FUNCTION_NAME_PLACEHOLDER_ + ':',
     '    def __init__(self, data):',
@@ -54,7 +54,7 @@ function registerFalconRandomStreamPosition(className: string): string {
  * 与既有实现的唯一差异是 `nxt()`：它从 `stream.pos` 取字节并推进该实例，
  * 而不是每次调用都从局部下标 0 重新开始。耗尽时抛 `ValueError`。
  */
-function registerFalconSamplerZStream(className: string): string {
+export function registerFalconSamplerZStream(className: string): string {
   return pythonGenerator.provideFunction_('falcon_sampler_z_stream', [
     'def ' + pythonGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(mu, sigma, stream):',
     '    RCDT = [3024686241123004913666, 1564742784480091954050, 636254429462080897535,',
@@ -130,6 +130,15 @@ function registerFalconSamplerZStream(className: string): string {
     '    raise ValueError("SamplerZ: no acceptance within 1000 iterations")',
     '',
   ]);
+}
+
+/**
+ * 供其它 Falcon 块复用一个采样器闭包：注册流类与流版 SamplerZ，返回采样函数名。
+ * `provideFunction_` 按名字幂等，重复调用不会生成第二份定义。
+ */
+export function registerFalconSamplerZOnStream(): string {
+  const className = registerFalconRandomStreamClass();
+  return registerFalconSamplerZStream(className);
 }
 
 pythonGenerator.forBlock['falcon_stream_new'] = function (

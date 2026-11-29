@@ -88,14 +88,14 @@ export function registerFalconBigLiftEven(): string {
  * 递归实现成一个内部函数 `solve`，`q` 从外层作用域捕获；每层把环次数减半，
  * 到 n = 1 时用扩展欧几里得解 `u·f − v·g = gcd`，再逐层升维并用 Reduce 收小。
  */
-export function registerFalconBigNtruSolve(): string {
+function buildNtruSolveLines(soft: boolean): string[] {
   const bigArray = registerFalconBigPolyBigIntArray();
   const negX = registerFalconBigNegX();
   const norm = registerFalconBigNorm();
   const liftEven = registerFalconBigLiftEven();
   const mul = registerFalconRnsNegacyclicMul();
   const reduceFast = registerFalconBigReduceFast();
-  return javascriptGenerator.provideFunction_('falconBigNtruSolve', [
+  return [
     'function ' + javascriptGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(f, g, q) {',
     '  var fb = ' + bigArray + '(f, "falcon_ntrusolve f");',
     '  var gb = ' + bigArray + '(g, "falcon_ntrusolve g");',
@@ -139,20 +139,46 @@ export function registerFalconBigNtruSolve(): string {
     '      var v = -eg[2];',
     '      if (d < 0n) { d = -d; u = -u; v = -v; }',
     '      if (d !== 1n) {',
-    '        throw new RangeError(',
-    '          "falcon_ntrusolve: gcd(f, g) = " + d.toString() + " at the bottom level, so the equation has no solution",',
-    '        );',
+    ...(soft
+      ? ['        return null;']
+      : [
+          '        throw new RangeError(',
+          '          "falcon_ntrusolve: gcd(f, g) = " + d.toString() + " at the bottom level, so the equation has no solution",',
+          '        );',
+        ]),
     '      }',
     '      return [v * qb, u * qb];',
     '    }',
     '    var half = solve(' + norm + '(fa), ' + norm + '(ga));',
+    ...(soft ? ['    if (half === null) { return null; }'] : []),
     '    var upperF = ' + mul + '(' + liftEven + '(half.slice(0, m / 2)), ' + negX + '(ga));',
     '    var upperG = ' + mul + '(' + liftEven + '(half.slice(m / 2)), ' + negX + '(fa));',
     '    return ' + reduceFast + '(upperF, upperG, fa, ga);',
     '  }',
     '  return solve(fb, gb);',
     '}',
-  ]);
+  ];
+}
+
+/** Algorithm 6 本体：`f, g` 是 BigPoly，返回 `[F | G]`（长度 `2n`）。 */
+export function registerFalconBigNtruSolve(): string {
+  return javascriptGenerator.provideFunction_(
+    'falconBigNtruSolve',
+    buildNtruSolveLines(false),
+  );
+}
+
+/**
+ * 可空变体：底层 `gcd(f, g) ≠ 1` 时返回 `null`，对应原文第 3–4 行的 `abort and return ⊥`。
+ *
+ * 只给 `NTRUGen`（Algorithm 5 第 12–14 行）用：那里 `(F, G) = ⊥` 是 **restart**，
+ * 不是调用错误。参数校验（n 不是 2 的幂、q ≤ 0 等）仍然抛错，不吞成 `null`。
+ */
+export function registerFalconBigNtruSolveTry(): string {
+  return javascriptGenerator.provideFunction_(
+    'falconBigNtruSolveTry',
+    buildNtruSolveLines(true),
+  );
 }
 
 javascriptGenerator.forBlock['falcon_ntrusolve'] = function (

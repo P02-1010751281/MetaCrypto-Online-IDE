@@ -8,7 +8,7 @@
 | 标准定位 | Falcon Specification v1.2 §3.9.2，Algorithm 11 `ffSampling` |
 | 原文证据 | [Falcon v1.2 source](./00-Standard-Source.md#L1704) · [PDF](./Falcon-spec-v1.2.pdf) |
 | 原文位置 | `00-Standard-Source.md` 第 1704 行起；PDF 物理页以 PDF 视觉版式核对 |
-| 项目状态 | 未实现（仓库内无对应积木） |
+| 项目状态 | 已实现（`falcon_ffsampling`） |
 
 ## 标准定义
 
@@ -80,10 +80,10 @@ Format: All polynomials are in FFT representation.
 
 ## 项目映射
 
-无对应积木。
+对应积木 `falcon_ffsampling`：`FftPoly × FftPoly × FftPoly × Number × RandomStream → FftPoly`，输出 `[z0 | z1]`；树是未归一化的 LDL 树，入口按 Keygen 第 6–7 行做 `leaf ← σ/√leaf`。
 
 ## 核验与缺项
 
 - 原文覆盖：Algorithm 11 已独立定位到 source 第 1704 行。
 - 结构核验：实现/教学块不得以同名替换标准算法；必须区分"标准算法""项目映射"和"未实现"。
-- 向量核验：本算法当前无项目实现，故无向量核验；引用原文给出的 KAT 前须先在仓库内落地。
+- 向量核验：原文没有该算法的 KAT；判据见 `tests/unit/falcon-ffsampling-contract.test.ts`。

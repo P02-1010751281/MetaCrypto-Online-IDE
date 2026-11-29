@@ -66,7 +66,7 @@ function registerFalconRandomStreamPosition(): string {
  * 与既有实现的唯一差异是 `next()`：它从 `stream.pos` 取字节并推进该对象，
  * 而不是每次调用都从局部下标 0 重新开始。耗尽时抛 `RangeError`。
  */
-function registerFalconSamplerZStream(): string {
+export function registerFalconSamplerZStream(): string {
   return javascriptGenerator.provideFunction_('falconSamplerZStream', [
     'function ' +
       javascriptGenerator.FUNCTION_NAME_PLACEHOLDER_ +

@@ -8,7 +8,7 @@
 | 标准定位 | Falcon Specification v1.2 §3.8.2，Algorithm 5 `NTRUGen` |
 | 原文证据 | [Falcon v1.2 source](./00-Standard-Source.md#L1430) · [PDF](./Falcon-spec-v1.2.pdf) |
 | 原文位置 | `00-Standard-Source.md` 第 1430 行起；PDF 物理页以 PDF 视觉版式核对 |
-| 项目状态 | 未实现（仓库内无对应积木） |
+| 项目状态 | 已实现（`falcon_ntrugen`） |
 
 ## 标准定义
 
@@ -134,10 +134,10 @@ field norm to repeatedly lift the solutions up to Z[x]/(xn + 1), at which point 
 
 ## 项目映射
 
-无对应积木。
+对应积木 `falcon_ntrugen`：`Number × Number × RandomStream → BigPoly`，输出 `[f | g | F | G]`；第 7/10/13 行三处 restart 按原文重试（上限 64 轮）。
 
 ## 核验与缺项
 
 - 原文覆盖：Algorithm 5 已独立定位到 source 第 1430 行。
 - 结构核验：实现/教学块不得以同名替换标准算法；必须区分"标准算法""项目映射"和"未实现"。
-- 向量核验：本算法当前无项目实现，故无向量核验；引用原文给出的 KAT 前须先在仓库内落地。
+- 向量核验：原文没有该算法的 KAT；判据见 `tests/unit/falcon-ntrugen-contract.test.ts`。

@@ -106,7 +106,9 @@
     "falcon_big_negacyclic_mul",
     "falcon_big_negacyclic_mul_rat",
     "falcon_big_norm",
+    "falcon_big_ntrugen",
     "falcon_big_ntrusolve",
+    "falcon_big_ntrusolve_try",
     "falcon_big_poly_divmod",
     "falcon_big_poly_inv_mod",
     "falcon_big_poly_mul",
@@ -132,6 +134,7 @@
     "falcon_fast_inv_fft",
     "falcon_fast_max_mag",
     "falcon_fast_to_float",
+    "falcon_ff_sampling",
     "falcon_fft_forward",
     "falcon_fft_real_array",
     "falcon_fft_reals",
@@ -304,9 +307,9 @@
     "zuc_s32"
   ],
   "stats": {
-    "blockTypes": 279,
-    "fromBlocks": 254,
-    "fromRaw": 250,
+    "blockTypes": 281,
+    "fromBlocks": 257,
+    "fromRaw": 253,
     "fromDemos": 186,
     "procedures": 140
   }
