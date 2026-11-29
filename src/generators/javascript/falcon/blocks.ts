@@ -116,7 +116,7 @@ javascriptGenerator.forBlock['falcon_samplerz'] = function (
  * 失败语义按原文返回 ⊥：JS 侧用 `null` 表示（与 Python 侧 `None` 对应），调用方必须判空；
  * 不静默截断或补零，否则唯一编码检查会被绕过。
  */
-function registerFalconCompress(): string {
+export function registerFalconCompress(): string {
   return javascriptGenerator.provideFunction_('falconCompress', [
     'function ' + javascriptGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(coeffs, slen, n) {',
     '  if (!Array.isArray(coeffs)) throw new TypeError("Falcon Compress: s must be an array");',

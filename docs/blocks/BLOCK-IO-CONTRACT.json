@@ -3563,6 +3563,87 @@
     "hasPreviousStatement": false,
     "hasNextStatement": false
   },
+  "falcon_sign": {
+    "inputs": [
+      {
+        "name": "MSG",
+        "type": 1,
+        "check": [
+          "String",
+          "Bytes"
+        ]
+      },
+      {
+        "name": "SK",
+        "type": 1,
+        "check": [
+          "BigPoly"
+        ]
+      },
+      {
+        "name": "TREE",
+        "type": 1,
+        "check": [
+          "FftPoly"
+        ]
+      },
+      {
+        "name": "SIGMA",
+        "type": 1,
+        "check": [
+          "Number"
+        ]
+      },
+      {
+        "name": "BOUND",
+        "type": 1,
+        "check": [
+          "Number"
+        ]
+      },
+      {
+        "name": "SLEN",
+        "type": 1,
+        "check": [
+          "Number"
+        ]
+      },
+      {
+        "name": "Q",
+        "type": 1,
+        "check": [
+          "Number"
+        ]
+      },
+      {
+        "name": "N",
+        "type": 1,
+        "check": [
+          "Number"
+        ]
+      },
+      {
+        "name": "STREAM",
+        "type": 1,
+        "check": [
+          "RandomStream"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "Bytes"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
   "falcon_splitfft": {
     "inputs": [
       {

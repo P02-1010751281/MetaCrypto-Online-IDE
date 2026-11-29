@@ -120,7 +120,7 @@ pythonGenerator.forBlock['falcon_samplerz'] = function (
  * 注意 Python 的 `>>` 对负数是算术右移，所以对 `abs(si)` 取位而不是直接对 `si` 取位；
  * JS 侧同理用 `Math.abs` 后再 `>>>`，两语言的位序才一致。
  */
-function registerFalconCompress(): string {
+export function registerFalconCompress(): string {
   return pythonGenerator.provideFunction_('falcon_compress', [
     'def ' + pythonGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(coeffs, slen, n):',
     '    if not isinstance(coeffs, (list, tuple)): raise TypeError("Falcon Compress: s must be a list")',

@@ -8,7 +8,7 @@
 | 标准定位 | Falcon Specification v1.2 §3.9.1，Algorithm 10 `Sign` |
 | 原文证据 | [Falcon v1.2 source](./00-Standard-Source.md#L1673) · [PDF](./Falcon-spec-v1.2.pdf) |
 | 原文位置 | `00-Standard-Source.md` 第 1673 行起；PDF 物理页以 PDF 视觉版式核对 |
-| 项目状态 | 未实现（仓库内无对应积木） |
+| 项目状态 | 已实现（`falcon_sign`） |
 
 ## 标准定义
 
@@ -74,10 +74,21 @@ Ensure: A signature sig of m
 
 ## 项目映射
 
-无对应积木。签名流程依赖 ffSampling 与 SamplerZ，二者均未实现。
+`falcon_sign` 覆盖 Algorithm 10 的 1、3–12 行；第 2 行调 `falcon_hash_to_point`，
+第 6 行调 `falcon_ffsampling`，第 9 行调 `falcon_invfft`，第 10 行调 `falcon_compress`。
+输出为 1 字节头（`0x30 | log2(n)`）+ 40 字节 nonce + `slen/8` 字节压缩串，
+与 `falcon_verify` 的解析口径一致（verify 从尾部字节数反推 `slen`）。
+
+范数判据（第 8 行）在系数域算：先 `invFFT`，再对整数系数逐项平方，与 `falcon_verify`
+同口径；`s = (t − z)B̂` 的两半就是 `(s1, s2)`，不再二次减 `c` 或取负。
 
 ## 核验与缺项
 
 - 原文覆盖：Algorithm 10 已独立定位到 source 第 1673 行。
 - 结构核验：实现/教学块不得以同名替换标准算法；必须区分"标准算法""项目映射"和"未实现"。
-- 向量核验：本算法当前无项目实现，故无向量核验；引用原文给出的 KAT 前须先在仓库内落地。
+- 向量核验：`tests/unit/falcon-sign-contract.test.ts` 用 n=4 走完整链路——签名结构、
+  JavaScript 与 Python 两侧产出的签名都能被 `falcon_verify` 接受、同流同签名、
+  篡改压缩串后拒绝、`⌊β²⌋ = 0` 时重试耗尽抛错、`slen % 8 ≠ 0` 抛错。无外部 KAT。
+- 已知边界：`falcon_ffsampling` 对归一化后的 `σ′` 做 fail-closed 检查，因此只有叶子全部落在
+  `[σmin, σmax]` 的密钥能签名；n=512 的单次密钥生成常常不满足（见 `04-keygen.md`），
+  该边界不由本块掩盖。测试里对每组密钥按树反算可行 σ，判据本身不放松。

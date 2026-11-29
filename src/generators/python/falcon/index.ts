@@ -12,3 +12,4 @@ import './ntrusolve';
 import './ntrugen';
 import './ffsampling';
 import './keygen';
+import './sign';

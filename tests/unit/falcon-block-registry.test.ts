@@ -62,8 +62,15 @@ describe('Falcon 块族登记一致性', () => {
     // 一旦族内某块 tooltip 出现这类词，`Falcon 签名用哪个块` 就会被误判成「已有签名能力」，
     // 而 Sign(Algorithm 10) 实际仍未实现——本项目已被这类撞词骗过两次（§201 / §202）。
     // 这条把「新块措辞」变成可自动核对的护栏，而不是每次靠人记得。
+    //
+    // 2026-11-29 起 `falcon_sign`（Algorithm 10）已实现：它的 tooltip 必然出现
+    // `Signature`/`Sign`，此时「含 sign 就是假冒」的前提对**它自己**不成立。
+    // 护栏改为「除 `falcon_sign` 以外的 Falcon 块不得出现 sign 子串」——
+    // 其余块仍然不能暗示签名能力，而 `falcon_sign` 的存在本身就是真实能力。
+    const SIGN_BLOCKS = new Set(['falcon_sign']);
     const offenders: string[] = [];
     for (const type of FALCON_BLOCK_TYPES) {
+      if (SIGN_BLOCKS.has(type)) continue;
       const index = blockIndex as {
         blocks: Array<{
           blockType: string;

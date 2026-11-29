@@ -3,7 +3,7 @@
   "sources": {
     "contract": {
       "path": "docs/blocks/BLOCK-IO-CONTRACT.json",
-      "contentFnv1a64": "65683c32fdff3555"
+      "contentFnv1a64": "75ee3572b9b1ea5c"
     },
     "signatures": {
       "path": "experiments/ai-helper-2026-11-14/out/code-signatures.json",
@@ -11,17 +11,17 @@
     }
   },
   "stats": {
-    "blockTypes": 283,
+    "blockTypes": 284,
     "localizedZh": 38,
     "creationErrors": [],
     "labelCoverage": {
       "en": {
-        "labeled": 283,
-        "total": 283
+        "labeled": 284,
+        "total": 284
       },
       "zh": {
-        "labeled": 283,
-        "total": 283
+        "labeled": 284,
+        "total": 284
       }
     },
     "unlabeled": {
@@ -4814,6 +4814,116 @@
       "tooltips": {
         "en": "SamplerZStream: sample an integer z ~ D_{Z,mu,sigma} from a cursor-based random stream (Falcon v1.2, Algorithm 15). Same RCDT/COEF tables and rejection sampling as SamplerZ; each call consumes bytes sequentially from the shared stream and advances its cursor. sigma must lie in [1.277833697, 1.8205]; an exhausted stream throws instead of returning a suspect value.",
         "zh": "SamplerZStream: sample an integer z ~ D_{Z,mu,sigma} from a cursor-based random stream (Falcon v1.2, Algorithm 15). Same RCDT/COEF tables and rejection sampling as SamplerZ; each call consumes bytes sequentially from the shared stream and advances its cursor. sigma must lie in [1.277833697, 1.8205]; an exhausted stream throws instead of returning a suspect value."
+      }
+    },
+    {
+      "blockType": "falcon_sign",
+      "inputs": [
+        {
+          "name": "MSG",
+          "type": 1,
+          "check": [
+            "String",
+            "Bytes"
+          ]
+        },
+        {
+          "name": "SK",
+          "type": 1,
+          "check": [
+            "BigPoly"
+          ]
+        },
+        {
+          "name": "TREE",
+          "type": 1,
+          "check": [
+            "FftPoly"
+          ]
+        },
+        {
+          "name": "SIGMA",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
+          "name": "BOUND",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
+          "name": "SLEN",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
+          "name": "Q",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
+          "name": "N",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
+          "name": "STREAM",
+          "type": 1,
+          "check": [
+            "RandomStream"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "Bytes"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "Falcon Sign(m =",
+          ", sk =",
+          ", tree =",
+          ", σ =",
+          ", ⌊β²⌋ =",
+          ", slen =",
+          ", q =",
+          ", n =",
+          ", stream ="
+        ],
+        "zh": [
+          "Falcon Sign(m =",
+          ", sk =",
+          ", tree =",
+          ", σ =",
+          ", ⌊β²⌋ =",
+          ", slen =",
+          ", q =",
+          ", n =",
+          ", stream ="
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Sign: produce a compressed Falcon signature (Falcon v1.2, Algorithm 10). Inputs: m String/Bytes, sk BigPoly of 5n coefficients [f|g|F|G|h] (from falcon_keygen), tree FftPoly from falcon_ffdl (or falcon_gram then falcon_ffdl), sigma Number (the parameter-set sigma, e.g. 165.736617183 for Falcon-512), bound Number (floor of beta squared, e.g. 34034726), slen Number (bit budget for the compressed s2, equal to 8*sbytelen - 328, e.g. 5000 for Falcon-512; must be a multiple of 8), q and n Numbers, stream RandomStream. Draws a 40-byte nonce from the stream, hashes r||m with HashToPoint, computes t = (-(1/q)*FFT(c)*FFT(F), (1/q)*FFT(c)*FFT(f)), samples z with ffSampling, forms s = (t-z)*Bhat, invFFTs it, rejects when ||s||^2 exceeds the bound (up to 64 inner draws) and retries with a fresh nonce when Compress fails (up to 64 nonces). Output: one Bytes value of 1 + 40 + slen/8 bytes: header byte 0x30 | log2(n), the 40-byte nonce, then the compressed s2. Throws instead of returning a signature that failed the norm or encoding check; also throws when the tree is inconsistent with sigma (see falcon_ffsampling).",
+        "zh": "Sign: produce a compressed Falcon signature (Falcon v1.2, Algorithm 10). Inputs: m String/Bytes, sk BigPoly of 5n coefficients [f|g|F|G|h] (from falcon_keygen), tree FftPoly from falcon_ffdl (or falcon_gram then falcon_ffdl), sigma Number (the parameter-set sigma, e.g. 165.736617183 for Falcon-512), bound Number (floor of beta squared, e.g. 34034726), slen Number (bit budget for the compressed s2, equal to 8*sbytelen - 328, e.g. 5000 for Falcon-512; must be a multiple of 8), q and n Numbers, stream RandomStream. Draws a 40-byte nonce from the stream, hashes r||m with HashToPoint, computes t = (-(1/q)*FFT(c)*FFT(F), (1/q)*FFT(c)*FFT(f)), samples z with ffSampling, forms s = (t-z)*Bhat, invFFTs it, rejects when ||s||^2 exceeds the bound (up to 64 inner draws) and retries with a fresh nonce when Compress fails (up to 64 nonces). Output: one Bytes value of 1 + 40 + slen/8 bytes: header byte 0x30 | log2(n), the 40-byte nonce, then the compressed s2. Throws instead of returning a signature that failed the norm or encoding check; also throws when the tree is inconsistent with sigma (see falcon_ffsampling)."
       }
     },
     {

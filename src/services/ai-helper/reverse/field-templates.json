@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-11-29T13:18:33.705Z",
+  "generatedAt": "2026-11-29T14:12:05.540Z",
   "stats": {
-    "blocks": 283,
-    "withTemplate": 283,
+    "blocks": 284,
+    "withTemplate": 284,
     "blocksWithVisibleFields": 76,
     "blocksWithVariants": 68,
     "variantCount": 216,
@@ -2671,6 +2671,23 @@
       "constant": [],
       "unprobed": [],
       "fieldized": "falcon_sampler_z_stream(zzsigv_MU, zzsigv_SIGMA, zzsigv_STREAM)"
+    },
+    {
+      "type": "falcon_sign",
+      "template": "falcon_sign(zzsigv_MSG, zzsigv_SK, zzsigv_TREE, zzsigv_SIGMA, zzsigv_BOUND, zzsigv_SLEN, zzsigv_Q, zzsigv_N, zzsigv_STREAM)",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "falcon_sign(zzsigv_MSG, zzsigv_SK, zzsigv_TREE, zzsigv_SIGMA, zzsigv_BOUND, zzsigv_SLEN, zzsigv_Q, zzsigv_N, zzsigv_STREAM)"
     },
     {
       "type": "falcon_splitfft",

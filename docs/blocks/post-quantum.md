@@ -66,6 +66,7 @@
 | `falcon_ffsampling` | 1 | value(→) | FftPoly&FftPoly&FftPoly&Number&RandomStream→FftPoly | Algorithm 11 `ffSampling`：树来自 `falcon_ffldl`（未归一化），入口按 Keygen 第 6–7 行归一化叶子后递归采样；输出 `[z0 \| z1]` 共 4n 个 double |
 | `falcon_keygen` | 1 | value(→) | Number&Number&RandomStream→BigPoly | Algorithm 4 第 1、9、10 行：调 `NTRUGen`，再用扩展欧几里得求 `h = g·f⁻¹ mod q`；输出 `[f \| g \| F \| G \| h]` 共 5n 个任意精度整数 |
 | `falcon_gram` | 1 | value(→) | BigPoly&Number→FftPoly | Algorithm 4 第 2–4 行：对 `B = [[g, −f], [G, −F]]` 四个分量取 FFT，算 `G = B̂×B̂⋆`，输出 `[G00 \| G10 \| G11]` 共 6n 个 double；系数超 2^53 抛错 |
+| `falcon_sign` | 1 | value(→) | String\|Bytes&BigPoly&FftPoly&Number&Number&Number&Number&Number&RandomStream→Bytes | Algorithm 10 `Sign`：40 字节 nonce → `HashToPoint` → `t` → `ffSampling` → `s=(t−z)B̂`；系数域核 `‖s‖² ≤ ⌊β²⌋`，`Compress` 失败换 nonce；输出 1 字节头 + nonce + 压缩 `s2` |
 | `falcon_fft` | 1 | value(→) | IntList→FftPoly | §3.5 式 (3.18)/(3.19)：系数域 → FFT 域。用**递归 `mergefft`** 构造（不是直接 DFT 求和），与既有 `falcon_splitfft`/`falcon_mergefft` 结构一致、O(n log n)；n 须为 2 的幂 |
 | `falcon_invfft` | 1 | value(→) | FftPoly→IntList | §3.5 的 `invFFT` 用**递归 `splitfft`** 构造。输出是**整数**：逐系数就近取整（`⌊x+1/2⌋`，两语言同式）。这不是「invFFT 天然返回整数」，而是把 §3.5 的逆变换与 §3.8.2 的取整合并了——下游 `Reduce` 要的就是整数 `k` |
 | `falcon_stream_new` | 1 | value(→) | Bytes→RandomStream | 把字节包成**游标为 0 的可变流**，供多个采样块顺序消费。这是基础设施块，不对应规范条目：`ffSampling` 一次要调 `SamplerZ` 2n 次，必须共享一条流；用 `Bytes` 每次从 0 重读会**重复消费同一段随机数** |
@@ -74,7 +75,7 @@
 | `falcon_bigpoly_from_intlist` | 1 | value(→) | IntList→BigPoly | 显式提升到任意精度整数多项式的**唯一入口**（不提供隐式提升）。元素必须是安全整数，否则抛错 |
 | `falcon_bigpoly_to_intlist` | 1 | value(→) | BigPoly→IntList | 降回安全整数列表。任一系数超出 ±(2^53−1) 抛错（`RangeError` / `OverflowError`），**绝不静默截断或取模**——这是它存在的核心契约 |
 
-> Falcon 尚未成为 FIPS 206 定稿标准，仓库保存的是提交版规格 v1.2；上表十七块对应编号算法（含 `Keygen` 的第 1、2–4、9–10 行），另有 `fft`/`invfft`（§3.5，无编号算法）与五个基础设施块。只有 `Sign` 仍未实现；`Keygen` 第 6–7 行的叶子归一化在 `falcon_ffsampling` 入口完成，并对 `σ′` 越界 fail-closed。`gauss_pmf` 只给出概率质量函数，不是这些块的前置替代。
+> Falcon 尚未成为 FIPS 206 定稿标准，仓库保存的是提交版规格 v1.2；Algorithm 1–18 的条目已全部有对应积木（`Keygen` 由 `falcon_keygen` + `falcon_gram` 加既有 `falcon_ffldl`/`falcon_ffsampling` 组合），另有 `fft`/`invfft`（§3.5，无编号算法）与五个基础设施块。`Keygen` 第 6–7 行的叶子归一化在 `falcon_ffsampling` 入口完成，并对 `σ′` 越界 fail-closed。`gauss_pmf` 只给出概率质量函数，不是这些块的前置替代。
 
 
 ## NTT / INTT 变换

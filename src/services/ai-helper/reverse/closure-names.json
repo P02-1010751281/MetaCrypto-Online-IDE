@@ -155,6 +155,7 @@
     "falcon_rns_primes",
     "falcon_rns_twist",
     "falcon_sampler_z_stream",
+    "falcon_sign",
     "falcon_split_fft",
     "falcon_verify",
     "field_operation",
@@ -309,9 +310,9 @@
     "zuc_s32"
   ],
   "stats": {
-    "blockTypes": 283,
-    "fromBlocks": 259,
-    "fromRaw": 255,
+    "blockTypes": 284,
+    "fromBlocks": 260,
+    "fromRaw": 256,
     "fromDemos": 186,
     "procedures": 140
   }
