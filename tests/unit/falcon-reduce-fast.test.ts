@@ -37,6 +37,8 @@ import '@/generators/javascript/falcon/reduce-fast';
 import '@/generators/python/falcon/bigpoly';
 import '@/generators/python/falcon/reduce';
 import '@/generators/python/falcon/reduce-fast';
+import { FALCON_RNS_PRIME_TABLE as JS_RNS_PRIMES } from '@/generators/javascript/falcon/rns';
+import { FALCON_RNS_PRIME_TABLE as PY_RNS_PRIMES } from '@/generators/python/falcon/rns';
 import { javascriptGenerator } from 'blockly/javascript';
 import { pythonGenerator } from 'blockly/python';
 
@@ -177,6 +179,74 @@ function bitLength(value: bigint): number {
   return value === 0n ? 0 : value.toString(2).length;
 }
 
+/**
+ * 直接调用生成代码里的 RNS 负循环乘：先由 reduce 块触发整组 provideFunction_ 的生成，
+ * 再把调用追加到程序末尾。JS 侧直接求值，Python 侧走同一套子进程通道。
+ */
+function rnsProbe(language: Language, program: string, k: Vector, f: Vector): string[] {
+  if (language === 'javascript') {
+    const call = `${program}\nreturn falconRnsNegacyclicMul(${integerLiteral('javascript', k)}, ${integerLiteral('javascript', f)});`;
+    return (new Function(call)() as bigint[]).map(String);
+  }
+  const tail =
+    'import json\nprint(json.dumps([str(v) for v in falcon_rns_negacyclic_mul(' +
+    integerLiteral('python', k) +
+    ', ' +
+    integerLiteral('python', f) +
+    ')]))\n';
+  return runPy(program, tail) as string[];
+}
+
+/** Miller-Rabin：测试侧独立验证素数表，不复用生成代码里的实现。 */
+function isPrime(value: bigint): boolean {
+  if (value < 2n) {
+    return false;
+  }
+  for (const small of [2n, 3n, 5n, 7n, 11n, 13n, 17n, 19n, 23n, 29n, 31n, 37n]) {
+    if (value % small === 0n) {
+      return value === small;
+    }
+  }
+  let d = value - 1n;
+  let s = 0;
+  while (d % 2n === 0n) {
+    d /= 2n;
+    s += 1;
+  }
+  for (const base of [2n, 3n, 5n, 7n, 11n, 13n, 17n, 19n, 23n, 29n, 31n, 37n]) {
+    let x = powMod(base, d, value);
+    if (x === 1n || x === value - 1n) {
+      continue;
+    }
+    let witness = false;
+    for (let i = 0; i < s - 1; i += 1) {
+      x = (x * x) % value;
+      if (x === value - 1n) {
+        witness = true;
+        break;
+      }
+    }
+    if (!witness) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function powMod(base: bigint, exponent: bigint, modulus: bigint): bigint {
+  let result = 1n;
+  let b = base % modulus;
+  let e = exponent;
+  while (e > 0n) {
+    if (e & 1n) {
+      result = (result * b) % modulus;
+    }
+    b = (b * b) % modulus;
+    e >>= 1n;
+  }
+  return result;
+}
+
 function rng(seed: number): () => number {
   let state = seed >>> 0;
   return () => {
@@ -314,5 +384,84 @@ describe('falcon_reduce fast 路径（规格 §4.4 浮点 k）', () => {
     expect(failureOf('python', reduceProgram('python', F, G, short, short, 'fast'))).toBe(
       'ValueError',
     );
+  });
+});
+
+describe('falcon_reduce fast 路径的 RNS + NTT 乘法（规格 §4.4）', () => {
+  it('素数表满足规格三条约束：p < 2^31、p ≡ 1 mod 2048、全部为素数', () => {
+    for (const table of [JS_RNS_PRIMES, PY_RNS_PRIMES]) {
+      expect(table).toHaveLength(40);
+      for (const prime of table) {
+        expect(prime).toBeLessThan(2 ** 31);
+        expect(prime % 2048).toBe(1);
+        expect(isPrime(BigInt(prime))).toBe(true);
+      }
+      // 从 2^31 向下取：表必须单调递减，否则不是同一套生成规则
+      for (let i = 1; i < table.length; i += 1) {
+        expect(table[i]).toBeLessThan(table[i - 1]);
+      }
+    }
+    expect(JS_RNS_PRIMES).toEqual(PY_RNS_PRIMES);
+  });
+
+  it('生成的 RNS 负循环乘与朴素 O(n²) 逐位相同（含 200 bit 系数、n = 64 与 512）', () => {
+    const probe = instance(64);
+    const programs: Record<Language, string> = {
+      javascript: reduceProgram('javascript', probe.f, probe.g, probe.F, probe.G, 'fast'),
+      python: reduceProgram('python', probe.f, probe.g, probe.F, probe.G, 'fast'),
+    };
+    // 生成的代码确实带上了 RNS 路径与素数表，否则下面的探针无从调用
+    expect(programs.javascript).toContain('falconRnsNegacyclicMul');
+    expect(programs.javascript).toContain(String(JS_RNS_PRIMES[0]));
+    expect(programs.python).toContain('falcon_rns_negacyclic_mul');
+    expect(programs.python).toContain(String(PY_RNS_PRIMES[0]));
+    for (const n of [64, 512]) {
+      const random = rng(n * 104729);
+      const k: Vector = Array.from(
+        { length: n },
+        () => (1n << 199n) + BigInt(random()) * 7919n,
+      );
+      const f: Vector = Array.from(
+        { length: n },
+        () => BigInt((random() % 9) - 4),
+      );
+      const expected = negacyclic(k, f).map(String);
+      expect(rnsProbe('javascript', programs.javascript, k, f), `n=${n} javascript`).toEqual(
+        expected,
+      );
+      expect(rnsProbe('python', programs.python, k, f), `n=${n} python`).toEqual(expected);
+    }
+  });
+
+  it('非 2 的幂度数回落到朴素乘法，结果同样逐位相同（阴性对照）', () => {
+    const probe = instance(64);
+    const programs: Record<Language, string> = {
+      javascript: reduceProgram('javascript', probe.f, probe.g, probe.F, probe.G, 'fast'),
+      python: reduceProgram('python', probe.f, probe.g, probe.F, probe.G, 'fast'),
+    };
+    const n = 6;
+    const random = rng(424242);
+    const k: Vector = Array.from({ length: n }, () => BigInt(random() % 100000));
+    const f: Vector = Array.from({ length: n }, () => BigInt((random() % 7) - 3));
+    const expected = negacyclic(k, f).map(String);
+    expect(rnsProbe('javascript', programs.javascript, k, f)).toEqual(expected);
+    expect(rnsProbe('python', programs.python, k, f)).toEqual(expected);
+  });
+
+  it('n = 512 高次情形：不变量逐系数不变、最大幅值严格下降（两侧）', () => {
+    const n = 512;
+    const { f, g, F, G } = instance(n);
+    const target = invariant(f, g, F, G);
+    const before = maxMagnitude(F, G);
+    for (const language of LANGUAGES) {
+      const output = reduceOutput(language, reduceProgram(language, f, g, F, G, 'fast'));
+      expect(output, `${language} length`).toHaveLength(2 * n);
+      const reducedF = output.slice(0, n).map((value) => BigInt(value));
+      const reducedG = output.slice(n).map((value) => BigInt(value));
+      expect(invariant(f, g, reducedF, reducedG), `${language} invariant`).toEqual(target);
+      // 只用「严格下降」这一条：规约后幅值约为 ‖(f,g)‖ 的 sqrt(n) 倍，随 n 增长，
+      // 写死「不超过 f,g 位宽 + 常数」在 n=512 时不成立（实测 7 bit vs 4 bit）。
+      expect(maxMagnitude(reducedF, reducedG), `${language} magnitude`).toBeLessThan(before);
+    }
   });
 });

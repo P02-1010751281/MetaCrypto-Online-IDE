@@ -107,5 +107,5 @@ Ensure: (F, G) is reduced with respect to (f, g)
 - `fast` 路径另有一组契约（`tests/unit/falcon-reduce-fast.test.ts`）：不变量、幅值严格下降、与 `exact` 同量级（位宽差 ≤2）、幂等、不可逆与长度不一致时双侧拒绝。
 - 收敛实测：`exact` 在 n=4/8/16 为 1 轮收敛；`fast` 在 200 bit 输入下 4–21 轮收敛到 9–12 bit（与规格「每轮约减 30 bit」一致）。
 - **`exact` 的规模边界**：`Q[x]` 求逆的代价随 n 急剧增长。实测生成代码 n=16 约 0.2 s、n=32 约 7 s（JS）/ 0.6 s（Python）、n=64 时 JS 超过 240 s 未完成。n≤32 可用于教学与小块验证，**不能**声称支撑 n=512 的 Keygen。
-- **`fast` 尚未接入 RNS/NTT**：规格 §4.4 指出「At high degree (i.e. low recursion depth), RNS and NTT are used」，多素数（`p < 2^31`、`p ≡ 1 mod 2048`）加 NTT 的负循环乘原型已在本仓实验目录验证正确性（与朴素 O(n²) 逐位一致，JS 下 n=1024 快 2.24×），但**尚未写入生成器**；当前 `fast` 路径的 `k·f` 仍用朴素 O(n²) 乘法。这是下一步，不是已完成项。
+- **`fast` 已接入 RNS/NTT**：规格 §4.4「At high degree (i.e. low recursion depth), RNS and NTT are used」，实现落在 `src/generators/{javascript,python}/falcon/rns.ts`，`k·f` 与 `k·g` 由它完成。素数约束取自规格而非自定：`pj < 2^31`、`pj = 1 mod 2048`（2048 = 2×1024 覆盖最大度数，故同一张 40 素数表对所有 n ≤ 1024 通用）、从 2^31 向下取。是否走 RNS 只看结构条件（n 是 2 的幂、4 ≤ n ≤ 1024、位宽能被表容量覆盖），不设度数阈值；条件不成立时回落到朴素 O(n²)，两条路径结果逐位相同，判据是 `falcon-reduce-fast.test.ts` 直接调用生成代码里的 RNS 乘法、与测试侧朴素乘法在 n=64/512、200 bit 系数下逐位对拍，另有非 2 的幂（n=6）的阴性对照。实测 `k·f`：n=512 朴素 14.2 ms → RNS 5.5 ms（2.57×），n=1024 58.2 ms → 10.9 ms（5.33×）。
 - 类型边界：本块的系数是 `BigPoly`（任意精度整数），与 `IntList` 之间只有显式转换块 `falcon_bigpoly_from_intlist` / `falcon_bigpoly_to_intlist`；降回时越界抛错，不静默截断。

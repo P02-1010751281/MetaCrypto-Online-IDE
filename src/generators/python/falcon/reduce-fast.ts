@@ -23,7 +23,7 @@
  */
 import { pythonGenerator } from 'blockly/python';
 
-import { registerFalconBigNegacyclicMul } from './reduce';
+import { registerFalconRnsNegacyclicMul } from './rns';
 import { registerFalconMergeFft, registerFalconSplitFft } from './fft';
 
 /** 把整数列表按 `2^shift` 缩放到 double：只取高 53 位，避免大整数转 float 溢出。 */
@@ -145,7 +145,9 @@ export function registerFalconFastInvFft(): string {
 
 /** Algorithm 7 的 `fast` 实现：浮点 `k` + 精确整数减法 + 幅值终止判据。 */
 export function registerFalconBigReduceFast(): string {
-  const negacyclic = registerFalconBigNegacyclicMul();
+  // §4.4「At high degree (i.e. low recursion depth), RNS and NTT are used」：
+  // 结构条件成立时走多素数 + NTT，否则在 rns.ts 内回落到朴素 O(n²)，结果逐位相同。
+  const negacyclic = registerFalconRnsNegacyclicMul();
   const toFloat = registerFalconFastToFloat();
   const fromFloat = registerFalconFastFromFloat();
   const maxMag = registerFalconFastMaxMag();
