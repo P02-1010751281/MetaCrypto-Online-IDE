@@ -48,7 +48,7 @@ describe('索引新鲜度', () => {
     expect(readFileSync(PRODUCT_INDEX)).toEqual(readFileSync(ARCHIVE_INDEX));
   });
 
-  it('规模与块清单一致（270 块、中英标签各 270、66 个块带下拉选项）', () => {
+  it('规模与块清单一致（278 块、中英标签各 278、67 个块带下拉选项）', () => {
     // 257 → 261（2026-11-28）：索引此前未跟上两次已提交的块登记——`falcon_samplerz`
     // （§197）与 `data_int_list_to_words32`（bf90dc3）都在代码里但没进索引；本次重建补上这 2 块，
     // 再加上新增的 `falcon_compress` / `falcon_decompress`（§199），合计 257 + 4 = 261。
@@ -63,12 +63,17 @@ describe('索引新鲜度', () => {
     // `falcon_approx_exp`、`falcon_ber_exp` 四块进索引；中英标签齐备故 labeled 同步 +4；
     // 四者都没有下拉字段，选项块数仍 66、localizedZh 仍 38。
     // 中英标签齐备故 labeled 同步 +1；它没有下拉字段，选项块数仍 66、localizedZh 仍 38。
-    expect(index.stats.blockTypes).toBe(270);
-    expect(index.blocks).toHaveLength(270);
-    expect(index.stats.labelCoverage.en).toEqual({ labeled: 270, total: 270 });
-    expect(index.stats.labelCoverage.zh).toEqual({ labeled: 270, total: 270 });
+    // 270 → 278（2026-11-29）：Falcon 四族八块进索引——`falcon_reduce`、`falcon_fft`、
+    // `falcon_invfft`、`falcon_stream_new`、`falcon_samplerz_stream`、`falcon_stream_position`、
+    // `falcon_bigpoly_from_intlist`、`falcon_bigpoly_to_intlist`。中英标签齐备故 labeled 同步 +8；
+    // 选项块数 66 → 67 只因 `falcon_reduce` 带 `MODE` 下拉字段（exact / fast），其余七块无下拉；
+    // `localizedZh` 仍 38，因为八块的中英标签都是同一字面量的双语对照、不构成差异统计。
+    expect(index.stats.blockTypes).toBe(278);
+    expect(index.blocks).toHaveLength(278);
+    expect(index.stats.labelCoverage.en).toEqual({ labeled: 278, total: 278 });
+    expect(index.stats.labelCoverage.zh).toEqual({ labeled: 278, total: 278 });
     expect(index.stats.localizedZh).toBe(38);
-    expect(index.blocks.filter((block) => block.options.length > 0)).toHaveLength(66);
+    expect(index.blocks.filter((block) => block.options.length > 0)).toHaveLength(67);
     expect(index.stats.creationErrors).toHaveLength(0);
   });
 });

@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-11-28T13:54:37.910Z",
+  "generatedAt": "2026-11-29T06:21:00.250Z",
   "stats": {
-    "blocks": 270,
-    "withTemplate": 270,
-    "blocksWithVisibleFields": 75,
-    "blocksWithVariants": 67,
-    "variantCount": 215,
+    "blocks": 278,
+    "withTemplate": 278,
+    "blocksWithVisibleFields": 76,
+    "blocksWithVariants": 68,
+    "variantCount": 216,
     "blocksWithCombos": 4,
     "comboCount": 11,
     "blocksWithWildcardFields": 13,
@@ -2341,6 +2341,40 @@
       "fieldized": "falcon_ber_exp(zzsigv_X, zzsigv_CCS, zzsigv_RANDOMBYTES)"
     },
     {
+      "type": "falcon_bigpoly_from_intlist",
+      "template": "falcon_bigpoly_from_intlist(zzsigv_VALUES)",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "falcon_bigpoly_from_intlist(zzsigv_VALUES)"
+    },
+    {
+      "type": "falcon_bigpoly_to_intlist",
+      "template": "falcon_bigpoly_to_intlist(zzsigv_POLY)",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "falcon_bigpoly_to_intlist(zzsigv_POLY)"
+    },
+    {
       "type": "falcon_compress",
       "template": "falcon_compress(zzsigv_COEFFS, zzsigv_SLEN, zzsigv_N)",
       "error": null,
@@ -2392,6 +2426,23 @@
       "fieldized": "falcon_ldl_core()[\"ffldl\"](zzsigv_G00, zzsigv_G10, zzsigv_G11)"
     },
     {
+      "type": "falcon_fft",
+      "template": "falcon_fft_forward(zzsigv_COEFFS)",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "falcon_fft_forward(zzsigv_COEFFS)"
+    },
+    {
       "type": "falcon_hash_to_point",
       "template": "falcon_hash_to_point(zzsigv_STR, zzsigv_Q, zzsigv_N)",
       "error": null,
@@ -2407,6 +2458,23 @@
       "constant": [],
       "unprobed": [],
       "fieldized": "falcon_hash_to_point(zzsigv_STR, zzsigv_Q, zzsigv_N)"
+    },
+    {
+      "type": "falcon_invfft",
+      "template": "falcon_inv_fft_forward(zzsigv_FFT)",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "falcon_inv_fft_forward(zzsigv_FFT)"
     },
     {
       "type": "falcon_ldl",
@@ -2443,6 +2511,49 @@
       "fieldized": "falcon_merge_fft(zzsigv_PARTS)"
     },
     {
+      "type": "falcon_reduce",
+      "template": "falcon_big_reduce(zzsigv_F, zzsigv_G, zzsigv_f, zzsigv_g)",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [
+        {
+          "name": "MODE",
+          "kind": "dropdown",
+          "defaultValue": "exact",
+          "options": [
+            "exact",
+            "fast"
+          ]
+        }
+      ],
+      "probes": [
+        {
+          "name": "MODE",
+          "kind": "dropdown",
+          "visible": true,
+          "constant": false,
+          "emittedDefault": null,
+          "variants": [
+            {
+              "value": "fast",
+              "template": "falcon_big_reduce_fast(zzsigv_F, zzsigv_G, zzsigv_f, zzsigv_g)"
+            }
+          ],
+          "wildcard": null,
+          "valueShape": null
+        }
+      ],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "falcon_big_reduce(zzsigv_F, zzsigv_G, zzsigv_f, zzsigv_g)"
+    },
+    {
       "type": "falcon_samplerz",
       "template": "falconSamplerZ()[\"sampler_z\"](zzsigv_MU, zzsigv_SIGMA, zzsigv_RANDOMBYTES)",
       "error": null,
@@ -2460,6 +2571,23 @@
       "fieldized": "falconSamplerZ()[\"sampler_z\"](zzsigv_MU, zzsigv_SIGMA, zzsigv_RANDOMBYTES)"
     },
     {
+      "type": "falcon_samplerz_stream",
+      "template": "falcon_sampler_z_stream(zzsigv_MU, zzsigv_SIGMA, zzsigv_STREAM)",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "falcon_sampler_z_stream(zzsigv_MU, zzsigv_SIGMA, zzsigv_STREAM)"
+    },
+    {
       "type": "falcon_splitfft",
       "template": "falcon_split_fft(zzsigv_FFT)",
       "error": null,
@@ -2475,6 +2603,40 @@
       "constant": [],
       "unprobed": [],
       "fieldized": "falcon_split_fft(zzsigv_FFT)"
+    },
+    {
+      "type": "falcon_stream_new",
+      "template": "FalconRandomStream(zzsigv_DATA)",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "FalconRandomStream(zzsigv_DATA)"
+    },
+    {
+      "type": "falcon_stream_position",
+      "template": "falcon_random_stream_position(zzsigv_STREAM)",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "falcon_random_stream_position(zzsigv_STREAM)"
     },
     {
       "type": "falcon_verify",

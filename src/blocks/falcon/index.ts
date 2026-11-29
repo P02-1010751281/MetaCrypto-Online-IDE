@@ -3,4 +3,8 @@ export * from './berexp';
 export * from './basesampler';
 export * from './verify';
 export * from './fft';
+export * from './fft-forward';
 export * from './ldl';
+export * from './stream';
+export * from './bigpoly';
+export * from './reduce';

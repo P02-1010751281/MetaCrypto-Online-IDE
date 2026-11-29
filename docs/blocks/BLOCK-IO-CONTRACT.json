@@ -2919,6 +2919,54 @@
     "hasPreviousStatement": false,
     "hasNextStatement": false
   },
+  "falcon_bigpoly_from_intlist": {
+    "inputs": [
+      {
+        "name": "VALUES",
+        "type": 1,
+        "check": [
+          "IntList"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "BigPoly"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
+  "falcon_bigpoly_to_intlist": {
+    "inputs": [
+      {
+        "name": "POLY",
+        "type": 1,
+        "check": [
+          "BigPoly"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "IntList"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
   "falcon_compress": {
     "inputs": [
       {
@@ -3033,6 +3081,30 @@
     "hasPreviousStatement": false,
     "hasNextStatement": false
   },
+  "falcon_fft": {
+    "inputs": [
+      {
+        "name": "COEFFS",
+        "type": 1,
+        "check": [
+          "IntList"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "FftPoly"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
   "falcon_hash_to_point": {
     "inputs": [
       {
@@ -3055,6 +3127,30 @@
         "type": 1,
         "check": [
           "Number"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "IntList"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
+  "falcon_invfft": {
+    "inputs": [
+      {
+        "name": "FFT",
+        "type": 1,
+        "check": [
+          "FftPoly"
         ]
       },
       {
@@ -3134,6 +3230,66 @@
     "hasPreviousStatement": false,
     "hasNextStatement": false
   },
+  "falcon_reduce": {
+    "inputs": [
+      {
+        "name": "F",
+        "type": 1,
+        "check": [
+          "BigPoly"
+        ]
+      },
+      {
+        "name": "G",
+        "type": 1,
+        "check": [
+          "BigPoly"
+        ]
+      },
+      {
+        "name": "f",
+        "type": 1,
+        "check": [
+          "BigPoly"
+        ]
+      },
+      {
+        "name": "g",
+        "type": 1,
+        "check": [
+          "BigPoly"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [
+      {
+        "name": "MODE",
+        "fieldClass": "vd",
+        "options": [
+          [
+            "exact (slow, cross-language bit-exact)",
+            "exact"
+          ],
+          [
+            "fast (spec §4.4 float k, RNS/NTT)",
+            "fast"
+          ]
+        ]
+      }
+    ],
+    "outputCheck": [
+      "BigPoly"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
   "falcon_samplerz": {
     "inputs": [
       {
@@ -3172,6 +3328,44 @@
     "hasPreviousStatement": false,
     "hasNextStatement": false
   },
+  "falcon_samplerz_stream": {
+    "inputs": [
+      {
+        "name": "MU",
+        "type": 1,
+        "check": [
+          "Number"
+        ]
+      },
+      {
+        "name": "SIGMA",
+        "type": 1,
+        "check": [
+          "Number"
+        ]
+      },
+      {
+        "name": "STREAM",
+        "type": 1,
+        "check": [
+          "RandomStream"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "Number"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
   "falcon_splitfft": {
     "inputs": [
       {
@@ -3190,6 +3384,54 @@
     "fields": [],
     "outputCheck": [
       "FftPoly"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
+  "falcon_stream_new": {
+    "inputs": [
+      {
+        "name": "DATA",
+        "type": 1,
+        "check": [
+          "Bytes"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "RandomStream"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
+  "falcon_stream_position": {
+    "inputs": [
+      {
+        "name": "STREAM",
+        "type": 1,
+        "check": [
+          "RandomStream"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "Number"
     ],
     "previousStatement": null,
     "nextStatement": null,

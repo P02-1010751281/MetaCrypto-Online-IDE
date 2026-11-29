@@ -3,4 +3,8 @@ import './berexp';
 import './basesampler';
 import './verify';
 import './fft';
+import './fft-forward';
 import './ldl';
+import './stream';
+import './bigpoly';
+import './reduce';

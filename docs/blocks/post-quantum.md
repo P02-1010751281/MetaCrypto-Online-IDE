@@ -55,13 +55,21 @@
 | `falcon_splitfft` | 1 | value(→) | FftPoly→FftPoly | Algorithm 1 `splitfft`：FFT 域上的拆分。输出长度与输入相同，前半 `FFT(f0)`、后半 `FFT(f1)`；`ζ_k = exp(i(2k+1)π/n)`，下标 k 与 k+m 配对（`ζ_{k+m} = −ζ_k`） |
 | `falcon_mergefft` | 1 | value(→) | FftPoly→FftPoly | Algorithm 2 `mergefft`：`splitfft` 的逆运算，按 `f(ζ) ← f0(ζ′) + ζ·f1(ζ′)` 逐点重建 |
 | `falcon_ldl` | 1 | value(→) | FftPoly&FftPoly&FftPoly→FftPoly | Algorithm 8 `LDL⋆`：`L10 = G10/G00`、`D11 = G11 − L10⊙L10⋆⊙G00`；输出 `[L10 \| D00 \| D11]` 共 6n 个 double，`G00` 为 0 处抛错 |
-| `falcon_ffldl` | 1 | value(→) | FftPoly&FftPoly&FftPoly→FftPoly | Algorithm 9 `ﬀLDL⋆`：递归 LDL 分解建 Falcon 树，先序展平 `n·(2·log₂n + 1)` 个 double；内部节点携带 `L10` 本身（原文 `T.value ← L10`），故可喂 `ffSampling` |
+| `falcon_ffldl` | 1 | value(→) | FftPoly&FftPoly&FftPoly→FftPoly | Algorithm 9 `ﬀLDL⋆`：递归 LDL 分解建树，先序展平 `n·(2·log₂n + 1)` 个 double；内部节点携带 `L10` 本身（原文 `T.value ← L10`）。**这是未归一化的 LDL 树**（Keygen 第 5 行）：叶子存 Gram 对角元，不是标准差；Keygen 第 6–7 步的 `σ/√leaf` 未做，故不能直接喂 `ffSampling` |
 | `falcon_verify` | 1 | value(→) | String&Bytes&IntList&Number&Number&Number→Boolean | Algorithm 16 `Verify`：`HashToPoint(r‖m)` 得 `c`，从签名尾部解出 `s2`，在 `Zq[x]/(x^n+1)` 里算 `s1 = c − s2·h` 并归一化到 `⌈−q/2⌉…⌊q/2⌋`，再比较 `‖(s1,s2)‖²` 与 `⌊β²⌋`。签名结构为 1 字节头 + 40 字节 nonce + 压缩的 `s`；编码非法时返回 false 而非抛错 |
 | `falcon_compress` | 1 | value(→) | IntList&Number&Number→Bytes | Algorithm 17 `Compress`：把次数 < n 的系数向量编码成 slen 位规范位串。每系数为「符号 1 位 + 低 7 位 + `\|s_i\|>>7` 个 0 加一个 1」；编码超出 slen 时返回 ⊥，不静默截断 |
 | `falcon_decompress` | 1 | value(→) | Bytes&Number&Number→IntList | Algorithm 18 `Decompress`：`Compress` 的逆运算，并执行原文的三条唯一性检查——固定位长、拒绝 `1 0000000 1`（负零）、拒绝尾部非零填充；任一不满足返回 ⊥ |
 | `falcon_hash_to_point` | 1 | value(→) | String&Number&Number→IntList&Bytes | Algorithm 3 `HashToPoint`：用 SHAKE-256 拒绝采样把消息映射成 n 个 `0..q−1` 的系数。每轮取 16 位、按 §3.7 的大端约定装配，仅当 `t < ⌊2^16/q⌋·q` 才收下 `t mod q`；`q` 限定 `[1, 65536]` |
+| `falcon_reduce` | 1 | value(→) | BigPoly&BigPoly&BigPoly&BigPoly→BigPoly | Algorithm 7 `Reduce`：`k = ⌊(Ff⋆+Gg⋆)/(ff⋆+gg⋆)⌉`、`F ← F−kf`、`G ← G−kg` 直到 `k=0`。端口顺序 `F,G,f,g`（原文是 `Reduce(f,g,F,G)`，块上把被规约对象前置）；输出 `[F \| G]` 长度 2n。块上 `MODE` 字段选两条路径：`exact`（默认）用精确有理数算 `k`（分母不是常数，必须多项式求逆），两语言逐位相等，但瓶颈在求逆；`fast` 按规格 §4.4 用浮点 FFT 求 `k`、减法仍用精确整数，终止判据是最大幅值不再下降。两种模式都不承诺「`k` 用浮点就算得对」——规格只对减法要求精确 |
+| `falcon_fft` | 1 | value(→) | IntList→FftPoly | §3.5 式 (3.18)/(3.19)：系数域 → FFT 域。用**递归 `mergefft`** 构造（不是直接 DFT 求和），与既有 `falcon_splitfft`/`falcon_mergefft` 结构一致、O(n log n)；n 须为 2 的幂 |
+| `falcon_invfft` | 1 | value(→) | FftPoly→IntList | §3.5 的 `invFFT` 用**递归 `splitfft`** 构造。输出是**整数**：逐系数就近取整（`⌊x+1/2⌋`，两语言同式）。这不是「invFFT 天然返回整数」，而是把 §3.5 的逆变换与 §3.8.2 的取整合并了——下游 `Reduce` 要的就是整数 `k` |
+| `falcon_stream_new` | 1 | value(→) | Bytes→RandomStream | 把字节包成**游标为 0 的可变流**，供多个采样块顺序消费。这是基础设施块，不对应规范条目：`ffSampling` 一次要调 `SamplerZ` 2n 次，必须共享一条流；用 `Bytes` 每次从 0 重读会**重复消费同一段随机数** |
+| `falcon_samplerz_stream` | 1 | value(→) | Number&Number&RandomStream→Number | Algorithm 15 的流版本：RCDT/COEF 与 `falcon_samplerz` 逐项相同、拒绝采样逐行相同，唯一差别是从流游标取字节并推进。16 组 Table 3.2 向量与既有块结果严格相等 |
+| `falcon_stream_position` | 1 | value(→) | RandomStream→Number | 返回当前游标（已消费字节数）。让「到底消费了多少字节」可核验，也可用于多次采样的拼接对账 |
+| `falcon_bigpoly_from_intlist` | 1 | value(→) | IntList→BigPoly | 显式提升到任意精度整数多项式的**唯一入口**（不提供隐式提升）。元素必须是安全整数，否则抛错 |
+| `falcon_bigpoly_to_intlist` | 1 | value(→) | BigPoly→IntList | 降回安全整数列表。任一系数超出 ±(2^53−1) 抛错（`RangeError` / `OverflowError`），**绝不静默截断或取模**——这是它存在的核心契约 |
 
-> Falcon 尚未成为 FIPS 206 定稿标准，仓库保存的是提交版规格 v1.2；上述十二块覆盖 `splitfft`/`mergefft`、`HashToPoint`、`LDL⋆`/`ﬀLDL⋆`、`BaseSampler`、`ApproxExp`/`BerExp`、`SamplerZ`、`Verify` 与 `Compress`/`Decompress` 十二条规范单元，密钥生成、签名与验签仍是「未实现」条目。`gauss_pmf` 只给出概率质量函数，不是这些块的前置替代。
+> Falcon 尚未成为 FIPS 206 定稿标准，仓库保存的是提交版规格 v1.2；上述块中十二条覆盖 `splitfft`/`mergefft`、`HashToPoint`、`LDL⋆`/`ﬀLDL⋆`、`Reduce`、`BaseSampler`、`ApproxExp`/`BerExp`、`SamplerZ`、`Verify` 与 `Compress`/`Decompress`，另有 `fft`/`invfft`（§3.5，该节没有编号算法）与五个基础设施块（随机流三块、任意精度整数多项式两块）。密钥生成、`NTRUSolve`、`NTRUGen`、`ffSampling`、`Sign` 仍是「未实现」条目。`gauss_pmf` 只给出概率质量函数，不是这些块的前置替代。
 
 
 ## NTT / INTT 变换

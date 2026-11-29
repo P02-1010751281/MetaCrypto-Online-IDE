@@ -3,7 +3,7 @@
   "sources": {
     "contract": {
       "path": "docs/blocks/BLOCK-IO-CONTRACT.json",
-      "contentFnv1a64": "81b9f056dc6f99b6"
+      "contentFnv1a64": "98d679454e897239"
     },
     "signatures": {
       "path": "experiments/ai-helper-2026-11-14/out/code-signatures.json",
@@ -11,17 +11,17 @@
     }
   },
   "stats": {
-    "blockTypes": 270,
+    "blockTypes": 278,
     "localizedZh": 38,
     "creationErrors": [],
     "labelCoverage": {
       "en": {
-        "labeled": 270,
-        "total": 270
+        "labeled": 278,
+        "total": 278
       },
       "zh": {
-        "labeled": 270,
-        "total": 270
+        "labeled": 278,
+        "total": 278
       }
     },
     "unlabeled": {
@@ -3893,6 +3893,80 @@
       }
     },
     {
+      "blockType": "falcon_bigpoly_from_intlist",
+      "inputs": [
+        {
+          "name": "VALUES",
+          "type": 1,
+          "check": [
+            "IntList"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "BigPoly"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "BigPoly from IntList("
+        ],
+        "zh": [
+          "BigPoly from IntList("
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Lift an IntList into a BigPoly (arbitrary-precision integer coefficients). This is the only explicit promotion into BigPoly; there is no implicit IntList -> BigPoly conversion. Every element must be an integer in +/-(2^53-1); a non-integer, a non-number, or an out-of-range value throws instead of being truncated or reduced modulo anything.",
+        "zh": "Lift an IntList into a BigPoly (arbitrary-precision integer coefficients). This is the only explicit promotion into BigPoly; there is no implicit IntList -> BigPoly conversion. Every element must be an integer in +/-(2^53-1); a non-integer, a non-number, or an out-of-range value throws instead of being truncated or reduced modulo anything."
+      }
+    },
+    {
+      "blockType": "falcon_bigpoly_to_intlist",
+      "inputs": [
+        {
+          "name": "POLY",
+          "type": 1,
+          "check": [
+            "BigPoly"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "IntList"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "IntList from BigPoly("
+        ],
+        "zh": [
+          "IntList from BigPoly("
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Demote a BigPoly back to an IntList of safe integers. Every coefficient must lie in +/-(2^53-1); otherwise this block throws (JavaScript RangeError, Python OverflowError) and never silently truncates, rounds or wraps. Use it only when the coefficients really are small enough for the existing IntList blocks.",
+        "zh": "Demote a BigPoly back to an IntList of safe integers. Every coefficient must lie in +/-(2^53-1); otherwise this block throws (JavaScript RangeError, Python OverflowError) and never silently truncates, rounds or wraps. Use it only when the coefficients really are small enough for the existing IntList blocks."
+      }
+    },
+    {
       "blockType": "falcon_compress",
       "inputs": [
         {
@@ -4053,8 +4127,45 @@
       },
       "options": [],
       "tooltips": {
-        "en": "ffLDL*: recursive LDL* tree of a full-rank Gram matrix, flattened in preorder (Falcon v1.2, Algorithm 9). Inputs are three FftPoly flat real arrays [re0, im0, re1, im1, ...] of the same length 2n (n a power of two >= 2). The tree is written into one FftPoly: an internal node of ring degree m (> 2) writes its L10 as 2m values, then the left subtree, then the right; a base node (m = 2) writes its L10 as 4 values, then one real value for D00 and one for D11. Total length n*(2*log2(n)+1), with exactly n leaves. Throws instead of returning partial results on non-finite elements, mismatched lengths, a degree that is not a power of two, or a zero in G00.",
-        "zh": "ffLDL*: recursive LDL* tree of a full-rank Gram matrix, flattened in preorder (Falcon v1.2, Algorithm 9). Inputs are three FftPoly flat real arrays [re0, im0, re1, im1, ...] of the same length 2n (n a power of two >= 2). The tree is written into one FftPoly: an internal node of ring degree m (> 2) writes its L10 as 2m values, then the left subtree, then the right; a base node (m = 2) writes its L10 as 4 values, then one real value for D00 and one for D11. Total length n*(2*log2(n)+1), with exactly n leaves. Throws instead of returning partial results on non-finite elements, mismatched lengths, a degree that is not a power of two, or a zero in G00."
+        "en": "ffLDL*: recursive LDL* tree of a full-rank Gram matrix, flattened in preorder (Falcon v1.2, Algorithm 9). Inputs are three FftPoly flat real arrays [re0, im0, re1, im1, ...] of the same length 2n (n a power of two >= 2). The tree is written into one FftPoly: an internal node of ring degree m (> 2) writes its L10 as 2m values, then the left subtree, then the right; a base node (m = 2) writes its L10 as 4 values, then one real value for D00 and one for D11. Total length n*(2*log2(n)+1), with exactly n leaves. This is the UNNORMALIZED LDL tree (Keygen line 5): Falcon tree normalization (Keygen lines 6-7) is not applied, so the leaves hold Gram-matrix diagonal entries rather than standard deviations in [sigma_min, sigma_max]; normalize the leaves before feeding ffSampling. Throws instead of returning partial results on non-finite elements, mismatched lengths, a degree that is not a power of two, or a zero in G00.",
+        "zh": "ffLDL*: recursive LDL* tree of a full-rank Gram matrix, flattened in preorder (Falcon v1.2, Algorithm 9). Inputs are three FftPoly flat real arrays [re0, im0, re1, im1, ...] of the same length 2n (n a power of two >= 2). The tree is written into one FftPoly: an internal node of ring degree m (> 2) writes its L10 as 2m values, then the left subtree, then the right; a base node (m = 2) writes its L10 as 4 values, then one real value for D00 and one for D11. Total length n*(2*log2(n)+1), with exactly n leaves. This is the UNNORMALIZED LDL tree (Keygen line 5): Falcon tree normalization (Keygen lines 6-7) is not applied, so the leaves hold Gram-matrix diagonal entries rather than standard deviations in [sigma_min, sigma_max]; normalize the leaves before feeding ffSampling. Throws instead of returning partial results on non-finite elements, mismatched lengths, a degree that is not a power of two, or a zero in G00."
+      }
+    },
+    {
+      "blockType": "falcon_fft",
+      "inputs": [
+        {
+          "name": "COEFFS",
+          "type": 1,
+          "check": [
+            "IntList"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "FftPoly"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "Falcon FFT(f ="
+        ],
+        "zh": [
+          "Falcon FFT(f ="
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "fft: FFT of a polynomial f in Z[x]/(x^n+1) (Falcon v1.2, eq. 3.18/3.19). Input is n coefficients (IntList, n a power of two >= 1); output is a FftPoly flat real array [re0, im0, re1, im1, ...] of length 2n holding f(zeta_k) for zeta_k = exp(i(2k+1)pi/n), k = 0..n-1. Built recursively as mergefft(fft(even coeffs), fft(odd coeffs)) with base case fft([a0]) = [a0, 0], i.e. the same zeta order as the existing splitfft/mergefft blocks, O(n log n) instead of a direct sum. A length that is not a power of two, or any non-finite element, throws instead of returning a partial result.",
+        "zh": "fft: FFT of a polynomial f in Z[x]/(x^n+1) (Falcon v1.2, eq. 3.18/3.19). Input is n coefficients (IntList, n a power of two >= 1); output is a FftPoly flat real array [re0, im0, re1, im1, ...] of length 2n holding f(zeta_k) for zeta_k = exp(i(2k+1)pi/n), k = 0..n-1. Built recursively as mergefft(fft(even coeffs), fft(odd coeffs)) with base case fft([a0]) = [a0, 0], i.e. the same zeta order as the existing splitfft/mergefft blocks, O(n log n) instead of a direct sum. A length that is not a power of two, or any non-finite element, throws instead of returning a partial result."
       }
     },
     {
@@ -4111,6 +4222,43 @@
       "tooltips": {
         "en": "HashToPoint: map a message string into n coefficients of Zq via SHAKE-256 rejection sampling (Falcon v1.2, Algorithm 3). q must satisfy 1 <= q <= 65536; each round extracts 16 bits in big-endian order and keeps t mod q only when t < floor(2^16/q)*q.",
         "zh": "HashToPoint: map a message string into n coefficients of Zq via SHAKE-256 rejection sampling (Falcon v1.2, Algorithm 3). q must satisfy 1 <= q <= 65536; each round extracts 16 bits in big-endian order and keeps t mod q only when t < floor(2^16/q)*q."
+      }
+    },
+    {
+      "blockType": "falcon_invfft",
+      "inputs": [
+        {
+          "name": "FFT",
+          "type": 1,
+          "check": [
+            "FftPoly"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "IntList"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "Falcon invFFT(FFT(f) ="
+        ],
+        "zh": [
+          "Falcon invFFT(FFT(f) ="
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "invFFT: inverse FFT back to coefficients (Falcon v1.2, eq. 3.18) MERGED with the coefficient-wise rounding of Algorithm 7 (Reduce), so the output is n INTEGERS, not the rational coefficients of plain invFFT. Input is a FftPoly flat real array [re0, im0, re1, im1, ...] of length 2n (n a power of two >= 1); output is IntList of length n, each value floor(x + 1/2). Built recursively from splitfft: split into FFT(f0)/FFT(f1), recurse to n=1 taking the real part, then interleave even/odd coefficients; rounding happens once at the top, so invFFT(fft(a)) returns a exactly for integer a (up to ~1e-14, far from any .5 boundary). Wrong length or non-finite elements throw.",
+        "zh": "invFFT: inverse FFT back to coefficients (Falcon v1.2, eq. 3.18) MERGED with the coefficient-wise rounding of Algorithm 7 (Reduce), so the output is n INTEGERS, not the rational coefficients of plain invFFT. Input is a FftPoly flat real array [re0, im0, re1, im1, ...] of length 2n (n a power of two >= 1); output is IntList of length n, each value floor(x + 1/2). Built recursively from splitfft: split into FFT(f0)/FFT(f1), recurse to n=1 taking the real part, then interleave even/odd coefficients; rounding happens once at the top, so invFFT(fft(a)) returns a exactly for integer a (up to ~1e-14, far from any .5 boundary). Wrong length or non-finite elements throw."
       }
     },
     {
@@ -4206,6 +4354,75 @@
       }
     },
     {
+      "blockType": "falcon_reduce",
+      "inputs": [
+        {
+          "name": "F",
+          "type": 1,
+          "check": [
+            "BigPoly"
+          ]
+        },
+        {
+          "name": "G",
+          "type": 1,
+          "check": [
+            "BigPoly"
+          ]
+        },
+        {
+          "name": "f",
+          "type": 1,
+          "check": [
+            "BigPoly"
+          ]
+        },
+        {
+          "name": "g",
+          "type": 1,
+          "check": [
+            "BigPoly"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "BigPoly"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "Falcon Reduce(F =",
+          ", G =",
+          ", f =",
+          ", g =",
+          "exact (slow, cross-language bit-exact)"
+        ],
+        "zh": [
+          "Falcon Reduce(F =",
+          ", G =",
+          ", f =",
+          ", g =",
+          "exact (slow, cross-language bit-exact)"
+        ]
+      },
+      "options": [
+        "exact (slow, cross-language bit-exact)",
+        "fast (spec §4.4 float k, RNS/NTT)"
+      ],
+      "tooltips": {
+        "en": "Reduce (F, G) with respect to (f, g), Falcon v1.2 Algorithm 7. The spec states the form Reduce(f, g, F, G); this block takes F, G first because those are the two polynomials being reduced. All four inputs are BigPoly (arbitrary-precision integer coefficient arrays of the same length n). The single output is one BigPoly of length 2n: the first n coefficients are the reduced F and the last n are the reduced G. Two modes: exact computes k with exact rational arithmetic (Q[x] inverse by extended Euclid, one round, JavaScript and Python agree bit for bit, but the Q[x] inverse dominates cost so n>=64 is impractical); fast follows spec §4.4, computing k in the FFT domain with double precision and stopping when the largest coefficient stops decreasing, as the spec allows low-precision k. Both modes subtract kf and kg with exact integer arithmetic, as the spec requires. Throws instead of returning a partial result when the denominator is not invertible or when the reduction does not converge within 64 rounds.",
+        "zh": "Reduce (F, G) with respect to (f, g), Falcon v1.2 Algorithm 7. The spec states the form Reduce(f, g, F, G); this block takes F, G first because those are the two polynomials being reduced. All four inputs are BigPoly (arbitrary-precision integer coefficient arrays of the same length n). The single output is one BigPoly of length 2n: the first n coefficients are the reduced F and the last n are the reduced G. Two modes: exact computes k with exact rational arithmetic (Q[x] inverse by extended Euclid, one round, JavaScript and Python agree bit for bit, but the Q[x] inverse dominates cost so n>=64 is impractical); fast follows spec §4.4, computing k in the FFT domain with double precision and stopping when the largest coefficient stops decreasing, as the spec allows low-precision k. Both modes subtract kf and kg with exact integer arithmetic, as the spec requires. Throws instead of returning a partial result when the denominator is not invertible or when the reduction does not converge within 64 rounds."
+      }
+    },
+    {
       "blockType": "falcon_samplerz",
       "inputs": [
         {
@@ -4261,6 +4478,61 @@
       }
     },
     {
+      "blockType": "falcon_samplerz_stream",
+      "inputs": [
+        {
+          "name": "MU",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
+          "name": "SIGMA",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
+          "name": "STREAM",
+          "type": 1,
+          "check": [
+            "RandomStream"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "Number"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "SamplerZStream(μ =",
+          ", σ′ =",
+          ", stream ="
+        ],
+        "zh": [
+          "SamplerZStream(μ =",
+          ", σ′ =",
+          ", stream ="
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "SamplerZStream: sample an integer z ~ D_{Z,mu,sigma} from a cursor-based random stream (Falcon v1.2, Algorithm 15). Same RCDT/COEF tables and rejection sampling as SamplerZ; each call consumes bytes sequentially from the shared stream and advances its cursor. sigma must lie in [1.277833697, 1.8205]; an exhausted stream throws instead of returning a suspect value.",
+        "zh": "SamplerZStream: sample an integer z ~ D_{Z,mu,sigma} from a cursor-based random stream (Falcon v1.2, Algorithm 15). Same RCDT/COEF tables and rejection sampling as SamplerZ; each call consumes bytes sequentially from the shared stream and advances its cursor. sigma must lie in [1.277833697, 1.8205]; an exhausted stream throws instead of returning a suspect value."
+      }
+    },
+    {
       "blockType": "falcon_splitfft",
       "inputs": [
         {
@@ -4295,6 +4567,80 @@
       "tooltips": {
         "en": "splitfft: split FFT(f) into FFT(f0) and FFT(f1) (Falcon v1.2, Algorithm 1). Input is a flat real array [re0, im0, re1, im1, ...] of length L = 2n (n even); output is one FftPoly of the same length L laid out as FFT(f0) (first half, m = n/2 values) then FFT(f1) (second half), so the two halves can be fed straight into mergefft. Uses zeta_k = exp(i(2k+1)pi/n) with angle = (2k+1)*pi/n on both targets; a length that is not a positive multiple of 4, or any non-finite element, throws instead of returning a partial result.",
         "zh": "splitfft: split FFT(f) into FFT(f0) and FFT(f1) (Falcon v1.2, Algorithm 1). Input is a flat real array [re0, im0, re1, im1, ...] of length L = 2n (n even); output is one FftPoly of the same length L laid out as FFT(f0) (first half, m = n/2 values) then FFT(f1) (second half), so the two halves can be fed straight into mergefft. Uses zeta_k = exp(i(2k+1)pi/n) with angle = (2k+1)*pi/n on both targets; a length that is not a positive multiple of 4, or any non-finite element, throws instead of returning a partial result."
+      }
+    },
+    {
+      "blockType": "falcon_stream_new",
+      "inputs": [
+        {
+          "name": "DATA",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "RandomStream"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "RandomStream(data ="
+        ],
+        "zh": [
+          "RandomStream(data ="
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "RandomStream: wrap a byte sequence into a cursor-based random stream with pos = 0 (Falcon v1.2, §3.9.3). The returned object is mutable: several sequential SamplerZStream calls on the same stream advance pos, unlike Bytes which restarts at index 0 on every call.",
+        "zh": "RandomStream: wrap a byte sequence into a cursor-based random stream with pos = 0 (Falcon v1.2, §3.9.3). The returned object is mutable: several sequential SamplerZStream calls on the same stream advance pos, unlike Bytes which restarts at index 0 on every call."
+      }
+    },
+    {
+      "blockType": "falcon_stream_position",
+      "inputs": [
+        {
+          "name": "STREAM",
+          "type": 1,
+          "check": [
+            "RandomStream"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "Number"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "RandomStreamPos(stream ="
+        ],
+        "zh": [
+          "RandomStreamPos(stream ="
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "RandomStreamPos: return the current cursor position (number of bytes already consumed) of a Falcon random stream.",
+        "zh": "RandomStreamPos: return the current cursor position (number of bytes already consumed) of a Falcon random stream."
       }
     },
     {

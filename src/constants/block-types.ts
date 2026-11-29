@@ -67,6 +67,35 @@ export const TYPE_I64 = 'I64';
  */
 export const TYPE_FFT_POLY = 'FftPoly';
 
+/**
+ * 任意精度整数多项式：`Z[x]/(x^n+1)` 的系数向量，系数**不限于** JavaScript 安全整数。
+ *
+ * 表示为 `bigint[]`（JavaScript）/ `list[int]`（Python）。它与 `IntList`（`number[]` /
+ * `list[int]`，但两侧都要求落在 ±(2^53−1)）的区别只有一条：**系数可以任意大**。
+ *
+ * 为什么必须单独一个类型：Falcon `NTRUSolve` 的递归底层系数规模原文自陈为
+ * 「a few thousands of bits per coefficient」（§3.8.1）。实测 n=32 时已达 191 位，
+ * 远超 `number` 的 53 位尾数。用 `IntList` 装它会在 JS 侧静默丢精度——这是比报错更坏的失败，
+ * 因此不提供从 `IntList` 的隐式提升，只允许显式转换。
+ *
+ * 与 `FftPoly` 的区别是**表示域**：`FftPoly` 是 FFT 域的复数值（浮点），本类型是系数域的整数。
+ * 二者只能经 `falcon_fft` / `falcon_invfft` 互转，不能直接混接。
+ */
+export const TYPE_BIG_POLY = 'BigPoly';
+
+/**
+ * 带游标的随机字节流：一条只可顺序消费的字节序列。
+ *
+ * 表示为 `{ data: Uint8Array, pos: number }`（JavaScript）/ 一个带 `pos` 属性的小对象（Python）。
+ * 它与 `Bytes` 的区别只有一条：**可分多次顺序消费**，每次推进游标，耗尽时抛错。
+ *
+ * 为什么必须单独一个类型：`SamplerZ`（Algorithm 15）在 `ffSampling` 里被调用 2n 次，
+ * 原文与参考实现都要求这些调用**共享同一条随机流**、按序取字节。用 `Bytes` 时每次调用
+ * 都从同一个下标 0 重新开始，第二次就会重复消费同一段字节——这在密码学上是静默的正确性错误
+ * （重复的随机数），不是风格问题。因此 `ffSampling` 这类多次采样的算法必须用本类型。
+ */
+export const TYPE_RANDOM_STREAM = 'RandomStream';
+
 /** Blockly 原生字符串类型 */
 export const TYPE_STRING = 'String';
 
@@ -181,6 +210,23 @@ export const TYPE_MAP: Record<string, TypeMapping> = {
     mcl: 'INT_LIST',
     pythonCoerce: '[float(x) for x in (_v)]' as const,
     jsCoerce: 'Array.from(_v, Number)' as const,
+  },
+  [TYPE_BIG_POLY]: {
+    blockly: TYPE_BIG_POLY,
+    python: 'list[int]',
+    pythonHint: 'list[int]',
+    javascript: 'bigint[]',
+    mcl: 'INT_LIST',
+    // 只在显式转换块里调用；提升时不做静默取模或截断（那会变成静默丢精度）。
+    pythonCoerce: '[int(x) for x in (_v)]' as const,
+    jsCoerce: 'Array.from(_v, (x) => BigInt(x))' as const,
+  },
+  [TYPE_RANDOM_STREAM]: {
+    blockly: TYPE_RANDOM_STREAM,
+    python: 'FalconRandomStream',
+    pythonHint: 'FalconRandomStream',
+    javascript: '{ data: Uint8Array, pos: number }',
+    mcl: 'BYTES',
   },
   [TYPE_WORDS32]: {
     blockly: TYPE_WORDS32,

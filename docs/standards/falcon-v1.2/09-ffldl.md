@@ -98,6 +98,22 @@ Format: All polynomials are in FFT representation.               [          ]   
 
 已实现：`falcon_ffldl`（`G00`/`G10`/`G11`（各 `FftPoly`）→ `FftPoly`，先序展平长度 `n·(2·log₂n + 1)`）。内部节点（环次数 m>2）写 `L10` 的 `2m` 个数，再递归左、右；基例 m=2 写 `L10` 的 4 个数加 `D00`、`D11` 各 1 个数（共 6）。叶子数为 n、节点数为 n−1。原文 `Algorithm 9: 2: T.value ← L10` 说明树必须携带 `L10` 本身（它是 FFT 域向量，不是标量），否则无法喂 `ffSampling`。实测 n=8→56、n=512→9728、n=1024→21504。
 
+## 未覆盖：归一化（Keygen 第 6–7 步）
+
+本页只覆盖 Algorithm 9 的 `ﬀLDL⋆`，**不含**把 LDL 树变成 Falcon 树的归一化步骤。原文把它们分成两步：
+
+| 步骤 | 原文位置 | 产出 | 项目状态 |
+|---|---|---|---|
+| 1. 算 LDL 树 | Keygen 第 5 行 `T ← ﬀLDL⋆(G)`（Algorithm 9） | 未归一化树，叶子是 `D00`/`D11` 的 Gram 对角元 | 已实现（`falcon_ffldl`） |
+| 2. 归一化 | Keygen 第 6–7 行 `leaf.value ← σ/√leaf.value` | Falcon 树，叶子是标准差 `σ′ ∈ [σmin, σmax]` | **未实现** |
+
+两处差异是实质的：
+
+1. 本块基例写的 `D00`、`D11` 是 Gram 矩阵对角元（正实数，量级约 σ²）；`ffSampling`（Algorithm 11 第 2 行）要的 `σ′ = T.value` 必须是归一化后的标准差，原文要求 `σ′ ∈ [σmin, σmax]`（项目固定的 Falcon-512 取 `[1.277833697, 1.8205]`）。
+2. 归一化只作用于**叶子**；内部节点的 `L10` 不受影响，可以原样复用。
+
+因此把 `falcon_ffldl` 的输出直接接到将来的 `falcon_ffsampling` 会得到一个「把 Gram 对角元当标准差」的采样器——它不抛错，只采出错误分布。`ffSampling` 落地时必须先补这一步，或在它的输入处理里显式归一化。
+
 ## 核验与缺项
 
 - 原文覆盖：已独立定位到 source 对应行。

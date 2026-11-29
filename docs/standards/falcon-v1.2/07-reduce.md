@@ -8,7 +8,7 @@
 | 标准定位 | Falcon Specification v1.2 §3.8.2，Algorithm 7 `Reduce` |
 | 原文证据 | [Falcon v1.2 source](./00-Standard-Source.md#L1509) · [PDF](./Falcon-spec-v1.2.pdf) |
 | 原文位置 | `00-Standard-Source.md` 第 1509 行起；PDF 物理页以 PDF 视觉版式核对 |
-| 项目状态 | 未实现（仓库内无对应积木） |
+| 项目状态 | 已实现（`falcon_reduce`） |
 
 ## 标准定义
 
@@ -72,10 +72,40 @@ Ensure: (F, G) is reduced with respect to (f, g)
 
 ## 项目映射
 
-无对应积木。
+已实现：`falcon_reduce`（`F`/`G`/`f`/`g` 四个 `BigPoly` → `BigPoly`，输出长度 `2n`，前半为规约后 `F`、后半为规约后 `G`）。块上端口顺序是 `F, G, f, g`（把被规约对象放在前面），与原文签名 `Reduce(f, g, F, G)` 的顺序不同，tooltip 里写明了这一点。
+
+实现要点：
+
+- 伴随按式 (3.6) 落地：`adj[0] = a[0]`、`adj[i] = −a[n−i]`（`i ≥ 1`）。
+- **`den = f·f⋆ + g·g⋆` 不是常数多项式**（实测 n=512 时 511 个非常数项里有 508 个非零），所以 `k` 必须做 `Q[x]/(x^n+1)` 里的**多项式求逆**，不能写成「逐系数除以 `den[0]`」。这是本算法最容易做错的一处：写成逐系数除法时 `fG − gF` 不变量仍然看着「差不多」，但范数会爆炸。
+- 求逆用 Q[x] 上的扩展欧几里得，跟踪的是 **`f` 的系数**（`r = s·mod + t·f` 里的 `t`），不是模数的系数。
+- 舍入为 round-half-away-from-zero（正数 `⌊x + 1/2⌋`、负数对称），两语言逐字同式；不用 `Math.round` 或 Python `round()`（后者是银行家舍入，会在 `.5` 上分叉）。
+- 循环上限 64 轮，超限抛错而不是挂住。
+
+### 两种模式：精度用在哪一步要分开看
+
+块上有 `MODE` 字段，默认 `exact`。**`k` 的精度**与**减法的精度**是两件事，规格只对后者有硬要求：
+
+- 原文 Algorithm 7 第 5 行自带注释：`while k ≠ 0 ▷ Multiple iterations may be needed, e.g. if k is computed in small precision.` ——`k` 允许用低精度算，靠迭代收尾。
+- 原文 §4.4 则要求：`kf` 与 `kg` 的减法「this operation must be exact, and is performed on the integer values, not the floating-point approximations」。
+
+| | `exact`（默认） | `fast` |
+|---|---|---|
+| `k` 的求法 | 精确有理数：`Python fractions.Fraction`、JS 自建 `BigInt` 分子/分母并约分；`ff⋆+gg⋆` 在 `Q[x]/(x^n+1)` 上用扩展欧几里得求逆 | 按 §4.4 式 (4.6) 在 FFT 域用 double 求，取整回系数域 |
+| 终止判据 | `k = 0`（`k` 精确，一轮即到） | 最大幅值不再下降（§4.4「applied repeatedly as long as it works」） |
+| 减法精度 | 精确整数 | **同为精确整数**（规格硬要求） |
+| 跨语言 | **逐位相等**（`tests/unit/falcon-reduce-contract.test.ts` 断言） | **不保证**：`k` 走 `cos`/`sin`，V8 与 CPython 的 libm 在该角度集上可差 1 ulp |
+| 代价 | 瓶颈是 `Q[x]` 求逆，实测占 84–100% | 瓶颈转为 `k·f` 的整数乘法 |
+
+`fast` 路径不承诺跨语言逐位相等，这不是放弃判据，而是把两种判据分给两条路径：`exact` 证明两语言实现一致，`fast` 证明规格真正要求的性质（不变量、范数、幅值下降、幂等）。两组用例分别在 `falcon-reduce-contract.test.ts` 与 `falcon-reduce-fast.test.ts`。
 
 ## 核验与缺项
 
-- 原文覆盖：Algorithm 7 已独立定位到 source 第 1509 行。
-- 结构核验：实现/教学块不得以同名替换标准算法；必须区分"标准算法""项目映射"和"未实现"。
-- 向量核验：本算法当前无项目实现，故无向量核验；引用原文给出的 KAT 前须先在仓库内落地。
+- 原文覆盖：Algorithm 7 已独立定位到 source 第 1509 行；§4.4「Babai's Reduction」在第 2564 行。
+- 结构核验：实现/教学块不得以同名替换标准算法；必须区分「标准算法」「项目映射」和「未实现」。
+- 向量核验：原文没有 Reduce 的测试向量。`tests/unit/falcon-reduce-contract.test.ts` 用两条可脱离 NTRUSolve 独立成立的判据：`f·G − g·F` 在 `Z[x]/(x^n+1)` 中**逐系数完全不变**（k 算错必然破裂），以及规约后 `‖(F,G)‖²` 严格下降。另有固定点幂等、独立 Python 参考实现对拍、`10^40` 级大系数跨语言逐位相等。
+- `fast` 路径另有一组契约（`tests/unit/falcon-reduce-fast.test.ts`）：不变量、幅值严格下降、与 `exact` 同量级（位宽差 ≤2）、幂等、不可逆与长度不一致时双侧拒绝。
+- 收敛实测：`exact` 在 n=4/8/16 为 1 轮收敛；`fast` 在 200 bit 输入下 4–21 轮收敛到 9–12 bit（与规格「每轮约减 30 bit」一致）。
+- **`exact` 的规模边界**：`Q[x]` 求逆的代价随 n 急剧增长。实测生成代码 n=16 约 0.2 s、n=32 约 7 s（JS）/ 0.6 s（Python）、n=64 时 JS 超过 240 s 未完成。n≤32 可用于教学与小块验证，**不能**声称支撑 n=512 的 Keygen。
+- **`fast` 尚未接入 RNS/NTT**：规格 §4.4 指出「At high degree (i.e. low recursion depth), RNS and NTT are used」，多素数（`p < 2^31`、`p ≡ 1 mod 2048`）加 NTT 的负循环乘原型已在本仓实验目录验证正确性（与朴素 O(n²) 逐位一致，JS 下 n=1024 快 2.24×），但**尚未写入生成器**；当前 `fast` 路径的 `k·f` 仍用朴素 O(n²) 乘法。这是下一步，不是已完成项。
+- 类型边界：本块的系数是 `BigPoly`（任意精度整数），与 `IntList` 之间只有显式转换块 `falcon_bigpoly_from_intlist` / `falcon_bigpoly_to_intlist`；降回时越界抛错，不静默截断。

@@ -36,6 +36,14 @@ export const FALCON_BLOCK_TYPES = [
   'falcon_mergefft',
   'falcon_ldl',
   'falcon_ffldl',
+  'falcon_fft',
+  'falcon_invfft',
+  'falcon_stream_new',
+  'falcon_samplerz_stream',
+  'falcon_stream_position',
+  'falcon_bigpoly_from_intlist',
+  'falcon_bigpoly_to_intlist',
+  'falcon_reduce',
 ] as const;
 
 export type FalconBlockType = (typeof FALCON_BLOCK_TYPES)[number];
