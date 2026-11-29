@@ -8,3 +8,4 @@ import './ldl';
 import './stream';
 import './bigpoly';
 import './reduce';
+import './ntrusolve';

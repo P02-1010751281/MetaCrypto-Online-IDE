@@ -8,7 +8,7 @@
 | 标准定位 | Falcon Specification v1.2 §3.8.2，Algorithm 6 `NTRUSolven` |
 | 原文证据 | [Falcon v1.2 source](./00-Standard-Source.md#L1479) · [PDF](./Falcon-spec-v1.2.pdf) |
 | 原文位置 | `00-Standard-Source.md` 第 1479 行起；PDF 物理页以 PDF 视觉版式核对 |
-| 项目状态 | 未实现（仓库内无对应积木） |
+| 项目状态 | 已实现（`falcon_ntrusolve`） |
 
 ## 标准定义
 
@@ -96,10 +96,11 @@ and algorithmic principles underlying NTRUSolve can be found in [PP19].
 
 ## 项目映射
 
-无对应积木。NTRU 方程求解是 Falcon 密钥生成的核心难点，项目未实现。
+已实现：`falcon_ntrusolve`（`f`/`g` 为 `BigPoly`、`q` 为 `Number` → `BigPoly`，输出长度 `2n` 的 `[F | G]`）。按原文逐行：域范数式 (3.25) 逐层减半环次数，底层 `n = 1` 用扩展欧几里得解 `u·f − v·g = gcd`，再按 `F = F′(x²)g(−x)`、`G = G′(x²)f(−x)` 升维搬回，每层用 `Reduce` 收小；系数全程任意精度，底层 `gcd ≠ 1` 抛错。
 
 ## 核验与缺项
 
 - 原文覆盖：Algorithm 6 已独立定位到 source 第 1479 行。
 - 结构核验：实现/教学块不得以同名替换标准算法；必须区分"标准算法""项目映射"和"未实现"。
-- 向量核验：本算法当前无项目实现，故无向量核验；引用原文给出的 KAT 前须先在仓库内落地。
+- 判据：原文无测试向量，但式 (3.15) `f·G − g·F = q` 可逐系数验证，`falcon-ntrusolve-contract.test.ts` 直接断言该残差（n=2/4/8/16 与 512/1024 双语言），另有 `gcd ≠ 1` 与 `n = 3` 的失败用例。
+- 缺项：只覆盖 Algorithm 6；上游 `NTRUGen`/`Keygen` 仍未实现，实测也只到教学规模实例。

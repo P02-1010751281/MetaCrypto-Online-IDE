@@ -79,7 +79,8 @@ describe('派生规则', () => {
     // 504 → 517（2026-11-29）：Falcon 八块（reduce / fft / invfft / 三块随机流 /
     // 两块 BigPoly 转换）的显示词带入 reduce、fft、invfft、stream、position、bigpoly、
     // intlist 等新 token。同样是索引派生物，不是放宽断言。
-    expect(blockVocabulary(blockIndex).size).toBe(517);
+    // 517 → 518（2026-11-29）：`falcon_ntrusolve` 的显示词带入 ntru。派生量，不是放宽断言。
+    expect(blockVocabulary(blockIndex).size).toBe(518);
     expect(vocabulary.has('sm4')).toBe(true);
     expect(vocabulary.has('addroundkey')).toBe(true);
 

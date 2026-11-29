@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-11-29T06:21:00.250Z",
+  "generatedAt": "2026-11-29T09:48:20.800Z",
   "stats": {
-    "blocks": 278,
-    "withTemplate": 278,
+    "blocks": 279,
+    "withTemplate": 279,
     "blocksWithVisibleFields": 76,
     "blocksWithVariants": 68,
     "variantCount": 216,
@@ -2509,6 +2509,23 @@
       "constant": [],
       "unprobed": [],
       "fieldized": "falcon_merge_fft(zzsigv_PARTS)"
+    },
+    {
+      "type": "falcon_ntrusolve",
+      "template": "falcon_big_ntrusolve(zzsigv_f, zzsigv_g, zzsigv_q)",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "falcon_big_ntrusolve(zzsigv_f, zzsigv_g, zzsigv_q)"
     },
     {
       "type": "falcon_reduce",

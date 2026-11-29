@@ -3230,6 +3230,44 @@
     "hasPreviousStatement": false,
     "hasNextStatement": false
   },
+  "falcon_ntrusolve": {
+    "inputs": [
+      {
+        "name": "f",
+        "type": 1,
+        "check": [
+          "BigPoly"
+        ]
+      },
+      {
+        "name": "g",
+        "type": 1,
+        "check": [
+          "BigPoly"
+        ]
+      },
+      {
+        "name": "q",
+        "type": 1,
+        "check": [
+          "Number"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "BigPoly"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
   "falcon_reduce": {
     "inputs": [
       {

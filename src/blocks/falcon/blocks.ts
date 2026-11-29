@@ -44,6 +44,7 @@ export const FALCON_BLOCK_TYPES = [
   'falcon_bigpoly_from_intlist',
   'falcon_bigpoly_to_intlist',
   'falcon_reduce',
+  'falcon_ntrusolve',
 ] as const;
 
 export type FalconBlockType = (typeof FALCON_BLOCK_TYPES)[number];

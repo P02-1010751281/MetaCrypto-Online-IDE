@@ -3,7 +3,7 @@
   "sources": {
     "contract": {
       "path": "docs/blocks/BLOCK-IO-CONTRACT.json",
-      "contentFnv1a64": "98d679454e897239"
+      "contentFnv1a64": "d42ba4705c105aae"
     },
     "signatures": {
       "path": "experiments/ai-helper-2026-11-14/out/code-signatures.json",
@@ -11,17 +11,17 @@
     }
   },
   "stats": {
-    "blockTypes": 278,
+    "blockTypes": 279,
     "localizedZh": 38,
     "creationErrors": [],
     "labelCoverage": {
       "en": {
-        "labeled": 278,
-        "total": 278
+        "labeled": 279,
+        "total": 279
       },
       "zh": {
-        "labeled": 278,
-        "total": 278
+        "labeled": 279,
+        "total": 279
       }
     },
     "unlabeled": {
@@ -4351,6 +4351,61 @@
       "tooltips": {
         "en": "mergefft: rebuild FFT(f) from the concatenated FFT(f0) and FFT(f1) produced by splitfft (Falcon v1.2, Algorithm 2). Input is one FftPoly of length L holding FFT(f0) then FFT(f1); output is a flat real array of the same length L, i.e. exactly the vector splitfft started from. Each value is f(zeta_k) = f0(zeta_k^2) + zeta_k*f1(zeta_k^2) with angle = (2k+1)*pi/n on both targets; wrong length or non-finite elements throw.",
         "zh": "mergefft: rebuild FFT(f) from the concatenated FFT(f0) and FFT(f1) produced by splitfft (Falcon v1.2, Algorithm 2). Input is one FftPoly of length L holding FFT(f0) then FFT(f1); output is a flat real array of the same length L, i.e. exactly the vector splitfft started from. Each value is f(zeta_k) = f0(zeta_k^2) + zeta_k*f1(zeta_k^2) with angle = (2k+1)*pi/n on both targets; wrong length or non-finite elements throw."
+      }
+    },
+    {
+      "blockType": "falcon_ntrusolve",
+      "inputs": [
+        {
+          "name": "f",
+          "type": 1,
+          "check": [
+            "BigPoly"
+          ]
+        },
+        {
+          "name": "g",
+          "type": 1,
+          "check": [
+            "BigPoly"
+          ]
+        },
+        {
+          "name": "q",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "BigPoly"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "NTRUSolve(f =",
+          ", g =",
+          ", q ="
+        ],
+        "zh": [
+          "NTRUSolve(f =",
+          ", g =",
+          ", q ="
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "NTRUSolve(f, g, q): solve f*G - g*F = q in Z[x]/(x^n+1) (Falcon v1.2, Algorithm 6). f and g are BigPoly of the same length n (a power of two); q is the modulus as a Number. The recursion takes the field norm down to Z, uses an extended gcd there, and lifts the solutions back up, reducing at each level. The single output is one BigPoly of length 2n: the first n coefficients are F and the last n are G. Throws instead of returning a partial result when n is not a power of two or when the bottom-level gcd is not 1 (the spec says abort and return the bottom symbol).",
+        "zh": "NTRUSolve(f, g, q): solve f*G - g*F = q in Z[x]/(x^n+1) (Falcon v1.2, Algorithm 6). f and g are BigPoly of the same length n (a power of two); q is the modulus as a Number. The recursion takes the field norm down to Z, uses an extended gcd there, and lifts the solutions back up, reducing at each level. The single output is one BigPoly of length 2n: the first n coefficients are F and the last n are G. Throws instead of returning a partial result when n is not a power of two or when the bottom-level gcd is not 1 (the spec says abort and return the bottom symbol)."
       }
     },
     {
