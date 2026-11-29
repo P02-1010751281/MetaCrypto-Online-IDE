@@ -12,12 +12,12 @@
 > PQC 项目页也未出现 FIPS 206 字样。因此本目录**只能**支撑「实现 Falcon v1.2」这一表述，
 > 不能写成「FIPS 206 合规」或「FN-DSA 已实现」。
 >
-> 仓库当前有**二十三个 Falcon 积木**：`falcon_hash_to_point`（Algorithm 3，SHAKE-256 拒绝采样）、
+> 仓库当前有**二十五个 Falcon 积木**：`falcon_hash_to_point`（Algorithm 3，SHAKE-256 拒绝采样）、
 > `falcon_base_sampler`（Algorithm 12，RCDT 计数采样）、`falcon_approx_exp` / `falcon_ber_exp`
 > （Algorithm 13 / 14，定点指数近似与拒绝判定）、`falcon_samplerz`（Algorithm 15，`SamplerZ`，
 > 用原文 Table 3.2 的 16 组已知答案向量在两侧逐条比对通过）、`falcon_compress` / `falcon_decompress`
-> （Algorithm 17 / 18，位串编码与逆运算，含三条唯一性检查）、`falcon_verify`（Algorithm 16，接受/拒绝判定）、`falcon_splitfft`/`falcon_mergefft`（Algorithm 1/2，FFT 域的拆分与合并）、`falcon_ldl`/`falcon_ffldl`（Algorithm 8/9，LDL⋆ 分解与 Falcon 树）、`falcon_reduce`（Algorithm 7，NTRU 解规约）、`falcon_ntrugen`（Algorithm 5）、`falcon_ffsampling`（Algorithm 11）、`falcon_fft`/`falcon_invfft`（§3.5，系数域 ↔ FFT 域），
-> 以及四个**基础设施块**（不对应规范条目，只为其上的算法块提供载体）：`falcon_stream_new`/`falcon_samplerz_stream`/`falcon_stream_position`（带游标的随机字节流，供多次采样共享一条流）与 `falcon_bigpoly_from_intlist`/`falcon_bigpoly_to_intlist`（任意精度整数多项式载体，供 NTRU 系数规模使用）。其余 2 个条目仍未实现；
+> （Algorithm 17 / 18，位串编码与逆运算，含三条唯一性检查）、`falcon_verify`（Algorithm 16，接受/拒绝判定）、`falcon_splitfft`/`falcon_mergefft`（Algorithm 1/2，FFT 域的拆分与合并）、`falcon_ldl`/`falcon_ffldl`（Algorithm 8/9，LDL⋆ 分解与 Falcon 树）、`falcon_reduce`（Algorithm 7，NTRU 解规约）、`falcon_ntrugen`（Algorithm 5）、`falcon_ffsampling`（Algorithm 11）、`falcon_keygen`/`falcon_gram`（Algorithm 4 的第 1、2–4、9–10 行；第 5–7 行由 `falcon_ffldl` 与 `falcon_ffsampling` 完成）、`falcon_fft`/`falcon_invfft`（§3.5，系数域 ↔ FFT 域），
+> 以及五个**基础设施块**（不对应规范条目，只为其上的算法块提供载体）：`falcon_stream_new`/`falcon_samplerz_stream`/`falcon_stream_position`（带游标的随机字节流，供多次采样共享一条流）与 `falcon_bigpoly_from_intlist`/`falcon_bigpoly_to_intlist`（任意精度整数多项式载体，供 NTRU 系数规模使用）。其余 1 个条目（`Sign`）仍未实现；
 > `gauss_pmf` 只算概率、不抽样，不是 Falcon 采样实现。
 > 本目录同时承载原文证据层与拆分条目，条目状态以「项目状态」列为准。
 
@@ -42,7 +42,7 @@
 | [splitfft（Falcon v1.2）](./01-splitfft.md) | 1 | §3.6 | [1185](./00-Standard-Source.md#L1185) | 已实现（`falcon_splitfft`） |
 | [mergefft（Falcon v1.2）](./02-mergefft.md) | 2 | §3.6 | [1198](./00-Standard-Source.md#L1198) | 已实现（`falcon_mergefft`） |
 | [HashToPoint（Falcon v1.2）](./03-hashtopoint.md) | 3 | §3.7 | [1297](./00-Standard-Source.md#L1297) | 已实现（`falcon_hash_to_point`） |
-| [Keygen（Falcon v1.2）](./04-keygen.md) | 4 | §3.8.1 | [1385](./00-Standard-Source.md#L1385) | 未实现 |
+| [Keygen（Falcon v1.2）](./04-keygen.md) | 4 | §3.8.1 | [1385](./00-Standard-Source.md#L1385) | 已实现（`falcon_keygen` + `falcon_gram`） |
 | [NTRUGen（Falcon v1.2）](./05-ntrugen.md) | 5 | §3.8.2 | [1430](./00-Standard-Source.md#L1430) | 已实现（`falcon_ntrugen`） |
 | [NTRUSolven（Falcon v1.2）](./06-ntrusolve.md) | 6 | §3.8.2 | [1479](./00-Standard-Source.md#L1479) | 已实现（`falcon_ntrusolve`） |
 | [Reduce（Falcon v1.2）](./07-reduce.md) | 7 | §3.8.2 | [1509](./00-Standard-Source.md#L1509) | 已实现（`falcon_reduce`） |
@@ -73,6 +73,6 @@
 ## 与项目的关系
 
 - **原文证据**：本目录的 `00-Standard-Source.md` 是 PDF 的可搜索文本层，行号即条目里的 `#L` 锚点。
-- **已实现 16 个**：`HashToPoint`（Algorithm 3）→ `falcon_hash_to_point`；`BaseSampler`（12）→ `falcon_base_sampler`；`ApproxExp`（13）/ `BerExp`（14）→ `falcon_approx_exp` / `falcon_ber_exp`；`SamplerZ`（15）→ `falcon_samplerz`，原文 Table 3.2 的 16 组向量在两侧逐条通过；`Compress` / `Decompress`（17 / 18）→ `falcon_compress` / `falcon_decompress`；`Verify`（16）→ `falcon_verify`；`splitfft`/`mergefft`（1/2）→ `falcon_splitfft`/`falcon_mergefft`；`LDL⋆`/`ﬀLDL⋆`（8/9）→ `falcon_ldl`/`falcon_ffldl`；`Reduce`（7）→ `falcon_reduce`；`NTRUSolve`（6）→ `falcon_ntrusolve`；`NTRUGen`（5）→ `falcon_ntrugen`；`ffSampling`（11）→ `falcon_ffsampling`。另有 `falcon_fft`/`falcon_invfft`（§3.5，该节没有编号算法）与五个不对应规范条目的基础设施块（随机流三块、任意精度整数多项式两块）。其余 2 个条目仍未实现，补块按「原文 → 条目 → 块 → 契约 → 双生成器 → 官方向量」推进。
+- **已实现 17 个**：`HashToPoint`（Algorithm 3）→ `falcon_hash_to_point`；`BaseSampler`（12）→ `falcon_base_sampler`；`ApproxExp`（13）/ `BerExp`（14）→ `falcon_approx_exp` / `falcon_ber_exp`；`SamplerZ`（15）→ `falcon_samplerz`，原文 Table 3.2 的 16 组向量在两侧逐条通过；`Compress` / `Decompress`（17 / 18）→ `falcon_compress` / `falcon_decompress`；`Verify`（16）→ `falcon_verify`；`splitfft`/`mergefft`（1/2）→ `falcon_splitfft`/`falcon_mergefft`；`LDL⋆`/`ﬀLDL⋆`（8/9）→ `falcon_ldl`/`falcon_ffldl`；`Reduce`（7）→ `falcon_reduce`；`NTRUSolve`（6）→ `falcon_ntrusolve`；`NTRUGen`（5）→ `falcon_ntrugen`；`ffSampling`（11）→ `falcon_ffsampling`；`Keygen`（4）→ `falcon_keygen` + `falcon_gram`（第 1、2–4、9–10 行，第 5–7 行复用既有块）。另有 `falcon_fft`/`falcon_invfft`（§3.5，该节没有编号算法）与五个不对应规范条目的基础设施块（随机流三块、任意精度整数多项式两块）。其余 1 个条目（`Sign`）仍未实现，补块按「原文 → 条目 → 块 → 契约 → 双生成器 → 官方向量」推进。
 - **唯一现成的官方向量表**：原文 §3.5 Table 3.2 给出 `SamplerZ`（Algorithm 15）的已知答案测试向量 `(µ, σ′, randombytes, z)`。Compress / Decompress 没有向量表，其证据是**按原文编码规则手推位串**再与 JavaScript、Python 两侧实现比对；HashToPoint、BaseSampler、ApproxExp、BerExp 同样没有向量表，期望值由 Python 标准库按原文规则**独立算出后写死**，再做跨语言同值对照。它们的判定强度都弱于已知答案向量，不能等同。
 - **不要用教学参数反推原文参数**：`q=12289` 在 `pq_ntt`/`poly-mul` 里只是 n=256 的教学分支，与 Falcon 的 n=512/1024 不是同一对象。

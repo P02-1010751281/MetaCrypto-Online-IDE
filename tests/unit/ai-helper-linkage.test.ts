@@ -82,7 +82,7 @@ describe('派生规则', () => {
     // 517 → 518（2026-11-29）：`falcon_ntrusolve` 的显示词带入 ntru。派生量，不是放宽断言。
     // 518 → 522（2026-11-29）：`falcon_ntrugen`（Algorithm 5）与 `falcon_ffsampling`（Algorithm 11）
     // 的块名与标识符进词表，派生量 +4。
-    expect(blockVocabulary(blockIndex).size).toBe(522);
+    expect(blockVocabulary(blockIndex).size).toBe(523);
     expect(vocabulary.has('sm4')).toBe(true);
     expect(vocabulary.has('addroundkey')).toBe(true);
 

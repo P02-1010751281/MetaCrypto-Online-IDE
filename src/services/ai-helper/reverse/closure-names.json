@@ -138,8 +138,10 @@
     "falcon_fft_forward",
     "falcon_fft_real_array",
     "falcon_fft_reals",
+    "falcon_gram",
     "falcon_hash_to_point",
     "falcon_inv_fft_forward",
+    "falcon_keygen",
     "falcon_ldl_core",
     "falcon_merge_fft",
     "falcon_negacyclic_mul",
@@ -307,9 +309,9 @@
     "zuc_s32"
   ],
   "stats": {
-    "blockTypes": 281,
-    "fromBlocks": 257,
-    "fromRaw": 253,
+    "blockTypes": 283,
+    "fromBlocks": 259,
+    "fromRaw": 255,
     "fromDemos": 186,
     "procedures": 140
   }

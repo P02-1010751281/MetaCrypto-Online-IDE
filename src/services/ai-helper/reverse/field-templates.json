@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-11-29T11:41:31.968Z",
+  "generatedAt": "2026-11-29T13:18:33.705Z",
   "stats": {
-    "blocks": 281,
-    "withTemplate": 281,
+    "blocks": 283,
+    "withTemplate": 283,
     "blocksWithVisibleFields": 76,
     "blocksWithVariants": 68,
     "variantCount": 216,
@@ -2460,6 +2460,23 @@
       "fieldized": "falcon_fft_forward(zzsigv_COEFFS)"
     },
     {
+      "type": "falcon_gram",
+      "template": "falcon_gram(zzsigv_SK, zzsigv_N)",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "falcon_gram(zzsigv_SK, zzsigv_N)"
+    },
+    {
       "type": "falcon_hash_to_point",
       "template": "falcon_hash_to_point(zzsigv_STR, zzsigv_Q, zzsigv_N)",
       "error": null,
@@ -2492,6 +2509,23 @@
       "constant": [],
       "unprobed": [],
       "fieldized": "falcon_inv_fft_forward(zzsigv_FFT)"
+    },
+    {
+      "type": "falcon_keygen",
+      "template": "falcon_keygen(zzsigv_N, zzsigv_Q, zzsigv_STREAM)",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "falcon_keygen(zzsigv_N, zzsigv_Q, zzsigv_STREAM)"
     },
     {
       "type": "falcon_ldl",

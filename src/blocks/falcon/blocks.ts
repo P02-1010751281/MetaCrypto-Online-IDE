@@ -47,6 +47,8 @@ export const FALCON_BLOCK_TYPES = [
   'falcon_ntrusolve',
   'falcon_ntrugen',
   'falcon_ffsampling',
+  'falcon_keygen',
+  'falcon_gram',
 ] as const;
 
 export type FalconBlockType = (typeof FALCON_BLOCK_TYPES)[number];

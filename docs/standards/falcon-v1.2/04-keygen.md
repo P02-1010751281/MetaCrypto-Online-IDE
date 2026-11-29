@@ -8,7 +8,7 @@
 | 标准定位 | Falcon Specification v1.2 §3.8.1，Algorithm 4 `Keygen` |
 | 原文证据 | [Falcon v1.2 source](./00-Standard-Source.md#L1385) · [PDF](./Falcon-spec-v1.2.pdf) |
 | 原文位置 | `00-Standard-Source.md` 第 1385 行起；PDF 物理页以 PDF 视觉版式核对 |
-| 项目状态 | 未实现（仓库内无对应积木） |
+| 项目状态 | 已实现（`falcon_keygen` + `falcon_gram`；第 5–7 行由 `falcon_ffldl`/`falcon_ffsampling` 完成） |
 
 ## 标准定义
 
@@ -80,10 +80,12 @@ Ensure: A secret key sk, a public key pk
 
 ## 项目映射
 
-无对应积木。密钥生成依赖 NTRU 求解与树化 LDL，均未实现。
+- 第 1 行 → `falcon_keygen`（内部调 `falcon_ntrugen`）；第 9–10 行 → 同块的扩展欧几里得求 `h = g·f⁻¹ mod q`，输出 `[f \| g \| F \| G \| h]`；
+- 第 2–4 行 → `falcon_gram`（`[G00 \| G10 \| G11]`）；第 5 行 → `falcon_ffldl`；第 6–7 行 → `falcon_ffsampling` 入口。
 
 ## 核验与缺项
 
 - 原文覆盖：Algorithm 4 已独立定位到 source 第 1385 行。
 - 结构核验：实现/教学块不得以同名替换标准算法；必须区分"标准算法""项目映射"和"未实现"。
-- 向量核验：本算法当前无项目实现，故无向量核验；引用原文给出的 KAT 前须先在仓库内落地。
+- 向量核验：`tests/unit/falcon-keygen-contract.test.ts` 覆盖式 (3.15)、`h·f ≡ g`、Gram 与独立 DFT 对照、叶子几何均值（n=2/4/512）。
+- 已知边界：原文称 `σ′` 恒在 `[σmin, σmax]`；实测一次密钥生成在 n=512 时有叶子越界，`falcon_ffsampling` 入口 fail-closed，按范围重试尚无块承载。

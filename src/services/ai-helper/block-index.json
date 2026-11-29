@@ -3,7 +3,7 @@
   "sources": {
     "contract": {
       "path": "docs/blocks/BLOCK-IO-CONTRACT.json",
-      "contentFnv1a64": "49438f85ca7a8d40"
+      "contentFnv1a64": "65683c32fdff3555"
     },
     "signatures": {
       "path": "experiments/ai-helper-2026-11-14/out/code-signatures.json",
@@ -11,17 +11,17 @@
     }
   },
   "stats": {
-    "blockTypes": 281,
+    "blockTypes": 283,
     "localizedZh": 38,
     "creationErrors": [],
     "labelCoverage": {
       "en": {
-        "labeled": 281,
-        "total": 281
+        "labeled": 283,
+        "total": 283
       },
       "zh": {
-        "labeled": 281,
-        "total": 281
+        "labeled": 283,
+        "total": 283
       }
     },
     "unlabeled": {
@@ -4242,6 +4242,52 @@
       }
     },
     {
+      "blockType": "falcon_gram",
+      "inputs": [
+        {
+          "name": "SK",
+          "type": 1,
+          "check": [
+            "BigPoly"
+          ]
+        },
+        {
+          "name": "N",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "FftPoly"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "Falcon Gram(sk =",
+          ", n ="
+        ],
+        "zh": [
+          "Falcon Gram(sk =",
+          ", n ="
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Gram matrix G = B*B^T in the FFT domain (Falcon v1.2, Algorithm 4 lines 2-4). Inputs: sk BigPoly of at least 4n coefficients laid out as [f | g | F | G | h] (the output of falcon_keygen; a 4n falcon_ntrugen output also works), n Number (power of two >= 2). FFTs each of the four components (B = [[g, -f], [G, -F]]) and returns one FftPoly of length 6n laid out as [G00 (2n) | G10 (2n) | G11 (2n)], where G00 = |g|^2 + |f|^2, G10 = G*conj(g) + F*conj(f) and G11 = |G|^2 + |F|^2. Coefficient magnitudes above 2^53 are rejected instead of being silently rounded, so F and G must be reduced (Algorithm 7), as falcon_ntrusolve already does. Feed the result to falcon_ffldl.",
+        "zh": "Gram matrix G = B*B^T in the FFT domain (Falcon v1.2, Algorithm 4 lines 2-4). Inputs: sk BigPoly of at least 4n coefficients laid out as [f | g | F | G | h] (the output of falcon_keygen; a 4n falcon_ntrugen output also works), n Number (power of two >= 2). FFTs each of the four components (B = [[g, -f], [G, -F]]) and returns one FftPoly of length 6n laid out as [G00 (2n) | G10 (2n) | G11 (2n)], where G00 = |g|^2 + |f|^2, G10 = G*conj(g) + F*conj(f) and G11 = |G|^2 + |F|^2. Coefficient magnitudes above 2^53 are rejected instead of being silently rounded, so F and G must be reduced (Algorithm 7), as falcon_ntrusolve already does. Feed the result to falcon_ffldl."
+      }
+    },
+    {
       "blockType": "falcon_hash_to_point",
       "inputs": [
         {
@@ -4332,6 +4378,61 @@
       "tooltips": {
         "en": "invFFT: inverse FFT back to coefficients (Falcon v1.2, eq. 3.18) MERGED with the coefficient-wise rounding of Algorithm 7 (Reduce), so the output is n INTEGERS, not the rational coefficients of plain invFFT. Input is a FftPoly flat real array [re0, im0, re1, im1, ...] of length 2n (n a power of two >= 1); output is IntList of length n, each value floor(x + 1/2). Built recursively from splitfft: split into FFT(f0)/FFT(f1), recurse to n=1 taking the real part, then interleave even/odd coefficients; rounding happens once at the top, so invFFT(fft(a)) returns a exactly for integer a (up to ~1e-14, far from any .5 boundary). Wrong length or non-finite elements throw.",
         "zh": "invFFT: inverse FFT back to coefficients (Falcon v1.2, eq. 3.18) MERGED with the coefficient-wise rounding of Algorithm 7 (Reduce), so the output is n INTEGERS, not the rational coefficients of plain invFFT. Input is a FftPoly flat real array [re0, im0, re1, im1, ...] of length 2n (n a power of two >= 1); output is IntList of length n, each value floor(x + 1/2). Built recursively from splitfft: split into FFT(f0)/FFT(f1), recurse to n=1 taking the real part, then interleave even/odd coefficients; rounding happens once at the top, so invFFT(fft(a)) returns a exactly for integer a (up to ~1e-14, far from any .5 boundary). Wrong length or non-finite elements throw."
+      }
+    },
+    {
+      "blockType": "falcon_keygen",
+      "inputs": [
+        {
+          "name": "N",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
+          "name": "Q",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
+          "name": "STREAM",
+          "type": 1,
+          "check": [
+            "RandomStream"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "BigPoly"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "Falcon Keygen(n =",
+          ", q =",
+          ", stream ="
+        ],
+        "zh": [
+          "Falcon Keygen(n =",
+          ", q =",
+          ", stream ="
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Keygen: secret key material plus the public key (Falcon v1.2, Algorithm 4 lines 1, 9, 10). Inputs: n Number (power of two in [2, 4096]), q Number (prime; sigma* = 1.17*sqrt(q/8192) must be in [1.277833697, 1.8205]), stream RandomStream. Calls NTRUGen for f, g, F, G, then computes h = g*f^-1 mod q with an extended Euclid over Z_q[x]/(x^n+1) (no requirement that q = 1 mod 2n). The single output is one BigPoly of length 5n laid out as [f | g | F | G | h], with h in [0, q). The LDL tree (Algorithm 4 lines 2-7) is built by falcon_gram + falcon_ffldl; normalization happens inside falcon_ffsampling. This block does not emit the spec key encodings.",
+        "zh": "Keygen: secret key material plus the public key (Falcon v1.2, Algorithm 4 lines 1, 9, 10). Inputs: n Number (power of two in [2, 4096]), q Number (prime; sigma* = 1.17*sqrt(q/8192) must be in [1.277833697, 1.8205]), stream RandomStream. Calls NTRUGen for f, g, F, G, then computes h = g*f^-1 mod q with an extended Euclid over Z_q[x]/(x^n+1) (no requirement that q = 1 mod 2n). The single output is one BigPoly of length 5n laid out as [f | g | F | G | h], with h in [0, q). The LDL tree (Algorithm 4 lines 2-7) is built by falcon_gram + falcon_ffldl; normalization happens inside falcon_ffsampling. This block does not emit the spec key encodings."
       }
     },
     {

@@ -11,3 +11,4 @@ export * from './reduce';
 export * from './ntrusolve';
 export * from './ntrugen';
 export * from './ffsampling';
+export * from './keygen';

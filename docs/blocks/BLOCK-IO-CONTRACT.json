@@ -3157,6 +3157,37 @@
     "hasPreviousStatement": false,
     "hasNextStatement": false
   },
+  "falcon_gram": {
+    "inputs": [
+      {
+        "name": "SK",
+        "type": 1,
+        "check": [
+          "BigPoly"
+        ]
+      },
+      {
+        "name": "N",
+        "type": 1,
+        "check": [
+          "Number"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "FftPoly"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
   "falcon_hash_to_point": {
     "inputs": [
       {
@@ -3214,6 +3245,44 @@
     "fields": [],
     "outputCheck": [
       "IntList"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
+  "falcon_keygen": {
+    "inputs": [
+      {
+        "name": "N",
+        "type": 1,
+        "check": [
+          "Number"
+        ]
+      },
+      {
+        "name": "Q",
+        "type": 1,
+        "check": [
+          "Number"
+        ]
+      },
+      {
+        "name": "STREAM",
+        "type": 1,
+        "check": [
+          "RandomStream"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "BigPoly"
     ],
     "previousStatement": null,
     "nextStatement": null,
