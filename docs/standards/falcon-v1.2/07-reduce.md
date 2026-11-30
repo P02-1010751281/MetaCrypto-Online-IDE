@@ -105,7 +105,14 @@ Ensure: (F, G) is reduced with respect to (f, g)
 - 原文覆盖：Algorithm 7 已独立定位到 source 第 1509 行；§4.4「Babai's Reduction」在第 2564 行。
 - 结构核验：实现/教学块不得以同名替换标准算法；必须区分「标准算法」「项目映射」和「未实现」。
 - 向量核验：原文没有 Reduce 的测试向量。`tests/unit/falcon-reduce-contract.test.ts` 用两条可脱离 NTRUSolve 独立成立的判据：`f·G − g·F` 在 `Z[x]/(x^n+1)` 中**逐系数完全不变**（k 算错必然破裂），以及规约后 `‖(F,G)‖²` 严格下降。另有固定点幂等、独立 Python 参考实现对拍、`10^40` 级大系数跨语言逐位相等。
-- `fast` 路径另有一组契约（`tests/unit/falcon-reduce-fast.test.ts`）：不变量、幅值严格下降、与 `exact` 同量级（位宽差 ≤2）、幂等、不可逆与长度不一致时双侧拒绝。
+- `fast` 路径另有一组契约（`tests/unit/falcon-reduce-fast.test.ts`）：不变量、幅值严格下降、与 `exact` 同量级（位宽差 ≤2）、幂等、不可逆与长度不一致时双侧拒绝；
+  标准度数 n=512 与 n=1024 单独覆盖不变量、幅值下降与跨语言差异上界。
+- **`fast` 的跨语言差异（2026-11-30 实测）**：n=512 与 n=1024 的标准度数实例上，JavaScript 与 Python 的规约结果
+  逐系数相同（差 0 个）。但这不是可断言性质：`k` 由 FFT 与 libm 的 `cos`/`sin` 算出，V8 与 CPython 在 508 个 Falcon
+  角度中有 18/17 处差 1 ulp，只有当 `k` 落在 `.5` 取整边界时才会翻转。因此门禁只卡「差异 ≤4 个系数」的上界
+  （整段实现分叉会被抓出，个别取整翻转不会造成偶发红），逐位相等的保证留给 `exact` 路径。
+- **`exact` 与标准度数的搭配要分开看**：把 n=512/1024 加进那组「与 `exact` 同量级」的用例会让该用例跑成分钟级——
+  `exact` 走精确有理数，代价随 n 增长（n=64 时 JS 已超 240 s）。标准度数只跑 `fast`。
 - 收敛实测：`exact` 在 n=4/8/16 为 1 轮收敛；`fast` 在 200 bit 输入下 4–21 轮收敛到 9–12 bit（与规格「每轮约减 30 bit」一致）。
 - **`exact` 的规模边界**：`Q[x]` 求逆的代价随 n 急剧增长。实测生成代码 n=16 约 0.2 s、n=32 约 7 s（JS）/ 0.6 s（Python）、n=64 时 JS 超过 240 s 未完成。n≤32 可用于教学与小块验证，**不能**声称支撑 n=512 的 Keygen。
 - **`fast` 已接入 RNS/NTT**：规格 §4.4「At high degree (i.e. low recursion depth), RNS and NTT are used」，实现落在 `src/generators/{javascript,python}/falcon/rns.ts`，`k·f` 与 `k·g` 由它完成。素数约束取自规格而非自定：`pj < 2^31`、`pj = 1 mod 2048`（2048 = 2×1024 覆盖最大度数，故同一张 40 素数表对所有 n ≤ 1024 通用）、从 2^31 向下取。是否走 RNS 只看结构条件（n 是 2 的幂、4 ≤ n ≤ 1024、位宽能被表容量覆盖），不设度数阈值；条件不成立时回落到朴素 O(n²)，两条路径结果逐位相同，判据是 `falcon-reduce-fast.test.ts` 直接调用生成代码里的 RNS 乘法、与测试侧朴素乘法在 n=64/512、200 bit 系数下逐位对拍，另有非 2 的幂（n=6）的阴性对照。实测 `k·f`：n=512 朴素 14.2 ms → RNS 5.5 ms（2.57×），n=1024 58.2 ms → 10.9 ms（5.33×）。

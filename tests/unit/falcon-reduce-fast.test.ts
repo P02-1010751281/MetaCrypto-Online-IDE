@@ -5,7 +5,13 @@
  *
  * `falcon-reduce-contract.test.ts` 承担 exact 路径的**跨语言逐位相等**断言。fast 路径
  * 按规格用浮点 `k`，`Math.cos`/`math.sin` 在 V8 与 CPython 间可差 1 ulp（实测 508 个
- * Falcon 角度中 cos 18 处、sin 17 处不同，最大 1.11e-16），因此**不能**断言逐位相等。
+ * Falcon 角度中 cos 18 处、sin 17 处不同，最大 1.11e-16），因此**不能**断言逐位相等：
+ * 1 ulp 的差只在 `k` 落在 `.5` 边界附近时才可能翻转取整，属概率事件，不随实现固定。
+ *
+ * 实测记录（2026-11-30，n = 512、本文件的 40-bit `h` 实例）：两侧输出 1024 个系数
+ * **逐系数相同**（差 0 个、最大差 0）。这只是经验事实，不是可断言性质——换机器、换
+ * Python 版本仍可能出现翻转，把它写成门禁会变成偶发红。因此这里只断言规格真正要求的
+ * 东西，逐位相等的保证留给 exact 路径。
  *
  * 两条路径各自承担一种判据：exact 证明两语言实现一致，fast 证明规格真正要求的性质
  * （不变量、范数、幅值下降、幂等）。混在一个文件里会让「放宽哪一条」变得看不见。
@@ -277,6 +283,9 @@ function instance(n: number): { f: Vector; g: Vector; F: Vector; G: Vector } {
   return { f, g, F, G };
 }
 
+// 4/8/16/32 覆盖结构；标准度数单独在文件末尾的 fast 专测里跑——
+// CASES 还被「与 exact 落在同一量级」使用，exact 路径在 n ≥ 512 上是精确有理数运算，
+// 把它拖进标准度数会让该用例跑成分钟级，混淆「谁的代价」。
 const CASES = [4, 8, 16, 32].map((n) => ({ n, ...instance(n) }));
 
 describe('falcon_reduce 的 MODE 字段', () => {
@@ -448,20 +457,31 @@ describe('falcon_reduce fast 路径的 RNS + NTT 乘法（规格 §4.4）', () =
     expect(rnsProbe('python', programs.python, k, f)).toEqual(expected);
   });
 
-  it('n = 512 高次情形：不变量逐系数不变、最大幅值严格下降（两侧）', () => {
-    const n = 512;
-    const { f, g, F, G } = instance(n);
-    const target = invariant(f, g, F, G);
-    const before = maxMagnitude(F, G);
-    for (const language of LANGUAGES) {
-      const output = reduceOutput(language, reduceProgram(language, f, g, F, G, 'fast'));
-      expect(output, `${language} length`).toHaveLength(2 * n);
-      const reducedF = output.slice(0, n).map((value) => BigInt(value));
-      const reducedG = output.slice(n).map((value) => BigInt(value));
-      expect(invariant(f, g, reducedF, reducedG), `${language} invariant`).toEqual(target);
-      // 只用「严格下降」这一条：规约后幅值约为 ‖(f,g)‖ 的 sqrt(n) 倍，随 n 增长，
-      // 写死「不超过 f,g 位宽 + 常数」在 n=512 时不成立（实测 7 bit vs 4 bit）。
-      expect(maxMagnitude(reducedF, reducedG), `${language} magnitude`).toBeLessThan(before);
-    }
-  });
+  it.each([512, 1024])(
+    'n = %i（标准度数）：不变量逐系数不变、最大幅值严格下降（两侧）',
+    (n) => {
+      const { f, g, F, G } = instance(n);
+      const target = invariant(f, g, F, G);
+      const before = maxMagnitude(F, G);
+      const reduced: Record<Language, string[]> = { javascript: [], python: [] };
+      for (const language of LANGUAGES) {
+        const output = reduceOutput(language, reduceProgram(language, f, g, F, G, 'fast'));
+        expect(output, `${language} length`).toHaveLength(2 * n);
+        const reducedF = output.slice(0, n).map((value) => BigInt(value));
+        const reducedG = output.slice(n).map((value) => BigInt(value));
+        expect(invariant(f, g, reducedF, reducedG), `${language} invariant`).toEqual(target);
+        // 只用「严格下降」这一条：规约后幅值约为 ‖(f,g)‖ 的 sqrt(n) 倍，随 n 增长，
+        // 写死「不超过 f,g 位宽 + 常数」在 n=512 时不成立（实测 7 bit vs 4 bit）。
+        expect(maxMagnitude(reducedF, reducedG), `${language} magnitude`).toBeLessThan(before);
+        reduced[language] = output;
+      }
+      // 跨语言差异用上界卡住，而不是逐位相等：两侧的 `k` 来自 libm 三角函数，1 ulp 的差
+      // 只在 `k` 贴近 `.5` 边界时翻转取整，属概率事件（n=512/1024 实测 0 个系数不同）。
+      // 逐位相等写成门禁会在别的机器上偶发红；上界则能把「整段实现分叉」抓出来。
+      const mismatches = reduced.javascript.filter(
+        (value, index) => value !== reduced.python[index],
+      ).length;
+      expect(mismatches, `n=${n} cross-language coefficient mismatches`).toBeLessThanOrEqual(4);
+    },
+  );
 });
