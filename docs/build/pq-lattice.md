@@ -775,7 +775,7 @@ ML-KEM 的封装链完全由原语拼出；ML-DSA 的签名接口是单块，底
 
 **该函数用到的算法块**：`falcon_keygen` · `falcon_stream_new` · `pq_xof`
 
-**函数 `FalconGram4(sk: int_list)` 的返回值**
+**函数 `FalconGram4(sk: bigpoly)` 的返回值**
 
 - `falcon_gram`（G11]` 共 6n 个 double；系数超 2^53 抛错）
   - `SK` ←
@@ -785,7 +785,7 @@ ML-KEM 的封装链完全由原语拼出；ML-DSA 的签名接口是单块，底
 
 **该函数用到的算法块**：`falcon_gram`
 
-**函数 `FalconTree4(g00: int_list, g10: int_list, g11: int_list)` 的返回值**
+**函数 `FalconTree4(g00: fft_poly, g10: fft_poly, g11: fft_poly)` 的返回值**
 
 - `falcon_ffldl`（Algorithm 9 `ﬀLDL⋆`：递归 LDL 分解建树，先序展平 `n·(2·log₂n + 1)` 个 double；内部节点携带 …）
   - `G00` ←
@@ -797,7 +797,7 @@ ML-KEM 的封装链完全由原语拼出；ML-DSA 的签名接口是单块，底
 
 **该函数用到的算法块**：`falcon_ffldl`
 
-**函数 `FalconSign4(sk: int_list, tree: int_list)` 的返回值**
+**函数 `FalconSign4(sk: bigpoly, tree: fft_poly)` 的返回值**
 
 - `falcon_sign`
   - `MSG` ←

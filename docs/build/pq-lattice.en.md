@@ -775,7 +775,7 @@ The ML-KEM encapsulation chain is assembled entirely from primitives; ML-DSA sig
 
 **Algorithm blocks used by this function**: `falcon_keygen` · `falcon_stream_new` · `pq_xof`
 
-**Return value of `FalconGram4(sk: int_list)`**
+**Return value of `FalconGram4(sk: bigpoly)`**
 
 - `falcon_gram` (G11]`, 6n doubles; coefficients above 2^53 are rejected)
   - `SK` ←
@@ -785,7 +785,7 @@ The ML-KEM encapsulation chain is assembled entirely from primitives; ML-DSA sig
 
 **Algorithm blocks used by this function**: `falcon_gram`
 
-**Return value of `FalconTree4(g00: int_list, g10: int_list, g11: int_list)`**
+**Return value of `FalconTree4(g00: fft_poly, g10: fft_poly, g11: fft_poly)`**
 
 - `falcon_ffldl` (Algorithm 9 `ﬀLDL⋆`: recursive LDL decomposition building the tree, fla…)
   - `G00` ←
@@ -797,7 +797,7 @@ The ML-KEM encapsulation chain is assembled entirely from primitives; ML-DSA sig
 
 **Algorithm blocks used by this function**: `falcon_ffldl`
 
-**Return value of `FalconSign4(sk: int_list, tree: int_list)`**
+**Return value of `FalconSign4(sk: bigpoly, tree: fft_poly)`**
 
 - `falcon_sign`
   - `MSG` ←
