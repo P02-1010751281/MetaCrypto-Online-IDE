@@ -63,6 +63,8 @@ export interface TypeCheckReport {
 /** 过程参数类型词表（CRYPTO_PARAM_TYPES）↔ setCheck 标签：poly/seed/key/message 无对应项，只能记 unknown。 */
 const PARAM_TYPE_MAP: Record<string, string | null> = {
   bytes: 'Bytes',
+  bigpoly: 'BigPoly',
+  fft_poly: 'FftPoly',
   int: 'Number',
   int_list: 'IntList',
   string: 'String',

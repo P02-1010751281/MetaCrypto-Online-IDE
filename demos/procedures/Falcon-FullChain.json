@@ -90,7 +90,7 @@
             {
               "name": "sk",
               "id": "sk",
-              "type": "int_list"
+              "type": "bigpoly"
             }
           ],
           "hasStatements": false
@@ -141,17 +141,17 @@
             {
               "name": "g00",
               "id": "g00",
-              "type": "int_list"
+              "type": "fft_poly"
             },
             {
               "name": "g10",
               "id": "g10",
-              "type": "int_list"
+              "type": "fft_poly"
             },
             {
               "name": "g11",
               "id": "g11",
-              "type": "int_list"
+              "type": "fft_poly"
             }
           ],
           "hasStatements": false
@@ -217,12 +217,12 @@
             {
               "name": "sk",
               "id": "sk",
-              "type": "int_list"
+              "type": "bigpoly"
             },
             {
               "name": "tree",
               "id": "tree",
-              "type": "int_list"
+              "type": "fft_poly"
             }
           ],
           "hasStatements": false

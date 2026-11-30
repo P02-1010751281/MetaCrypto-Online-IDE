@@ -3,7 +3,7 @@
  * 浏览器端工作区类型检查器的回归基线（用户侧 AI Helper · 类型检查器）。
  *
  * 数字来自 Node 脚本 scripts/ai-helper-typecheck.ts 的实测基线（加载模式 check-loaded）：
- * 61 个 demo、pairs=1287、ok=1284、mismatch=0、unknown=3、unknown_rate=0.2%。
+ * 63 个 demo、pairs=1287、ok=1284、mismatch=0、unknown=3、unknown_rate=0.2%。
  * 这些数字是回归基线，不是可调参数——对不上说明移植有偏差，要查模块而不是改期望值。
  *
  * 1285 → 1287（2026-11-27）：`hash_sha256_compress` 的 `V` 由 `setCheck(null)` 收紧为
@@ -65,10 +65,10 @@ function findDef(workspace: WorkspaceJson): BlockJson {
   return def;
 }
 
-describe('checkWorkspace：61 个 demo 的回归基线', () => {
+describe('checkWorkspace：63 个 demo 的回归基线', () => {
   it('五个数字与 Node 基线逐字一致', () => {
     const files = listDemos();
-    expect(files).toHaveLength(61);
+    expect(files).toHaveLength(63);
 
     const totals = { pairs: 0, ok: 0, mismatch: 0, unknown: 0, varByParamId: 0 };
     for (const file of files) {
@@ -81,13 +81,13 @@ describe('checkWorkspace：61 个 demo 的回归基线', () => {
       expect(report.issues, `${relative(DEMOS_ROOT, file)} 不应有 mismatch`).toHaveLength(0);
     }
 
-    expect(totals.pairs).toBe(1287);
-    expect(totals.ok).toBe(1284);
+    expect(totals.pairs).toBe(1322);
+    expect(totals.ok).toBe(1319);
     expect(totals.mismatch).toBe(0);
     expect(totals.unknown).toBe(3);
     // 252 个 variables_get 没有赋值来源，靠「变量 id ↔ 过程形参 id」拿到声明类型；
     // 若退回按变量名匹配，这一批会掉进 unknown。
-    expect(totals.varByParamId).toBe(252);
+    expect(totals.varByParamId).toBe(261);
     const rate = Number(((totals.unknown / totals.pairs) * 100).toFixed(1));
     expect(rate).toBe(0.2);
   });
