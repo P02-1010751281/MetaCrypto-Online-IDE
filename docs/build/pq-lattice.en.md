@@ -1,6 +1,6 @@
 # Post-quantum cryptography (lattice-based and shared components)
 
-The ML-KEM encapsulation chain is assembled entirely from primitives; ML-DSA signing is an interface block with separate primitive examples; Falcon sampling shows a single Algorithm 15 block whose results can be checked against the 16 vectors of Table 3.2.
+The ML-KEM encapsulation chain is assembled entirely from primitives; ML-DSA signing is an interface block with separate primitive examples; Falcon sampling shows a single Algorithm 15 block whose results can be checked against the 16 vectors of Table 3.2; Falcon-1024 verification demonstrates Algorithm 16 accepting a reference-implementation signature and rejecting a tampered one.
 
 ## Workspaces on this page
 
@@ -12,6 +12,7 @@ The ML-KEM encapsulation chain is assembled entirely from primitives; ML-DSA sig
 | `ML-DSA-Primitives` | `demos/procedures/ML-DSA-Primitives.json` |
 | `ML-DSA-Sign` | `demos/procedures/ML-DSA-Sign.json` |
 | `Falcon-SamplerZ` | `demos/procedures/Falcon-SamplerZ.json` |
+| `Falcon-1024-Verify` | `demos/procedures/Falcon-1024-Verify.json` |
 
 ### ML-KEM-Atomic
 
@@ -719,4 +720,32 @@ The ML-KEM encapsulation chain is assembled entirely from primitives; ML-DSA sig
     - constant `[0x87,0xbd,0x87,0xe6,0x33,0x74,0xce,0xe6,0x21,0x27,0xfc,0x6…`
 
 **Algorithm blocks used by this function**: `falcon_samplerz`
+
+### Falcon-1024-Verify
+
+- Evidence class: cross-checked with an independent implementation
+- Parameter scope: Falcon-1024（n = 1024、q = 12289、⌊β²⌋ = 70265242）；签名由参考实现产出，不是官方向量集（source text in Chinese）
+- Basis: algorand/falcon 参考实现（官方实现派生，本机 clang 编译）在 Falcon-1024 参数集下签出的 1265 字节压缩签名，由本项目 falcon_verify 验签接受；同一签名末字节翻转一位后拒绝。夹具与重出工具见 tests/fixtures/falcon-reference/（source text in Chinese）
+- Check: `good = bytes([58,82,197,252,10,79,183,51,128,145,31,101,103,199,101,97,229,199,86,242,219…`
+- Expected result: `ACCEPT TAMPER_REJECTED`
+
+#### Assembly steps
+
+**Return value of `Falcon1024Verify(sig: bytes)`**
+
+- `falcon_verify` (Algorithm 16 `Verify`: `HashToPoint(r‖m)` gives `c`, the signature tail…)
+  - `MSG` ←
+    - constant `"falcon interop message"`
+  - `SIG` ←
+    - variable `sig`
+  - `PK` ←
+    - constant `[2051,491,5094,5178,10290,928,2662,8182,6533,2519,6811,1948…`
+  - `BOUND` ←
+    - constant `70265242`
+  - `Q` ←
+    - constant `12289`
+  - `N` ←
+    - constant `1024`
+
+**Algorithm blocks used by this function**: `falcon_verify`
 

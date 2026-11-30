@@ -141,8 +141,8 @@ const FAMILIES = [
     id: 'pq-lattice',
     zh: '后量子密码（格基与共享构件）',
     en: 'Post-quantum cryptography (lattice-based and shared components)',
-    introZh: 'ML-KEM 的封装链完全由原语拼出；ML-DSA 的签名接口是单块，底层原语另有示例；Falcon 采样给出 Algorithm 15 的单块示例，结果可与规格 Table 3.2 的 16 组向量逐条比对。',
-    introEn: 'The ML-KEM encapsulation chain is assembled entirely from primitives; ML-DSA signing is an interface block with separate primitive examples; Falcon sampling shows a single Algorithm 15 block whose results can be checked against the 16 vectors of Table 3.2.',
+    introZh: 'ML-KEM 的封装链完全由原语拼出；ML-DSA 的签名接口是单块，底层原语另有示例；Falcon 采样给出 Algorithm 15 的单块示例，结果可与规格 Table 3.2 的 16 组向量逐条比对；Falcon-1024 验签用一个参考实现签出的签名演示 Algorithm 16 的接受与篡改拒绝。',
+    introEn: 'The ML-KEM encapsulation chain is assembled entirely from primitives; ML-DSA signing is an interface block with separate primitive examples; Falcon sampling shows a single Algorithm 15 block whose results can be checked against the 16 vectors of Table 3.2; Falcon-1024 verification demonstrates Algorithm 16 accepting a reference-implementation signature and rejecting a tampered one.',
     files: [
       'ML-KEM-Atomic.json',
       'procedures/ML-KEM-Encaps.json',
@@ -150,6 +150,7 @@ const FAMILIES = [
       'procedures/ML-DSA-Primitives.json',
       'procedures/ML-DSA-Sign.json',
       'procedures/Falcon-SamplerZ.json',
+      'procedures/Falcon-1024-Verify.json',
     ],
   },
   {

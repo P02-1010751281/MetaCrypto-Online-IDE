@@ -1,6 +1,6 @@
 # 后量子密码（格基与共享构件）
 
-ML-KEM 的封装链完全由原语拼出；ML-DSA 的签名接口是单块，底层原语另有示例；Falcon 采样给出 Algorithm 15 的单块示例，结果可与规格 Table 3.2 的 16 组向量逐条比对。
+ML-KEM 的封装链完全由原语拼出；ML-DSA 的签名接口是单块，底层原语另有示例；Falcon 采样给出 Algorithm 15 的单块示例，结果可与规格 Table 3.2 的 16 组向量逐条比对；Falcon-1024 验签用一个参考实现签出的签名演示 Algorithm 16 的接受与篡改拒绝。
 
 ## 本页覆盖的工作区
 
@@ -12,6 +12,7 @@ ML-KEM 的封装链完全由原语拼出；ML-DSA 的签名接口是单块，底
 | `ML-DSA-Primitives` | `demos/procedures/ML-DSA-Primitives.json` |
 | `ML-DSA-Sign` | `demos/procedures/ML-DSA-Sign.json` |
 | `Falcon-SamplerZ` | `demos/procedures/Falcon-SamplerZ.json` |
+| `Falcon-1024-Verify` | `demos/procedures/Falcon-1024-Verify.json` |
 
 ### ML-KEM-Atomic
 
@@ -719,4 +720,32 @@ ML-KEM 的封装链完全由原语拼出；ML-DSA 的签名接口是单块，底
     - 常量 `[0x87,0xbd,0x87,0xe6,0x33,0x74,0xce,0xe6,0x21,0x27,0xfc,0x6…`
 
 **该函数用到的算法块**：`falcon_samplerz`
+
+### Falcon-1024-Verify
+
+- 证据类别：与独立实现交叉核对
+- 参数范围：Falcon-1024（n = 1024、q = 12289、⌊β²⌋ = 70265242）；签名由参考实现产出，不是官方向量集
+- 依据：algorand/falcon 参考实现（官方实现派生，本机 clang 编译）在 Falcon-1024 参数集下签出的 1265 字节压缩签名，由本项目 falcon_verify 验签接受；同一签名末字节翻转一位后拒绝。夹具与重出工具见 tests/fixtures/falcon-reference/
+- 核对入口：`good = bytes([58,82,197,252,10,79,183,51,128,145,31,101,103,199,101,97,229,199,86,242,219…`
+- 期望结果：`ACCEPT TAMPER_REJECTED`
+
+#### 拼装步骤
+
+**函数 `Falcon1024Verify(sig: bytes)` 的返回值**
+
+- `falcon_verify`（Algorithm 16 `Verify`：`HashToPoint(r‖m)` 得 `c`，从签名尾部解出 `s2`，在 `Zq[x]/(x…）
+  - `MSG` ←
+    - 常量 `"falcon interop message"`
+  - `SIG` ←
+    - 变量 `sig`
+  - `PK` ←
+    - 常量 `[2051,491,5094,5178,10290,928,2662,8182,6533,2519,6811,1948…`
+  - `BOUND` ←
+    - 常量 `70265242`
+  - `Q` ←
+    - 常量 `12289`
+  - `N` ←
+    - 常量 `1024`
+
+**该函数用到的算法块**：`falcon_verify`
 
