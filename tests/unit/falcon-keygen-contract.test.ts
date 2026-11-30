@@ -373,6 +373,15 @@ describe('Gram → ffLDL 整链（Algorithm 4 第 2–5 行）', () => {
     expect(collectLeaves(tree, n, 0, leaves)).toBe(tree.length);
     const logSum = leaves.reduce((acc, value) => acc + Math.log(value), 0);
     expect(Math.exp(logSum / n)).toBeCloseTo(Q, 6);
+
+    // 原文 Algorithm 11 第 2 行称 σ′ 恒在 [σmin, σmax]（归一化 σ′ = σ/√叶子）。这条曾长期不
+    // 成立：`falcon_reduce` 的 fast 路径把浮点 k 截断取整（(F,G) 长约 2 倍），`falcon_ntrugen`
+    // 又缺 §4.4.2 的奇偶过滤、γ 取成逐项 max 而不是 ∥B∥_GS。三处修好后，本块与参考实现在同一
+    // 组 (f,g) 上逐系数相同，n=512 的 6 把自产密钥 0/512 越界。这里把结论钉成回归判据。
+    const SIGMA = 165.736617183;
+    const normalized = leaves.map((value) => SIGMA / Math.sqrt(value));
+    const outside = normalized.filter((s) => s < 1.277833697 || s > 1.8205);
+    expect(outside).toEqual([]);
   }, 300_000);
 });
 

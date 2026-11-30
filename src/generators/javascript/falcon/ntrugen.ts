@@ -11,7 +11,9 @@
  *   12–14: NTRUSolve，⊥ 则 restart           → 调 `falconBigNtruSolveTry`，返回 `null` 即 restart
  *   15  : 返回 f, g, F, G                    → 一条 BigPoly，`[f | g | F | G]`
  *
- * 三处 restart 都按原文重试，上限 64 轮；失败抛错而不是返回未通过检查的样本。
+ * 三处 restart 都按原文重试（原文只说 restart，不设上限）：实现上限 512 轮，失败抛错而
+ * 不是返回未通过检查的样本。取 512 是因为 §4.4.2 的三条过滤合起来单轮通过率约 2%，64 轮
+ * 会有约 1/4 的概率误报「采不出密钥」；512 轮把误报压到 0.001% 以下。
  *
  * 跨语言口径：`f`、`g` 是纯整数采样，同一段字节逐位相同；`F`、`G` 走 NTRUSolve 的 `fast` 规约
  * （按规格 §4.4 用双精度算 `k`），只保证满足式 (3.15)，不保证两种语言逐位一致。
@@ -129,23 +131,35 @@ export function registerFalconBigNtruGen(): string {
     '      a2 += (q2 * (fr * fr + fi * fi)) / (den * den);',
     '      b2 += (q2 * (gr * gr + gi * gi)) / (den * den);',
     '    }',
-    '    return Math.max(sumSq, a2 / n, b2 / n);',
+    // γ = ∥B∥_GS（原文 Algorithm 5 第 9–10 行的注释原文）：第一行是 (g, −f)，
+    // 第二行的 Gram-Schmidt 分量由 fG − gF = q 给出 (F,G) − ⟨…⟩ = q(f,g)/(ff⋆+gg⋆)，
+    // 其范数平方就是 a2/n + b2/n。原文 (3.28) 把两个分量分别放进 max，那只覆盖了
+    // 分量各自的界；按 ∥B∥_GS 的定义（也是参考实现的口径）两者必须相加。
+    '    return Math.max(sumSq, (a2 + b2) / n);',
     '  }',
     '',
     '  var bound = 1.17 * 1.17 * q;',
-    '  for (var attempt = 0; attempt < 64; attempt += 1) {',
+    '  for (var attempt = 0; attempt < 512; attempt += 1) {',
     '    var fc = new Array(n);',
     '    var gc = new Array(n);',
+    // §4.4.2 Filtering：Res(f, φ) 与 Res(g, φ) 必须为奇。GF(2) 上 x^n+1 = (x+1)^n，
+    // 所以「f 模 2 可逆」等价于 f(1) ≠ 0，即系数和为奇；偶数则重采。
+    '    var parF = 0;',
+    '    var parG = 0;',
     '    for (var i2 = 0; i2 < n; i2 += 1) {',
     '      var sf = 0;',
     '      for (var d = 0; d < k; d += 1) { sf += ' + sampler + '(0, sigma, stream); }',
     '      fc[i2] = sf;',
+    '      parF += sf;',
     '      var sg = 0;',
     '      for (var e = 0; e < k; e += 1) { sg += ' + sampler + '(0, sigma, stream); }',
     '      gc[i2] = sg;',
+    '      parG += sg;',
     '    }',
-    '    if (!invertible(fc)) { continue; }',
+    '    if ((parF & 1) === 0 || (parG & 1) === 0) { continue; }',
+    // 代价从低到高：范数检查只做一次 FFT，BigInt 求逆与 NTRUSolve 最贵。
     '    if (gamma2(fc, gc) > bound) { continue; }',
+    '    if (!invertible(fc)) { continue; }',
     '    var fBig = new Array(n);',
     '    var gBig = new Array(n);',
     '    for (var i3 = 0; i3 < n; i3 += 1) {',
@@ -163,7 +177,7 @@ export function registerFalconBigNtruGen(): string {
     '    return out;',
     '  }',
     '  throw new RangeError(',
-    '    "falcon_ntrugen: no sample passed the invertibility / gamma / NTRUSolve checks in 64 attempts; supply a longer random stream",',
+    '    "falcon_ntrugen: no sample passed the parity / gamma / invertibility / NTRUSolve checks in 512 attempts; supply a longer random stream",',
     '  );',
     '}',
   ]);

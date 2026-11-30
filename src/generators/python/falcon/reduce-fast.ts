@@ -19,7 +19,9 @@
  *
  *   1. 舍入点。`adapt`/取整只用 `math.floor(x + 0.5)`（与 JS `Math.floor(x + 0.5)`
  *      同式），不用 Python 内置 `round()`——后者是银行家舍入。
- *   2. 循环上限。规格不设轮数；本实现沿用 64 轮作为防御上限，超限抛错而不是挂住。
+ *   2. 循环上限。规格不设轮数；实现上限 4096 轮，超限抛错而不是挂住。64 轮不够：塔的
+ *      最深层（n = 4 一类）会拿到系数大到 1e200 的未规约 (F, G)，而 Babai 每轮只削掉约
+ *      两位十进制（近奇异方向上 k 的条件数差），需要上百轮才能收敛。实测 4096 轮足够。
  */
 import { pythonGenerator } from 'blockly/python';
 
@@ -65,9 +67,15 @@ export function registerFalconFastFromFloat(): string {
     '    e2 = exp - 53 + shift',
     '    if e2 >= 0:',
     '        return mant_int << e2',
-    '    if mant_int >= 0:',
-    '        return mant_int >> (-e2)',
-    '    return -((-mant_int) >> (-e2))',
+    // 低位必须四舍五入而不是丢弃：截断让 k 的每个系数系统性偏小（平均 −0.5），
+    // 而 k·(f,g) 的误差方向固定、逐轮一致累加，最终把 (F,G) 抬到约 2 倍长度。
+    '    neg = mant_int < 0',
+    '    mag = -mant_int if neg else mant_int',
+    '    drop = -e2',
+    '    shifted = mag >> drop',
+    '    if (mag - (shifted << drop)) >= (1 << (drop - 1)):',
+    '        shifted += 1',
+    '    return -shifted if neg else shifted',
     '',
   ]);
 }
@@ -167,8 +175,8 @@ export function registerFalconBigReduceFast(): string {
     '        raise ValueError("falcon_reduce: all four polynomials must have the same length n")',
     '    rounds = 0',
     '    while True:',
-    '        if rounds >= 64:',
-    '            raise ValueError("falcon_reduce: reduction did not converge within 64 rounds")',
+    '        if rounds >= 4096:',
+    '            raise ValueError("falcon_reduce: reduction did not converge within 4096 rounds")',
     '        magF = ' + maxMag + '(Fb, Gb)',
     '        magf = ' + maxMag + '(fb, gb)',
     '        if magF == 0:',

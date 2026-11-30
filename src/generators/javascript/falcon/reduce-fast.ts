@@ -92,7 +92,12 @@ export function registerFalconFastFromFloat(): string {
     '  if (e2 >= 0) { return mantInt << BigInt(e2); }',
     '  var neg = mantInt < 0n;',
     '  var mag = neg ? -mantInt : mantInt;',
-    '  var shifted = mag >> BigInt(-e2);',
+    '  var drop = BigInt(-e2);',
+    '  var shifted = mag >> drop;',
+    // 低位必须做「四舍五入」而不是直接丢弃：截断会让 k 的每个系数系统性偏小
+    // （平均 −0.5），而 k·(f,g) 误差方向固定，逐轮一致累加，最终把 (F,G) 抬到
+    // 约 2 倍长度。§4.4 只允许 k 的精度低，不允许它有系统偏置。
+    '  if ((mag - (shifted << drop)) >= (1n << (drop - 1n))) { shifted += 1n; }',
     '  return neg ? -shifted : shifted;',
     '}',
   ]);
@@ -201,8 +206,8 @@ export function registerFalconBigReduceFast(): string {
     '  }',
     '  var rounds = 0;',
     '  while (true) {',
-    '    if (rounds >= 64) {',
-    '      throw new RangeError("falcon_reduce: reduction did not converge within 64 rounds");',
+    '    if (rounds >= 4096) {',
+    '      throw new RangeError("falcon_reduce: reduction did not converge within 4096 rounds");',
     '    }',
     '    var magF = ' + maxMag + '(Fb, Gb);',
     '    var magf = ' + maxMag + '(fb, gb);',

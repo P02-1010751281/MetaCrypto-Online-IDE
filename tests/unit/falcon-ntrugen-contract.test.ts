@@ -54,7 +54,10 @@ type Language = 'javascript' | 'python';
 
 const LANGUAGES: readonly Language[] = ['javascript', 'python'];
 const Q = 12289;
-const BYTES = 8000000;
+// §4.4.2 的三条过滤（奇偶 + GSO 范数 + 可逆性）单轮通过率约 2%，n = 512 平均要几十轮才
+// 采出一组可用的 (f, g)，每轮 2n·(4096/n) = 8192 次 SamplerZ。8 MB 在 n = 512 上会被用光
+// （实测某个固定种子刚好在 8 MB 边界失败），这里按 40 MB 给足，避免测试本身变成随机失败。
+const BYTES = 40000000;
 
 /**
  * 两语言逐字节相同的确定性字节流：SHAKE-256，种子固定。

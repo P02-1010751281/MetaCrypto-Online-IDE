@@ -88,4 +88,5 @@ Ensure: A secret key sk, a public key pk
 - 原文覆盖：Algorithm 4 已独立定位到 source 第 1385 行。
 - 结构核验：实现/教学块不得以同名替换标准算法；必须区分"标准算法""项目映射"和"未实现"。
 - 向量核验：`tests/unit/falcon-keygen-contract.test.ts` 覆盖式 (3.15)、`h·f ≡ g`、Gram 与独立 DFT 对照、叶子几何均值（n=2/4/512）。
-- 已知边界：原文称 `σ′` 恒在 `[σmin, σmax]`；实测一次密钥生成在 n=512 时有叶子越界，`falcon_ffsampling` 入口 fail-closed，按范围重试尚无块承载。
+- `σ′` 边界（2026-11-29 更新）：原文称 `σ′` 恒在 `[σmin, σmax]`。此前 n=512 的密钥动辄有 12–37/512 个叶子越界，根因不在树（把参考实现生成的密钥喂进本项目的 `falcon_gram → falcon_ffldl`，叶子全在范围内），而在密钥材料：`falcon_reduce` 的 `fast` 路径把浮点 `k` 截断取整（`(F,G)` 偏大约 2 倍，见 `07-reduce.md`），以及 `falcon_ntrugen` 缺 §4.4.2 的奇偶过滤与把 `γ` 写成逐项 `max`（见 `05-ntrugen.md`）。三处修好后自产 6 把 n=512 密钥的 `σ′` 全部落在 `[1.2795, 1.7469]`，越界 0/512，分布与参考实现一致。`falcon_ffsampling` 仍保持 fail-closed。
+- 仍未打通：`falcon_sign` 在 n=512 下算出的 `‖s‖²` 比真实系数范数大约 n²（实测 5.7e8，`⌊β²⌋ = 34034726`），详见 `10-sign.md`；这是签名块自身的问题，不是密钥材料的问题。
