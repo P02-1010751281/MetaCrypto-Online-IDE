@@ -82,6 +82,9 @@ Format: All polynomials are in FFT representation.
 
 对应积木 `falcon_ffsampling`：`FftPoly × FftPoly × FftPoly × Number × RandomStream → FftPoly`，输出 `[z0 | z1]`；树是未归一化的 LDL 树，入口按 Keygen 第 6–7 行做 `leaf ← σ/√leaf`。
 
+第 10 行的 `⊙` 是**FFT 表示下的逐点复数乘法**，不是实分量逐项相乘：节点值 `ℓ = g10/g00` 带虚部，写成 `a[i] + (b[i] − zR[i])·ℓ[i]` 会丢掉交叉项。
+这个错误很隐蔽——n = 4 的 `‖s‖²` 只差 0.9 倍（宽松的界盖得住），误差却沿着递归深度累积：实测 n = 8/16/…/256 的 `‖s‖² ÷ (2nσ²)` 从 1.3 涨到 21.8，n = 512 时 `‖s‖²` 被抬到 `⌊β²⌋` 的 30 倍以上，签名永远过不了范数判据。改成复数乘法后，n = 4…256 的同一比值回到 0.74–1.44，n = 512 的 `Sign → Verify` 用标准界 `⌊β²⌋ = 34034726` 通过（`tests/unit/falcon-sign-512.test.ts`）。
+
 ## 核验与缺项
 
 - 原文覆盖：Algorithm 11 已独立定位到 source 第 1704 行。
