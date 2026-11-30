@@ -57,7 +57,9 @@ export function registerFalconFfSampling(): string {
     '  if (typeof sigma !== "number" || !isFinite(sigma) || sigma <= 0) {',
     '    throw new RangeError("falcon_ffsampling: sigma must be a finite positive number");',
     '  }',
-    '  var SIGMA_MIN = 1.277833697;',
+    // Table 3.3：σmin 按度数分档（512 → 1.277833697，1024 → 1.298280334），σmax 两档同为 1.8205。
+    // 小度数（< 512）标准没有参数集，沿用 512 的值作为更宽的那一侧。
+    '  var SIGMA_MIN = n >= 1024 ? 1.298280334 : 1.277833697;',
     '  var SIGMA_MAX = 1.8205;',
     '  var cursor = 0;',
     '',

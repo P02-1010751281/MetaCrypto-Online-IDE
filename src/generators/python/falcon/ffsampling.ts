@@ -41,7 +41,8 @@ export function registerFalconFfSampling(): string {
     '    if isinstance(sigma, bool) or not isinstance(sigma, (int, float)) or sigma <= 0:',
     '        raise ValueError("falcon_ffsampling: sigma must be a finite positive number")',
     '    sigma = float(sigma)',
-    '    SIGMA_MIN = 1.277833697',
+    // Table 3.3：σmin 按度数分档（512 → 1.277833697，1024 → 1.298280334），σmax 两档同为 1.8205。
+    '    SIGMA_MIN = 1.298280334 if n >= 1024 else 1.277833697',
     '    SIGMA_MAX = 1.8205',
     '    cursor = [0]',
     '',
