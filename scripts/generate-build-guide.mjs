@@ -151,6 +151,7 @@ const FAMILIES = [
       'procedures/ML-DSA-Sign.json',
       'procedures/Falcon-SamplerZ.json',
       'procedures/Falcon-1024-Verify.json',
+      'procedures/Falcon-FullChain.json',
     ],
   },
   {

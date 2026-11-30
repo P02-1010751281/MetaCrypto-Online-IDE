@@ -1,0 +1,456 @@
+{
+  "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+      {
+        "type": "procedures_defreturn",
+        "id": "fcd_key",
+        "x": 40,
+        "y": 40,
+        "extraState": {
+          "params": [],
+          "hasStatements": false
+        },
+        "fields": {
+          "NAME": "FalconKey4"
+        },
+        "inputs": {
+          "RETURN": {
+            "block": {
+              "type": "falcon_keygen",
+              "id": "fcd_key_call",
+              "inline": true,
+              "inputs": {
+                "N": {
+                  "block": {
+                    "type": "data_value",
+                    "id": "fcd_key_n",
+                    "fields": {
+                      "NUM": "4"
+                    }
+                  }
+                },
+                "Q": {
+                  "block": {
+                    "type": "data_value",
+                    "id": "fcd_key_q",
+                    "fields": {
+                      "NUM": "12289"
+                    }
+                  }
+                },
+                "STREAM": {
+                  "block": {
+                    "type": "falcon_stream_new",
+                    "id": "fcd_key",
+                    "inline": true,
+                    "inputs": {
+                      "DATA": {
+                        "block": {
+                          "type": "pq_xof",
+                          "id": "fcd_key_xof",
+                          "inline": true,
+                          "inputs": {
+                            "SEED": {
+                              "block": {
+                                "type": "data_value",
+                                "id": "fcd_key_seed",
+                                "fields": {
+                                  "NUM": "\"falcon-fullchain-demo\""
+                                }
+                              }
+                            },
+                            "OUTLEN": {
+                              "block": {
+                                "type": "data_value",
+                                "id": "fcd_key_len",
+                                "fields": {
+                                  "NUM": "8000000"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "procedures_defreturn",
+        "id": "fcd_gram",
+        "x": 40,
+        "y": 300,
+        "extraState": {
+          "params": [
+            {
+              "name": "sk",
+              "id": "sk",
+              "type": "int_list"
+            }
+          ],
+          "hasStatements": false
+        },
+        "fields": {
+          "NAME": "FalconGram4"
+        },
+        "inputs": {
+          "RETURN": {
+            "block": {
+              "type": "falcon_gram",
+              "id": "fcd_gram_call",
+              "inline": true,
+              "inputs": {
+                "SK": {
+                  "block": {
+                    "type": "variables_get",
+                    "id": "fcd_gram_sk",
+                    "fields": {
+                      "VAR": {
+                        "id": "sk",
+                        "name": "sk"
+                      }
+                    }
+                  }
+                },
+                "N": {
+                  "block": {
+                    "type": "data_value",
+                    "id": "fcd_gram_n",
+                    "fields": {
+                      "NUM": "4"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "procedures_defreturn",
+        "id": "fcd_tree",
+        "x": 40,
+        "y": 560,
+        "extraState": {
+          "params": [
+            {
+              "name": "g00",
+              "id": "g00",
+              "type": "int_list"
+            },
+            {
+              "name": "g10",
+              "id": "g10",
+              "type": "int_list"
+            },
+            {
+              "name": "g11",
+              "id": "g11",
+              "type": "int_list"
+            }
+          ],
+          "hasStatements": false
+        },
+        "fields": {
+          "NAME": "FalconTree4"
+        },
+        "inputs": {
+          "RETURN": {
+            "block": {
+              "type": "falcon_ffldl",
+              "id": "fcd_tree_call",
+              "inline": true,
+              "inputs": {
+                "G00": {
+                  "block": {
+                    "type": "variables_get",
+                    "id": "fcd_tree_g00",
+                    "fields": {
+                      "VAR": {
+                        "id": "g00",
+                        "name": "g00"
+                      }
+                    }
+                  }
+                },
+                "G10": {
+                  "block": {
+                    "type": "variables_get",
+                    "id": "fcd_tree_g10",
+                    "fields": {
+                      "VAR": {
+                        "id": "g10",
+                        "name": "g10"
+                      }
+                    }
+                  }
+                },
+                "G11": {
+                  "block": {
+                    "type": "variables_get",
+                    "id": "fcd_tree_g11",
+                    "fields": {
+                      "VAR": {
+                        "id": "g11",
+                        "name": "g11"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "procedures_defreturn",
+        "id": "fcd_sign",
+        "x": 40,
+        "y": 820,
+        "extraState": {
+          "params": [
+            {
+              "name": "sk",
+              "id": "sk",
+              "type": "int_list"
+            },
+            {
+              "name": "tree",
+              "id": "tree",
+              "type": "int_list"
+            }
+          ],
+          "hasStatements": false
+        },
+        "fields": {
+          "NAME": "FalconSign4"
+        },
+        "inputs": {
+          "RETURN": {
+            "block": {
+              "type": "falcon_sign",
+              "id": "fcd_sign_call",
+              "inline": true,
+              "inputs": {
+                "MSG": {
+                  "block": {
+                    "type": "data_value",
+                    "id": "fcd_sign_msg",
+                    "fields": {
+                      "NUM": "\"falcon full chain demo\""
+                    }
+                  }
+                },
+                "SK": {
+                  "block": {
+                    "type": "variables_get",
+                    "id": "fcd_sign_sk",
+                    "fields": {
+                      "VAR": {
+                        "id": "sk",
+                        "name": "sk"
+                      }
+                    }
+                  }
+                },
+                "TREE": {
+                  "block": {
+                    "type": "variables_get",
+                    "id": "fcd_sign_tree",
+                    "fields": {
+                      "VAR": {
+                        "id": "tree",
+                        "name": "tree"
+                      }
+                    }
+                  }
+                },
+                "SIGMA": {
+                  "block": {
+                    "type": "data_value",
+                    "id": "fcd_sign_sigma",
+                    "fields": {
+                      "NUM": "169.12636271781224"
+                    }
+                  }
+                },
+                "BOUND": {
+                  "block": {
+                    "type": "data_value",
+                    "id": "fcd_sign_bound",
+                    "fields": {
+                      "NUM": "1000000"
+                    }
+                  }
+                },
+                "SLEN": {
+                  "block": {
+                    "type": "data_value",
+                    "id": "fcd_sign_slen",
+                    "fields": {
+                      "NUM": "512"
+                    }
+                  }
+                },
+                "Q": {
+                  "block": {
+                    "type": "data_value",
+                    "id": "fcd_sign_q",
+                    "fields": {
+                      "NUM": "12289"
+                    }
+                  }
+                },
+                "N": {
+                  "block": {
+                    "type": "data_value",
+                    "id": "fcd_sign_n",
+                    "fields": {
+                      "NUM": "4"
+                    }
+                  }
+                },
+                "STREAM": {
+                  "block": {
+                    "type": "falcon_stream_new",
+                    "id": "fcd_sig",
+                    "inline": true,
+                    "inputs": {
+                      "DATA": {
+                        "block": {
+                          "type": "pq_xof",
+                          "id": "fcd_sig_xof",
+                          "inline": true,
+                          "inputs": {
+                            "SEED": {
+                              "block": {
+                                "type": "data_value",
+                                "id": "fcd_sig_seed",
+                                "fields": {
+                                  "NUM": "\"falcon-fullchain-sign\""
+                                }
+                              }
+                            },
+                            "OUTLEN": {
+                              "block": {
+                                "type": "data_value",
+                                "id": "fcd_sig_len",
+                                "fields": {
+                                  "NUM": "400000"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "procedures_defreturn",
+        "id": "fcd_verify",
+        "x": 40,
+        "y": 1100,
+        "extraState": {
+          "params": [
+            {
+              "name": "pk",
+              "id": "pk",
+              "type": "int_list"
+            },
+            {
+              "name": "sig",
+              "id": "sig",
+              "type": "bytes"
+            }
+          ],
+          "hasStatements": false
+        },
+        "fields": {
+          "NAME": "FalconVerify4"
+        },
+        "inputs": {
+          "RETURN": {
+            "block": {
+              "type": "falcon_verify",
+              "id": "fcd_verify_call",
+              "inline": true,
+              "inputs": {
+                "MSG": {
+                  "block": {
+                    "type": "data_value",
+                    "id": "fcd_verify_msg",
+                    "fields": {
+                      "NUM": "\"falcon full chain demo\""
+                    }
+                  }
+                },
+                "SIG": {
+                  "block": {
+                    "type": "variables_get",
+                    "id": "fcd_verify_sig",
+                    "fields": {
+                      "VAR": {
+                        "id": "sig",
+                        "name": "sig"
+                      }
+                    }
+                  }
+                },
+                "PK": {
+                  "block": {
+                    "type": "variables_get",
+                    "id": "fcd_verify_pk",
+                    "fields": {
+                      "VAR": {
+                        "id": "pk",
+                        "name": "pk"
+                      }
+                    }
+                  }
+                },
+                "BOUND": {
+                  "block": {
+                    "type": "data_value",
+                    "id": "fcd_verify_bound",
+                    "fields": {
+                      "NUM": "1000000"
+                    }
+                  }
+                },
+                "Q": {
+                  "block": {
+                    "type": "data_value",
+                    "id": "fcd_verify_q",
+                    "fields": {
+                      "NUM": "12289"
+                    }
+                  }
+                },
+                "N": {
+                  "block": {
+                    "type": "data_value",
+                    "id": "fcd_verify_n",
+                    "fields": {
+                      "NUM": "4"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

@@ -10,7 +10,7 @@ Each algorithm family lists the assembly steps for its workspaces: which blocks 
 - [SM2](./sm2.en.md)（4）
 - [Elliptic curves and identity-based cryptography](./ecc.en.md)（5）
 - [ZUC stream cipher](./zuc.en.md)（2）
-- [Post-quantum cryptography (lattice-based and shared components)](./pq-lattice.en.md)（7）
+- [Post-quantum cryptography (lattice-based and shared components)](./pq-lattice.en.md)（8）
 - [Post-quantum cryptography (hash-based teaching components)](./pq-hash.en.md)（3）
 - [Code-based, multivariate, and shared math components](./code-based.en.md)（7）
 

@@ -13,6 +13,7 @@ ML-KEM 的封装链完全由原语拼出；ML-DSA 的签名接口是单块，底
 | `ML-DSA-Sign` | `demos/procedures/ML-DSA-Sign.json` |
 | `Falcon-SamplerZ` | `demos/procedures/Falcon-SamplerZ.json` |
 | `Falcon-1024-Verify` | `demos/procedures/Falcon-1024-Verify.json` |
+| `Falcon-FullChain` | `demos/procedures/Falcon-FullChain.json` |
 
 ### ML-KEM-Atomic
 
@@ -746,6 +747,98 @@ ML-KEM 的封装链完全由原语拼出；ML-DSA 的签名接口是单块，底
     - 常量 `12289`
   - `N` ←
     - 常量 `1024`
+
+**该函数用到的算法块**：`falcon_verify`
+
+### Falcon-FullChain
+
+- 证据类别：项目固定回归（非官方向量）
+- 参数范围：n = 4（教学度数）、q = 12289、σ ≈ 169.126、⌊β²⌋ = 1000000、slen = 512；签名 105 字节
+- 依据：项目固定回归：同一 SHAKE-256 种子经 pq_xof 展开成随机流，n=4 教学度数上跑 Keygen → Gram → ffLDL → Sign → Verify，双语言均为 VERIFY_OK 且翻转签名末字节后被拒。参数（n=4、⌊β²⌋=1e6、slen=512）不是 Table 3.3 的标准参数集…
+- 核对入口：`k4 = FalconKey4()`
+- 期望结果：`VERIFY_OK TAMPER_REJECTED`
+
+#### 拼装步骤
+
+**函数 `FalconKey4()` 的返回值**
+
+- `falcon_keygen`（h]` 共 5n 个任意精度整数）
+  - `N` ←
+    - 常量 `4`
+  - `Q` ←
+    - 常量 `12289`
+  - `STREAM` ←
+    - `falcon_stream_new`（把字节包成**游标为 0 的可变流**，供多个采样块顺序消费。这是基础设施块，不对应规范条目：`ffSampling` 一次要调 `Sampl…）
+      - `DATA` ←
+        - `pq_xof`（SHAKE128/256 XOF；仅支持字节对齐输入；字符串按 UTF-8 编码、数组元素须为数值上等于 `0..255` 整数的字节；`ou…）
+          - …（更深层的输入见工作区）
+
+**该函数用到的算法块**：`falcon_keygen` · `falcon_stream_new` · `pq_xof`
+
+**函数 `FalconGram4(sk: int_list)` 的返回值**
+
+- `falcon_gram`（G11]` 共 6n 个 double；系数超 2^53 抛错）
+  - `SK` ←
+    - 变量 `sk`
+  - `N` ←
+    - 常量 `4`
+
+**该函数用到的算法块**：`falcon_gram`
+
+**函数 `FalconTree4(g00: int_list, g10: int_list, g11: int_list)` 的返回值**
+
+- `falcon_ffldl`（Algorithm 9 `ﬀLDL⋆`：递归 LDL 分解建树，先序展平 `n·(2·log₂n + 1)` 个 double；内部节点携带 …）
+  - `G00` ←
+    - 变量 `g00`
+  - `G10` ←
+    - 变量 `g10`
+  - `G11` ←
+    - 变量 `g11`
+
+**该函数用到的算法块**：`falcon_ffldl`
+
+**函数 `FalconSign4(sk: int_list, tree: int_list)` 的返回值**
+
+- `falcon_sign`
+  - `MSG` ←
+    - 常量 `"falcon full chain demo"`
+  - `SK` ←
+    - 变量 `sk`
+  - `TREE` ←
+    - 变量 `tree`
+  - `SIGMA` ←
+    - 常量 `169.12636271781224`
+  - `BOUND` ←
+    - 常量 `1000000`
+  - `SLEN` ←
+    - 常量 `512`
+  - `Q` ←
+    - 常量 `12289`
+  - `N` ←
+    - 常量 `4`
+  - `STREAM` ←
+    - `falcon_stream_new`（把字节包成**游标为 0 的可变流**，供多个采样块顺序消费。这是基础设施块，不对应规范条目：`ffSampling` 一次要调 `Sampl…）
+      - `DATA` ←
+        - `pq_xof`（SHAKE128/256 XOF；仅支持字节对齐输入；字符串按 UTF-8 编码、数组元素须为数值上等于 `0..255` 整数的字节；`ou…）
+          - …（更深层的输入见工作区）
+
+**该函数用到的算法块**：`falcon_sign` · `falcon_stream_new` · `pq_xof`
+
+**函数 `FalconVerify4(pk: int_list, sig: bytes)` 的返回值**
+
+- `falcon_verify`（Algorithm 16 `Verify`：`HashToPoint(r‖m)` 得 `c`，从签名尾部解出 `s2`，在 `Zq[x]/(x…）
+  - `MSG` ←
+    - 常量 `"falcon full chain demo"`
+  - `SIG` ←
+    - 变量 `sig`
+  - `PK` ←
+    - 变量 `pk`
+  - `BOUND` ←
+    - 常量 `1000000`
+  - `Q` ←
+    - 常量 `12289`
+  - `N` ←
+    - 常量 `4`
 
 **该函数用到的算法块**：`falcon_verify`
 

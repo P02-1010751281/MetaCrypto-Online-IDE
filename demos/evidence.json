@@ -304,5 +304,10 @@
     "class": "cross-implementation",
     "evidence": "algorand/falcon 参考实现（官方实现派生，本机 clang 编译）在 Falcon-1024 参数集下签出的 1265 字节压缩签名，由本项目 falcon_verify 验签接受；同一签名末字节翻转一位后拒绝。夹具与重出工具见 tests/fixtures/falcon-reference/",
     "parameterSet": "Falcon-1024（n = 1024、q = 12289、⌊β²⌋ = 70265242）；签名由参考实现产出，不是官方向量集"
+  },
+  "procedures/Falcon-FullChain.json": {
+    "class": "fixed-regression",
+    "evidence": "项目固定回归：同一 SHAKE-256 种子经 pq_xof 展开成随机流，n=4 教学度数上跑 Keygen → Gram → ffLDL → Sign → Verify，双语言均为 VERIFY_OK 且翻转签名末字节后被拒。参数（n=4、⌊β²⌋=1e6、slen=512）不是 Table 3.3 的标准参数集，标准度数由单测与 Falcon-1024 验签 Demo 覆盖",
+    "parameterSet": "n = 4（教学度数）、q = 12289、σ ≈ 169.126、⌊β²⌋ = 1000000、slen = 512；签名 105 字节"
   }
 }

@@ -13,6 +13,7 @@ The ML-KEM encapsulation chain is assembled entirely from primitives; ML-DSA sig
 | `ML-DSA-Sign` | `demos/procedures/ML-DSA-Sign.json` |
 | `Falcon-SamplerZ` | `demos/procedures/Falcon-SamplerZ.json` |
 | `Falcon-1024-Verify` | `demos/procedures/Falcon-1024-Verify.json` |
+| `Falcon-FullChain` | `demos/procedures/Falcon-FullChain.json` |
 
 ### ML-KEM-Atomic
 
@@ -746,6 +747,98 @@ The ML-KEM encapsulation chain is assembled entirely from primitives; ML-DSA sig
     - constant `12289`
   - `N` ←
     - constant `1024`
+
+**Algorithm blocks used by this function**: `falcon_verify`
+
+### Falcon-FullChain
+
+- Evidence class: project fixed regression (not an official vector)
+- Parameter scope: n = 4（教学度数）、q = 12289、σ ≈ 169.126、⌊β²⌋ = 1000000、slen = 512；签名 105 字节（source text in Chinese）
+- Basis: 项目固定回归：同一 SHAKE-256 种子经 pq_xof 展开成随机流，n=4 教学度数上跑 Keygen → Gram → ffLDL → Sign → Verify，双语言均为 VERIFY_OK 且翻转签名末字节后被拒。参数（n=4、⌊β²⌋=1e6、slen=512）不是 Table 3.3 的标准参数集…（source text in Chinese）
+- Check: `k4 = FalconKey4()`
+- Expected result: `VERIFY_OK TAMPER_REJECTED`
+
+#### Assembly steps
+
+**Return value of `FalconKey4()`**
+
+- `falcon_keygen` (h]`, 5n arbitrary-precision integers)
+  - `N` ←
+    - constant `4`
+  - `Q` ←
+    - constant `12289`
+  - `STREAM` ←
+    - `falcon_stream_new` (Wraps bytes in a **mutable stream with a cursor at 0** so several sampl…)
+      - `DATA` ←
+        - `pq_xof` (SHAKE128/256 XOF; byte-aligned inputs only; strings are UTF-8 encoded a…)
+          - … (deeper inputs live in the workspace)
+
+**Algorithm blocks used by this function**: `falcon_keygen` · `falcon_stream_new` · `pq_xof`
+
+**Return value of `FalconGram4(sk: int_list)`**
+
+- `falcon_gram` (G11]`, 6n doubles; coefficients above 2^53 are rejected)
+  - `SK` ←
+    - variable `sk`
+  - `N` ←
+    - constant `4`
+
+**Algorithm blocks used by this function**: `falcon_gram`
+
+**Return value of `FalconTree4(g00: int_list, g10: int_list, g11: int_list)`**
+
+- `falcon_ffldl` (Algorithm 9 `ﬀLDL⋆`: recursive LDL decomposition building the tree, fla…)
+  - `G00` ←
+    - variable `g00`
+  - `G10` ←
+    - variable `g10`
+  - `G11` ←
+    - variable `g11`
+
+**Algorithm blocks used by this function**: `falcon_ffldl`
+
+**Return value of `FalconSign4(sk: int_list, tree: int_list)`**
+
+- `falcon_sign`
+  - `MSG` ←
+    - constant `"falcon full chain demo"`
+  - `SK` ←
+    - variable `sk`
+  - `TREE` ←
+    - variable `tree`
+  - `SIGMA` ←
+    - constant `169.12636271781224`
+  - `BOUND` ←
+    - constant `1000000`
+  - `SLEN` ←
+    - constant `512`
+  - `Q` ←
+    - constant `12289`
+  - `N` ←
+    - constant `4`
+  - `STREAM` ←
+    - `falcon_stream_new` (Wraps bytes in a **mutable stream with a cursor at 0** so several sampl…)
+      - `DATA` ←
+        - `pq_xof` (SHAKE128/256 XOF; byte-aligned inputs only; strings are UTF-8 encoded a…)
+          - … (deeper inputs live in the workspace)
+
+**Algorithm blocks used by this function**: `falcon_sign` · `falcon_stream_new` · `pq_xof`
+
+**Return value of `FalconVerify4(pk: int_list, sig: bytes)`**
+
+- `falcon_verify` (Algorithm 16 `Verify`: `HashToPoint(r‖m)` gives `c`, the signature tail…)
+  - `MSG` ←
+    - constant `"falcon full chain demo"`
+  - `SIG` ←
+    - variable `sig`
+  - `PK` ←
+    - variable `pk`
+  - `BOUND` ←
+    - constant `1000000`
+  - `Q` ←
+    - constant `12289`
+  - `N` ←
+    - constant `4`
 
 **Algorithm blocks used by this function**: `falcon_verify`
 

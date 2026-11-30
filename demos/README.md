@@ -43,6 +43,7 @@
 | ML-DSA 签名 | `procedures/ML-DSA-Sign.json` | 官方 ACVP 用例：ML-DSA-sigGen-FIPS204 internalProjection，ML-DSA-44 确定性（hashAlg=none、空 context）tgId=1 的 tcId 5、8，共 2 例；不是完整 ACVP 会话或认证 |
 | Falcon SamplerZ | `procedures/Falcon-SamplerZ.json` | Falcon 提交版规格 v1.2 Table 3.2 的 16 组 `(µ, σ′, randombytes, z)` 已知答案向量逐组断言；这是采样器的差分证据，不是 FIPS 206 定稿，也不覆盖完整签名流程 |
 | Falcon 1024 验签 | `procedures/Falcon-1024-Verify.json` | `algorand/falcon` 参考实现（官方实现派生）在 Falcon-1024 参数集（n=1024、q=12289、`⌊β²⌋=70265242`）下签出的 1265 字节压缩签名，由本项目 `falcon_verify` 接受；同一签名末字节翻转一位后拒绝。跨实现互验，不是官方向量集，也不覆盖本项目的签名流程 |
+| Falcon 全链（教学度数） | `procedures/Falcon-FullChain.json` | n=4 上跑 Keygen → Gram → ffLDL → Sign → Verify：随机流由 `pq_xof`（SHAKE-256）从固定种子展开，双语言均为 `VERIFY_OK`，翻转签名末字节后拒绝。参数是教学度数（`⌊β²⌋=1e6`、slen=512），**不是** Table 3.3 的标准参数集 |
 | RSA 加解密 | `procedures/RSA-Encrypt.json` | PKCS#1 v1.5 教学实现（512-bit 模数）；Demo 校验往返与输出容器，仓库内暂无第三方实现交叉复算 |
 | RSA 签名 | `procedures/RSA-Sign.json` | PKCS#1 v1.5 SHA-256 教学实现（512-bit 模数）；Demo 校验验签结果，仓库内暂无第三方实现交叉复算 |
 | DRBG | `procedures/DRBG.json` | 3 个固定输出，覆盖直接生成、实例化后连续生成与重播种；非完整 CAVP 套件 |
