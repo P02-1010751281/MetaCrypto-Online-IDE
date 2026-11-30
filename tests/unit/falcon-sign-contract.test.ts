@@ -13,7 +13,7 @@
  * 为什么用 n = 4：跑得快，且链路与度数无关，判据（结构、互验、确定性、篡改）在最小度数上
  * 就能立住。`⌊β²⌋` 这里取的是一个宽松界——n = 4 的签名范数只有 ~2e5，宽松界会让「范数被放大
  * 若干倍」这类缺陷漏过去（`falcon_ffsampling` 的 ⊙ 就曾这样漏掉）。真实度数与标准界由
- * `tests/unit/falcon-sign-512.test.ts` 用 ⌊β²⌋ = 34034726 守住，两处分工不重叠。
+ * `tests/unit/falcon-sign-standard.test.ts` 用 ⌊β²⌋ = 34034726 守住，两处分工不重叠。
  */
 import * as Blockly from 'blockly/core';
 import 'blockly/blocks';

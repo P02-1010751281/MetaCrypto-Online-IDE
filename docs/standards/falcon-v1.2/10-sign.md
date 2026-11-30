@@ -96,6 +96,12 @@ Ensure: A signature sig of m
   用 Table 3.3 的两档真实参数跑通 `Sign → Verify`：
   n=512（σ=165.736617183、`⌊β²⌋=34034726`）签名字节 666、n=1024（σ=168.388571447、
   `⌊β²⌋=70265242`）签名字节 1280，两者都与标准给出的 sbytelen 一致，篡改一位后拒绝。
+- 跨语言互认（2026-11-30）：同一文件把两档标准参数推广到双语言，n=512 / n=1024 各在
+  JavaScript 与 Python 生成器上跑完整 `Keygen → Gram → ffLDL → Sign`，每侧都验三件事
+  （结构、本语言 `falcon_verify` 接受、篡改拒绝），再四向互认：JS 签名交 Python verify、
+  Python 签名交 JS verify，两档均通过；两语言由同一密钥材料得到的公开钥多项式逐系数相同。
+  签名逐位相同**不**作断言——两语言浮点舍入路径不同，合法签名不必一致。
+  Python 侧 keygen 在标准度数上单次约 21 s（RNS/NTT 用纯 `int`），故每个（度数，语言）只建一次夹具。
 - 跨实现互验（`tests/unit/falcon-interop-reference.test.ts`，夹具由 `algorand/falcon` 生成）：
   参考实现在 n=512 / n=1024 签出的签名都被本块的 `falcon_verify` 接受；
   反向用参考实现的密钥材料在本块签名，也能被本块的 `falcon_verify` 接受。
