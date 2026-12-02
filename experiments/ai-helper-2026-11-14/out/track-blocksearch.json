@@ -17,8 +17,8 @@
   },
   "target": 0.8,
   "pass": true,
-  "recallAt5": 0.9,
-  "meanExpectedRecall": 0.8833333333333333,
+  "recallAt5": 0.9333333333333333,
+  "meanExpectedRecall": 0.9166666666666666,
   "queries": [
     {
       "id": "q01",
@@ -2154,16 +2154,21 @@
       "query": "SHA-256 压缩函数",
       "in": [],
       "out": [
-        "IntList"
+        "Words32"
       ],
       "expected": [
         "hash_sha256_compress"
       ],
       "top5": [
         {
-          "blockType": "hash_sha512_compress",
-          "score": 45.120000000000005,
+          "blockType": "hash_sha256_compress",
+          "score": 57.964,
           "matched": [
+            {
+              "source": "label.zh",
+              "term": "256",
+              "evidence": "label.zh 含 \"256\""
+            },
             {
               "source": "label.zh",
               "term": "compress",
@@ -2173,6 +2178,62 @@
               "source": "label.zh",
               "term": "sha",
               "evidence": "label.zh 含 \"sha\""
+            },
+            {
+              "source": "label.zh",
+              "term": "sha-256",
+              "evidence": "label.zh 含 \"sha-256\""
+            },
+            {
+              "source": "label.en",
+              "term": "256",
+              "evidence": "label.en 含 \"256\""
+            },
+            {
+              "source": "label.en",
+              "term": "compress",
+              "evidence": "label.en 含 \"compress\"（术语「压缩函数」⇒ compress）"
+            },
+            {
+              "source": "label.en",
+              "term": "sha",
+              "evidence": "label.en 含 \"sha\""
+            },
+            {
+              "source": "label.en",
+              "term": "sha-256",
+              "evidence": "label.en 含 \"sha-256\""
+            },
+            {
+              "source": "output",
+              "term": "Words32",
+              "evidence": "outputCheck 含 Words32"
+            }
+          ]
+        },
+        {
+          "blockType": "hash_sha256_compress_w",
+          "score": 50.816,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "256",
+              "evidence": "label.zh 含 \"256\""
+            },
+            {
+              "source": "label.zh",
+              "term": "compress",
+              "evidence": "label.zh 含 \"compress\"（术语「压缩函数」⇒ compress）"
+            },
+            {
+              "source": "label.zh",
+              "term": "sha",
+              "evidence": "label.zh 含 \"sha\""
+            },
+            {
+              "source": "label.en",
+              "term": "256",
+              "evidence": "label.en 含 \"256\""
             },
             {
               "source": "label.en",
@@ -2186,54 +2247,8 @@
             },
             {
               "source": "blockType",
-              "term": "compress",
-              "evidence": "blockType 含 \"compress\"（术语「压缩函数」⇒ compress）"
-            },
-            {
-              "source": "blockType",
-              "term": "sha",
-              "evidence": "blockType 含 \"sha\""
-            },
-            {
-              "source": "definition",
-              "term": "compress",
-              "evidence": "definition 含 \"compress\"（术语「压缩函数」⇒ compress）"
-            },
-            {
-              "source": "definition",
-              "term": "sha",
-              "evidence": "definition 含 \"sha\""
-            },
-            {
-              "source": "output",
-              "term": "IntList",
-              "evidence": "outputCheck 含 IntList"
-            }
-          ]
-        },
-        {
-          "blockType": "hash_sha1_compress_w",
-          "score": 42.56,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "compress",
-              "evidence": "label.zh 含 \"compress\"（术语「压缩函数」⇒ compress）"
-            },
-            {
-              "source": "label.zh",
-              "term": "sha",
-              "evidence": "label.zh 含 \"sha\""
-            },
-            {
-              "source": "label.en",
-              "term": "compress",
-              "evidence": "label.en 含 \"compress\"（术语「压缩函数」⇒ compress）"
-            },
-            {
-              "source": "label.en",
-              "term": "sha",
-              "evidence": "label.en 含 \"sha\""
+              "term": "256",
+              "evidence": "blockType 含 \"256\""
             },
             {
               "source": "blockType",
@@ -2241,156 +2256,18 @@
               "evidence": "blockType 含 \"compress\"（术语「压缩函数」⇒ compress）"
             },
             {
-              "source": "blockType",
-              "term": "sha",
-              "evidence": "blockType 含 \"sha\""
-            },
-            {
-              "source": "definition",
-              "term": "sha",
-              "evidence": "definition 含 \"sha\""
-            },
-            {
-              "source": "python",
-              "term": "compress",
-              "evidence": "python 含 \"compress\"（术语「压缩函数」⇒ compress）"
-            },
-            {
               "source": "output",
-              "term": "IntList",
-              "evidence": "outputCheck 含 IntList"
-            }
-          ]
-        },
-        {
-          "blockType": "hash_sha512_compress_w",
-          "score": 41.28,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "compress",
-              "evidence": "label.zh 含 \"compress\"（术语「压缩函数」⇒ compress）"
-            },
-            {
-              "source": "label.zh",
-              "term": "sha",
-              "evidence": "label.zh 含 \"sha\""
-            },
-            {
-              "source": "label.en",
-              "term": "compress",
-              "evidence": "label.en 含 \"compress\"（术语「压缩函数」⇒ compress）"
-            },
-            {
-              "source": "label.en",
-              "term": "sha",
-              "evidence": "label.en 含 \"sha\""
-            },
-            {
-              "source": "blockType",
-              "term": "compress",
-              "evidence": "blockType 含 \"compress\"（术语「压缩函数」⇒ compress）"
-            },
-            {
-              "source": "blockType",
-              "term": "sha",
-              "evidence": "blockType 含 \"sha\""
-            },
-            {
-              "source": "python",
-              "term": "compress",
-              "evidence": "python 含 \"compress\"（术语「压缩函数」⇒ compress）"
-            },
-            {
-              "source": "python",
-              "term": "sha",
-              "evidence": "python 含 \"sha\""
-            },
-            {
-              "source": "output",
-              "term": "IntList",
-              "evidence": "outputCheck 含 IntList"
-            }
-          ]
-        },
-        {
-          "blockType": "hash_sm3_compress",
-          "score": 30.880000000000003,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "compress",
-              "evidence": "label.zh 含 \"compress\"（术语「压缩函数」⇒ compress）"
-            },
-            {
-              "source": "label.en",
-              "term": "compress",
-              "evidence": "label.en 含 \"compress\"（术语「压缩函数」⇒ compress）"
-            },
-            {
-              "source": "blockType",
-              "term": "compress",
-              "evidence": "blockType 含 \"compress\"（术语「压缩函数」⇒ compress）"
-            },
-            {
-              "source": "definition",
-              "term": "compress",
-              "evidence": "definition 含 \"compress\"（术语「压缩函数」⇒ compress）"
-            },
-            {
-              "source": "python",
-              "term": "compress",
-              "evidence": "python 含 \"compress\"（术语「压缩函数」⇒ compress）"
-            },
-            {
-              "source": "output",
-              "term": "IntList",
-              "evidence": "outputCheck 含 IntList"
-            }
-          ]
-        },
-        {
-          "blockType": "pq_compress",
-          "score": 30.880000000000003,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "compress",
-              "evidence": "label.zh 含 \"compress\"（术语「压缩函数」⇒ compress）"
-            },
-            {
-              "source": "label.en",
-              "term": "compress",
-              "evidence": "label.en 含 \"compress\"（术语「压缩函数」⇒ compress）"
-            },
-            {
-              "source": "blockType",
-              "term": "compress",
-              "evidence": "blockType 含 \"compress\"（术语「压缩函数」⇒ compress）"
-            },
-            {
-              "source": "definition",
-              "term": "compress",
-              "evidence": "definition 含 \"compress\"（术语「压缩函数」⇒ compress）"
-            },
-            {
-              "source": "python",
-              "term": "compress",
-              "evidence": "python 含 \"compress\"（术语「压缩函数」⇒ compress）"
-            },
-            {
-              "source": "output",
-              "term": "IntList",
-              "evidence": "outputCheck 含 IntList"
+              "term": "Words32",
+              "evidence": "outputCheck 含 Words32"
             }
           ]
         }
       ],
-      "hit": false,
-      "covered": [],
-      "missingExpected": [
+      "hit": true,
+      "covered": [
         "hash_sha256_compress"
-      ]
+      ],
+      "missingExpected": []
     },
     {
       "id": "q13",
@@ -6001,20 +5878,6 @@
         "aes_encrypt_block",
         "aes_decrypt_block",
         "aes_key_expand"
-      ]
-    },
-    {
-      "id": "q12",
-      "query": "SHA-256 压缩函数",
-      "expected": [
-        "hash_sha256_compress"
-      ],
-      "top5": [
-        "hash_sha512_compress",
-        "hash_sha1_compress_w",
-        "hash_sha512_compress_w",
-        "hash_sm3_compress",
-        "pq_compress"
       ]
     }
   ]

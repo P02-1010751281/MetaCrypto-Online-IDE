@@ -112,7 +112,7 @@
     {
       "id": "q12",
       "query": "SHA-256 压缩函数",
-      "out": "IntList",
+      "out": "Words32",
       "text": "SHA-256 压缩函数",
       "expect": [
         "hash_sha256_compress"

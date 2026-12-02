@@ -15008,3 +15008,40 @@ holdout3 9/10、holdout4 8/10。后四套与 11-26 的读数逐位相同；主�
 **不成立**：全仓只有本文件与评审报告提到该文件，没有任何测试或脚本读它。样本集与判据代码
 都在，但自动消费点缺失（`block-search.test.ts` 里没有缺席断言）。本轮不补这个缺口，
 登记在此，避免把「有数据文件」读成「有回归」。
+
+## §212 R6 三席评审：三条未命中的根因，其中一条是题面类型写错（2026-12-02）
+
+### 212.1 根因（实测，推翻了 §211.5 里「q12 是排序问题」的猜测）
+
+| 题 | 过滤 | 现行 expect | 根因 |
+|---|---|---|---|
+| q04 | in/out=Bytes | `gcm_encrypt` | 该身份已退契约，索引里 `inputs=[]`、`outputCheck=null`；`block-search.ts` 对无端口块在结构过滤时一律排除，所以「退契约」直接等于「带类型约束的查询永远查不到」 |
+| q05 | in/out=Bytes | `mode_ctr_encrypt` | 同上 |
+| q12 | out=IntList | `hash_sha256_compress` | **不是排序**。契约 `outputCheck` 是 `Words32`，题面写 `IntList` 与事实矛盾；改成 `Words32` 后它排第 1（57.96，第 2 名 50.82） |
+
+三席（kimi-k3.1-pro / gpt-6-luna / glm-5.4，报告见 `advisory-r6/`）一致：**不调排序**。
+q12 是「修夹具」，不是「改 expect」；q04/q05 的排序没有可归因缺陷——去掉类型过滤后
+`gcm_encrypt` 与 `mode_ctr_encrypt` 都排第 1，问题在端口元数据不在打分。
+
+### 212.2 已做：q12 题面类型修正（expect 未动）
+
+`out: IntList → Words32`（依据 `BLOCK-IO-CONTRACT.json` 的 `hash_sha256_compress.outputCheck`）。
+主集 **27/30 → 28/30**，其余四套重跑后逐字节未变（`cmp` 对 HEAD 版本逐个相同）。
+
+```text
+main 28/30 (93.3%) · hard 29/30 · holdout2 14/15 · holdout3 9/10 · holdout4 8/10
+```
+
+顺带订正一处记数错误：holdout2 是 **15 题**，此前按 30 题写成 28/30 是错的，正确写法是 14/15。
+
+### 212.3 未做：q04/q05 的档位归属，三席分歧，需 owner 裁定
+
+| 选项 | 做法 | 支持席 | 代价 |
+|---|---|---|---|
+| A | expect 换成替代演示的原子块（q04: aes_encrypt_block + gcm_ghash；q05: aes_encrypt_block + data_bytes_increment） | GLM | hit 是 OR 语义，单个零件进前五就算命中，等于把「找到零件」记成「答对整算法」 |
+| D | 不动冻结集；这两题按规格 §2.2 的同类示例改走 `demo` 档（新开一份签核集） | GPT | 冻结集仍记 28/30；新增一份集与签核流程 |
+| D′ | expect 换成完整模板 `proc_mode_gcm` / `proc_mode_ctr` | Kimi | 模板在索引里端口为 null，结构过滤会直接排除；须先做「模板端口入索引」这件独立工作 |
+
+三席共同风险：把主集刷成满分会掩盖真实缺口（q04 前五里第 2 到第 5 仍是 ascon/rsa/decrypt/key_expand）。
+另有一个连带事实：hard 集 h12（`mode_ctr_encrypt`）与 q01（`cmac_mac`）仍依赖退役身份；
+h12 当前靠它排第 1 命中，一旦迁移 q05 的口径，h12 也要一并提案。
