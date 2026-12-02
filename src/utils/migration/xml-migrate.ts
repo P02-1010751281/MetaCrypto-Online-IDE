@@ -1,6 +1,7 @@
 import { BLOCK_TYPE_MIGRATION_MAP } from './block-map';
 import { legacyPartitionMode } from './partition-mode';
 import {
+  decodeXmlText,
   directXmlField,
   hasDirectXmlField,
   matchingBlockClose,
@@ -41,6 +42,7 @@ export function migrateXmlText(xmlText: string): string {
   result = migrateBitOperationFieldXml(result);
   result = migratePartitionModeXml(result);
   result = migrateIterateTimesXml(result);
+  result = migrateCcmTagLenXml(result);
 
   return result;
 }
@@ -147,6 +149,62 @@ function migratePartitionModeXml(xml: string): string {
 
   for (const insertion of insertions.reverse()) {
     xml = `${xml.slice(0, insertion.index)}${insertion.field}${xml.slice(insertion.index)}`;
+  }
+  return xml;
+}
+
+/**
+ * `ccm_b0` / `ccm_cbc_mac` 的 TAGLEN 字段 → 值输入；`ccm_counter_block` / `ccm_ctr` 的死参数直接删。
+ *
+ * 字段必须限定为**本块的直接子字段**：`ccm_ctr` 的输出 Bytes 能接进 `ccm_cbc_mac` 的 MSG，
+ * 旧工作区里因此会出现嵌套的 ccm 块。若在整棵子树里取第一个 `TAGLEN`，会命中子块字段，
+ * 随后子块自身再生成一次区间重叠的替换，把 XML 削断（外层 t 丢失、已连接输入被吞）。
+ * `directXmlField` 按 block/shadow 深度只认 depth 0 的字段，正好避开嵌套。
+ */
+function migrateCcmTagLenXml(xml: string): string {
+  const blockOpenings = /<block\b(?:[^'">]|"[^"]*"|'[^']*')*>/g;
+  const replacements: Array<{ start: number; end: number; value: string }> = [];
+  let match: RegExpExecArray | null;
+
+  while ((match = blockOpenings.exec(xml))) {
+    const type = match[0].match(/\btype=(['"])(.*?)\1/);
+    if (!type || match[0].endsWith('/>')) continue;
+    const kind = type[2];
+    if (
+      kind !== 'ccm_b0' &&
+      kind !== 'ccm_cbc_mac' &&
+      kind !== 'ccm_counter_block' &&
+      kind !== 'ccm_ctr'
+    ) {
+      continue;
+    }
+    const end = matchingBlockClose(xml, match.index);
+    if (end < 0) continue;
+    const openingEnd = blockOpenings.lastIndex;
+    const contents = xml.slice(openingEnd, end);
+    const field = directXmlField(contents, 'TAGLEN');
+    if (!field) continue;
+    const openTag = /^<field\b(?:[^'">]|"[^"]*"|'[^']*')*>/.exec(contents.slice(field.index));
+    if (!openTag) continue;
+    const textStart = field.index + openTag[0].length;
+    const closeIndex = contents.indexOf('</field>', textStart);
+    if (closeIndex < 0) continue;
+    const tagLen = decodeXmlText(contents.slice(textStart, closeIndex).trim()) || '16';
+    const keepsValue = kind === 'ccm_b0' || kind === 'ccm_cbc_mac';
+    const value = keepsValue
+      ? `<value name="TAGLEN"><shadow type="data_value"><field name="NUM">${tagLen}</field></shadow></value>`
+      : '';
+    replacements.push({
+      start: openingEnd + field.index,
+      end: openingEnd + closeIndex + '</field>'.length,
+      value,
+    });
+  }
+
+  // 嵌套时父块先入数组、子块后入（按块开标签顺序），插入顺序不是按下标升序的，因此必须
+  // 显式按下标从大到小回写；直接 reverse() 会让父块的旧下标在子块替换之后失效。
+  for (const replacement of replacements.sort((a, b) => b.start - a.start)) {
+    xml = `${xml.slice(0, replacement.start)}${replacement.value}${xml.slice(replacement.end)}`;
   }
   return xml;
 }

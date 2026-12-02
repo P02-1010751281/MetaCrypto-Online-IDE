@@ -125,7 +125,7 @@ S 盒交织：S(x) = S0(x>>24) ‖ S1(x>>16) ‖ S0(x>>8) ‖ S1(x)（F 内部�
 | # | 操作 |
 |---|------|
 | 1 | **变量** → 拖 `set z to`。卡入步骤 1 底部。 |
-| 2 | VALUE ← **祖冲之序列密码** → `ZUC Keystream`。 |
+| 2 | VALUE ← **序列密码** → `ZUC Keystream`。 |
 | 3 | KEY 插座 ← **变量** → `key`。 |
 | 4 | IV 插座 ← **变量** → `iv`。 |
 | 5 | LEN 插座 ← **变量** → `len`。 |
@@ -166,8 +166,8 @@ def ZUC_Keystream(key):
 | # | 操作 |
 |---|------|
 | 1 | **变量** → 拖 `set s0_out to`。 |
-| 2 | VALUE ← **祖冲之序列密码** → `ZUC S0`。INPUT ← **数学** → `0`。 |
-| 3 | **变量** → 拖 `set l1_out to`。VALUE ← **祖冲之序列密码** → `ZUC L1`。INPUT ← **数学** → `1`。 |
+| 2 | VALUE ← **序列密码** → `ZUC S0`。INPUT ← **数学** → `0`。 |
+| 3 | **变量** → 拖 `set l1_out to`。VALUE ← **序列密码** → `ZUC L1`。INPUT ← **数学** → `1`。 |
 
 ```
 set s0_out = ZUC S0(0)     // 期望 62（0x3e，附录 A.1 表第 1 项）
@@ -181,7 +181,7 @@ set l1_out = ZUC L1(1)     // 期望 16988165（0x01040405）
 | # | 操作 |
 |---|------|
 | 1 | **变量** → 拖 `set w to`。 |
-| 2 | VALUE ← **祖冲之序列密码** → `ZUC F`。 |
+| 2 | VALUE ← **序列密码** → `ZUC F`。 |
 | 3 | X0 ← **数据处理与转换** → `value` 块，输入 `0x008f9a00`。 |
 | 4 | X1 ← `value` 块，输入 `0xf100005e`。X2 ← `value` 块，输入 `0xaf00006b`。 |
 | 5 | R1 ← `value` 块，输入 `0`。R2 ← `value` 块，输入 `0`。 |
@@ -207,7 +207,7 @@ set w = ZUC F(0x008f9a00, 0xf100005e, 0xaf00006b, 0, 0)
 | 文本 | `""` | `text` |
 | 数学 | 数字块 | `math_number` |
 | 数据处理与转换 | `value` | `data_value` |
-| 祖冲之序列密码 | `ZUC S0`、`ZUC S1`、`ZUC L1`、`ZUC L2`、`ZUC F`、`ZUC Keystream` | `zuc_s0`、`zuc_s1`、`zuc_l1`、`zuc_l2`、`zuc_f`、`zuc_keystream` |
+| 序列密码 | `ZUC S0`、`ZUC S1`、`ZUC L1`、`ZUC L2`、`ZUC F`、`ZUC Keystream` | `zuc_s0`、`zuc_s1`、`zuc_l1`、`zuc_l2`、`zuc_f`、`zuc_keystream` |
 | 函数模板 | `ZUC_Keystream` 定义与调用 | `procedures_defreturn`、`procedures_callreturn` |
 
 ---

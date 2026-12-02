@@ -42,7 +42,7 @@
 | `pad_pkcs7` | RFC 2315 §10.3：填充块长须为 1–255 bytes，填充值编码长度；整块输入仍追加完整填充块 | `symmetric-padding-mode-contract.test.ts` 真实 Blockly 双语测试覆盖 0/1/15/16/17-byte 输入、JS `Uint8Array` / Python `bytes` 输出及 0、负数、非整数、256 的拒绝 | 完整 RFC/实现测试集、对所有块长及超大输入的资源行为 |
 | `pad_zero` | SP 800-38C §A.2 一类「补到分组整数倍」的零填充（项目扩展，不声称由 PKCS#7 或单一通用标准规定）；已对齐时不追加整块，不可从结果恢复原文长度 | 同一测试通过真实 Blockly 双语核验 0/1/15/16/17 字节输入（16 字节保持不变）、JS `Uint8Array` / Python `bytes` 输出，并拒绝非正/非整数块长 | 零填充不可从结果唯一恢复原文长度；未定义通用反填充算法，也不应将其当作标准认证证据 |
 
-示例工作区：`demos/procedures/Mode-ECB.json`、`demos/Mode-CBC.json`、`demos/Mode-CTR.json`；Procedure 模板：`proc_mode_ecb（AES-128；key 留空）`、`proc_mode_cbc（AES-128；key/IV 留空）`、`proc_mode_ctr（AES-128；key/nonce 留空）`。
+示例工作区：`demos/procedures/Mode-ECB.json`、`demos/Mode-CBC.json`、`demos/Mode-CTR.json`；Procedure 模板：`proc_mode_ecb（data/key，逐块 CIPH_K）`、`proc_mode_cbc（data/key/iv，C_i = CIPH_K(P_i ⊕ C_{i-1})）`、`proc_mode_ctr（data/key/nonce，末块按剩余字节截断）`；三者按 §5.2 只接受分组长度整数倍输入，ECB/CBC 的空输入与非整块输入由 `ctrl_abort` 中止，模板不代做填充（填充用 `pad_pkcs7` / `pad_zero`）。
 
 以上是当前实现与回归范围，不代表已通过认证或完成完整标准测试；逐块证据与缺项见[标准符合性对象清单](../CONFORMANCE-INVENTORY.md)。
 

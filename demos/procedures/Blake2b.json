@@ -1,0 +1,83 @@
+{
+ "blocks": {
+  "languageVersion": 0,
+  "blocks": [
+   {
+    "type": "procedures_defreturn",
+    "id": "def_Blake2b",
+    "x": 40,
+    "y": 40,
+    "extraState": {
+     "params": [
+      {
+       "name": "msg",
+       "id": "msg",
+       "type": "bytes"
+      },
+      {
+       "name": "outlen",
+       "id": "outlen",
+       "type": "int"
+      },
+      {
+       "name": "key",
+       "id": "key",
+       "type": "bytes"
+      }
+     ],
+     "hasStatements": false
+    },
+    "fields": {
+     "NAME": "Blake2b"
+    },
+    "inputs": {
+     "RETURN": {
+      "block": {
+       "type": "blake2b",
+       "id": "b2_call",
+       "inline": true,
+       "inputs": {
+        "MSG": {
+         "block": {
+          "type": "variables_get",
+          "id": "b2_m",
+          "fields": {
+           "VAR": {
+            "id": "msg",
+            "name": "msg"
+           }
+          }
+         }
+        },
+        "OUTLEN": {
+         "block": {
+          "type": "variables_get",
+          "id": "b2_l",
+          "fields": {
+           "VAR": {
+            "id": "outlen",
+            "name": "outlen"
+           }
+          }
+         }
+        },
+        "KEY": {
+         "block": {
+          "type": "variables_get",
+          "id": "b2_k",
+          "fields": {
+           "VAR": {
+            "id": "key",
+            "name": "key"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  ]
+ }
+}

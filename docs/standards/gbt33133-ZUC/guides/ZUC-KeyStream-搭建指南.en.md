@@ -125,7 +125,7 @@ The `zuc_keystream` block expands to the full ZUC flow at code-generation time (
 | # | Action |
 |---|--------|
 | 1 | **Variables** → drag `set z to`. Snap below step 1. |
-| 2 | VALUE ← **ZUC Stream Cipher** → `ZUC Keystream`. |
+| 2 | VALUE ← **Stream Cipher** → `ZUC Keystream`. |
 | 3 | KEY socket ← **Variables** → `key`. |
 | 4 | IV socket ← **Variables** → `iv`. |
 | 5 | LEN socket ← **Variables** → `len`. |
@@ -166,8 +166,8 @@ Use the known tick-0 values from C1 in standard Annex C to demonstrate the input
 | # | Action |
 |---|--------|
 | 1 | **Variables** → drag `set s0_out to`. |
-| 2 | VALUE ← **ZUC Stream Cipher** → `ZUC S0`. INPUT ← **Math** → `0`. |
-| 3 | **Variables** → drag `set l1_out to`. VALUE ← **ZUC Stream Cipher** → `ZUC L1`. INPUT ← **Math** → `1`. |
+| 2 | VALUE ← **Stream Cipher** → `ZUC S0`. INPUT ← **Math** → `0`. |
+| 3 | **Variables** → drag `set l1_out to`. VALUE ← **Stream Cipher** → `ZUC L1`. INPUT ← **Math** → `1`. |
 
 ```
 set s0_out = ZUC S0(0)     // expect 62 (0x3e, annex A.1 table entry 0)
@@ -181,7 +181,7 @@ With initial R₁=R₂=0 and C1 tick-0 inputs: X₀=0x008f9a00, X₁=0xf100005e,
 | # | Action |
 |---|--------|
 | 1 | **Variables** → drag `set w to`. |
-| 2 | VALUE ← **ZUC Stream Cipher** → `ZUC F`. |
+| 2 | VALUE ← **Stream Cipher** → `ZUC F`. |
 | 3 | X0 ← **Data Processing** → `value` block with `0x008f9a00`. |
 | 4 | X1 ← `value` block with `0xf100005e`. X2 ← `value` block with `0xaf00006b`. |
 | 5 | R1 ← `value` block with `0`. R2 ← `value` block with `0`. |
@@ -207,7 +207,7 @@ This table combines the full-block, template, and atomic teaching paths; the num
 | Text | `""` | `text` |
 | Math | number block | `math_number` |
 | Data Processing | `value` | `data_value` |
-| ZUC Stream Cipher | `ZUC S0`, `ZUC S1`, `ZUC L1`, `ZUC L2`, `ZUC F`, `ZUC Keystream` | `zuc_s0`, `zuc_s1`, `zuc_l1`, `zuc_l2`, `zuc_f`, `zuc_keystream` |
+| Stream Cipher | `ZUC S0`, `ZUC S1`, `ZUC L1`, `ZUC L2`, `ZUC F`, `ZUC Keystream` | `zuc_s0`, `zuc_s1`, `zuc_l1`, `zuc_l2`, `zuc_f`, `zuc_keystream` |
 | Procedure template | `ZUC_Keystream` definition and call | `procedures_defreturn`, `procedures_callreturn` |
 
 ---

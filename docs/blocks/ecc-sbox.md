@@ -77,6 +77,9 @@ X25519 的低阶 `u` 输入可能得到全零输出。RFC 7748 §6.1 允许协�
 |----|----|------|----------|
 | `ctrl_iterate` | 1 | stmt(→→) | Number→— |
 | `ctrl_range` | 1 | stmt(→→) | Number&Number→— |
+| `ctrl_abort` | 1 | stmt(→→) | Text(field)→— |
+
+`ctrl_abort` 是失败路径的出口：在所属过程里抛错并中止——JavaScript 生成 `throw new Error(文本)`，Python 生成 `raise ValueError(文本)`，后续语句不再执行。它存在的理由是端点的完整语义里有「校验/认证不通过即拒绝」（CCM 解密 §6.2 的标签比对、XTS 的密钥与参数校验），而 `crypto_return` 只能提前返回一个值、表达不出拒绝这一态。
 
 `ctrl_range` 逐字对应 Python 的 `range(FROM, TO)`：`TO` 是**独占**终点，`FROM ≥ TO` 时循环体一次也不执行。`FROM`/`TO` 是值输入（不是数字字段），因此能接变量与表达式（`range(n, m)`、`range(0, len(x))`）。它与 `controls_for` 的分工是区间语义：`controls_for` 为闭区间，起点大于终点会倒序执行；只有本块与 `range(a, b)` 逐字对应。空循环体在 Python 侧补 `pass`、JavaScript 侧补注释。
 
@@ -93,7 +96,7 @@ X25519 的低阶 `u` 输入可能得到全零输出。RFC 7748 §6.1 允许协�
 | `crypto_decrypt_func` | 2 | stmt(→→) | —→— |
 | `crypto_hash_func` | 2 | stmt(→→) | —→— |
 
-`crypto_encrypt_func`、`crypto_decrypt_func` 和 `crypto_hash_func` 是可编辑的组合起始模板，不是可直接用于生产或声称符合标准的完整算法。默认加/解密模板仅预填 ECB 组合且未提供密钥；默认哈希模板只预填 SHA-256 填充块，不包含完整压缩/迭代流程。使用者须补齐参数、算法流程并自行验证。
+`crypto_encrypt_func`、`crypto_decrypt_func` 和 `crypto_hash_func` 是可编辑的组合起始模板，不是可直接用于生产或声称符合标准的完整算法。加/解密模板预填 SP 800-38A §6.1 的 ECB 原子组合（`aes_encrypt_block` / `aes_decrypt_block` + 逐块循环 + 空/非整块守卫），参数为明文（或密文）与 16 字节密钥；模板不代做填充，非整块输入直接中止。默认哈希模板只预填 SHA-256 填充块，不包含完整压缩/迭代流程。使用者须补齐参数、算法流程并自行验证。
 
 `primitive_def` 固定生成 `def primitive(n_bytes, seed=b"") -> bytes`，是后端随机性测评读取的唯一入口。`n_bytes` 与 `seed` 留空时分别按 32 字节和空字节串生成；`返回 bytes` 必须连接字节类型表达式，或在函数体内用 `crypto_return` 返回。该块只声明测评入口契约，不证明被测算法正确、随机或符合标准。
 

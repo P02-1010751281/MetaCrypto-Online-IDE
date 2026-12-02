@@ -33,6 +33,45 @@ function registerAsconPermute(): string {
   ]);
 }
 
+/** 40 字节状态 → 5 个 64 位 lane（字节 8i..8i+7 小端，NIST SP 800-232） */
+function registerAsconBytesToState(): string {
+  return pythonGenerator.provideFunction_('ascon_bytes_to_state', [
+    'def ' + pythonGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(data):',
+    '    if len(data) != 40:',
+    '        raise ValueError("Ascon state must be 40 bytes")',
+    '    return [int.from_bytes(bytes(data[i * 8:(i + 1) * 8]), "little") for i in range(5)]',
+  ]);
+}
+
+/** 5 个 64 位 lane → 40 字节状态（小端写回） */
+function registerAsconStateToBytes(): string {
+  return pythonGenerator.provideFunction_('ascon_state_to_bytes', [
+    'def ' + pythonGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(S):',
+    '    out = bytearray()',
+    '    for x in S:',
+    '        out += (x & 0xFFFFFFFFFFFFFFFF).to_bytes(8, "little")',
+    '    return list(out)',
+  ]);
+}
+
+/** Ascon-p 置换块：40 字节状态 + 轮数 → 40 字节状态（rounds 只收 1..12） */
+function registerAsconPermuteBytes(): string {
+  const bytesToState = registerAsconBytesToState();
+  const stateToBytes = registerAsconStateToBytes();
+  const perm = registerAsconPermute();
+  return pythonGenerator.provideFunction_('ascon_permute_bytes', [
+    'def ' + pythonGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(state, rounds):',
+    '    if type(rounds) not in (int, float) or (type(rounds) is float and not rounds.is_integer()):',
+    '        raise ValueError("Ascon permutation rounds must be an integer from 1 to 12")',
+    '    rounds = int(rounds)',
+    '    if not 1 <= rounds <= 12:',
+    '        raise ValueError("Ascon permutation rounds must be an integer from 1 to 12")',
+    '    S = ' + bytesToState + '(state)',
+    '    ' + perm + '(S, rounds)',
+    '    return ' + stateToBytes + '(S)',
+  ]);
+}
+
 /** 完整 Ascon-AEAD128 加密（返回 密文‖标签 字节列表） */
 function registerAsconEncrypt(): string {
   const perm = registerAsconPermute();
@@ -190,4 +229,11 @@ pythonGenerator.forBlock['ascon_cxof128'] = function (block: Block): [string, nu
   const len = pythonGenerator.valueToCode(block, 'LEN', Order.ATOMIC) || '0';
   const fn = registerAsconHashXof();
   return ['bytes(' + fn + '(' + msg + ', ' + len + ', ' + custom + ', 0x0000080000CC0004))', Order.ATOMIC];
+};
+
+pythonGenerator.forBlock['ascon_permute'] = function (block: Block): [string, number] {
+  const state = pythonGenerator.valueToCode(block, 'STATE', Order.ATOMIC) || '[]';
+  const rounds = pythonGenerator.valueToCode(block, 'ROUNDS', Order.ATOMIC) || '0';
+  const fn = registerAsconPermuteBytes();
+  return ['bytes(' + fn + '(' + state + ', ' + rounds + '))', Order.ATOMIC];
 };

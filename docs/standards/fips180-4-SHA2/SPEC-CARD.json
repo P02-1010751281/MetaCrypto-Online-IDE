@@ -1,0 +1,273 @@
+{
+  "schema": "metacrypto.spec-card/v0",
+  "id": "fips180-4-sha2",
+  "kind": "standard",
+  "standard": {
+    "name": "NIST FIPS 180-4",
+    "version": "180-4",
+    "source_url": "https://csrc.nist.gov/pubs/fips/180-4/final",
+    "dir": ".",
+    "artifacts": [
+      {
+        "path": "NIST.FIPS.180-4.pdf",
+        "sha256": "0455b406d89648d20cbde375561e19c245b9815e894164c2670772e3d54deb82"
+      },
+      {
+        "path": "vectors/shabytetestvectors.zip",
+        "sha256": "929ef80b7b3418aca026643f6f248815913b60e01741a44bba9e118067f4c9b8"
+      }
+    ]
+  },
+  "anchors": [
+    {
+      "id": "A1-pad256",
+      "source": "00-Standard-Source.md",
+      "line_range": [
+        659,
+        662
+      ],
+      "quote": "Suppose that the length of the message, M, is  bits. Append the bit “1” to the end of the\nmessage, followed by k zero bits, where k is the smallest, non-negative solution to the equation\n  1  k  448 mod 512 . Then append the 64-bit block that is equal to the number  expressed\nusing a binary representation. For example, the (8-bit ASCII) message “abc” has length",
+      "quote_sha256": "4e82fc99032adc467b5b182ca246638199f7a3368ea5a9a0b089fe4604443699",
+      "anchor_grade": "A",
+      "extractor": {
+        "tool": "pdftotext",
+        "version": "26.11.0",
+        "args": "-layout"
+      },
+      "known_defects": [
+        "数学斜体 ℓ 落在私用区：U+F06C 渲染为不可见/替代字形，文本层读作「M, is  bits」",
+        "关系符与加号同样私用区化：U+F02B 为 +、U+F0BA 为 ≤、U+F0B4 为 ×、U+F03D 为 =",
+        "公式 ℓ + 1 + k ≡ 448 mod 512 在文本层丢失全部运算符，只剩数字"
+      ],
+      "pdf_pages": [
+        18
+      ]
+    },
+    {
+      "id": "A2-schedule",
+      "source": "00-Standard-Source.md",
+      "line_range": [
+        1060,
+        1062
+      ],
+      "quote": "      1. Prepare the message schedule, {Wt}:\n\n                                 M t(i )                                              0  t  15",
+      "quote_sha256": "5e37d1b89fc8df77f1aaf223f4b8444fc23d6240918753040238bbb4278a9261",
+      "anchor_grade": "A",
+      "extractor": {
+        "tool": "pdftotext",
+        "version": "26.11.0",
+        "args": "-layout"
+      },
+      "known_defects": [
+        "分段函数的上下两行被拉平成一个等式：M_t(i) 与递推式的分支归属只能靠 0≤t≤15 / 16≤t≤63 的区间判断",
+        "下标丢失：σ1{256}(W_t−2) 在文本层写作「σ 1{256} (Wt -2 )」，下划线缺失",
+        "± 与 + 均私用区化（U+F02B），负数减号与加号在文本层不可区分",
+        "提取稿把负数下标的减号降级为 ASCII \"-\"（PDF 原页为 U+F02D），因此本锚点只取到递推式之前的分支条件；递推式本身在两份文本层里不可逐字对齐"
+      ],
+      "pdf_pages": [
+        27
+      ]
+    },
+    {
+      "id": "A3-compress-rounds",
+      "source": "00-Standard-Source.md",
+      "line_range": [
+        1083,
+        1098
+      ],
+      "quote": "          {\n               T1  h  1\n                                {256}\n                                        (e)  Ch(e, f , g )  K t{256}  Wt\n               T2  0\n                           {256}\n                                   (a)  Maj (a, b, c)\n                hg\n                g f\n                f e\n                e  d  T1\n                d c\n                cb\n                ba\n                a  T1  T2\n           }",
+      "quote_sha256": "a4d516e60dbce47cf38b2da86b5a671b13f1ba3287006b5e785d90ad16063d65",
+      "anchor_grade": "A",
+      "extractor": {
+        "tool": "pdftotext",
+        "version": "26.11.0",
+        "args": "-layout"
+      },
+      "known_defects": [
+        "轮函数 Σ0/Σ1 的上下标被拆成三行：Σ 与 {256} 与 (e) 分处不同缩进层级",
+        "Ch(e, f, g) 的空格被字符间距撑开：文本层写作「Ch(e, f , g )」",
+        "关系符私用区化：U+F03D 为 =、U+F02B 为 +",
+        "轮循环体跨 PDF 物理页 27→28，引文需按页拼接后核对"
+      ],
+      "pdf_pages": [
+        28
+      ]
+    }
+  ],
+  "entries": [
+    {
+      "key": "fips180-4.sha2.padding",
+      "type": "原语",
+      "io": {
+        "inputs": [
+          {
+            "name": "INPUT",
+            "type": "Bytes",
+            "note": "待填充的原始消息字节"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "PADDED",
+            "type": "Bytes",
+            "note": "补足到 512/1024 位整数倍的填充结果"
+          }
+        ]
+      },
+      "params": {
+        "block_bits": "512（SHA-224/256）或 1024（SHA-384/512、SHA-512/224、SHA-512/256）",
+        "length_bits": "64（SHA-224/256）或 128（SHA-384/512 系）",
+        "k": "满足 ℓ + 1 + k ≡ 448 (mod 512) 或 ≡ 896 (mod 1024) 的最小非负解"
+      },
+      "normative_level": "MUST",
+      "level": "L1",
+      "pseudocode": {
+        "fidelity": "text-layer",
+        "anchor": "A1-pad256",
+        "text": "Suppose that the length of the message, M, is  bits. Append the bit “1” to the end of the\nmessage, followed by k zero bits, where k is the smallest, non-negative solution to the equation\n  1  k  448 mod 512 . Then append the 64-bit block that is equal to the number  expressed\nusing a binary representation. For example, the (8-bit ASCII) message “abc” has length",
+        "known_defects": [
+          "文本层丢失全部数学符号（ℓ 与 +、≤、≡），只有「1 + k 个零位」这段散文语义可靠"
+        ]
+      },
+      "blocks": {
+        "existing": [
+          "hash_sha256_pad",
+          "hash_sha512_pad",
+          "hash_sha256_pad_hex",
+          "hash_sha256_pad_text"
+        ],
+        "planned": []
+      },
+      "vectors": {
+        "status": "wired",
+        "detail": "tests/unit/sha2-cavp-official-vectors.test.ts 第 165–166 行以真实 Blockly 块连接 hash_sha256_pad + hash_sha256_compress，执行 SHA-256 与 SHA-512 两条填充路径；demos/SHA256-Atomic-Hash.json 与 demos/procedures/SHA256-Hash.json 由 verify:demos 双语言执行；vectors/shabytetestvectors.zip（SHA-256 短/长消息）随卡片登记为 CAVP 源"
+      }
+    },
+    {
+      "key": "fips180-4.sha2.message-schedule",
+      "type": "原语",
+      "io": {
+        "inputs": [
+          {
+            "name": "BLOCK",
+            "type": "Bytes",
+            "note": "一个 512-bit（SHA-256）或 1024-bit（SHA-512）填充后的消息分组"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "W",
+            "type": "IntList",
+            "note": "64 个（SHA-256）或 80 个（SHA-512）32/64 位调度字"
+          }
+        ]
+      },
+      "params": {
+        "word_bits": "32（SHA-224/256）或 64（SHA-384/512 系）",
+        "rounds": "SHA-256 为 t∈[0,63]；SHA-512 为 t∈[0,79]",
+        "functions": "σ0{256}(x)=ROTR7⊕ROTR18⊕SHR3；σ1{256}(x)=ROTR17⊕ROTR19⊕SHR10（§4.1.2 式 4.6/4.7）"
+      },
+      "normative_level": "MUST",
+      "level": "L1",
+      "pseudocode": {
+        "fidelity": "text-layer",
+        "anchor": "A2-schedule",
+        "text": "      1. Prepare the message schedule, {Wt}:\n\n                                 M t(i )                                              0  t  15",
+        "known_defects": [
+          "分段函数的两个分支在文本层被拉平为同一行的等式，需按区间标注还原"
+        ]
+      },
+      "blocks": {
+        "existing": [
+          "hash_sha256_schedule",
+          "hash_sha512_schedule",
+          "hash_sha1_schedule"
+        ],
+        "planned": []
+      },
+      "vectors": {
+        "status": "wired",
+        "detail": "tests/unit/sha256-block-contract.test.ts 第 187 行以真实 Blockly 块驱动 hash_sha256_schedule 并断言输出长度与逐字取值；同文件第 192 行以 hash_sha256_compress_w 消费其产物完成步骤 2–4，两条路径均跑 JS/Python"
+      }
+    },
+    {
+      "key": "fips180-4.sha2.compression",
+      "type": "原语",
+      "io": {
+        "inputs": [
+          {
+            "name": "V",
+            "type": "IntList",
+            "note": "8 个无符号 32/64 位链状态字（H(i−1)）"
+          },
+          {
+            "name": "W",
+            "type": "IntList",
+            "note": "64/80 个调度字；hash_sha256_compress 的 W 插槽按旧工作区兼容保留，实际接收 64 字节原始分组"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "H",
+            "type": "IntList",
+            "note": "更新后的 8 个链状态字（H(i)）"
+          }
+        ]
+      },
+      "params": {
+        "rounds": "64（SHA-224/256）或 80（SHA-384/512 系）",
+        "constants": "K{256} 64 个 / K{512} 80 个 32/64 位轮常量（§4.2.2）",
+        "addition": "全部按 2^32 或 2^64 取模"
+      },
+      "normative_level": "MUST",
+      "level": "L2",
+      "composes": [
+        "fips180-4.sha2.message-schedule"
+      ],
+      "pseudocode": {
+        "fidelity": "text-layer",
+        "anchor": "A3-compress-rounds",
+        "text": "          {\n               T1  h  1\n                                {256}\n                                        (e)  Ch(e, f , g )  K t{256}  Wt\n               T2  0\n                           {256}\n                                   (a)  Maj (a, b, c)\n                hg\n                g f\n                f e\n                e  d  T1\n                d c\n                cb\n                ba\n                a  T1  T2\n           }",
+        "known_defects": [
+          "Σ0/Σ1 的上下标被拆成三行，文本层的「Σ1 {256} (e)」需按 §4.1.2 式 4.4/4.5 还原为 Σ1{256}(e)"
+        ]
+      },
+      "blocks": {
+        "existing": [
+          "hash_sha256_compress",
+          "hash_sha256_compress_w",
+          "hash_sha512_compress",
+          "hash_sha512_compress_w"
+        ],
+        "planned": []
+      },
+      "vectors": {
+        "status": "wired",
+        "detail": "tests/unit/sha2-cavp-official-vectors.test.ts 第 165–172 行以 hash_sha256_pad → hash_sha256_compress 的真实连接执行并核对 SHA-256 单块结果；tests/unit/sha256-block-contract.test.ts 第 42 行驱动 hash_sha256_compress 的边界输入，第 192 行驱动 hash_sha256_compress_w 消费 hash_sha256_schedule 输出；两条路径均跑 JS/Python"
+      }
+    }
+  ],
+  "provenance": {
+    "extracted_by": {
+      "kind": "llm",
+      "name": "MetaCrypto Online IDE AI helper（fips180-4-SHA2 补卡，接 RESULTS §197）",
+      "model": "deepseek-v4.1-flash (dsh agent)"
+    },
+    "review": {
+      "status": "draft",
+      "note": "制品哈希、引文锚点与块名由 scripts/check-spec-cards.mjs 重算；PDF 物理页由 scripts/check-spec-anchors.mjs 逐页重抽取核对；语义（字宽、端序、轮常量取值）尚未由具名密码学审阅者签核"
+    }
+  },
+  "limits": [
+    "只覆盖 SHA-2 的三处规范单元：§5.1 消息填充、§6.2.2 步骤 1（消息调度）、§6.2.2 步骤 2–4（压缩函数）。不含初始值 §5.3、截断 §7、HMAC §5（在 FIPS 198-1）与 SHA-1 的安全用途声明。",
+    "03-MessageExpansion 与 04-Compression 两页此前把项目状态标为「仅参考（未映射为块实现）」，与本卡登记的 hash_sha256_schedule / hash_sha256_compress 实测不符；本轮已随建卡改正，卡片以实测块为准。",
+    "SHABYTE 向量包（vectors/shabytetestvectors.zip）只登记哈希、不逐条展开；卡片不因此声称覆盖了全量 CAVP 用例。",
+    "不构成任何合规、认证或「已验证」声明。"
+  ],
+  "open_questions": [
+    "§4.1.2 的轮函数定义（Ch/Maj/Σ0/Σ1/σ0/σ1）在文本层被私用区字符破坏：U+F0D9 为 ∧、U+F0C5 为 ⊕、U+F0D8 为 ¬，因此本卡没有为 §4.1.2 单独建锚点，只在 params 里按项目转录写出等价式。",
+    "SHA-512 系的 80 轮与 64 位字宽走同一批块（hash_sha512_schedule / hash_sha512_compress），本卡未为它们各建条目：原文 §6.4.2 与 §6.2.2 结构同形，差别只在字宽与轮数，拆成三张条目会重复同一段锚点。",
+    "hash_sha256_compress 的 W 插槽名与语义不一致（名为 W、实收 64 字节原始分组），是旧工作区兼容遗留，卡片按 04-Compression.md 的项目映射如实记录，未按标准语义改写。",
+    "SHA-224 的初始值与截断只在 hash_sha224_hash 一个块里，未拆成独立条目；§6.3 的两处例外（IV 与截断）目前没有独立锚点。"
+  ]
+}

@@ -1,20 +1,11 @@
 #!/usr/bin/env python3
-"""用 Firefox headless + marionette 抓文档截图资产（本机无 Chromium，oil-ui 截图不可用）。
+"""用 Firefox headless + marionette 抓文档截图资产。
 
-为什么不用现成工具: 宿主只有 Firefox，没有 Chrome/Chromium/Edge，也没有
-geckodriver/selenium；Firefox 自带 marionette 协议，直接说协议就能驱动页面并在
-目标状态下截图（既有 docs-assets 也是 Firefox headless 抓的，口径一致）。
-
-用法:
-    python3 scripts/tools/capture-doc-asset.py <url> <out.png> "<step>;;<step>" [width] [height]
-
-- `<step>` 是在页面加载后依次执行的 JS 片段（用 ;; 分段），用来切语言、开面板等；
-  段与段之间自动等待，脚本里不要写 await（同步执行）。
-- 视口高度 = 传入的窗口高度 - 86（headless 窗口装饰），要 682 视口就传 768。
-- 每次抓图前请用全新 profile 目录（或用 FX_PROFILE 指定），否则 IndexedDB
-  里的旧项目会让「未命名/Untitled」出现在图里。
-- 抓完必须目检：language、保存状态、项目行是否符合预期；再按 SHA-256 更新
-  public/docs-assets/README.md 的哈希清单。
+用法：python3 scripts/tools/capture-doc-asset.py <url> <out.png> "<step>;;<step>" [width] [height]
+- `<step>` 是页面加载后依次执行的同步 JS 片段，用 ;; 分段，脚本里不要写 await。
+- FX_PROFILE 可指定 profile 目录，缺省为 dist-verify/fx-asset-profile；抓图前须为全新目录，
+  否则 IndexedDB 里的旧项目会让「未命名」出现在图里。
+- 抓完目检 language、保存状态与项目行，再按 SHA-256 更新 public/docs-assets/README.md 的哈希清单。
 """
 import base64
 import json

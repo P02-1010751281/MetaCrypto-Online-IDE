@@ -3,6 +3,7 @@ export * from './digest';
 export * from './sha3';
 export * from './sm3';
 export * from './shake';
+export * from './blake2b';
 export * from './hashbased';
 export * from './fors';
 export * from './adrs';
@@ -14,6 +15,7 @@ import { DIGEST_BLOCK_TYPES, type DigestBlockType } from './digest';
 import { SHA3_BLOCK_TYPES, type Sha3BlockType } from './sha3';
 import { SM3_BLOCK_TYPES, type Sm3BlockType } from './sm3';
 import { SHAKE_BLOCK_TYPES, type ShakeBlockType } from './shake';
+import { BLAKE2B_BLOCK_TYPES, type Blake2bBlockType } from './blake2b';
 import {
   HASHBASED_BLOCK_TYPES,
   type HashBasedBlockType,
@@ -29,6 +31,7 @@ export const ALL_BLOCK_TYPES = [
   ...SM3_BLOCK_TYPES,
   ...SHA3_BLOCK_TYPES,
   ...SHAKE_BLOCK_TYPES,
+  ...BLAKE2B_BLOCK_TYPES,
   ...HASHBASED_BLOCK_TYPES,
   ...FORS_BLOCK_TYPES,
   ...ADRS_BLOCK_TYPES,
@@ -42,6 +45,7 @@ export type HashBlockType =
   | Sha3BlockType
   | Sm3BlockType
   | ShakeBlockType
+  | Blake2bBlockType
   | HashBasedBlockType
   | ForsBlockType
   | AdrsBlockType

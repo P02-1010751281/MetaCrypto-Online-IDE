@@ -8,6 +8,7 @@ RSA is provided as interface blocks: one each for key generation, encryption/dec
 |---|---|
 | `RSA-Encrypt` | `demos/procedures/RSA-Encrypt.json` |
 | `RSA-Sign` | `demos/procedures/RSA-Sign.json` |
+| `Miller-Rabin` | `demos/procedures/Miller-Rabin.json` |
 
 ### RSA-Encrypt
 
@@ -88,4 +89,24 @@ RSA is provided as interface blocks: one each for key generation, encryption/dec
     - constant `[0x02,0xa5,0x51,0x3b,0x95,0xf6,0xb0,0x20,0xd6,0x7e,0xb5,0x5…`
 
 **Algorithm blocks used by this function**: `rsa_verify`
+
+### Miller-Rabin
+
+- Evidence class: project fixed regression (not an official vector)
+- Parameter scope: 固定素基底 2…37 的确定性 Miller–Rabin，rounds 1–12（source text in Chinese）
+- Basis: 项目固定回归：已知素数（2、7919、2^61−1、2^127−1）与已知合数（2047、561、1105、2^93−1），以及强伪素数 3215031751 在 rounds=4 通过、rounds=5 被拒的边界；判定与 sympy.isprime 逐例对照（source text in Chinese）
+- Check: `_v = MillerRabin([2], 12); print('2', 'true' if _v else 'false')`
+- Expected result: `2 true 1 false 7919 true 2^61-1 true 2^127-1 true 2047 false 561 false 1105 false 2^93-1 …`
+
+#### Assembly steps
+
+**Return value of `MillerRabin(n: int_list, rounds: int)`**
+
+- `miller_rabin` (Miller–Rabin primality test: `n` is a little-endian array of 32-bit lim…)
+  - `N` ←
+    - variable `n`
+  - `ROUNDS` ←
+    - variable `rounds`
+
+**Algorithm blocks used by this function**: `miller_rabin`
 

@@ -50,7 +50,7 @@
 | ECB / CBC / CTR 模式 | `demos/procedures/Mode-*.json` |
 | EIA3 | `demos/procedures/EIA3.json` |
 
-以下接口目前只有接口块，没有逐原语拼装的工作区或模板：RSA、SM2、SM9、ECDSA、EdDSA、X25519、ECDH、ML-DSA、SHA-224/384/512、SHA3-224/256/384/512、HMAC-SHA-256、GCM/CCM/XTS、Argon2、HKDF、PBKDF2、DRBG。要补齐这些，需要先补中间层原语（如 RSA 的 PKCS#1/OAEP 编码链、SM2 的 KDF 与派生链、ML-DSA 的拒绝采样与 hint 链）和对应模板。
+以下接口目前只有接口块，没有逐原语拼装的工作区或模板：RSA、SM2、SM9、ECDSA、EdDSA、X25519、ECDH、ML-DSA、SHA-224/384/512、SHA3-224/384/512、HMAC-SHA-256、Argon2、PBKDF2、DRBG。要补齐这些，需要先补中间层原语（如 RSA 的 PKCS#1/OAEP 编码链、SM2 的 KDF 与派生链、ML-DSA 的拒绝采样与 hint 链）和对应模板。GCM、CCM、XTS、HKDF 与 SHA3-256 已有逐原语组合（`demos/procedures/GCM-Encrypt.json`、`CCM-Encrypt.json`、`XTS-Encrypt.json`、`HKDF-SHA256.json`、`SHA3-Hash.json`），不再计入本清单。
 
 ## 3. 各类能力与适用边界
 

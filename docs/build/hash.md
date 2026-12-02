@@ -14,6 +14,7 @@
 | `SHA3-Hash` | `demos/procedures/SHA3-Hash.json` |
 | `SM3-Hash` | `demos/procedures/SM3-Hash.json` |
 | `HMAC-SHA256` | `demos/procedures/HMAC-SHA256.json` |
+| `Blake2b` | `demos/procedures/Blake2b.json` |
 
 ### SHA256-Atomic-Hash
 
@@ -59,24 +60,57 @@
 ### SHA256-Hash
 
 - 证据类别：标准/官方用例
-- 参数范围：SHA-256（单块 pad→compress 路径；Len ≤ 440 bit）
+- 参数范围：SHA-256（逐块 pad → schedule → compress；FIPS 180-4 A.1 单块 "abc" 与 A.2 448-bit 两块）
 - 依据：FIPS 180-4 附录 A.2 指向的 NIST SHA-2 示例页（SHA-256(abc)）；另有 NIST CAVP SHA256ShortMsg 中单块（Len ≤ 440 bit）子集
-- 核对入口：`msg = b'abc'`
-- 期望结果：`ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad`
+- 核对入口：`print(bytes(SHA256_Hash(b'abc')).hex())`
+- 期望结果：`ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad 248d6a61d20638b8e5c02693…`
 
 #### 拼装步骤
 
-**函数 `SHA256_Hash(msg: message)` 的返回值**
+**函数 `SHA256_Hash(message: message)` 的过程体（按顺序）**
 
-- `hash_sha256_compress`（输入 8 个 32-bit 链状态字和恰好 64-byte 消息块；内部扩展调度并执行 64 轮（FIPS 180-4 §6.2.2 步骤 1…）
-  - `V` ←
-    - 常量 `[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9…`
-  - `W` ←
-    - `hash_sha256_pad`（字节序列填充；字节值限 `0..255`，兼容严格 UTF-8 文本）
-      - `INPUT` ←
-        - 变量 `msg`
+1. `variables_set`：变量=lWii-`F3YH0^38CRI?33
+    - `VALUE` ←
+      - `hash_sha256_pad`（字节序列填充；字节值限 `0..255`，兼容严格 UTF-8 文本）
+        - `INPUT` ←
+          - 变量 `message`
+2. `variables_set`：变量=}fj^3.D[X]a}w%Bw]s!]
+    - `VALUE` ←
+      - `data_block_count`
+        - `X` ←
+          - 变量 `lWii-`F3YH0^38CRI?33`
+        - `SIZE` ←
+          - 常量 `64`
+3. `variables_set`：变量=L_|vAs6_P@6w[HCi|hjN
+    - `VALUE` ←
+      - `data_int_list_to_words32`
+        - `INT_LIST` ←
+          - 常量 `[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9…`
+4. `ctrl_iterate`：变量=i
+    - `TIMES` ←
+      - 变量 `}fj^3.D[X]a}w%Bw]s!]`
+    - `DO` ←
+      - `variables_set`：变量=j)i5Yl8k^4rb$57zxowv
+        - `VALUE` ←
+          - `hash_sha256_schedule`
+            - `BLOCK` ←
+              - `data_bytes_slice`
+                - …（更深层的输入见工作区）
+      - `variables_set`：变量=L_|vAs6_P@6w[HCi|hjN
+        - `VALUE` ←
+          - `hash_sha256_compress_w`（FIPS 180-4 §6.2.2 步骤 2–4：给定已展开的 64 字调度，做初始化、64 轮与加回）
+            - `V` ←
+              - 变量 `L_|vAs6_P@6w[HCi|hjN`
+            - `W` ←
+              - 变量 `j)i5Yl8k^4rb$57zxowv`
 
-**该函数用到的算法块**：`hash_sha256_compress` · `hash_sha256_pad`
+**函数 `SHA256_Hash(message: message)` 的返回值**
+
+- `hash_state_to_bytes`（状态字按大端串成摘要字节；字宽 32/64 bit 可选，字数由输入列表决定（SHA-1 为 5 字、SHA-224/256 为 8 字、SH…）：WORDBITS=32
+  - `STATE` ←
+    - 变量 `L_|vAs6_P@6w[HCi|hjN`
+
+**该函数用到的算法块**：`ctrl_iterate` · `data_block_count` · `data_bytes_slice` · `data_int_list_to_words32` · `hash_sha256_compress_w` · `hash_sha256_pad` · `hash_sha256_schedule` · `math_arithmetic`
 
 ### SHA384-Hash
 
@@ -126,11 +160,18 @@
 
 **函数 `SHA3_Hash(msg: message)` 的返回值**
 
-- `sha3_hash`（SHA3-224/256/384/512（SIZE 下拉）；仅支持字节对齐输入；双语言固定结果覆盖 `abc` 和各自 rate−1 字节输入…）：SIZE=256
-  - `MSG` ←
-    - 变量 `msg`
+- `sponge_squeeze`（海绵挤压）：RATE=1088
+  - `STATE` ←
+    - `sponge_absorb`（海绵吸收；输入长度须为 rate 字节整数倍，不对短尾块补零）：RATE=1088
+      - `STATE` ←
+        - `keccak_state_init`（为 Keccak-f 生成包含 25 个零 lane 的状态）
+      - `BLOCK` ←
+        - `sponge_pad`（pad10*1填充；字节值限 `0..255`，文本按严格 UTF-8 编码）：RATE=1088，SUFFIX=0x06
+          - …（更深层的输入见工作区）
+  - `OUTLEN` ←
+    - 常量 `32`
 
-**该函数用到的算法块**：`sha3_hash`
+**该函数用到的算法块**：`keccak_state_init` · `sponge_absorb` · `sponge_pad` · `sponge_squeeze`
 
 ### SM3-Hash
 
@@ -173,4 +214,26 @@
     - 变量 `msg`
 
 **该函数用到的算法块**：`hash_hmac`
+
+### Blake2b
+
+- 证据类别：与独立实现交叉核对
+- 参数范围：BLAKE2b（输出 1–64 字节，unkeyed 与 keyed）
+- 依据：与独立实现交叉复算：期望值取自 RFC 7693 附录 A 与官方 blake2b-kat.txt/blake2-kat.json，并由 CPython hashlib.blake2b 逐条复算确认（RFC 7693 未作为跟踪标准目录收录，故不登记为 official-vector）
+- 核对入口：`msg = bytes.fromhex('616263')`
+- 期望结果：`ba80a53f981c4d0d6a2797b69f12f6e94c212f14685ac4b74b12bb6fdbffa2d17d87c5392aab792dc252d5de4…`
+
+#### 拼装步骤
+
+**函数 `Blake2b(msg: bytes, outlen: int, key: bytes)` 的返回值**
+
+- `blake2b`（RFC 7693 BLAKE2b：未加密钥/加密钥两种模式，输出 1–64 字节；已核对 RFC 7693 附录 A 的 `abc`、官方 `…）
+  - `MSG` ←
+    - 变量 `msg`
+  - `OUTLEN` ←
+    - 变量 `outlen`
+  - `KEY` ←
+    - 变量 `key`
+
+**该函数用到的算法块**：`blake2b`
 

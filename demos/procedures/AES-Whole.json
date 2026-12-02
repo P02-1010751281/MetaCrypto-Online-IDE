@@ -1,0 +1,177 @@
+{
+ "blocks": {
+  "languageVersion": 0,
+  "blocks": [
+   {
+    "type": "procedures_defreturn",
+    "id": "def_AES_WholeKey",
+    "x": 40,
+    "y": 40,
+    "extraState": {
+     "params": [
+      {
+       "name": "k",
+       "id": "k",
+       "type": "bytes"
+      }
+     ],
+     "hasStatements": false
+    },
+    "fields": {
+     "NAME": "AES_WholeKey"
+    },
+    "inputs": {
+     "RETURN": {
+      "block": {
+       "type": "aes_key_expand",
+       "id": "ae_kx",
+       "inline": true,
+       "inputs": {
+        "KEY": {
+         "block": {
+          "type": "variables_get",
+          "id": "ae_kx_k",
+          "x": 0,
+          "y": 0,
+          "fields": {
+           "VAR": {
+            "id": "k",
+            "name": "k"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   {
+    "type": "procedures_defreturn",
+    "id": "def_AES_Whole",
+    "x": 360,
+    "y": 40,
+    "extraState": {
+     "params": [
+      {
+       "name": "s",
+       "id": "s",
+       "type": "bytes"
+      },
+      {
+       "name": "k",
+       "id": "k",
+       "type": "bytes"
+      }
+     ],
+     "hasStatements": false
+    },
+    "fields": {
+     "NAME": "AES_Whole"
+    },
+    "inputs": {
+     "RETURN": {
+      "block": {
+       "type": "aes_encrypt_block",
+       "id": "ae_enc",
+       "inline": true,
+       "inputs": {
+        "STATE": {
+         "block": {
+          "type": "variables_get",
+          "id": "ae_enc_s",
+          "x": 0,
+          "y": 0,
+          "fields": {
+           "VAR": {
+            "id": "s",
+            "name": "s"
+           }
+          }
+         }
+        },
+        "KEY": {
+         "block": {
+          "type": "variables_get",
+          "id": "ae_enc_k",
+          "x": 0,
+          "y": 0,
+          "fields": {
+           "VAR": {
+            "id": "k",
+            "name": "k"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   {
+    "type": "procedures_defreturn",
+    "id": "def_AES_WholeDec",
+    "x": 680,
+    "y": 40,
+    "extraState": {
+     "params": [
+      {
+       "name": "c",
+       "id": "c",
+       "type": "bytes"
+      },
+      {
+       "name": "k",
+       "id": "k",
+       "type": "bytes"
+      }
+     ],
+     "hasStatements": false
+    },
+    "fields": {
+     "NAME": "AES_WholeDec"
+    },
+    "inputs": {
+     "RETURN": {
+      "block": {
+       "type": "aes_decrypt_block",
+       "id": "ae_dec",
+       "inline": true,
+       "inputs": {
+        "STATE": {
+         "block": {
+          "type": "variables_get",
+          "id": "ae_dec_c",
+          "x": 0,
+          "y": 0,
+          "fields": {
+           "VAR": {
+            "id": "c",
+            "name": "c"
+           }
+          }
+         }
+        },
+        "KEY": {
+         "block": {
+          "type": "variables_get",
+          "id": "ae_dec_k",
+          "x": 0,
+          "y": 0,
+          "fields": {
+           "VAR": {
+            "id": "k",
+            "name": "k"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  ]
+ }
+}

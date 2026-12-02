@@ -46,6 +46,11 @@
 | Falcon 全链（教学度数） | `procedures/Falcon-FullChain.json` | n=4 上跑 Keygen → Gram → ffLDL → Sign → Verify：随机流由 `pq_xof`（SHAKE-256）从固定种子展开，双语言均为 `VERIFY_OK`，翻转签名末字节后拒绝。参数是教学度数（`⌊β²⌋=1e6`、slen=512），**不是** Table 3.3 的标准参数集 |
 | RSA 加解密 | `procedures/RSA-Encrypt.json` | PKCS#1 v1.5 教学实现（512-bit 模数）；Demo 校验往返与输出容器，仓库内暂无第三方实现交叉复算 |
 | RSA 签名 | `procedures/RSA-Sign.json` | PKCS#1 v1.5 SHA-256 教学实现（512-bit 模数）；Demo 校验验签结果，仓库内暂无第三方实现交叉复算 |
+| AES 整块基元 | `procedures/AES-Whole.json` | FIPS 197 附录 A.1 密钥扩展全部 44 个 w + 附录 B 单分组加密示例；解密为同一示例反向 |
+| SM4 整块基元 | `procedures/SM4-Whole.json` | GB/T 32907-2016 A.1 示例（密钥扩展首末轮密钥与密文）与 A.1 迭代链第 2 步；全零输入为固定回归 |
+| Ascon 置换 | `procedures/Ascon-Permute.json` | 项目固定回归（零状态 p^12/p^8、自复合、0x00..0x27 状态），由按 SP 800-232 轮函数独立复算的参考实现核对；非官方向量 |
+| Miller–Rabin 素性 | `procedures/Miller-Rabin.json` | 项目固定回归：已知素数与合数、强伪素数 3215031751 的 rounds=4/5 边界；与 sympy.isprime 对照 |
+| BLAKE2b | `procedures/Blake2b.json` | RFC 7693 附录 A、官方 blake2b-kat.txt/blake2-kat.json 的空串与加密钥向量，另有 CPython hashlib 交叉复算 |
 | DRBG | `procedures/DRBG.json` | 3 个固定输出，覆盖直接生成、实例化后连续生成与重播种；非完整 CAVP 套件 |
 | 国密 RNG 教学路径 | `procedures/GM-RNG.json` | 固定输入/输出项目回归；非官方向量。双语言一致仅证明该样例的回归一致，不是独立正确性证据；非完整 RNG/熵源验证 |
 | Argon2 | `procedures/ARGON2.json` | RFC 9106 三组向量 |
@@ -55,10 +60,10 @@
 | PBKDF2-SM3 | `procedures/PBKDF2-SM3.json` | GM/T 0091（SM3 变体） |
 | ZUC EEA3 流加密 | `procedures/EEA3.json` | GB/T 33133.2 附录 A.1 |
 | ZUC EIA3 消息完整性 | `procedures/EIA3.json` | GB/T 33133.3-2021 附录 B 示例 1、2（1/577 bit） |
-| GCM | `procedures/GCM-Encrypt.json` | SP 800-38D Test Case 2、Test Case 13；另有项目自选的零 key/IV + 16B AAD 变体（非标准 TC）。**不含 TC3** |
+| GCM | `procedures/GCM-Encrypt.json` | SP 800-38D Test Case 2、Test Case 3 与 Test Case 13（TC2/TC3 为零 key/IV 下的 16 字节零明文，AAD 分别为空与 16 字节） |
 | CCM | `procedures/CCM-Encrypt.json` | SP 800-38C 附录 C Example 1-3；同工作区的五个原语过程用 Example 1 参数逐块核对；`CCM_Decrypt` 按 §6.2 解回明文并验证篡改标签被拒绝 |
 | CMAC | `procedures/CMAC-AES.json` | RFC 4493 §4 AES-128（0/16/40/64 字节消息；同节子密钥 K1‖K2） |
-| XTS | `procedures/XTS-Encrypt.json` | SP 800-38E + IEEE 1619-2007；同工作区的 `xts_tweak_mul` 过程核对最高位进位路径 |
+| XTS | `procedures/XTS-Encrypt.json` | SP 800-38E + IEEE 1619-2007；`XTS_Encrypt` 只用基元搭出整块与密文窃取两条路径（含拒绝路径），`XTS_TWEAK_MUL` 核对最高位进位 |
 | ASCON | `procedures/ASCON.json` · `procedures/ASCON-Extended.json` | 固定 AEAD / Hash / XOF 样例、空消息解密与错误标签/参数拒绝；非完整 1,089 项 AEAD KAT 或完整 Hash/XOF 套件 |
 
 ## Procedure 封装 Demo（PQC 数学基础 / 性质向量验证）
@@ -87,7 +92,7 @@
 | SM4 函数封装 | `Procedure-SM4-Round.json` | `procedures_defreturn` 封装 `sm4_round_func` → `SM4_Round(state_0..3, rk)` |
 | AES 函数封装 | `Procedure-AES-Round.json` | 显式值连接 `AddRoundKey(MixColumns(ShiftRows(SubBytes(state))), round_key)`；固定输入回归值 `4807…c59f`，非官方附录向量 |
 | AES 轮链 | `procedures/AES-Round.json` / `procedures/AES-LastRound.json` | 正常轮 + 末轮（去 MixColumns）；固定输入回归，不声称为官方完整加密向量 |
-| SHA-256 哈希 | `procedures/SHA256-Hash.json` | 垫块 + 压缩函数链 |
+| SHA-256 哈希 | `procedures/SHA256-Hash.json` | 垫块 + 逐块调度/压缩迭代；FIPS 180-4 A.1（单块）与 A.2（两块，448-bit 消息） |
 | HMAC-SHA256 | `procedures/HMAC-SHA256.json` | HMAC 双哈希链 |
 | HKDF / PBKDF2 | `procedures/HKDF-SHA256.json` / `procedures/PBKDF2.json` / `procedures/PBKDF2-SHA256.json` / `procedures/PBKDF2-SM3.json` | 密钥派生链 |
 | 模式加密 | `procedures/Mode-ECB.json` / `procedures/Mode-CBC.json` / `procedures/Mode-CTR.json` | ECB/CBC/CTR 模式链 |

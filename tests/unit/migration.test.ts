@@ -261,4 +261,142 @@ describe('workspace migration', () => {
       workspace.dispose();
     }
   });
+
+  it('ccm_b0 / ccm_cbc_mac 的 TAGLEN：字段 → 值输入（XML），t 不丢且幂等', () => {
+    const xml = migrateXmlText(
+      '<xml><block type="ccm_b0"><field name="TAGLEN">4</field></block>' +
+        '<block type="ccm_cbc_mac"><field name="TAGLEN">6</field></block></xml>',
+    );
+    expect(xml).toContain(
+      '<value name="TAGLEN"><shadow type="data_value"><field name="NUM">4</field></shadow></value>',
+    );
+    expect(xml).toContain(
+      '<value name="TAGLEN"><shadow type="data_value"><field name="NUM">6</field></shadow></value>',
+    );
+    expect(xml).not.toContain('<field name="TAGLEN">');
+    expect(migrateXmlText(xml)).toBe(xml);
+  });
+
+  it('ccm_counter_block / ccm_ctr 的 TAGLEN 是死参数，迁移时直接删（XML）', () => {
+    const xml = migrateXmlText(
+      '<xml><block type="ccm_counter_block"><field name="NONCE">[]</field><field name="TAGLEN">4</field></block>' +
+        '<block type="ccm_ctr"><field name="TAGLEN">4</field></block></xml>',
+    );
+    expect(xml).not.toContain('name="TAGLEN"');
+    expect(migrateXmlText(xml)).toBe(xml);
+  });
+
+  it('嵌套 ccm 块：TAGLEN 只迁移本块直接子字段，XML 不被削断、已连接输入不丢', () => {
+    // 旧工作区里 ccm_ctr 的输出（Bytes）与 ccm_b0 的输出（IntList）都能接进另一个 ccm 块，
+    // 因此会出现嵌套。字段检索若命中子块，外层替换区间会与子块的重叠而削断 XML。
+    const xml = migrateXmlText(
+      '<xml>' +
+        '<block type="ccm_cbc_mac" id="cm">' +
+        '<value name="MSG"><block type="ccm_ctr" id="ct"><field name="TAGLEN">4</field></block></value>' +
+        '<field name="TAGLEN">8</field>' +
+        '</block>' +
+        '<block type="ccm_b0" id="b0">' +
+        '<value name="NONCE"><block type="ccm_b0" id="inner"><field name="TAGLEN">4</field></block></value>' +
+        '<field name="TAGLEN">6</field>' +
+        '</block>' +
+        '</xml>',
+    );
+
+    const dom = new DOMParser().parseFromString(xml, 'text/xml');
+    expect(dom.getElementsByTagName('parsererror')).toHaveLength(0);
+
+    const directValue = (block: Element, name: string): Element | null => {
+      const values = Array.from(block.children).filter((child) => child.tagName === 'value');
+      return values.find((value) => value.getAttribute('name') === name) ?? null;
+    };
+    const shadowNumber = (block: Element, name: string): string | null => {
+      const value = directValue(block, name);
+      return value?.getElementsByTagName('field')[0]?.textContent ?? null;
+    };
+
+    const cbc = dom.querySelector('block[type="ccm_cbc_mac"]')!;
+    expect(shadowNumber(cbc, 'TAGLEN')).toBe('8');
+    expect(directValue(cbc, 'MSG')).not.toBeNull();
+    expect(cbc.querySelector('block[type="ccm_ctr"]')!.getElementsByTagName('field')).toHaveLength(0);
+
+    const outerB0 = dom.querySelector('block[id="b0"]')!;
+    expect(shadowNumber(outerB0, 'TAGLEN')).toBe('6');
+    expect(directValue(outerB0, 'NONCE')).not.toBeNull();
+    expect(shadowNumber(outerB0.querySelector('block[id="inner"]')!, 'TAGLEN')).toBe('4');
+
+    expect(migrateXmlText(xml)).toBe(xml);
+  });
+
+  it('ccm_b0 / ccm_cbc_mac 的 TAGLEN：JSON 字段 → data_value 影子输入（幂等）', () => {
+    type Shadow = { shadow: { type: string; fields: { NUM: string } } };
+    const tagNum = (block: Record<string, unknown>): string | undefined => {
+      const inputs = block.inputs as Record<string, Shadow> | undefined;
+      return inputs?.TAGLEN?.shadow.fields.NUM;
+    };
+    const state = migrateJsonState({
+      blocks: {
+        blocks: [
+          { type: 'ccm_b0', fields: { TAGLEN: '4' } },
+          { type: 'ccm_cbc_mac', fields: { TAGLEN: '6' } },
+          { type: 'ccm_counter_block', fields: { TAGLEN: '4' } },
+          { type: 'ccm_ctr', fields: { TAGLEN: '4' } },
+          {
+            type: 'ccm_b0',
+            fields: { TAGLEN: '8' },
+            inputs: { TAGLEN: { shadow: { type: 'data_value', fields: { NUM: '8' } } } },
+          },
+        ],
+      },
+    }) as { blocks: { blocks: Array<Record<string, unknown>> } };
+    const [b0, cbc, counter, ctr, already] = state.blocks.blocks;
+    expect((b0.fields as Record<string, unknown> | undefined)?.TAGLEN).toBeUndefined();
+    expect(tagNum(b0)).toBe('4');
+    expect((cbc.fields as Record<string, unknown> | undefined)?.TAGLEN).toBeUndefined();
+    expect(tagNum(cbc)).toBe('6');
+    expect((counter.fields as Record<string, unknown> | undefined)?.TAGLEN).toBeUndefined();
+    expect(counter.inputs).toBeUndefined();
+    expect((ctr.fields as Record<string, unknown> | undefined)?.TAGLEN).toBeUndefined();
+    expect(already.inputs).toBeDefined();
+    expect(tagNum(already)).toBe('8');
+    expect(JSON.stringify(migrateJsonState(state))).toBe(JSON.stringify(state));
+  });
+});
+
+describe('multi-param template migration (2026-12-01)', () => {
+  it('adds PARAM_NAME_i / PARAM_TYPE_i to legacy single-param template instances', () => {
+    const state = {
+      blocks: {
+        languageVersion: 0,
+        blocks: [
+          { type: 'proc_mode_ecb', fields: { FUNC_NAME: 'proc_mode_ecb', PARAM_NAME: 'data', PARAM_TYPE: 'bytes' } },
+          { type: 'crypto_encrypt_func', fields: { FUNC_NAME: 'crypto_encrypt_func', PARAM_NAME: 'message', PARAM_TYPE: 'message' } },
+        ],
+      },
+    };
+    const migrated = migrateJsonState(state) as { blocks: { blocks: Array<Record<string, unknown>> } };
+    const [mode, crypto] = migrated.blocks.blocks;
+    const modeFields = mode.fields as Record<string, unknown>;
+    expect(modeFields.PARAM_NAME_0).toBe('data');
+    expect(modeFields.PARAM_TYPE_0).toBe('bytes');
+    expect(modeFields.PARAM_NAME_1).toBe('key');
+    expect(modeFields.PARAM_TYPE_1).toBe('bytes');
+    expect(modeFields.PARAM_NAME).toBeUndefined();
+    const cryptoFields = crypto.fields as Record<string, unknown>;
+    expect(cryptoFields.PARAM_NAME_0).toBe('message');
+    expect(cryptoFields.PARAM_NAME_1).toBe('key');
+    // 幂等：再迁移一次不再变化
+    expect(JSON.stringify(migrateJsonState(migrated))).toBe(JSON.stringify(migrated));
+  });
+
+  it('keeps MULTI_PARAM_TEMPLATE_PARAMS in sync with TEMPLATE_REGISTRY', async () => {
+    const { MULTI_PARAM_TEMPLATE_PARAMS } = await import('@/utils/migration/json-migrate');
+    const { TEMPLATE_REGISTRY } = await import('@/blocks/procedure/blocks/shared');
+    for (const [type, params] of Object.entries(MULTI_PARAM_TEMPLATE_PARAMS)) {
+      const registered = TEMPLATE_REGISTRY[type];
+      expect(registered, `模板未注册: ${type}`).toBeTruthy();
+      const registeredParams = registered.params
+        ?? [{ name: registered.paramName, type: registered.paramType }];
+      expect(registeredParams, `参数表漂移: ${type}`).toEqual(params);
+    }
+  });
 });

@@ -39,7 +39,7 @@ export * from './sm9';
 export * from './rsa';
 export * from './falcon';
 
-import { CTRL_BLOCK_TYPES, type CtrlBlockType } from './ctrl';
+import { CTRL_BLOCK_TYPES, CTRL_COMPAT_BLOCK_TYPES, type CtrlBlockType } from './ctrl';
 import { DATA_BLOCK_TYPES, type DataBlockType } from './data';
 import { ARRAY_BLOCK_TYPES, type ArrayBlockType } from './array';
 import { LOGIC_BLOCK_TYPES, type LogicBlockType } from './logic';
@@ -88,10 +88,23 @@ import { ARGON2_BLOCK_TYPES, type Argon2BlockType } from './argon2';
 import { GMDRBG_BLOCK_TYPES, type GmDrbgBlockType } from './gmdrbg';
 import { MLDSA_BLOCK_TYPES, MLDSA_PRIMITIVE_BLOCK_TYPES, type MldsaBlockType } from './mldsa';
 import { SM9_BLOCK_TYPES, type Sm9BlockType } from './sm9';
-import { RSA_BLOCK_TYPES, type RsaBlockType } from './rsa';
+import {
+  RSA_BLOCK_TYPES,
+  MILLER_RABIN_BLOCK_TYPES,
+  type RsaBlockType,
+  type MillerRabinBlockType,
+} from './rsa';
 import { FALCON_BLOCK_TYPES, type FalconBlockType } from './falcon';
+import { DEPRECATED_BLOCK_TYPES, isDeprecatedBlock } from './deprecated';
 
-export const ALL_BLOCK_TYPES = [
+/**
+ * 全部已注册的自定义块身份（含已降格为过程的复合块）。
+ *
+ * 族清单保持完整，降格只改「是不是活动块身份」，不改注册与生成器：块定义与双语言生成器
+ * 都还在，已保存的工作区照旧能加载。活动清单 `ALL_BLOCK_TYPES` 在这里剔除已降格身份，
+ * 因此契约、字段模板、逐块文档覆盖等按「活动块」计数的派生物不会再把它们算进去。
+ */
+const REGISTERED_BLOCK_TYPES = [
   ...CTRL_BLOCK_TYPES,
   ...DATA_BLOCK_TYPES,
   ...ARRAY_BLOCK_TYPES,
@@ -131,8 +144,23 @@ export const ALL_BLOCK_TYPES = [
   ...MLDSA_PRIMITIVE_BLOCK_TYPES,
   ...SM9_BLOCK_TYPES,
   ...RSA_BLOCK_TYPES,
+  ...MILLER_RABIN_BLOCK_TYPES,
   ...FALCON_BLOCK_TYPES,
 ] as const;
+
+/**
+ * 兼容与已废弃注册身份：已注册、可加载，但不是活动块身份。
+ *
+ * - `ctrl_assign`：左值兼容块，只为 `migration.ts` 重建复杂左值而保留；
+ * - `hkdf`、`sha3_hash`：已降格为过程的复合块，替代链与等效演示见 `deprecated.ts`。
+ *
+ * `npm run verify:templates` 用本清单与 `ALL_BLOCK_TYPES` 的并集判定「是否还有未登记的
+ * 影子身份」；`docs/standards/CONFORMANCE-INVENTORY.md` 的兼容身份表与它逐项对齐。
+ */
+export const COMPAT_BLOCK_TYPES = [...CTRL_COMPAT_BLOCK_TYPES, ...DEPRECATED_BLOCK_TYPES] as const;
+
+/** 活动块身份：块层只保留不可约基元，已降格的复合块不算活动块。 */
+export const ALL_BLOCK_TYPES = REGISTERED_BLOCK_TYPES.filter((type) => !isDeprecatedBlock(type));
 
 export type AllBlockType =
   | CtrlBlockType
@@ -173,4 +201,5 @@ export type AllBlockType =
   | MldsaBlockType
   | Sm9BlockType
   | RsaBlockType
+  | MillerRabinBlockType
   | FalconBlockType;

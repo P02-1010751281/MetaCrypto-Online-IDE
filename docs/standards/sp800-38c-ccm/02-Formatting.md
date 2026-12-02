@@ -57,8 +57,8 @@ S_i = AES_K(Ctr(i))
 
 ## 项目映射
 
-编码不再是 `ccm_encrypt` 的独占内部步骤：`ccm_b0` 输出首块、`ccm_aad_len_prefix` 输出 AAD
-长度前缀、`ccm_counter_block` 输出计数器块 `A_i`，`ccm_encrypt` 消费同一组积木。CBC-MAC 和 CTR
+编码不再是某个端点块的独占内部步骤：`ccm_b0` 输出首块、`ccm_aad_len_prefix` 输出 AAD
+长度前缀、`ccm_counter_block` 输出计数器块 `A_i`，`CCM_Encrypt` 过程消费同一组积木。CBC-MAC 和 CTR
 的独立语义分别见 [03-CBC-MAC.md](./03-CBC-MAC.md) 和 [04-CTR.md](./04-CTR.md)。
 
 ## 核验与缺项
@@ -70,5 +70,8 @@ S_i = AES_K(Ctr(i))
 （32/64 位状态字串接）同为 `IntList → Bytes`，都能连上格式化产物，取值域却不对——「连得上」本身
 不构成能搭的证据。逐字节转换由 `data_int_list_to_bytes` 承担，拼接由 `pq_byte_concat` 承担；
 零填充由 `pad_zero` 承担，其口径已与 §A.2 的 Pad 对齐：补 0x00 到 16 字节的整数倍，输入已对齐时
-原样返回。连接由 `p4-connect-probe` 的 `pad-zero-concat` / `pad-zero-msg` 实测。
+原样返回。连接由 `p4-connect-probe` 的 `pad-zero-concat` / `pad-zero-msg` 实测；整条 B 串的组装由
+`demos/procedures/CCM-Encrypt.json` 的 `CCM_Format` 过程执行（`ccm_b0` + `ccm_aad_len_prefix` +
+`pq_byte_concat` + `pad_zero`），三个 Example 的 B 串在 `verify:demos` 里逐字节比对——期望值按
+§A.2 的规则独立算出，并已用 AES-CBC-MAC 复算得到附录 C 的标签。
 

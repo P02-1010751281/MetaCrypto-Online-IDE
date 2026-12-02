@@ -1,22 +1,8 @@
 #!/usr/bin/env bash
-# =============================================================================
-# sync-docs-to-metacrypt.sh — 通用文档单源同步（MetaCrypto Online IDE → metacrypt_server）
-#
-# 两项目共享 Blockly 核心，以下文档在 MetaCrypto Online IDE 维护、同步到 metacrypt：
-#   docs/guides/{CAPABILITY-MAP,TYPE-SYSTEM,BLOCKLY-GUIDE,DEMO,AI-HELPER,METACRYPT-SYNC,SPEC-CARDS}.md(+en)
-#   docs/blocks/（12 份块文档 + BLOCK-IO-CONTRACT.json，双语）
-#   docs/standards/（入口页与规范 + 算法标准目录，纯知识库）
-#   docs/audits/（审计报告，standards/ 与 project/ 两类，双语）
-#   docs/demos/（5 份算法搭建文档 + ENDPOINT-MATRIX.md，双语）
-#   docs/research/（调研报告）
-#   paper/references/（调研报告引用的标准与论文 PDF）
-#   demos/（Blockly 工作区示例文件 + README，metacrypt 编辑器可直接导入）
-#   spec-runs/（规格卡运行清单；SPEC-CARD.json 随 docs/standards/ 整树同步）
-#
-# 不同步（平台专属）：USER-GUIDE / TUTORIALS / ARCHITECTURE / DEVELOPMENT（入口、路由及任务流程不同）
-# 链接约定：同步保持相对目录结构（guides/ + blocks/ + audits/ + standards/ + demos/ + research/），
-#           内部相对链接在目标仓库同样有效；同步后运行全仓死链检查验证。
-# =============================================================================
+# 通用文档单源同步：MetaCrypto Online IDE → metacrypt_server。
+# 同步哪些目录与文件，以本脚本的拷贝语句为准，不在头部重复列举。
+# 不同步：USER-GUIDE / TUTORIALS / ARCHITECTURE / DEVELOPMENT（入口与任务流程两仓不同）。
+# 链接约定：保持相对目录结构，同步后跑全仓死链检查验证。
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

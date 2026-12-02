@@ -3,6 +3,7 @@ import './digest';
 import './sha3';
 import './sm3';
 import './shake';
+import './blake2b';
 import './hashbased';
 import './fors';
 import './adrs';

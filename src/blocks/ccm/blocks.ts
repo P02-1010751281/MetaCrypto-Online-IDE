@@ -86,26 +86,14 @@ Blockly.Blocks['ccm_decrypt'] = {
     this.appendValueInput('NONCE').setCheck(TYPE_INT_LIST).appendField('CCM-B0 首个计数器块( nonce:');
     this.appendValueInput('MSGLEN').setCheck(TYPE_NUMBER).appendField(' msgLen:');
     this.appendValueInput('AADLEN').setCheck(TYPE_NUMBER).appendField(' aadLen:');
-    this.appendDummyInput()
-      .appendField(' tagLen:')
-      .appendField(
-        new Blockly.FieldDropdown([
-          ['4', '4'],
-          ['6', '6'],
-          ['8', '8'],
-          ['10', '10'],
-          ['12', '12'],
-          ['14', '14'],
-          ['16', '16'],
-        ]),
-        'TAGLEN',
-      )
-      .appendField(')');
+    this.appendValueInput('TAGLEN').setCheck(TYPE_NUMBER).appendField(' tagLen:');
+    this.appendDummyInput().appendField(')');
     this.setInputsInline(true);
     this.setOutput(true, TYPE_INT_LIST);
     this.setColour(190);
     this.setTooltip(
-      'CCM 首块 B0（SP 800-38C §6.1 步骤 1，布局见 §A.2.1）：flags（Adata 位 + (M−2)/2 + L−1）‖ nonce ‖ 明文长度（L 字节大端）。输出 16 字节，是 CBC-MAC 的起始块。',
+      'CCM 首块 B0（SP 800-38C §6.1 步骤 1，布局见 §A.2.1）：flags（Adata 位 + (M−2)/2 + L−1）‖ nonce ‖ 明文长度（L 字节大端）。' +
+        'tagLen 是取值 4–16 的偶数（§5.1），来自值输入而不是下拉；输出 16 字节，是 CBC-MAC 的起始块。',
     );
     this.setHelpUrl('https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-38C.pdf');
   },
@@ -115,26 +103,13 @@ Blockly.Blocks['ccm_counter_block'] = {
   init: function () {
     this.appendValueInput('NONCE').setCheck(TYPE_INT_LIST).appendField('CCM 计数器块 A_i( nonce:');
     this.appendValueInput('I').setCheck(TYPE_NUMBER).appendField(' i:');
-    this.appendDummyInput()
-      .appendField(' tagLen:')
-      .appendField(
-        new Blockly.FieldDropdown([
-          ['4', '4'],
-          ['6', '6'],
-          ['8', '8'],
-          ['10', '10'],
-          ['12', '12'],
-          ['14', '14'],
-          ['16', '16'],
-        ]),
-        'TAGLEN',
-      )
-      .appendField(')');
+    this.appendDummyInput().appendField(')');
     this.setInputsInline(true);
     this.setOutput(true, TYPE_INT_LIST);
     this.setColour(190);
     this.setTooltip(
-      'CCM 计数器块 A_i（SP 800-38C §6.1 步骤 5，布局见 §A.3）：flags（仅 L−1，无 Adata/标签位）‖ nonce ‖ i（L 字节大端）。A_0 用于掩码标签，A_1… 用于 CTR 加密。',
+      'CCM 计数器块 A_i（SP 800-38C §6.1 步骤 5，布局见 §A.3）：flags（仅 L−1，无 Adata/标签位）‖ nonce ‖ i（L 字节大端）。' +
+        'A_0 用于掩码标签，A_1… 用于 CTR 加密；标签长度不进入本块（§A.3 的 flags 只有 L−1）。',
     );
     this.setHelpUrl('https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-38C.pdf');
   },
@@ -146,26 +121,14 @@ Blockly.Blocks['ccm_cbc_mac'] = {
     this.appendValueInput('NONCE').setCheck(TYPE_INT_LIST).appendField(' nonce:');
     this.appendValueInput('AAD').setCheck(TYPE_INT_LIST).appendField(' aad:');
     this.appendValueInput('MSG').setCheck(TYPE_BYTES).appendField(' msg:');
-    this.appendDummyInput()
-      .appendField(' tagLen:')
-      .appendField(
-        new Blockly.FieldDropdown([
-          ['4', '4'],
-          ['6', '6'],
-          ['8', '8'],
-          ['10', '10'],
-          ['12', '12'],
-          ['14', '14'],
-          ['16', '16'],
-        ]),
-        'TAGLEN',
-      )
-      .appendField(')');
+    this.appendValueInput('TAGLEN').setCheck(TYPE_NUMBER).appendField(' tagLen:');
+    this.appendDummyInput().appendField(')');
     this.setInputsInline(true);
     this.setOutput(true, TYPE_BYTES);
     this.setColour(190);
     this.setTooltip(
-      'CCM CBC-MAC（SP 800-38C §6.1 步骤 2–4，格式化见 §A.2）：对 B0 ‖ 长度编码 AAD ‖ 明文（各段零填充到 16 字节）做整串 CBC-MAC，输出 16 字节 X。实际标签还需与 E_K(A_0) 异或后截断，本块不代替 ccm_encrypt。',
+      'CCM CBC-MAC（SP 800-38C §6.1 步骤 2–4，格式化见 §A.2）：对 B0 ‖ 长度编码 AAD ‖ 明文（各段零填充到 16 字节）做整串 CBC-MAC，输出 16 字节 X。' +
+        'tagLen 取值 4–16 的偶数，进入 B0 的 flags；实际标签还需与 E_K(A_0) 异或后截断，本块不代替 CCM_Encrypt 过程。',
     );
     this.setHelpUrl('https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-38C.pdf');
   },
@@ -176,26 +139,13 @@ Blockly.Blocks['ccm_ctr'] = {
     this.appendValueInput('KEY').setCheck(TYPE_BYTES).appendField('CCM-CTR( key:');
     this.appendValueInput('NONCE').setCheck(TYPE_INT_LIST).appendField(' nonce:');
     this.appendValueInput('MSG').setCheck(TYPE_BYTES).appendField(' msg:');
-    this.appendDummyInput()
-      .appendField(' tagLen:')
-      .appendField(
-        new Blockly.FieldDropdown([
-          ['4', '4'],
-          ['6', '6'],
-          ['8', '8'],
-          ['10', '10'],
-          ['12', '12'],
-          ['14', '14'],
-          ['16', '16'],
-        ]),
-        'TAGLEN',
-      )
-      .appendField(')');
+    this.appendDummyInput().appendField(')');
     this.setInputsInline(true);
     this.setOutput(true, TYPE_BYTES);
     this.setColour(190);
     this.setTooltip(
-      'CCM 计数器模式（SP 800-38C §6.1 步骤 6–8，计数器块见 §A.3）：用 A_1… 生成密钥流并与明文异或，只输出密文，不含认证标签。认证与标签由 ccm_cbc_mac / ccm_encrypt 负责。',
+      'CCM 计数器模式（SP 800-38C §6.1 步骤 6–8，计数器块见 §A.3）：用 A_1… 生成密钥流并与明文异或，只输出密文，不含认证标签。' +
+        '标签长度不进入本块；认证与标签由 ccm_cbc_mac 与 CCM_Encrypt 过程负责。',
     );
     this.setHelpUrl('https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-38C.pdf');
   },

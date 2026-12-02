@@ -30,6 +30,92 @@
     "hasPreviousStatement": false,
     "hasNextStatement": false
   },
+  "aes_decrypt_block": {
+    "inputs": [
+      {
+        "name": "STATE",
+        "type": 1,
+        "check": [
+          "Bytes"
+        ]
+      },
+      {
+        "name": "KEY",
+        "type": 1,
+        "check": [
+          "Bytes"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "Bytes"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
+  "aes_encrypt_block": {
+    "inputs": [
+      {
+        "name": "STATE",
+        "type": 1,
+        "check": [
+          "Bytes"
+        ]
+      },
+      {
+        "name": "KEY",
+        "type": 1,
+        "check": [
+          "Bytes"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "Bytes"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
+  "aes_key_expand": {
+    "inputs": [
+      {
+        "name": "KEY",
+        "type": 1,
+        "check": [
+          "Bytes"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "Bytes"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
   "aes_mix_columns": {
     "inputs": [
       {
@@ -484,6 +570,37 @@
         "type": 1,
         "check": [
           "Bytes"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "Bytes"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
+  "ascon_permute": {
+    "inputs": [
+      {
+        "name": "STATE",
+        "type": 1,
+        "check": [
+          "Bytes"
+        ]
+      },
+      {
+        "name": "ROUNDS",
+        "type": 1,
+        "check": [
+          "Number"
         ]
       },
       {
@@ -1024,6 +1141,44 @@
     "hasPreviousStatement": true,
     "hasNextStatement": true
   },
+  "blake2b": {
+    "inputs": [
+      {
+        "name": "MSG",
+        "type": 1,
+        "check": [
+          "Bytes"
+        ]
+      },
+      {
+        "name": "OUTLEN",
+        "type": 1,
+        "check": [
+          "Number"
+        ]
+      },
+      {
+        "name": "KEY",
+        "type": 1,
+        "check": [
+          "Bytes"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "Bytes"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
   "bn_add": {
     "inputs": [
       {
@@ -1220,47 +1375,19 @@
         ]
       },
       {
+        "name": "TAGLEN",
+        "type": 1,
+        "check": [
+          "Number"
+        ]
+      },
+      {
         "name": "",
         "type": 5,
         "check": null
       }
     ],
-    "fields": [
-      {
-        "name": "TAGLEN",
-        "fieldClass": "vd",
-        "options": [
-          [
-            "4",
-            "4"
-          ],
-          [
-            "6",
-            "6"
-          ],
-          [
-            "8",
-            "8"
-          ],
-          [
-            "10",
-            "10"
-          ],
-          [
-            "12",
-            "12"
-          ],
-          [
-            "14",
-            "14"
-          ],
-          [
-            "16",
-            "16"
-          ]
-        ]
-      }
-    ],
+    "fields": [],
     "outputCheck": [
       "IntList"
     ],
@@ -1300,47 +1427,19 @@
         ]
       },
       {
+        "name": "TAGLEN",
+        "type": 1,
+        "check": [
+          "Number"
+        ]
+      },
+      {
         "name": "",
         "type": 5,
         "check": null
       }
     ],
-    "fields": [
-      {
-        "name": "TAGLEN",
-        "fieldClass": "vd",
-        "options": [
-          [
-            "4",
-            "4"
-          ],
-          [
-            "6",
-            "6"
-          ],
-          [
-            "8",
-            "8"
-          ],
-          [
-            "10",
-            "10"
-          ],
-          [
-            "12",
-            "12"
-          ],
-          [
-            "14",
-            "14"
-          ],
-          [
-            "16",
-            "16"
-          ]
-        ]
-      }
-    ],
+    "fields": [],
     "outputCheck": [
       "Bytes"
     ],
@@ -1371,42 +1470,7 @@
         "check": null
       }
     ],
-    "fields": [
-      {
-        "name": "TAGLEN",
-        "fieldClass": "vd",
-        "options": [
-          [
-            "4",
-            "4"
-          ],
-          [
-            "6",
-            "6"
-          ],
-          [
-            "8",
-            "8"
-          ],
-          [
-            "10",
-            "10"
-          ],
-          [
-            "12",
-            "12"
-          ],
-          [
-            "14",
-            "14"
-          ],
-          [
-            "16",
-            "16"
-          ]
-        ]
-      }
-    ],
+    "fields": [],
     "outputCheck": [
       "IntList"
     ],
@@ -1444,202 +1508,7 @@
         "check": null
       }
     ],
-    "fields": [
-      {
-        "name": "TAGLEN",
-        "fieldClass": "vd",
-        "options": [
-          [
-            "4",
-            "4"
-          ],
-          [
-            "6",
-            "6"
-          ],
-          [
-            "8",
-            "8"
-          ],
-          [
-            "10",
-            "10"
-          ],
-          [
-            "12",
-            "12"
-          ],
-          [
-            "14",
-            "14"
-          ],
-          [
-            "16",
-            "16"
-          ]
-        ]
-      }
-    ],
-    "outputCheck": [
-      "Bytes"
-    ],
-    "previousStatement": null,
-    "nextStatement": null,
-    "hasPreviousStatement": false,
-    "hasNextStatement": false
-  },
-  "ccm_decrypt": {
-    "inputs": [
-      {
-        "name": "KEY",
-        "type": 1,
-        "check": [
-          "Bytes"
-        ]
-      },
-      {
-        "name": "NONCE",
-        "type": 1,
-        "check": [
-          "IntList"
-        ]
-      },
-      {
-        "name": "AAD",
-        "type": 1,
-        "check": [
-          "IntList"
-        ]
-      },
-      {
-        "name": "CT",
-        "type": 1,
-        "check": [
-          "Bytes"
-        ]
-      },
-      {
-        "name": "",
-        "type": 5,
-        "check": null
-      }
-    ],
-    "fields": [
-      {
-        "name": "TAGLEN",
-        "fieldClass": "vd",
-        "options": [
-          [
-            "4",
-            "4"
-          ],
-          [
-            "6",
-            "6"
-          ],
-          [
-            "8",
-            "8"
-          ],
-          [
-            "10",
-            "10"
-          ],
-          [
-            "12",
-            "12"
-          ],
-          [
-            "14",
-            "14"
-          ],
-          [
-            "16",
-            "16"
-          ]
-        ]
-      }
-    ],
-    "outputCheck": [
-      "Bytes"
-    ],
-    "previousStatement": null,
-    "nextStatement": null,
-    "hasPreviousStatement": false,
-    "hasNextStatement": false
-  },
-  "ccm_encrypt": {
-    "inputs": [
-      {
-        "name": "KEY",
-        "type": 1,
-        "check": [
-          "Bytes"
-        ]
-      },
-      {
-        "name": "NONCE",
-        "type": 1,
-        "check": [
-          "IntList"
-        ]
-      },
-      {
-        "name": "AAD",
-        "type": 1,
-        "check": [
-          "IntList"
-        ]
-      },
-      {
-        "name": "MSG",
-        "type": 1,
-        "check": [
-          "Bytes"
-        ]
-      },
-      {
-        "name": "",
-        "type": 5,
-        "check": null
-      }
-    ],
-    "fields": [
-      {
-        "name": "TAGLEN",
-        "fieldClass": "vd",
-        "options": [
-          [
-            "4",
-            "4"
-          ],
-          [
-            "6",
-            "6"
-          ],
-          [
-            "8",
-            "8"
-          ],
-          [
-            "10",
-            "10"
-          ],
-          [
-            "12",
-            "12"
-          ],
-          [
-            "14",
-            "14"
-          ],
-          [
-            "16",
-            "16"
-          ]
-        ]
-      }
-    ],
+    "fields": [],
     "outputCheck": [
       "Bytes"
     ],
@@ -1722,52 +1591,6 @@
     "hasPreviousStatement": false,
     "hasNextStatement": false
   },
-  "cmac_mac": {
-    "inputs": [
-      {
-        "name": "KEY",
-        "type": 1,
-        "check": [
-          "Bytes"
-        ]
-      },
-      {
-        "name": "MSG",
-        "type": 1,
-        "check": [
-          "Bytes"
-        ]
-      },
-      {
-        "name": "",
-        "type": 5,
-        "check": null
-      }
-    ],
-    "fields": [
-      {
-        "name": "CIPHER",
-        "fieldClass": "vd",
-        "options": [
-          [
-            "AES-128 (SP 800-38B)",
-            "aes"
-          ],
-          [
-            "SM4 (GB/T 15852)",
-            "sm4"
-          ]
-        ]
-      }
-    ],
-    "outputCheck": [
-      "Bytes"
-    ],
-    "previousStatement": null,
-    "nextStatement": null,
-    "hasPreviousStatement": false,
-    "hasNextStatement": false
-  },
   "cmac_subkeys": {
     "inputs": [
       {
@@ -1831,7 +1654,12 @@
         "check": null
       },
       {
-        "name": "PARAM_INPUT",
+        "name": "PARAM_INPUT_0",
+        "type": 5,
+        "check": null
+      },
+      {
+        "name": "PARAM_INPUT_1",
         "type": 5,
         "check": null
       },
@@ -1852,11 +1680,49 @@
         "fieldClass": ""
       },
       {
-        "name": "PARAM_NAME",
+        "name": "PARAM_NAME_0",
         "fieldClass": ""
       },
       {
-        "name": "PARAM_TYPE",
+        "name": "PARAM_TYPE_0",
+        "fieldClass": "vd",
+        "options": [
+          [
+            "bytes",
+            "bytes"
+          ],
+          [
+            "int",
+            "int"
+          ],
+          [
+            "int_list",
+            "int_list"
+          ],
+          [
+            "poly",
+            "poly"
+          ],
+          [
+            "seed",
+            "seed"
+          ],
+          [
+            "key",
+            "key"
+          ],
+          [
+            "message",
+            "message"
+          ]
+        ]
+      },
+      {
+        "name": "PARAM_NAME_1",
+        "fieldClass": ""
+      },
+      {
+        "name": "PARAM_TYPE_1",
         "fieldClass": "vd",
         "options": [
           [
@@ -1904,7 +1770,12 @@
         "check": null
       },
       {
-        "name": "PARAM_INPUT",
+        "name": "PARAM_INPUT_0",
+        "type": 5,
+        "check": null
+      },
+      {
+        "name": "PARAM_INPUT_1",
         "type": 5,
         "check": null
       },
@@ -1925,11 +1796,49 @@
         "fieldClass": ""
       },
       {
-        "name": "PARAM_NAME",
+        "name": "PARAM_NAME_0",
         "fieldClass": ""
       },
       {
-        "name": "PARAM_TYPE",
+        "name": "PARAM_TYPE_0",
+        "fieldClass": "vd",
+        "options": [
+          [
+            "bytes",
+            "bytes"
+          ],
+          [
+            "int",
+            "int"
+          ],
+          [
+            "int_list",
+            "int_list"
+          ],
+          [
+            "poly",
+            "poly"
+          ],
+          [
+            "seed",
+            "seed"
+          ],
+          [
+            "key",
+            "key"
+          ],
+          [
+            "message",
+            "message"
+          ]
+        ]
+      },
+      {
+        "name": "PARAM_NAME_1",
+        "fieldClass": ""
+      },
+      {
+        "name": "PARAM_TYPE_1",
         "fieldClass": "vd",
         "options": [
           [
@@ -2057,6 +1966,26 @@
     "hasPreviousStatement": true,
     "hasNextStatement": true
   },
+  "ctrl_abort": {
+    "inputs": [
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [
+      {
+        "name": "MESSAGE",
+        "fieldClass": ""
+      }
+    ],
+    "outputCheck": null,
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": true,
+    "hasNextStatement": true
+  },
   "ctrl_iterate": {
     "inputs": [
       {
@@ -2150,6 +2079,37 @@
     "hasPreviousStatement": false,
     "hasNextStatement": false
   },
+  "data_block_count": {
+    "inputs": [
+      {
+        "name": "X",
+        "type": 1,
+        "check": [
+          "Bytes"
+        ]
+      },
+      {
+        "name": "SIZE",
+        "type": 1,
+        "check": [
+          "Number"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "Number"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
   "data_byte_length": {
     "inputs": [
       {
@@ -2171,6 +2131,161 @@
     "fields": [],
     "outputCheck": [
       "Number"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
+  "data_bytes_concat": {
+    "inputs": [
+      {
+        "name": "A",
+        "type": 1,
+        "check": [
+          "Bytes"
+        ]
+      },
+      {
+        "name": "B",
+        "type": 1,
+        "check": [
+          "Bytes"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "Bytes"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
+  "data_bytes_equal": {
+    "inputs": [
+      {
+        "name": "A",
+        "type": 1,
+        "check": [
+          "Bytes"
+        ]
+      },
+      {
+        "name": "B",
+        "type": 1,
+        "check": [
+          "Bytes"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "Boolean"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
+  "data_bytes_increment": {
+    "inputs": [
+      {
+        "name": "X",
+        "type": 1,
+        "check": [
+          "Bytes"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "Bytes"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
+  "data_bytes_pad": {
+    "inputs": [
+      {
+        "name": "X",
+        "type": 1,
+        "check": [
+          "Bytes"
+        ]
+      },
+      {
+        "name": "SIZE",
+        "type": 1,
+        "check": [
+          "Number"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "Bytes"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
+  "data_bytes_slice": {
+    "inputs": [
+      {
+        "name": "X",
+        "type": 1,
+        "check": [
+          "Bytes"
+        ]
+      },
+      {
+        "name": "START",
+        "type": 1,
+        "check": [
+          "Number"
+        ]
+      },
+      {
+        "name": "LENGTH",
+        "type": 1,
+        "check": [
+          "Number"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "Bytes"
     ],
     "previousStatement": null,
     "nextStatement": null,
@@ -3993,51 +4108,6 @@
     "hasPreviousStatement": false,
     "hasNextStatement": false
   },
-  "gcm_encrypt": {
-    "inputs": [
-      {
-        "name": "KEY",
-        "type": 1,
-        "check": [
-          "Bytes"
-        ]
-      },
-      {
-        "name": "IV",
-        "type": 1,
-        "check": [
-          "IntList"
-        ]
-      },
-      {
-        "name": "AAD",
-        "type": 1,
-        "check": [
-          "IntList"
-        ]
-      },
-      {
-        "name": "MSG",
-        "type": 1,
-        "check": [
-          "Bytes"
-        ]
-      },
-      {
-        "name": "",
-        "type": 5,
-        "check": null
-      }
-    ],
-    "fields": [],
-    "outputCheck": [
-      "Bytes"
-    ],
-    "previousStatement": null,
-    "nextStatement": null,
-    "hasPreviousStatement": false,
-    "hasNextStatement": false
-  },
   "gcm_gctr": {
     "inputs": [
       {
@@ -5490,51 +5560,6 @@
     "hasPreviousStatement": false,
     "hasNextStatement": false
   },
-  "hkdf": {
-    "inputs": [
-      {
-        "name": "SALT",
-        "type": 1,
-        "check": [
-          "IntList"
-        ]
-      },
-      {
-        "name": "IKM",
-        "type": 1,
-        "check": [
-          "Bytes"
-        ]
-      },
-      {
-        "name": "INFO",
-        "type": 1,
-        "check": [
-          "IntList"
-        ]
-      },
-      {
-        "name": "LEN",
-        "type": 1,
-        "check": [
-          "Number"
-        ]
-      },
-      {
-        "name": "",
-        "type": 5,
-        "check": null
-      }
-    ],
-    "fields": [],
-    "outputCheck": [
-      "Bytes"
-    ],
-    "previousStatement": null,
-    "nextStatement": null,
-    "hasPreviousStatement": false,
-    "hasNextStatement": false
-  },
   "hkdf_expand": {
     "inputs": [
       {
@@ -6291,6 +6316,37 @@
     "hasPreviousStatement": false,
     "hasNextStatement": false
   },
+  "miller_rabin": {
+    "inputs": [
+      {
+        "name": "N",
+        "type": 1,
+        "check": [
+          "IntList"
+        ]
+      },
+      {
+        "name": "ROUNDS",
+        "type": 1,
+        "check": [
+          "Number"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "Boolean"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
   "mldsa_sign": {
     "inputs": [
       {
@@ -6354,144 +6410,6 @@
     "fields": [],
     "outputCheck": [
       "Boolean"
-    ],
-    "previousStatement": null,
-    "nextStatement": null,
-    "hasPreviousStatement": false,
-    "hasNextStatement": false
-  },
-  "mode_cbc_encrypt": {
-    "inputs": [
-      {
-        "name": "DATA",
-        "type": 1,
-        "check": [
-          "Bytes"
-        ]
-      },
-      {
-        "name": "KEY",
-        "type": 1,
-        "check": [
-          "Bytes"
-        ]
-      },
-      {
-        "name": "IV",
-        "type": 1,
-        "check": [
-          "Bytes"
-        ]
-      },
-      {
-        "name": "",
-        "type": 5,
-        "check": null
-      }
-    ],
-    "fields": [],
-    "outputCheck": [
-      "Bytes"
-    ],
-    "previousStatement": null,
-    "nextStatement": null,
-    "hasPreviousStatement": false,
-    "hasNextStatement": false
-  },
-  "mode_ctr_encrypt": {
-    "inputs": [
-      {
-        "name": "DATA",
-        "type": 1,
-        "check": [
-          "Bytes"
-        ]
-      },
-      {
-        "name": "KEY",
-        "type": 1,
-        "check": [
-          "Bytes"
-        ]
-      },
-      {
-        "name": "NONCE",
-        "type": 1,
-        "check": [
-          "Bytes"
-        ]
-      },
-      {
-        "name": "",
-        "type": 5,
-        "check": null
-      }
-    ],
-    "fields": [],
-    "outputCheck": [
-      "Bytes"
-    ],
-    "previousStatement": null,
-    "nextStatement": null,
-    "hasPreviousStatement": false,
-    "hasNextStatement": false
-  },
-  "mode_ecb_decrypt": {
-    "inputs": [
-      {
-        "name": "DATA",
-        "type": 1,
-        "check": [
-          "Bytes"
-        ]
-      },
-      {
-        "name": "KEY",
-        "type": 1,
-        "check": [
-          "Bytes"
-        ]
-      },
-      {
-        "name": "",
-        "type": 5,
-        "check": null
-      }
-    ],
-    "fields": [],
-    "outputCheck": [
-      "Bytes"
-    ],
-    "previousStatement": null,
-    "nextStatement": null,
-    "hasPreviousStatement": false,
-    "hasNextStatement": false
-  },
-  "mode_ecb_encrypt": {
-    "inputs": [
-      {
-        "name": "DATA",
-        "type": 1,
-        "check": [
-          "Bytes"
-        ]
-      },
-      {
-        "name": "KEY",
-        "type": 1,
-        "check": [
-          "Bytes"
-        ]
-      },
-      {
-        "name": "",
-        "type": 5,
-        "check": null
-      }
-    ],
-    "fields": [],
-    "outputCheck": [
-      "Bytes"
     ],
     "previousStatement": null,
     "nextStatement": null,
@@ -8706,58 +8624,6 @@
     "hasPreviousStatement": false,
     "hasNextStatement": false
   },
-  "sha3_hash": {
-    "inputs": [
-      {
-        "name": "MSG",
-        "type": 1,
-        "check": [
-          "Bytes"
-        ]
-      },
-      {
-        "name": "",
-        "type": 5,
-        "check": null
-      },
-      {
-        "name": "",
-        "type": 5,
-        "check": null
-      }
-    ],
-    "fields": [
-      {
-        "name": "SIZE",
-        "fieldClass": "vd",
-        "options": [
-          [
-            "224",
-            "224"
-          ],
-          [
-            "256",
-            "256"
-          ],
-          [
-            "384",
-            "384"
-          ],
-          [
-            "512",
-            "512"
-          ]
-        ]
-      }
-    ],
-    "outputCheck": [
-      "Bytes"
-    ],
-    "previousStatement": null,
-    "nextStatement": null,
-    "hasPreviousStatement": false,
-    "hasNextStatement": false
-  },
   "slh_addr": {
     "inputs": [
       {
@@ -9374,6 +9240,61 @@
     "fields": [],
     "outputCheck": [
       "Boolean"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
+  "sm4_encrypt_block": {
+    "inputs": [
+      {
+        "name": "STATE",
+        "type": 1,
+        "check": [
+          "Bytes"
+        ]
+      },
+      {
+        "name": "KEY",
+        "type": 1,
+        "check": [
+          "Bytes"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "Bytes"
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "hasPreviousStatement": false,
+    "hasNextStatement": false
+  },
+  "sm4_key_expand": {
+    "inputs": [
+      {
+        "name": "KEY",
+        "type": 1,
+        "check": [
+          "Bytes"
+        ]
+      },
+      {
+        "name": "",
+        "type": 5,
+        "check": null
+      }
+    ],
+    "fields": [],
+    "outputCheck": [
+      "Bytes"
     ],
     "previousStatement": null,
     "nextStatement": null,
@@ -10542,44 +10463,6 @@
         "type": 1,
         "check": [
           "IntList"
-        ]
-      },
-      {
-        "name": "",
-        "type": 5,
-        "check": null
-      }
-    ],
-    "fields": [],
-    "outputCheck": [
-      "Bytes"
-    ],
-    "previousStatement": null,
-    "nextStatement": null,
-    "hasPreviousStatement": false,
-    "hasNextStatement": false
-  },
-  "xts_encrypt": {
-    "inputs": [
-      {
-        "name": "KEY",
-        "type": 1,
-        "check": [
-          "Bytes"
-        ]
-      },
-      {
-        "name": "TWEAK",
-        "type": 1,
-        "check": [
-          "IntList"
-        ]
-      },
-      {
-        "name": "MSG",
-        "type": 1,
-        "check": [
-          "Bytes"
         ]
       },
       {

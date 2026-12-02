@@ -55,9 +55,9 @@
 
 | 积木块 | 规范语义范围 | 已登记验证入口 | 边界（本行不能证明什么） |
 |---|---|---|---|
-| `gcm_encrypt`（+ mode_ctr_encrypt 基础） | SP 800-38D GCM（GHASH + GCTR），AES-128、96-bit IV | `procedures/GCM-Encrypt.json` 回归 TC2 与 TC13，并由 `demo-vector-crosscheck.test.ts` 用 `cryptography` 独立复算一致；`symmetric-bytes-output-contract.test.ts` 核对输出容器 | **TC3 未覆盖**；不覆盖其它 IV 长度、tag 长度族与 AD 处理全谱；Demo 第三条是项目自选变体而非标准 TC |
+| `gcm_encrypt`（+ mode_ctr_encrypt 基础） | SP 800-38D GCM（GHASH + GCTR），AES-128、96-bit IV | `procedures/GCM-Encrypt.json` 回归 TC2、TC3 与 TC13，并由 `demo-vector-crosscheck.test.ts` 用 `cryptography` 独立复算一致；`symmetric-bytes-output-contract.test.ts` 核对输出容器 | 不覆盖其它 IV 长度、tag 长度族与 AD 处理全谱；TC2/TC3 为零 key/IV 下的 16 字节零明文（AAD 空 / 16 字节），TC13 为 64 字节明文（2026-12-01 修正原先「TC3 未覆盖、第三条为项目自选变体」的错误记法） |
 
-示例工作区：`demos/procedures/GCM-Encrypt.json（GCM 规范 Test Case 2/13 编号体系 + NIST ACVP AES-GCM 官方用例 tagLen=128/96-bit IV 15 例；SP 800-38D 正文不含用例表）`；Procedure 模板：`proc_mode_gcm（仅 CTR 起始骨架，无 GHASH/tag，不构成 GCM 证据）`。
+示例工作区：`demos/procedures/GCM-Encrypt.json（GCM 规范 Test Case 2/13 编号体系 + NIST ACVP AES-GCM 官方用例 tagLen=128/96-bit IV 15 例；SP 800-38D 正文不含用例表）`；Procedure 模板：`proc_mode_gcm（key/iv/aad/msg；H→J0→GCTR→GHASH→C‖T；tag 固定 128 bit，标准允许的其它 t 未实现；IV 按 §7.1 的 J0 规则处理 96-bit 直拼与其它长度；模板断言用 GCM 规范 Test Case 4（96-bit IV）与 Test Case 5（8 B IV，走 J0 的 GHASH 派生），均含 60 B 非整块明文与 20 B AAD；两个向量只覆盖所选路径，不证明任意 IV/tag 族）`。
 
 以上是当前实现与回归范围，不代表已通过认证或完成完整标准测试；逐块证据与缺项见[标准符合性对象清单](../CONFORMANCE-INVENTORY.md)。
 

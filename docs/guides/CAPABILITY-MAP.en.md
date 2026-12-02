@@ -50,7 +50,7 @@ Interfaces currently assembled from primitives:
 | ECB / CBC / CTR modes | `demos/procedures/Mode-*.json` |
 | EIA3 | `demos/procedures/EIA3.json` |
 
-The following interfaces currently exist only as interface blocks, with no primitive-level workspace or template: RSA, SM2, SM9, ECDSA, EdDSA, X25519, ECDH, ML-DSA, SHA-224/384/512, SHA3-224/256/384/512, HMAC-SHA-256, GCM/CCM/XTS, Argon2, HKDF, PBKDF2, and DRBG. Closing that gap requires intermediate primitives (for example the PKCS#1/OAEP encoding chain for RSA, the KDF and derivation chain for SM2, and the rejection-sampling and hint chain for ML-DSA) plus templates.
+The following interfaces currently exist only as interface blocks, with no primitive-level workspace or template: RSA, SM2, SM9, ECDSA, EdDSA, X25519, ECDH, ML-DSA, SHA-224/384/512, SHA3-224/384/512, HMAC-SHA-256, Argon2, PBKDF2, and DRBG. Closing that gap requires intermediate primitives (for example the PKCS#1/OAEP encoding chain for RSA, the KDF and derivation chain for SM2, and the rejection-sampling and hint chain for ML-DSA) plus templates. GCM, CCM, XTS, HKDF and SHA3-256 now have primitive-level compositions (`demos/procedures/GCM-Encrypt.json`, `CCM-Encrypt.json`, `XTS-Encrypt.json`, `HKDF-SHA256.json`, `SHA3-Hash.json`) and are no longer counted here.
 
 ## 3. Families and their boundaries
 

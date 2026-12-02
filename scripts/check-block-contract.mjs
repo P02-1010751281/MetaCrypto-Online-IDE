@@ -23,6 +23,11 @@ const NATIVE_BLOCK_TYPES = new Set([
   'procedures_callnoreturn',
   'procedures_ifreturn',
   'math_number',
+  'math_arithmetic',
+  'math_modulo',
+  'logic_compare',
+  'logic_negate',
+  'controls_if',
   'variables_get',
   'variables_set',
 ]);

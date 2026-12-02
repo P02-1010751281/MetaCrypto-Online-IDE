@@ -7,7 +7,7 @@
 | 标准定位 | FIPS 180-4 §6.2.2、§6.4.2 |
 | 原文证据 | [source：fips180-4-SHA2](./00-Standard-Source.md)（本目录 PDF 清单见 source 页） |
 | 原文位置 | SHA-256：[提取稿第 1052 行](./00-Standard-Source.md#L1052)；SHA-512：[第 1142 行](./00-Standard-Source.md#L1142) |
-| 项目状态 | 仅参考（未映射为块实现） |
+| 项目状态 | 已映射：`hash_sha256_compress` / `hash_sha512_compress`（步骤 1–4）与 `*_compress_w`（步骤 2–4） |
 
 ## 原文定位与引用
 

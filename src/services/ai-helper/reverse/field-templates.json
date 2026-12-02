@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-11-29T14:12:05.540Z",
+  "generatedAt": "2026-12-02T03:27:55.337Z",
   "stats": {
-    "blocks": 284,
-    "withTemplate": 284,
-    "blocksWithVisibleFields": 76,
-    "blocksWithVariants": 68,
-    "variantCount": 216,
-    "blocksWithCombos": 4,
-    "comboCount": 11,
-    "blocksWithWildcardFields": 13,
+    "blocks": 288,
+    "withTemplate": 288,
+    "blocksWithVisibleFields": 69,
+    "blocksWithVariants": 60,
+    "variantCount": 182,
+    "blocksWithCombos": 6,
+    "comboCount": 29,
+    "blocksWithWildcardFields": 14,
     "blocksWithInvisibleFields": 5,
     "invisibleFieldCount": 9,
     "unprobedFieldCount": 0,
@@ -64,6 +64,57 @@
       "constant": [],
       "unprobed": [],
       "fieldized": "aes_add_round_key(zzsigv_STATE, zzsigv_ROUND_KEY)"
+    },
+    {
+      "type": "aes_decrypt_block",
+      "template": "bytes(aes_decrypt_block(aes_whole_input(zzsigv_STATE, 16, \"AES state\"), aes_whole_input(zzsigv_KEY, 16, \"AES key\")))",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "bytes(aes_decrypt_block(aes_whole_input(zzsigv_STATE, 16, \"AES state\"), aes_whole_input(zzsigv_KEY, 16, \"AES key\")))"
+    },
+    {
+      "type": "aes_encrypt_block",
+      "template": "bytes(aes_encrypt_block(aes_whole_input(zzsigv_STATE, 16, \"AES state\"), aes_whole_input(zzsigv_KEY, 16, \"AES key\")))",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "bytes(aes_encrypt_block(aes_whole_input(zzsigv_STATE, 16, \"AES state\"), aes_whole_input(zzsigv_KEY, 16, \"AES key\")))"
+    },
+    {
+      "type": "aes_key_expand",
+      "template": "bytes(aes_key_expand(zzsigv_KEY))",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "bytes(aes_key_expand(zzsigv_KEY))"
     },
     {
       "type": "aes_mix_columns",
@@ -325,6 +376,23 @@
       "constant": [],
       "unprobed": [],
       "fieldized": "bytes(ascon_hash_xof(zzsigv_MSG, 32, None, 0x0000080100CC0002))"
+    },
+    {
+      "type": "ascon_permute",
+      "template": "bytes(ascon_permute_bytes(zzsigv_STATE, zzsigv_ROUNDS))",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "bytes(ascon_permute_bytes(zzsigv_STATE, zzsigv_ROUNDS))"
     },
     {
       "type": "ascon_xof128",
@@ -792,6 +860,23 @@
       "fieldized": "zzsigv_Output = (crypto_to_uint32(zzsigv_Input) ^ ((crypto_to_uint32(zzsigv_Input) >> zzfield_bit) | (crypto_to_uint32(zzsigv_Input) << (32 - 0)))) & 0xFFFFFFFF\n"
     },
     {
+      "type": "blake2b",
+      "template": "blake2b_hash(zzsigv_MSG, out_len=zzsigv_OUTLEN, key=zzsigv_KEY)",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "blake2b_hash(zzsigv_MSG, out_len=zzsigv_OUTLEN, key=zzsigv_KEY)"
+    },
+    {
       "type": "bn_add",
       "template": "bn_from_int((bn_to_int(zzsigv_A) + bn_to_int(zzsigv_B)))",
       "error": null,
@@ -895,411 +980,71 @@
     },
     {
       "type": "ccm_b0",
-      "template": "ccm_b0(zzsigv_NONCE, zzsigv_MSGLEN, zzsigv_AADLEN, 4)",
+      "template": "ccm_b0(zzsigv_NONCE, zzsigv_MSGLEN, zzsigv_AADLEN, zzsigv_TAGLEN)",
       "error": null,
       "io": {
         "output": true,
         "previous": false,
         "next": false
       },
-      "fields": [
-        {
-          "name": "TAGLEN",
-          "kind": "dropdown",
-          "defaultValue": "4",
-          "options": [
-            "4",
-            "6",
-            "8",
-            "10",
-            "12",
-            "14",
-            "16"
-          ]
-        }
-      ],
-      "probes": [
-        {
-          "name": "TAGLEN",
-          "kind": "dropdown",
-          "visible": true,
-          "constant": false,
-          "emittedDefault": null,
-          "variants": [
-            {
-              "value": "6",
-              "template": "ccm_b0(zzsigv_NONCE, zzsigv_MSGLEN, zzsigv_AADLEN, 6)"
-            },
-            {
-              "value": "8",
-              "template": "ccm_b0(zzsigv_NONCE, zzsigv_MSGLEN, zzsigv_AADLEN, 8)"
-            },
-            {
-              "value": "10",
-              "template": "ccm_b0(zzsigv_NONCE, zzsigv_MSGLEN, zzsigv_AADLEN, 10)"
-            },
-            {
-              "value": "12",
-              "template": "ccm_b0(zzsigv_NONCE, zzsigv_MSGLEN, zzsigv_AADLEN, 12)"
-            },
-            {
-              "value": "14",
-              "template": "ccm_b0(zzsigv_NONCE, zzsigv_MSGLEN, zzsigv_AADLEN, 14)"
-            },
-            {
-              "value": "16",
-              "template": "ccm_b0(zzsigv_NONCE, zzsigv_MSGLEN, zzsigv_AADLEN, 16)"
-            }
-          ],
-          "wildcard": null,
-          "valueShape": null
-        }
-      ],
+      "fields": [],
+      "probes": [],
       "combos": [],
       "invisible": [],
       "constant": [],
       "unprobed": [],
-      "fieldized": "ccm_b0(zzsigv_NONCE, zzsigv_MSGLEN, zzsigv_AADLEN, 4)"
+      "fieldized": "ccm_b0(zzsigv_NONCE, zzsigv_MSGLEN, zzsigv_AADLEN, zzsigv_TAGLEN)"
     },
     {
       "type": "ccm_cbc_mac",
-      "template": "bytes(ccm_cbc_mac(zzsigv_KEY, zzsigv_NONCE, zzsigv_AAD, zzsigv_MSG, 4))",
+      "template": "bytes(ccm_cbc_mac(zzsigv_KEY, zzsigv_NONCE, zzsigv_AAD, zzsigv_MSG, zzsigv_TAGLEN))",
       "error": null,
       "io": {
         "output": true,
         "previous": false,
         "next": false
       },
-      "fields": [
-        {
-          "name": "TAGLEN",
-          "kind": "dropdown",
-          "defaultValue": "4",
-          "options": [
-            "4",
-            "6",
-            "8",
-            "10",
-            "12",
-            "14",
-            "16"
-          ]
-        }
-      ],
-      "probes": [
-        {
-          "name": "TAGLEN",
-          "kind": "dropdown",
-          "visible": true,
-          "constant": false,
-          "emittedDefault": null,
-          "variants": [
-            {
-              "value": "6",
-              "template": "bytes(ccm_cbc_mac(zzsigv_KEY, zzsigv_NONCE, zzsigv_AAD, zzsigv_MSG, 6))"
-            },
-            {
-              "value": "8",
-              "template": "bytes(ccm_cbc_mac(zzsigv_KEY, zzsigv_NONCE, zzsigv_AAD, zzsigv_MSG, 8))"
-            },
-            {
-              "value": "10",
-              "template": "bytes(ccm_cbc_mac(zzsigv_KEY, zzsigv_NONCE, zzsigv_AAD, zzsigv_MSG, 10))"
-            },
-            {
-              "value": "12",
-              "template": "bytes(ccm_cbc_mac(zzsigv_KEY, zzsigv_NONCE, zzsigv_AAD, zzsigv_MSG, 12))"
-            },
-            {
-              "value": "14",
-              "template": "bytes(ccm_cbc_mac(zzsigv_KEY, zzsigv_NONCE, zzsigv_AAD, zzsigv_MSG, 14))"
-            },
-            {
-              "value": "16",
-              "template": "bytes(ccm_cbc_mac(zzsigv_KEY, zzsigv_NONCE, zzsigv_AAD, zzsigv_MSG, 16))"
-            }
-          ],
-          "wildcard": null,
-          "valueShape": null
-        }
-      ],
+      "fields": [],
+      "probes": [],
       "combos": [],
       "invisible": [],
       "constant": [],
       "unprobed": [],
-      "fieldized": "bytes(ccm_cbc_mac(zzsigv_KEY, zzsigv_NONCE, zzsigv_AAD, zzsigv_MSG, 4))"
+      "fieldized": "bytes(ccm_cbc_mac(zzsigv_KEY, zzsigv_NONCE, zzsigv_AAD, zzsigv_MSG, zzsigv_TAGLEN))"
     },
     {
       "type": "ccm_counter_block",
-      "template": "ccm_counter_block(zzsigv_NONCE, zzsigv_I, 4)",
+      "template": "ccm_counter_block(zzsigv_NONCE, zzsigv_I)",
       "error": null,
       "io": {
         "output": true,
         "previous": false,
         "next": false
       },
-      "fields": [
-        {
-          "name": "TAGLEN",
-          "kind": "dropdown",
-          "defaultValue": "4",
-          "options": [
-            "4",
-            "6",
-            "8",
-            "10",
-            "12",
-            "14",
-            "16"
-          ]
-        }
-      ],
-      "probes": [
-        {
-          "name": "TAGLEN",
-          "kind": "dropdown",
-          "visible": true,
-          "constant": false,
-          "emittedDefault": null,
-          "variants": [
-            {
-              "value": "6",
-              "template": "ccm_counter_block(zzsigv_NONCE, zzsigv_I, 6)"
-            },
-            {
-              "value": "8",
-              "template": "ccm_counter_block(zzsigv_NONCE, zzsigv_I, 8)"
-            },
-            {
-              "value": "10",
-              "template": "ccm_counter_block(zzsigv_NONCE, zzsigv_I, 10)"
-            },
-            {
-              "value": "12",
-              "template": "ccm_counter_block(zzsigv_NONCE, zzsigv_I, 12)"
-            },
-            {
-              "value": "14",
-              "template": "ccm_counter_block(zzsigv_NONCE, zzsigv_I, 14)"
-            },
-            {
-              "value": "16",
-              "template": "ccm_counter_block(zzsigv_NONCE, zzsigv_I, 16)"
-            }
-          ],
-          "wildcard": null,
-          "valueShape": null
-        }
-      ],
+      "fields": [],
+      "probes": [],
       "combos": [],
       "invisible": [],
       "constant": [],
       "unprobed": [],
-      "fieldized": "ccm_counter_block(zzsigv_NONCE, zzsigv_I, 4)"
+      "fieldized": "ccm_counter_block(zzsigv_NONCE, zzsigv_I)"
     },
     {
       "type": "ccm_ctr",
-      "template": "bytes(ccm_ctr(zzsigv_KEY, zzsigv_NONCE, zzsigv_MSG, 4))",
+      "template": "bytes(ccm_ctr(zzsigv_KEY, zzsigv_NONCE, zzsigv_MSG))",
       "error": null,
       "io": {
         "output": true,
         "previous": false,
         "next": false
       },
-      "fields": [
-        {
-          "name": "TAGLEN",
-          "kind": "dropdown",
-          "defaultValue": "4",
-          "options": [
-            "4",
-            "6",
-            "8",
-            "10",
-            "12",
-            "14",
-            "16"
-          ]
-        }
-      ],
-      "probes": [
-        {
-          "name": "TAGLEN",
-          "kind": "dropdown",
-          "visible": true,
-          "constant": false,
-          "emittedDefault": null,
-          "variants": [
-            {
-              "value": "6",
-              "template": "bytes(ccm_ctr(zzsigv_KEY, zzsigv_NONCE, zzsigv_MSG, 6))"
-            },
-            {
-              "value": "8",
-              "template": "bytes(ccm_ctr(zzsigv_KEY, zzsigv_NONCE, zzsigv_MSG, 8))"
-            },
-            {
-              "value": "10",
-              "template": "bytes(ccm_ctr(zzsigv_KEY, zzsigv_NONCE, zzsigv_MSG, 10))"
-            },
-            {
-              "value": "12",
-              "template": "bytes(ccm_ctr(zzsigv_KEY, zzsigv_NONCE, zzsigv_MSG, 12))"
-            },
-            {
-              "value": "14",
-              "template": "bytes(ccm_ctr(zzsigv_KEY, zzsigv_NONCE, zzsigv_MSG, 14))"
-            },
-            {
-              "value": "16",
-              "template": "bytes(ccm_ctr(zzsigv_KEY, zzsigv_NONCE, zzsigv_MSG, 16))"
-            }
-          ],
-          "wildcard": null,
-          "valueShape": null
-        }
-      ],
+      "fields": [],
+      "probes": [],
       "combos": [],
       "invisible": [],
       "constant": [],
       "unprobed": [],
-      "fieldized": "bytes(ccm_ctr(zzsigv_KEY, zzsigv_NONCE, zzsigv_MSG, 4))"
-    },
-    {
-      "type": "ccm_decrypt",
-      "template": "bytes(ccm_decrypt(zzsigv_KEY, zzsigv_NONCE, zzsigv_AAD, zzsigv_CT, 16))",
-      "error": null,
-      "io": {
-        "output": true,
-        "previous": false,
-        "next": false
-      },
-      "fields": [
-        {
-          "name": "TAGLEN",
-          "kind": "dropdown",
-          "defaultValue": "16",
-          "options": [
-            "4",
-            "6",
-            "8",
-            "10",
-            "12",
-            "14",
-            "16"
-          ]
-        }
-      ],
-      "probes": [
-        {
-          "name": "TAGLEN",
-          "kind": "dropdown",
-          "visible": true,
-          "constant": false,
-          "emittedDefault": null,
-          "variants": [
-            {
-              "value": "4",
-              "template": "bytes(ccm_decrypt(zzsigv_KEY, zzsigv_NONCE, zzsigv_AAD, zzsigv_CT, 4))"
-            },
-            {
-              "value": "6",
-              "template": "bytes(ccm_decrypt(zzsigv_KEY, zzsigv_NONCE, zzsigv_AAD, zzsigv_CT, 6))"
-            },
-            {
-              "value": "8",
-              "template": "bytes(ccm_decrypt(zzsigv_KEY, zzsigv_NONCE, zzsigv_AAD, zzsigv_CT, 8))"
-            },
-            {
-              "value": "10",
-              "template": "bytes(ccm_decrypt(zzsigv_KEY, zzsigv_NONCE, zzsigv_AAD, zzsigv_CT, 10))"
-            },
-            {
-              "value": "12",
-              "template": "bytes(ccm_decrypt(zzsigv_KEY, zzsigv_NONCE, zzsigv_AAD, zzsigv_CT, 12))"
-            },
-            {
-              "value": "14",
-              "template": "bytes(ccm_decrypt(zzsigv_KEY, zzsigv_NONCE, zzsigv_AAD, zzsigv_CT, 14))"
-            }
-          ],
-          "wildcard": null,
-          "valueShape": null
-        }
-      ],
-      "combos": [],
-      "invisible": [],
-      "constant": [],
-      "unprobed": [],
-      "fieldized": "bytes(ccm_decrypt(zzsigv_KEY, zzsigv_NONCE, zzsigv_AAD, zzsigv_CT, 16))"
-    },
-    {
-      "type": "ccm_encrypt",
-      "template": "bytes(ccm_encrypt(zzsigv_KEY, zzsigv_NONCE, zzsigv_AAD, zzsigv_MSG, 16))",
-      "error": null,
-      "io": {
-        "output": true,
-        "previous": false,
-        "next": false
-      },
-      "fields": [
-        {
-          "name": "TAGLEN",
-          "kind": "dropdown",
-          "defaultValue": "16",
-          "options": [
-            "4",
-            "6",
-            "8",
-            "10",
-            "12",
-            "14",
-            "16"
-          ]
-        }
-      ],
-      "probes": [
-        {
-          "name": "TAGLEN",
-          "kind": "dropdown",
-          "visible": true,
-          "constant": false,
-          "emittedDefault": null,
-          "variants": [
-            {
-              "value": "4",
-              "template": "bytes(ccm_encrypt(zzsigv_KEY, zzsigv_NONCE, zzsigv_AAD, zzsigv_MSG, 4))"
-            },
-            {
-              "value": "6",
-              "template": "bytes(ccm_encrypt(zzsigv_KEY, zzsigv_NONCE, zzsigv_AAD, zzsigv_MSG, 6))"
-            },
-            {
-              "value": "8",
-              "template": "bytes(ccm_encrypt(zzsigv_KEY, zzsigv_NONCE, zzsigv_AAD, zzsigv_MSG, 8))"
-            },
-            {
-              "value": "10",
-              "template": "bytes(ccm_encrypt(zzsigv_KEY, zzsigv_NONCE, zzsigv_AAD, zzsigv_MSG, 10))"
-            },
-            {
-              "value": "12",
-              "template": "bytes(ccm_encrypt(zzsigv_KEY, zzsigv_NONCE, zzsigv_AAD, zzsigv_MSG, 12))"
-            },
-            {
-              "value": "14",
-              "template": "bytes(ccm_encrypt(zzsigv_KEY, zzsigv_NONCE, zzsigv_AAD, zzsigv_MSG, 14))"
-            }
-          ],
-          "wildcard": null,
-          "valueShape": null
-        }
-      ],
-      "combos": [],
-      "invisible": [],
-      "constant": [],
-      "unprobed": [],
-      "fieldized": "bytes(ccm_encrypt(zzsigv_KEY, zzsigv_NONCE, zzsigv_AAD, zzsigv_MSG, 16))"
+      "fieldized": "bytes(ccm_ctr(zzsigv_KEY, zzsigv_NONCE, zzsigv_MSG))"
     },
     {
       "type": "cipher_key_from_seed",
@@ -1353,49 +1098,6 @@
       "fieldized": "bytes(cmac_last_mask(zzsigv_LAST, zzsigv_K1, zzsigv_K2))"
     },
     {
-      "type": "cmac_mac",
-      "template": "bytes(cmac_cbc(zzsigv_MSG, zzsigv_KEY, aes_encrypt_block, cmac_double))",
-      "error": null,
-      "io": {
-        "output": true,
-        "previous": false,
-        "next": false
-      },
-      "fields": [
-        {
-          "name": "CIPHER",
-          "kind": "dropdown",
-          "defaultValue": "aes",
-          "options": [
-            "aes",
-            "sm4"
-          ]
-        }
-      ],
-      "probes": [
-        {
-          "name": "CIPHER",
-          "kind": "dropdown",
-          "visible": true,
-          "constant": false,
-          "emittedDefault": null,
-          "variants": [
-            {
-              "value": "sm4",
-              "template": "bytes(cmac_cbc(zzsigv_MSG, zzsigv_KEY, sm4_encrypt_block, cmac_double))"
-            }
-          ],
-          "wildcard": null,
-          "valueShape": null
-        }
-      ],
-      "combos": [],
-      "invisible": [],
-      "constant": [],
-      "unprobed": [],
-      "fieldized": "bytes(cmac_cbc(zzsigv_MSG, zzsigv_KEY, aes_encrypt_block, cmac_double))"
-    },
-    {
       "type": "cmac_subkeys",
       "template": "bytes(cmac_subkeys_aes(zzsigv_KEY))",
       "error": null,
@@ -1431,7 +1133,7 @@
     },
     {
       "type": "crypto_decrypt_func",
-      "template": "\ndef crypto_decrypt_func(ciphertext: bytes) -> bytes:\n    \"\"\"\n    Crypto function: crypto_decrypt_func\n    \"\"\"\n  zzsigs_BODY\n    return zzsigv_RETURN\n",
+      "template": "\ndef crypto_decrypt_func(ciphertext: bytes, key: bytes) -> bytes:\n    \"\"\"\n    Crypto function: crypto_decrypt_func\n    \"\"\"\n  zzsigs_BODY\n    return zzsigv_RETURN\n",
       "error": null,
       "io": {
         "output": false,
@@ -1446,15 +1148,35 @@
           "options": null
         },
         {
-          "name": "PARAM_NAME",
+          "name": "PARAM_NAME_0",
           "kind": "text",
           "defaultValue": "ciphertext",
           "options": null
         },
         {
-          "name": "PARAM_TYPE",
+          "name": "PARAM_TYPE_0",
           "kind": "dropdown",
-          "defaultValue": "message",
+          "defaultValue": "bytes",
+          "options": [
+            "bytes",
+            "int",
+            "int_list",
+            "poly",
+            "seed",
+            "key",
+            "message"
+          ]
+        },
+        {
+          "name": "PARAM_NAME_1",
+          "kind": "text",
+          "defaultValue": "key",
+          "options": null
+        },
+        {
+          "name": "PARAM_TYPE_1",
+          "kind": "dropdown",
+          "defaultValue": "bytes",
           "options": [
             "bytes",
             "int",
@@ -1478,7 +1200,7 @@
           "valueShape": "number"
         },
         {
-          "name": "PARAM_NAME",
+          "name": "PARAM_NAME_0",
           "kind": "text",
           "visible": true,
           "constant": false,
@@ -1488,7 +1210,7 @@
           "valueShape": "number"
         },
         {
-          "name": "PARAM_TYPE",
+          "name": "PARAM_TYPE_0",
           "kind": "dropdown",
           "visible": true,
           "constant": false,
@@ -1496,30 +1218,127 @@
           "variants": [
             {
               "value": "int",
-              "template": "\ndef crypto_decrypt_func(ciphertext: int) -> int:\n    \"\"\"\n    Crypto function: crypto_decrypt_func\n    \"\"\"\n  zzsigs_BODY\n    return zzsigv_RETURN\n"
+              "template": "\ndef crypto_decrypt_func(ciphertext: int, key: bytes) -> int:\n    \"\"\"\n    Crypto function: crypto_decrypt_func\n    \"\"\"\n  zzsigs_BODY\n    return zzsigv_RETURN\n"
             },
             {
               "value": "int_list",
-              "template": "\ndef crypto_decrypt_func(ciphertext: list[int]) -> list[int]:\n    \"\"\"\n    Crypto function: crypto_decrypt_func\n    \"\"\"\n  zzsigs_BODY\n    return zzsigv_RETURN\n"
+              "template": "\ndef crypto_decrypt_func(ciphertext: list[int], key: bytes) -> list[int]:\n    \"\"\"\n    Crypto function: crypto_decrypt_func\n    \"\"\"\n  zzsigs_BODY\n    return zzsigv_RETURN\n"
             },
             {
               "value": "poly",
-              "template": "\ndef crypto_decrypt_func(ciphertext: list[int]) -> list[int]:\n    \"\"\"\n    Crypto function: crypto_decrypt_func\n    \"\"\"\n  zzsigs_BODY\n    return zzsigv_RETURN\n"
+              "template": "\ndef crypto_decrypt_func(ciphertext: list[int], key: bytes) -> list[int]:\n    \"\"\"\n    Crypto function: crypto_decrypt_func\n    \"\"\"\n  zzsigs_BODY\n    return zzsigv_RETURN\n"
+            }
+          ],
+          "wildcard": null,
+          "valueShape": null
+        },
+        {
+          "name": "PARAM_NAME_1",
+          "kind": "text",
+          "visible": true,
+          "constant": false,
+          "emittedDefault": "key",
+          "variants": [],
+          "wildcard": "-?\\d+",
+          "valueShape": "number"
+        },
+        {
+          "name": "PARAM_TYPE_1",
+          "kind": "dropdown",
+          "visible": true,
+          "constant": false,
+          "emittedDefault": null,
+          "variants": [
+            {
+              "value": "int",
+              "template": "\ndef crypto_decrypt_func(ciphertext: bytes, key: int) -> bytes:\n    \"\"\"\n    Crypto function: crypto_decrypt_func\n    \"\"\"\n  zzsigs_BODY\n    return zzsigv_RETURN\n"
+            },
+            {
+              "value": "int_list",
+              "template": "\ndef crypto_decrypt_func(ciphertext: bytes, key: list[int]) -> bytes:\n    \"\"\"\n    Crypto function: crypto_decrypt_func\n    \"\"\"\n  zzsigs_BODY\n    return zzsigv_RETURN\n"
+            },
+            {
+              "value": "poly",
+              "template": "\ndef crypto_decrypt_func(ciphertext: bytes, key: list[int]) -> bytes:\n    \"\"\"\n    Crypto function: crypto_decrypt_func\n    \"\"\"\n  zzsigs_BODY\n    return zzsigv_RETURN\n"
             }
           ],
           "wildcard": null,
           "valueShape": null
         }
       ],
-      "combos": [],
+      "combos": [
+        {
+          "values": {
+            "PARAM_TYPE_0": "int",
+            "PARAM_TYPE_1": "int"
+          },
+          "template": "\ndef crypto_decrypt_func(ciphertext: int, key: int) -> int:\n    \"\"\"\n    Crypto function: crypto_decrypt_func\n    \"\"\"\n  zzsigs_BODY\n    return zzsigv_RETURN\n"
+        },
+        {
+          "values": {
+            "PARAM_TYPE_0": "int",
+            "PARAM_TYPE_1": "int_list"
+          },
+          "template": "\ndef crypto_decrypt_func(ciphertext: int, key: list[int]) -> int:\n    \"\"\"\n    Crypto function: crypto_decrypt_func\n    \"\"\"\n  zzsigs_BODY\n    return zzsigv_RETURN\n"
+        },
+        {
+          "values": {
+            "PARAM_TYPE_0": "int",
+            "PARAM_TYPE_1": "poly"
+          },
+          "template": "\ndef crypto_decrypt_func(ciphertext: int, key: list[int]) -> int:\n    \"\"\"\n    Crypto function: crypto_decrypt_func\n    \"\"\"\n  zzsigs_BODY\n    return zzsigv_RETURN\n"
+        },
+        {
+          "values": {
+            "PARAM_TYPE_0": "int_list",
+            "PARAM_TYPE_1": "int"
+          },
+          "template": "\ndef crypto_decrypt_func(ciphertext: list[int], key: int) -> list[int]:\n    \"\"\"\n    Crypto function: crypto_decrypt_func\n    \"\"\"\n  zzsigs_BODY\n    return zzsigv_RETURN\n"
+        },
+        {
+          "values": {
+            "PARAM_TYPE_0": "int_list",
+            "PARAM_TYPE_1": "int_list"
+          },
+          "template": "\ndef crypto_decrypt_func(ciphertext: list[int], key: list[int]) -> list[int]:\n    \"\"\"\n    Crypto function: crypto_decrypt_func\n    \"\"\"\n  zzsigs_BODY\n    return zzsigv_RETURN\n"
+        },
+        {
+          "values": {
+            "PARAM_TYPE_0": "int_list",
+            "PARAM_TYPE_1": "poly"
+          },
+          "template": "\ndef crypto_decrypt_func(ciphertext: list[int], key: list[int]) -> list[int]:\n    \"\"\"\n    Crypto function: crypto_decrypt_func\n    \"\"\"\n  zzsigs_BODY\n    return zzsigv_RETURN\n"
+        },
+        {
+          "values": {
+            "PARAM_TYPE_0": "poly",
+            "PARAM_TYPE_1": "int"
+          },
+          "template": "\ndef crypto_decrypt_func(ciphertext: list[int], key: int) -> list[int]:\n    \"\"\"\n    Crypto function: crypto_decrypt_func\n    \"\"\"\n  zzsigs_BODY\n    return zzsigv_RETURN\n"
+        },
+        {
+          "values": {
+            "PARAM_TYPE_0": "poly",
+            "PARAM_TYPE_1": "int_list"
+          },
+          "template": "\ndef crypto_decrypt_func(ciphertext: list[int], key: list[int]) -> list[int]:\n    \"\"\"\n    Crypto function: crypto_decrypt_func\n    \"\"\"\n  zzsigs_BODY\n    return zzsigv_RETURN\n"
+        },
+        {
+          "values": {
+            "PARAM_TYPE_0": "poly",
+            "PARAM_TYPE_1": "poly"
+          },
+          "template": "\ndef crypto_decrypt_func(ciphertext: list[int], key: list[int]) -> list[int]:\n    \"\"\"\n    Crypto function: crypto_decrypt_func\n    \"\"\"\n  zzsigs_BODY\n    return zzsigv_RETURN\n"
+        }
+      ],
       "invisible": [],
       "constant": [],
       "unprobed": [],
-      "fieldized": "\ndef zzfield_FUNC_NAME(zzfield_PARAM_NAME: bytes) -> bytes:\n    \"\"\"\n    Crypto function: crypto_decrypt_func\n    \"\"\"\n  zzsigs_BODY\n    return zzsigv_RETURN\n"
+      "fieldized": "\ndef zzfield_FUNC_NAME(zzfield_PARAM_NAME_0: bytes, zzfield_PARAM_NAME_1: bytes) -> bytes:\n    \"\"\"\n    Crypto function: crypto_decrypt_func\n    \"\"\"\n  zzsigs_BODY\n    return zzsigv_RETURN\n"
     },
     {
       "type": "crypto_encrypt_func",
-      "template": "\ndef crypto_encrypt_func(message: bytes) -> bytes:\n    \"\"\"\n    Crypto function: crypto_encrypt_func\n    \"\"\"\n  zzsigs_BODY\n    return zzsigv_RETURN\n",
+      "template": "\ndef crypto_encrypt_func(message: bytes, key: bytes) -> bytes:\n    \"\"\"\n    Crypto function: crypto_encrypt_func\n    \"\"\"\n  zzsigs_BODY\n    return zzsigv_RETURN\n",
       "error": null,
       "io": {
         "output": false,
@@ -1534,15 +1353,35 @@
           "options": null
         },
         {
-          "name": "PARAM_NAME",
+          "name": "PARAM_NAME_0",
           "kind": "text",
           "defaultValue": "message",
           "options": null
         },
         {
-          "name": "PARAM_TYPE",
+          "name": "PARAM_TYPE_0",
           "kind": "dropdown",
-          "defaultValue": "message",
+          "defaultValue": "bytes",
+          "options": [
+            "bytes",
+            "int",
+            "int_list",
+            "poly",
+            "seed",
+            "key",
+            "message"
+          ]
+        },
+        {
+          "name": "PARAM_NAME_1",
+          "kind": "text",
+          "defaultValue": "key",
+          "options": null
+        },
+        {
+          "name": "PARAM_TYPE_1",
+          "kind": "dropdown",
+          "defaultValue": "bytes",
           "options": [
             "bytes",
             "int",
@@ -1566,7 +1405,7 @@
           "valueShape": "number"
         },
         {
-          "name": "PARAM_NAME",
+          "name": "PARAM_NAME_0",
           "kind": "text",
           "visible": true,
           "constant": false,
@@ -1576,7 +1415,7 @@
           "valueShape": "number"
         },
         {
-          "name": "PARAM_TYPE",
+          "name": "PARAM_TYPE_0",
           "kind": "dropdown",
           "visible": true,
           "constant": false,
@@ -1584,26 +1423,123 @@
           "variants": [
             {
               "value": "int",
-              "template": "\ndef crypto_encrypt_func(message: int) -> int:\n    \"\"\"\n    Crypto function: crypto_encrypt_func\n    \"\"\"\n  zzsigs_BODY\n    return zzsigv_RETURN\n"
+              "template": "\ndef crypto_encrypt_func(message: int, key: bytes) -> int:\n    \"\"\"\n    Crypto function: crypto_encrypt_func\n    \"\"\"\n  zzsigs_BODY\n    return zzsigv_RETURN\n"
             },
             {
               "value": "int_list",
-              "template": "\ndef crypto_encrypt_func(message: list[int]) -> list[int]:\n    \"\"\"\n    Crypto function: crypto_encrypt_func\n    \"\"\"\n  zzsigs_BODY\n    return zzsigv_RETURN\n"
+              "template": "\ndef crypto_encrypt_func(message: list[int], key: bytes) -> list[int]:\n    \"\"\"\n    Crypto function: crypto_encrypt_func\n    \"\"\"\n  zzsigs_BODY\n    return zzsigv_RETURN\n"
             },
             {
               "value": "poly",
-              "template": "\ndef crypto_encrypt_func(message: list[int]) -> list[int]:\n    \"\"\"\n    Crypto function: crypto_encrypt_func\n    \"\"\"\n  zzsigs_BODY\n    return zzsigv_RETURN\n"
+              "template": "\ndef crypto_encrypt_func(message: list[int], key: bytes) -> list[int]:\n    \"\"\"\n    Crypto function: crypto_encrypt_func\n    \"\"\"\n  zzsigs_BODY\n    return zzsigv_RETURN\n"
+            }
+          ],
+          "wildcard": null,
+          "valueShape": null
+        },
+        {
+          "name": "PARAM_NAME_1",
+          "kind": "text",
+          "visible": true,
+          "constant": false,
+          "emittedDefault": "key",
+          "variants": [],
+          "wildcard": "-?\\d+",
+          "valueShape": "number"
+        },
+        {
+          "name": "PARAM_TYPE_1",
+          "kind": "dropdown",
+          "visible": true,
+          "constant": false,
+          "emittedDefault": null,
+          "variants": [
+            {
+              "value": "int",
+              "template": "\ndef crypto_encrypt_func(message: bytes, key: int) -> bytes:\n    \"\"\"\n    Crypto function: crypto_encrypt_func\n    \"\"\"\n  zzsigs_BODY\n    return zzsigv_RETURN\n"
+            },
+            {
+              "value": "int_list",
+              "template": "\ndef crypto_encrypt_func(message: bytes, key: list[int]) -> bytes:\n    \"\"\"\n    Crypto function: crypto_encrypt_func\n    \"\"\"\n  zzsigs_BODY\n    return zzsigv_RETURN\n"
+            },
+            {
+              "value": "poly",
+              "template": "\ndef crypto_encrypt_func(message: bytes, key: list[int]) -> bytes:\n    \"\"\"\n    Crypto function: crypto_encrypt_func\n    \"\"\"\n  zzsigs_BODY\n    return zzsigv_RETURN\n"
             }
           ],
           "wildcard": null,
           "valueShape": null
         }
       ],
-      "combos": [],
+      "combos": [
+        {
+          "values": {
+            "PARAM_TYPE_0": "int",
+            "PARAM_TYPE_1": "int"
+          },
+          "template": "\ndef crypto_encrypt_func(message: int, key: int) -> int:\n    \"\"\"\n    Crypto function: crypto_encrypt_func\n    \"\"\"\n  zzsigs_BODY\n    return zzsigv_RETURN\n"
+        },
+        {
+          "values": {
+            "PARAM_TYPE_0": "int",
+            "PARAM_TYPE_1": "int_list"
+          },
+          "template": "\ndef crypto_encrypt_func(message: int, key: list[int]) -> int:\n    \"\"\"\n    Crypto function: crypto_encrypt_func\n    \"\"\"\n  zzsigs_BODY\n    return zzsigv_RETURN\n"
+        },
+        {
+          "values": {
+            "PARAM_TYPE_0": "int",
+            "PARAM_TYPE_1": "poly"
+          },
+          "template": "\ndef crypto_encrypt_func(message: int, key: list[int]) -> int:\n    \"\"\"\n    Crypto function: crypto_encrypt_func\n    \"\"\"\n  zzsigs_BODY\n    return zzsigv_RETURN\n"
+        },
+        {
+          "values": {
+            "PARAM_TYPE_0": "int_list",
+            "PARAM_TYPE_1": "int"
+          },
+          "template": "\ndef crypto_encrypt_func(message: list[int], key: int) -> list[int]:\n    \"\"\"\n    Crypto function: crypto_encrypt_func\n    \"\"\"\n  zzsigs_BODY\n    return zzsigv_RETURN\n"
+        },
+        {
+          "values": {
+            "PARAM_TYPE_0": "int_list",
+            "PARAM_TYPE_1": "int_list"
+          },
+          "template": "\ndef crypto_encrypt_func(message: list[int], key: list[int]) -> list[int]:\n    \"\"\"\n    Crypto function: crypto_encrypt_func\n    \"\"\"\n  zzsigs_BODY\n    return zzsigv_RETURN\n"
+        },
+        {
+          "values": {
+            "PARAM_TYPE_0": "int_list",
+            "PARAM_TYPE_1": "poly"
+          },
+          "template": "\ndef crypto_encrypt_func(message: list[int], key: list[int]) -> list[int]:\n    \"\"\"\n    Crypto function: crypto_encrypt_func\n    \"\"\"\n  zzsigs_BODY\n    return zzsigv_RETURN\n"
+        },
+        {
+          "values": {
+            "PARAM_TYPE_0": "poly",
+            "PARAM_TYPE_1": "int"
+          },
+          "template": "\ndef crypto_encrypt_func(message: list[int], key: int) -> list[int]:\n    \"\"\"\n    Crypto function: crypto_encrypt_func\n    \"\"\"\n  zzsigs_BODY\n    return zzsigv_RETURN\n"
+        },
+        {
+          "values": {
+            "PARAM_TYPE_0": "poly",
+            "PARAM_TYPE_1": "int_list"
+          },
+          "template": "\ndef crypto_encrypt_func(message: list[int], key: list[int]) -> list[int]:\n    \"\"\"\n    Crypto function: crypto_encrypt_func\n    \"\"\"\n  zzsigs_BODY\n    return zzsigv_RETURN\n"
+        },
+        {
+          "values": {
+            "PARAM_TYPE_0": "poly",
+            "PARAM_TYPE_1": "poly"
+          },
+          "template": "\ndef crypto_encrypt_func(message: list[int], key: list[int]) -> list[int]:\n    \"\"\"\n    Crypto function: crypto_encrypt_func\n    \"\"\"\n  zzsigs_BODY\n    return zzsigv_RETURN\n"
+        }
+      ],
       "invisible": [],
       "constant": [],
       "unprobed": [],
-      "fieldized": "\ndef zzfield_FUNC_NAME(zzfield_PARAM_NAME: bytes) -> bytes:\n    \"\"\"\n    Crypto function: crypto_encrypt_func\n    \"\"\"\n  zzsigs_BODY\n    return zzsigv_RETURN\n"
+      "fieldized": "\ndef zzfield_FUNC_NAME(zzfield_PARAM_NAME_0: bytes, zzfield_PARAM_NAME_1: bytes) -> bytes:\n    \"\"\"\n    Crypto function: crypto_encrypt_func\n    \"\"\"\n  zzsigs_BODY\n    return zzsigv_RETURN\n"
     },
     {
       "type": "crypto_hash_func",
@@ -1711,6 +1647,41 @@
       "fieldized": "return zzsigv_VALUE\n"
     },
     {
+      "type": "ctrl_abort",
+      "template": "raise ValueError(\"aborted\")\n",
+      "error": null,
+      "io": {
+        "output": false,
+        "previous": true,
+        "next": true
+      },
+      "fields": [
+        {
+          "name": "MESSAGE",
+          "kind": "text",
+          "defaultValue": "aborted",
+          "options": null
+        }
+      ],
+      "probes": [
+        {
+          "name": "MESSAGE",
+          "kind": "text",
+          "visible": true,
+          "constant": false,
+          "emittedDefault": "aborted",
+          "variants": [],
+          "wildcard": "-?\\d+",
+          "valueShape": "number"
+        }
+      ],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "raise ValueError(\"zzfield_MESSAGE\")\n"
+    },
+    {
       "type": "ctrl_iterate",
       "template": "for i in range(zzsigv_TIMES):\n    zzsigs_DO",
       "error": null,
@@ -1798,6 +1769,23 @@
       "fieldized": "(lambda value: len(value.encode('utf-8')) * 8 if isinstance(value, str) else len(value) * 8 if isinstance(value, (bytes, list)) else 32 if isinstance(value, (int, float)) and not isinstance(value, bool) else 0)(zzsigv_X)"
     },
     {
+      "type": "data_block_count",
+      "template": "crypto_block_count(zzsigv_X, zzsigv_SIZE)",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "crypto_block_count(zzsigv_X, zzsigv_SIZE)"
+    },
+    {
       "type": "data_byte_length",
       "template": "(lambda value: len(value.encode('utf-8')) if isinstance(value, str) else len(value) if isinstance(value, (bytes, list)) else 4 if isinstance(value, (int, float)) and not isinstance(value, bool) else 0)(zzsigv_X)",
       "error": null,
@@ -1813,6 +1801,91 @@
       "constant": [],
       "unprobed": [],
       "fieldized": "(lambda value: len(value.encode('utf-8')) if isinstance(value, str) else len(value) if isinstance(value, (bytes, list)) else 4 if isinstance(value, (int, float)) and not isinstance(value, bool) else 0)(zzsigv_X)"
+    },
+    {
+      "type": "data_bytes_concat",
+      "template": "crypto_bytes_concat(zzsigv_A, zzsigv_B)",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "crypto_bytes_concat(zzsigv_A, zzsigv_B)"
+    },
+    {
+      "type": "data_bytes_equal",
+      "template": "crypto_bytes_equal(zzsigv_A, zzsigv_B)",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "crypto_bytes_equal(zzsigv_A, zzsigv_B)"
+    },
+    {
+      "type": "data_bytes_increment",
+      "template": "crypto_bytes_increment(zzsigv_X)",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "crypto_bytes_increment(zzsigv_X)"
+    },
+    {
+      "type": "data_bytes_pad",
+      "template": "crypto_bytes_pad(zzsigv_X, zzsigv_SIZE)",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "crypto_bytes_pad(zzsigv_X, zzsigv_SIZE)"
+    },
+    {
+      "type": "data_bytes_slice",
+      "template": "crypto_bytes_slice(zzsigv_X, zzsigv_START, zzsigv_LENGTH)",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "crypto_bytes_slice(zzsigv_X, zzsigv_START, zzsigv_LENGTH)"
     },
     {
       "type": "data_bytes_to_int_list",
@@ -2877,23 +2950,6 @@
       "fieldized": "multivariate()[\"gauss_pmf\"](zzsigv_X, zzsigv_SIGMA)"
     },
     {
-      "type": "gcm_encrypt",
-      "template": "bytes(gcm_encrypt(zzsigv_KEY, zzsigv_IV, zzsigv_AAD, zzsigv_MSG))",
-      "error": null,
-      "io": {
-        "output": true,
-        "previous": false,
-        "next": false
-      },
-      "fields": [],
-      "probes": [],
-      "combos": [],
-      "invisible": [],
-      "constant": [],
-      "unprobed": [],
-      "fieldized": "bytes(gcm_encrypt(zzsigv_KEY, zzsigv_IV, zzsigv_AAD, zzsigv_MSG))"
-    },
-    {
       "type": "gcm_gctr",
       "template": "bytes(gcm_gctr(zzsigv_KEY, zzsigv_ICB, zzsigv_X))",
       "error": null,
@@ -3912,23 +3968,6 @@
       "fieldized": "hex_to_bytes(zzsigv_INPUT)"
     },
     {
-      "type": "hkdf",
-      "template": "bytes(hkdf(zzsigv_SALT, zzsigv_IKM, zzsigv_INFO, zzsigv_LEN))",
-      "error": null,
-      "io": {
-        "output": true,
-        "previous": false,
-        "next": false
-      },
-      "fields": [],
-      "probes": [],
-      "combos": [],
-      "invisible": [],
-      "constant": [],
-      "unprobed": [],
-      "fieldized": "bytes(hkdf(zzsigv_SALT, zzsigv_IKM, zzsigv_INFO, zzsigv_LEN))"
-    },
-    {
       "type": "hkdf_expand",
       "template": "bytes(hkdf_expand(zzsigv_PRK, zzsigv_INFO, zzsigv_LEN))",
       "error": null,
@@ -4519,6 +4558,23 @@
       "fieldized": "hash_based()[\"merkle_root\"](zzsigv_LEAVES, zzsigv_LEAF_LEN, zzsigv_ADRS)"
     },
     {
+      "type": "miller_rabin",
+      "template": "miller_rabin_is_prime(zzsigv_N, zzsigv_ROUNDS)",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "miller_rabin_is_prime(zzsigv_N, zzsigv_ROUNDS)"
+    },
+    {
       "type": "mldsa_sign",
       "template": "bytes(ml_dsa_sign(zzsigv_SECRET_KEY, zzsigv_MESSAGE))",
       "error": null,
@@ -4551,74 +4607,6 @@
       "constant": [],
       "unprobed": [],
       "fieldized": "ml_dsa_verify(zzsigv_PUBLIC_KEY, zzsigv_MESSAGE, zzsigv_SIGNATURE)"
-    },
-    {
-      "type": "mode_cbc_encrypt",
-      "template": "bytes(aes_cbc_encrypt(zzsigv_DATA, zzsigv_KEY, zzsigv_IV))",
-      "error": null,
-      "io": {
-        "output": true,
-        "previous": false,
-        "next": false
-      },
-      "fields": [],
-      "probes": [],
-      "combos": [],
-      "invisible": [],
-      "constant": [],
-      "unprobed": [],
-      "fieldized": "bytes(aes_cbc_encrypt(zzsigv_DATA, zzsigv_KEY, zzsigv_IV))"
-    },
-    {
-      "type": "mode_ctr_encrypt",
-      "template": "bytes(aes_ctr_encrypt(zzsigv_DATA, zzsigv_KEY, zzsigv_NONCE))",
-      "error": null,
-      "io": {
-        "output": true,
-        "previous": false,
-        "next": false
-      },
-      "fields": [],
-      "probes": [],
-      "combos": [],
-      "invisible": [],
-      "constant": [],
-      "unprobed": [],
-      "fieldized": "bytes(aes_ctr_encrypt(zzsigv_DATA, zzsigv_KEY, zzsigv_NONCE))"
-    },
-    {
-      "type": "mode_ecb_decrypt",
-      "template": "bytes(aes_ecb_decrypt(zzsigv_DATA, zzsigv_KEY))",
-      "error": null,
-      "io": {
-        "output": true,
-        "previous": false,
-        "next": false
-      },
-      "fields": [],
-      "probes": [],
-      "combos": [],
-      "invisible": [],
-      "constant": [],
-      "unprobed": [],
-      "fieldized": "bytes(aes_ecb_decrypt(zzsigv_DATA, zzsigv_KEY))"
-    },
-    {
-      "type": "mode_ecb_encrypt",
-      "template": "bytes(aes_ecb_encrypt(zzsigv_DATA, zzsigv_KEY))",
-      "error": null,
-      "io": {
-        "output": true,
-        "previous": false,
-        "next": false
-      },
-      "fields": [],
-      "probes": [],
-      "combos": [],
-      "invisible": [],
-      "constant": [],
-      "unprobed": [],
-      "fieldized": "bytes(aes_ecb_encrypt(zzsigv_DATA, zzsigv_KEY))"
     },
     {
       "type": "mv_quad_eval",
@@ -6535,59 +6523,6 @@
       "fieldized": "data.hex()"
     },
     {
-      "type": "sha3_hash",
-      "template": "sha3_hash(zzsigv_MSG, 224, 144)",
-      "error": null,
-      "io": {
-        "output": true,
-        "previous": false,
-        "next": false
-      },
-      "fields": [
-        {
-          "name": "SIZE",
-          "kind": "dropdown",
-          "defaultValue": "224",
-          "options": [
-            "224",
-            "256",
-            "384",
-            "512"
-          ]
-        }
-      ],
-      "probes": [
-        {
-          "name": "SIZE",
-          "kind": "dropdown",
-          "visible": true,
-          "constant": false,
-          "emittedDefault": null,
-          "variants": [
-            {
-              "value": "256",
-              "template": "sha3_hash(zzsigv_MSG, 256, 136)"
-            },
-            {
-              "value": "384",
-              "template": "sha3_hash(zzsigv_MSG, 384, 104)"
-            },
-            {
-              "value": "512",
-              "template": "sha3_hash(zzsigv_MSG, 512, 72)"
-            }
-          ],
-          "wildcard": null,
-          "valueShape": null
-        }
-      ],
-      "combos": [],
-      "invisible": [],
-      "constant": [],
-      "unprobed": [],
-      "fieldized": "sha3_hash(zzsigv_MSG, 224, 144)"
-    },
-    {
       "type": "slh_addr",
       "template": "hash_based()[\"slh_addr\"](zzsigv_LAYER, zzsigv_TREE, zzsigv_LEAF, 0)",
       "error": null,
@@ -6921,6 +6856,40 @@
       "constant": [],
       "unprobed": [],
       "fieldized": "sm2_verify(zzsigv_PAX, zzsigv_PAY, zzsigv_IDA, zzsigv_MSG, zzsigv_R, zzsigv_S)"
+    },
+    {
+      "type": "sm4_encrypt_block",
+      "template": "bytes(sm4_whole_encrypt_block(zzsigv_STATE, zzsigv_KEY))",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "bytes(sm4_whole_encrypt_block(zzsigv_STATE, zzsigv_KEY))"
+    },
+    {
+      "type": "sm4_key_expand",
+      "template": "bytes(sm4_whole_key_expand(zzsigv_KEY))",
+      "error": null,
+      "io": {
+        "output": true,
+        "previous": false,
+        "next": false
+      },
+      "fields": [],
+      "probes": [],
+      "combos": [],
+      "invisible": [],
+      "constant": [],
+      "unprobed": [],
+      "fieldized": "bytes(sm4_whole_key_expand(zzsigv_KEY))"
     },
     {
       "type": "sm4_linear_transform",
@@ -7886,23 +7855,6 @@
       "constant": [],
       "unprobed": [],
       "fieldized": "bytes(x25519(zzsigv_SCALAR, zzsigv_U))"
-    },
-    {
-      "type": "xts_encrypt",
-      "template": "bytes(xts_encrypt(zzsigv_KEY, zzsigv_TWEAK, zzsigv_MSG))",
-      "error": null,
-      "io": {
-        "output": true,
-        "previous": false,
-        "next": false
-      },
-      "fields": [],
-      "probes": [],
-      "combos": [],
-      "invisible": [],
-      "constant": [],
-      "unprobed": [],
-      "fieldized": "bytes(xts_encrypt(zzsigv_KEY, zzsigv_TWEAK, zzsigv_MSG))"
     },
     {
       "type": "xts_tweak_mul",

@@ -159,14 +159,19 @@
       ],
       "blocks": {
         "existing": [
-          "cmac_mac",
-          "cmac_subkeys"
+          "aes_encrypt_block",
+          "cmac_subkeys",
+          "cmac_last_mask",
+          "data_block_count",
+          "data_bytes_slice",
+          "data_bytes_xor",
+          "ctrl_iterate"
         ],
         "planned": []
       },
       "vectors": {
         "status": "wired",
-        "detail": "demos/procedures/CMAC-AES.json 由 verify:demos 双语言执行 RFC 4493 §4 的 0/16/40/64 字节四条向量；tests/unit/cmac-block-contract.test.ts 另直接驱动块核对同组向量与 15/17 字节密钥拒绝"
+        "detail": "demos/procedures/CMAC-AES.json 的 CMAC_AES 过程由基元（cmac_subkeys → data_bytes_slice → cmac_last_mask → ctrl_iterate → aes_encrypt_block）搭出，由 verify:demos 双语言执行 RFC 4493 §4 的 0/16/40/64 字节四条向量；tests/unit/cmac-block-contract.test.ts 仍直接驱动已降格的 cmac_mac 块核对同组向量与 15/17 字节密钥拒绝"
       }
     }
   ],

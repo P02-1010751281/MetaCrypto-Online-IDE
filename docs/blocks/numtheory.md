@@ -72,6 +72,7 @@
 | `rsa_decrypt` | 1 | value(→) | Bytes&Bytes→Bytes | 教学实现，参照 RFC 8017 RSAES-PKCS1-v1_5：`m^d mod n` 去填充 |
 | `rsa_sign` | 1 | value(→) | Bytes&Bytes→Bytes | 教学实现，参照 RFC 8017 RSASSA-PKCS1-v1_5：SHA-256 + DigestInfo 编码，`m^d mod n` |
 | `rsa_verify` | 1 | value(→) | Bytes&Bytes&Bytes→Boolean | 教学实现，参照 RFC 8017 RSASSA-PKCS1-v1_5 验签 |
+| `miller_rabin` | 1 | value(→) | IntList&Number→Boolean | Miller–Rabin 素性测试：`n` 为低位在前 32 位 limb 数组，`rounds` 取 1–12，用固定素基底（2,3,5,7,…,37 的前 rounds 个）逐轮判定。**不是概率版本**，也不是 FIPS 186-5 的完整素性判定流程；固定基底使结果可跨语言复现，`rounds=4` 时 3215031751 会被放过（已知强伪素数边界），`rounds=5` 起判为合数 |
 
 密钥互操作测试不属于符合性测试或认证。该密钥格式含私钥材料，只用于课堂演示；RFC 8017 定义 RSA 方案，不定义此处密钥生成算法。FIPS 186-5 §5.1 规定签名模数至少 2048 位；512/1024 位不满足该参数要求，2048 位选项也不证明密钥生成符合性。参见 [FIPS 186-5 RSA 密钥生成要求](../standards/fips186-5-ecdsa/05-RSA-Key-Generation.md) 与 [RFC 8017 结构化条目](../standards/rfc8017-pkcs1/01-RSA.md)。
 

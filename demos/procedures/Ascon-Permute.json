@@ -1,0 +1,66 @@
+{
+ "blocks": {
+  "languageVersion": 0,
+  "blocks": [
+   {
+    "type": "procedures_defreturn",
+    "id": "def_AsconPermute",
+    "x": 40,
+    "y": 40,
+    "extraState": {
+     "params": [
+      {
+       "name": "s",
+       "id": "s",
+       "type": "bytes"
+      },
+      {
+       "name": "rounds",
+       "id": "rounds",
+       "type": "int"
+      }
+     ],
+     "hasStatements": false
+    },
+    "fields": {
+     "NAME": "AsconPermute"
+    },
+    "inputs": {
+     "RETURN": {
+      "block": {
+       "type": "ascon_permute",
+       "id": "ap_call",
+       "inline": true,
+       "inputs": {
+        "STATE": {
+         "block": {
+          "type": "variables_get",
+          "id": "ap_s",
+          "fields": {
+           "VAR": {
+            "id": "s",
+            "name": "s"
+           }
+          }
+         }
+        },
+        "ROUNDS": {
+         "block": {
+          "type": "variables_get",
+          "id": "ap_r",
+          "fields": {
+           "VAR": {
+            "id": "rounds",
+            "name": "rounds"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  ]
+ }
+}

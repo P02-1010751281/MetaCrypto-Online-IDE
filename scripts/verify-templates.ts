@@ -20,6 +20,19 @@ import {
   MLKEM_ENCAPS_BODY_STATE,
   MLKEM_ENCAPS_RETURN_STATE,
 } from '@/blocks/procedure/encaps-prefill';
+import {
+  SHA256_HASH_BODY_STATE,
+  SHA256_HASH_RETURN_STATE,
+  SM3_HASH_RETURN_STATE,
+} from '@/blocks/procedure/hash-prefill';
+import {
+  CRYPTO_ENCRYPT_BODY_STATE, CRYPTO_ENCRYPT_RETURN_STATE,
+  CRYPTO_DECRYPT_BODY_STATE, CRYPTO_DECRYPT_RETURN_STATE,
+  MODE_ECB_BODY_STATE, MODE_ECB_RETURN_STATE,
+  MODE_CBC_BODY_STATE, MODE_CBC_RETURN_STATE,
+  MODE_CTR_BODY_STATE, MODE_CTR_RETURN_STATE,
+  MODE_GCM_BODY_STATE, MODE_GCM_RETURN_STATE,
+} from '@/blocks/procedure/mode-prefill';
 
 const DRIVER_TIMEOUT_MS = 30_000;
 
@@ -59,23 +72,146 @@ function errorMessage(error: unknown): string {
 // returnChain 顺序：叶子 → 根（buildReturnChain 语义）
 const TEMPLATES: TemplateCase[] = [
   { name: 'crypto_hash_func', paramName: 'message', paramType: 'message', returnChain: ['variables_get', 'hash_sha256_pad'] },
-  { name: 'crypto_encrypt_func', paramName: 'message', paramType: 'message', returnChain: ['variables_get', 'mode_ecb_encrypt'] },
-  { name: 'crypto_decrypt_func', paramName: 'ciphertext', paramType: 'message', returnChain: ['variables_get', 'mode_ecb_decrypt'] },
+  // 通用加/解密模板：SP 800-38A §6.1 的原子组合，FIPS 197 附录 C.1 已知答案
+  {
+    name: 'crypto_encrypt_func', paramName: 'message', paramType: 'bytes', additionalParams: [{ name: 'key', type: 'bytes' }],
+    returnChain: [], bodyState: CRYPTO_ENCRYPT_BODY_STATE, returnState: CRYPTO_ENCRYPT_RETURN_STATE,
+    pyDriver: [
+      "msg = bytes.fromhex('6bc1bee22e409f96e93d7e117393172a')",
+      "key = bytes.fromhex('2b7e151628aed2a6abf7158809cf4f3c')",
+      'print(Tpl_encrypt_func(msg, key).hex())',
+    ].join('\n'),
+    pyExpect: '3ad77bb40d7a3660a89ecaf32466ef97',
+    jsDriver: [
+      'function hx(s){return Uint8Array.from(s.match(/../g).map(function(x){return parseInt(x,16);}));}',
+      "console.log(Buffer.from(Tpl_encrypt_func(hx('6bc1bee22e409f96e93d7e117393172a'), hx('2b7e151628aed2a6abf7158809cf4f3c'))).toString('hex'));",
+    ].join('\n'),
+    jsExpect: '3ad77bb40d7a3660a89ecaf32466ef97',
+  },
+  {
+    name: 'crypto_decrypt_func', paramName: 'ciphertext', paramType: 'bytes', additionalParams: [{ name: 'key', type: 'bytes' }],
+    returnChain: [], bodyState: CRYPTO_DECRYPT_BODY_STATE, returnState: CRYPTO_DECRYPT_RETURN_STATE,
+    pyDriver: [
+      "ct = bytes.fromhex('3ad77bb40d7a3660a89ecaf32466ef97')",
+      "key = bytes.fromhex('2b7e151628aed2a6abf7158809cf4f3c')",
+      'print(Tpl_decrypt_func(ct, key).hex())',
+    ].join('\n'),
+    pyExpect: '6bc1bee22e409f96e93d7e117393172a',
+    jsDriver: [
+      'function hx(s){return Uint8Array.from(s.match(/../g).map(function(x){return parseInt(x,16);}));}',
+      "console.log(Buffer.from(Tpl_decrypt_func(hx('3ad77bb40d7a3660a89ecaf32466ef97'), hx('2b7e151628aed2a6abf7158809cf4f3c'))).toString('hex'));",
+    ].join('\n'),
+    jsExpect: '6bc1bee22e409f96e93d7e117393172a',
+  },
   { name: 'proc_aes_round', paramName: 'state', paramType: 'int_list', returnChain: ['variables_get', 'aes_sub_bytes', 'aes_shift_rows', 'aes_mix_columns', 'aes_add_round_key'] },
   { name: 'proc_aes_last_round', paramName: 'state', paramType: 'int_list', returnChain: ['variables_get', 'aes_sub_bytes', 'aes_shift_rows', 'aes_add_round_key'] },
-  { name: 'proc_sha256_hash', paramName: 'msg', paramType: 'message', returnChain: ['variables_get', 'hash_sha256_pad'] },
-  { name: 'proc_sm3_hash', paramName: 'msg', paramType: 'message', returnChain: ['variables_get', 'hash_sm3_pad'] },
+  // 完整 SHA-256 组合：pad → 分块 → 逐块 schedule/compress → 摘要；驱动用 FIPS 180-4 附录 A.1 的 "abc" 摘要
+  {
+    name: 'proc_sha256_hash', paramName: 'msg', paramType: 'message', returnChain: [],
+    bodyState: SHA256_HASH_BODY_STATE, returnState: SHA256_HASH_RETURN_STATE,
+    pyDriver: "print(bytes(Tpl_sha256_hash(b'abc')).hex())",
+    pyExpect: 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad',
+    jsDriver: "console.log(Buffer.from(Tpl_sha256_hash(new TextEncoder().encode('abc'))).toString('hex'));",
+    jsExpect: 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad',
+  },
+  // SM3：compress(V=IV, W=pad(msg))；驱动用 GB/T 32905-2016 附录 A.1 的 "abc" 摘要
+  {
+    name: 'proc_sm3_hash', paramName: 'msg', paramType: 'message', returnChain: [],
+    returnState: SM3_HASH_RETURN_STATE,
+    pyDriver: "print(''.join(f'{x:08x}' for x in Tpl_sm3_hash(b'abc')))",
+    pyExpect: '66c7f0f462eeedd9d1f2d46bdc10e4e24167c4875cf2f7a2297da02b8f4ba8e0',
+    jsDriver: "console.log(Tpl_sm3_hash(new TextEncoder().encode('abc')).map((x) => (x >>> 0).toString(16).padStart(8, '0')).join(''));",
+    jsExpect: '66c7f0f462eeedd9d1f2d46bdc10e4e24167c4875cf2f7a2297da02b8f4ba8e0',
+  },
   { name: 'proc_ntt_vec', paramName: 'vec', paramType: 'int_list', returnChain: ['variables_get', 'pq_ntt'] },
   { name: 'proc_pq_cbd', paramName: 'seed', paramType: 'seed', returnChain: ['variables_get', 'pq_sample_poly_cbd'] },
   { name: 'proc_pq_sample', paramName: 'seed', paramType: 'seed', returnChain: ['variables_get', 'pq_sample_ntt'] },
   { name: 'proc_pq_vec_add', paramName: 'a', paramType: 'int_list', returnChain: ['variables_get', 'pq_poly_add'] },
   { name: 'proc_pq_vec_sub', paramName: 'a', paramType: 'int_list', returnChain: ['variables_get', 'pq_poly_sub'] },
   { name: 'proc_pq_mat_mul', paramName: 'mat', paramType: 'int_list', returnChain: ['variables_get', 'pq_mat_vec_mul'] },
-  { name: 'proc_mode_ecb', paramName: 'data', returnChain: ['variables_get', 'mode_ecb_encrypt'] },
-  { name: 'proc_mode_cbc', paramName: 'data', returnChain: ['variables_get', 'mode_cbc_encrypt'] },
-  { name: 'proc_mode_ctr', paramName: 'data', returnChain: ['variables_get', 'mode_ctr_encrypt'] },
-  // Intentionally a CTR-only starting scaffold, not a GCM implementation.
-  { name: 'proc_mode_gcm', paramName: 'data', returnChain: ['variables_get', 'mode_ctr_encrypt'] },
+  // ECB：SP 800-38A F.1.1（4 块）已知答案；另验证非整块输入被守卫中止
+  {
+    name: 'proc_mode_ecb', paramName: 'data', paramType: 'bytes', additionalParams: [{ name: 'key', type: 'bytes' }],
+    returnChain: [], bodyState: MODE_ECB_BODY_STATE, returnState: MODE_ECB_RETURN_STATE,
+    pyDriver: [
+      "data = bytes.fromhex('6bc1bee22e409f96e93d7e117393172aae2d8a571e03ac9c9eb76fac45af8e5130c81c46a35ce411e5fbc1191a0a52eff69f2445df4f9b17ad2b417be66c3710')",
+      "key = bytes.fromhex('2b7e151628aed2a6abf7158809cf4f3c')",
+      'print(Tpl_mode_ecb(data, key).hex())',
+      'try:',
+      "    Tpl_mode_ecb(b'abc', key)",
+      "    print('NO_THROW')",
+      'except ValueError:',
+      "    print('ABORT')",
+    ].join('\n'),
+    pyExpect: '3ad77bb40d7a3660a89ecaf32466ef97f5d3d58503b9699de785895a96fdbaaf43b1cd7f598ece23881b00e3ed0306887b0c785e27e8ad3f8223207104725dd4\nABORT',
+    jsDriver: [
+      'function hx(s){return Uint8Array.from(s.match(/../g).map(function(x){return parseInt(x,16);}));}',
+      "console.log(Buffer.from(Tpl_mode_ecb(hx('6bc1bee22e409f96e93d7e117393172aae2d8a571e03ac9c9eb76fac45af8e5130c81c46a35ce411e5fbc1191a0a52eff69f2445df4f9b17ad2b417be66c3710'), hx('2b7e151628aed2a6abf7158809cf4f3c'))).toString('hex'));",
+      'try { Tpl_mode_ecb(hx(\'616263\'), hx(\'2b7e151628aed2a6abf7158809cf4f3c\')); console.log(\'NO_THROW\'); } catch (e) { console.log(\'ABORT\'); }',
+    ].join('\n'),
+    jsExpect: '3ad77bb40d7a3660a89ecaf32466ef97f5d3d58503b9699de785895a96fdbaaf43b1cd7f598ece23881b00e3ed0306887b0c785e27e8ad3f8223207104725dd4\nABORT',
+  },
+  // CBC：SP 800-38A F.2.1（4 块、16 B IV）
+  {
+    name: 'proc_mode_cbc', paramName: 'data', paramType: 'bytes',
+    additionalParams: [{ name: 'key', type: 'bytes' }, { name: 'iv', type: 'bytes' }],
+    returnChain: [], bodyState: MODE_CBC_BODY_STATE, returnState: MODE_CBC_RETURN_STATE,
+    pyDriver: [
+      "data = bytes.fromhex('6bc1bee22e409f96e93d7e117393172aae2d8a571e03ac9c9eb76fac45af8e5130c81c46a35ce411e5fbc1191a0a52eff69f2445df4f9b17ad2b417be66c3710')",
+      "key = bytes.fromhex('2b7e151628aed2a6abf7158809cf4f3c')",
+      "iv = bytes.fromhex('000102030405060708090a0b0c0d0e0f')",
+      'print(Tpl_mode_cbc(data, key, iv).hex())',
+    ].join('\n'),
+    pyExpect: '7649abac8119b246cee98e9b12e9197d5086cb9b507219ee95db113a917678b273bed6b8e3c1743b7116e69e222295163ff1caa1681fac09120eca307586e1a7',
+    jsDriver: [
+      'function hx(s){return Uint8Array.from(s.match(/../g).map(function(x){return parseInt(x,16);}));}',
+      "console.log(Buffer.from(Tpl_mode_cbc(hx('6bc1bee22e409f96e93d7e117393172aae2d8a571e03ac9c9eb76fac45af8e5130c81c46a35ce411e5fbc1191a0a52eff69f2445df4f9b17ad2b417be66c3710'), hx('2b7e151628aed2a6abf7158809cf4f3c'), hx('000102030405060708090a0b0c0d0e0f'))).toString('hex'));",
+    ].join('\n'),
+    jsExpect: '7649abac8119b246cee98e9b12e9197d5086cb9b507219ee95db113a917678b273bed6b8e3c1743b7116e69e222295163ff1caa1681fac09120eca307586e1a7',
+  },
+  // CTR：SP 800-38A F.5.1（4 块）+ 5 字节末块截断
+  {
+    name: 'proc_mode_ctr', paramName: 'data', paramType: 'bytes',
+    additionalParams: [{ name: 'key', type: 'bytes' }, { name: 'nonce', type: 'bytes' }],
+    returnChain: [], bodyState: MODE_CTR_BODY_STATE, returnState: MODE_CTR_RETURN_STATE,
+    pyDriver: [
+      "data = bytes.fromhex('6bc1bee22e409f96e93d7e117393172aae2d8a571e03ac9c9eb76fac45af8e5130c81c46a35ce411e5fbc1191a0a52eff69f2445df4f9b17ad2b417be66c3710')",
+      "key = bytes.fromhex('2b7e151628aed2a6abf7158809cf4f3c')",
+      "ctr = bytes.fromhex('f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff')",
+      'print(Tpl_mode_ctr(data, key, ctr).hex())',
+      "print(Tpl_mode_ctr(bytes.fromhex('6bc1bee22e'), key, ctr).hex())",
+    ].join('\n'),
+    pyExpect: '874d6191b620e3261bef6864990db6ce9806f66b7970fdff8617187bb9fffdff5ae4df3edbd5d35e5b4f09020db03eab1e031dda2fbe03d1792170a0f3009cee\n874d6191b6',
+    jsDriver: [
+      'function hx(s){return Uint8Array.from(s.match(/../g).map(function(x){return parseInt(x,16);}));}',
+      "console.log(Buffer.from(Tpl_mode_ctr(hx('6bc1bee22e409f96e93d7e117393172aae2d8a571e03ac9c9eb76fac45af8e5130c81c46a35ce411e5fbc1191a0a52eff69f2445df4f9b17ad2b417be66c3710'), hx('2b7e151628aed2a6abf7158809cf4f3c'), hx('f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff'))).toString('hex'));",
+      "console.log(Buffer.from(Tpl_mode_ctr(hx('6bc1bee22e'), hx('2b7e151628aed2a6abf7158809cf4f3c'), hx('f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff'))).toString('hex'));",
+    ].join('\n'),
+    jsExpect: '874d6191b620e3261bef6864990db6ce9806f66b7970fdff8617187bb9fffdff5ae4df3edbd5d35e5b4f09020db03eab1e031dda2fbe03d1792170a0f3009cee\n874d6191b6',
+  },
+  // GCM：GCM 规范 Test Case 4（96-bit IV）与 Test Case 5（8 B IV，走 J0 的 GHASH 派生），均含 20 B AAD、60 B 非整块明文
+  {
+    name: 'proc_mode_gcm', paramName: 'key', paramType: 'bytes',
+    additionalParams: [{ name: 'iv', type: 'int_list' }, { name: 'aad', type: 'int_list' }, { name: 'msg', type: 'bytes' }],
+    returnChain: [], bodyState: MODE_GCM_BODY_STATE, returnState: MODE_GCM_RETURN_STATE,
+    pyDriver: [
+      "key = bytes.fromhex('feffe9928665731c6d6a8f9467308308')",
+      "iv = list(bytes.fromhex('cafebabefacedbaddecaf888'))",
+      "aad = list(bytes.fromhex('feedfacedeadbeeffeedfacedeadbeefabaddad2'))",
+      "msg = bytes.fromhex('d9313225f88406e5a55909c5aff5269a86a7a9531534f7da2e4c303d8a318a721c3c0c95956809532fcf0e2449a6b525b16aedf5aa0de657ba637b39')",
+      'print(Tpl_mode_gcm(key, iv, aad, msg).hex())',
+      '# Test Case 5：8 字节 IV —— 走 J0 的 GHASH 派生分支（非 96-bit fast path）',
+      "iv8 = list(bytes.fromhex('cafebabefacedbad'))",
+      'print(Tpl_mode_gcm(key, iv8, aad, msg).hex())',
+    ].join('\n'),
+    pyExpect: '42831ec2217774244b7221b784d0d49ce3aa212f2c02a4e035c17e2329aca12e21d514b25466931c7d8f6a5aac84aa051ba30b396a0aac973d58e0915bc94fbc3221a5db94fae95ae7121a47\n61353b4c2806934a777ff51fa22a4755699b2a714fcdc6f83766e5f97b6c742373806900e49f24b22b097544d4896b424989b5e1ebac0f07c23f45983612d2e79e3b0785561be14aaca2fccb',
+    jsDriver: [
+      'function hx(s){return Uint8Array.from(s.match(/../g).map(function(x){return parseInt(x,16);}));}',
+      "console.log(Buffer.from(Tpl_mode_gcm(hx('feffe9928665731c6d6a8f9467308308'), Array.from(hx('cafebabefacedbaddecaf888')), Array.from(hx('feedfacedeadbeeffeedfacedeadbeefabaddad2')), hx('d9313225f88406e5a55909c5aff5269a86a7a9531534f7da2e4c303d8a318a721c3c0c95956809532fcf0e2449a6b525b16aedf5aa0de657ba637b39'))).toString('hex'));",
+      "console.log(Buffer.from(Tpl_mode_gcm(hx('feffe9928665731c6d6a8f9467308308'), Array.from(hx('cafebabefacedbad')), Array.from(hx('feedfacedeadbeeffeedfacedeadbeefabaddad2')), hx('d9313225f88406e5a55909c5aff5269a86a7a9531534f7da2e4c303d8a318a721c3c0c95956809532fcf0e2449a6b525b16aedf5aa0de657ba637b39'))).toString('hex'));",
+    ].join('\n'),
+    jsExpect: '42831ec2217774244b7221b784d0d49ce3aa212f2c02a4e035c17e2329aca12e21d514b25466931c7d8f6a5aac84aa051ba30b396a0aac973d58e0915bc94fbc3221a5db94fae95ae7121a47\n61353b4c2806934a777ff51fa22a4755699b2a714fcdc6f83766e5f97b6c742373806900e49f24b22b097544d4896b424989b5e1ebac0f07c23f45983612d2e79e3b0785561be14aaca2fccb',
+  },
   { name: 'proc_sponge_duplex', paramName: 'state', paramType: 'int_list', returnChain: ['variables_get', 'sponge_squeeze'] },
   { name: 'proc_sm4_round', paramName: 'state', paramType: 'int_list', returnChain: ['variables_get', 'sm4_round_func'],
     pyDriver: "state = [0x01,0x23,0x45,0x67]\nprint(''.join(f'{b:02x}' for b in Tpl_sm4_round(state)))",
@@ -681,6 +817,134 @@ async function main() {
             throw new Error(`${tc.name}: RETURN 未连接到 ret 变量`);
           }
         }
+        // SHA-256 模板：语句链与循环体必须与 Demo 的原子组合同构（独立于生产 bodyState 断言，
+        // 生产 state 改了这里不会跟着静默变化）。
+        if (tc.name === 'proc_sha256_hash') {
+          const actualStatements: string[] = [];
+          let statement = bodyRoot;
+          let loopBlock: BlocklyCore.Block | null = null;
+          while (statement) {
+            const name = statement.getField('VAR')?.getText();
+            // ctrl_iterate 没有 VALUE 输入（循环次数走 TIMES），用块类型占位
+            const valueType = statement.type === 'ctrl_iterate'
+              ? 'ctrl_iterate'
+              : statement.getInput('VALUE')?.connection?.targetBlock()?.type;
+            actualStatements.push(`${name}:${valueType}`);
+            if (statement.type === 'ctrl_iterate') loopBlock = statement;
+            statement = statement.getNextBlock();
+          }
+          const expectedStatements = ['padded:hash_sha256_pad', 'n:data_block_count', 'v:data_int_list_to_words32', 'i:ctrl_iterate'];
+          if (actualStatements.join(',') !== expectedStatements.join(',')) {
+            throw new Error(`${tc.name}: BODY 语句链错误（实际 ${actualStatements.join(',')}；预期 ${expectedStatements.join(',')}）`);
+          }
+          if (!loopBlock) throw new Error(`${tc.name}: 未找到循环块`);
+          const loopTimes = loopBlock.getInput('TIMES')?.connection?.targetBlock();
+          if (loopTimes?.type !== 'variables_get' || loopTimes.getField('VAR')?.getText() !== 'n') {
+            throw new Error(`${tc.name}: 循环次数未接分块计数 n（实际 ${loopTimes?.type ?? '空'}）`);
+          }
+          const loopStatements: string[] = [];
+          let loopStatement = loopBlock.getInput('DO')?.connection?.targetBlock() ?? null;
+          while (loopStatement) {
+            const name = loopStatement.getField('VAR')?.getText();
+            const valueType = loopStatement.getInput('VALUE')?.connection?.targetBlock()?.type;
+            loopStatements.push(`${name}:${valueType}`);
+            loopStatement = loopStatement.getNextBlock();
+          }
+          const expectedLoop = ['w:hash_sha256_schedule', 'v:hash_sha256_compress_w'];
+          if (loopStatements.join(',') !== expectedLoop.join(',')) {
+            throw new Error(`${tc.name}: 循环体错误（实际 ${loopStatements.join(',')}；预期 ${expectedLoop.join(',')}）`);
+          }
+          if (returnRoot?.type !== 'hash_state_to_bytes') {
+            throw new Error(`${tc.name}: RETURN 未经过 hash_state_to_bytes`);
+          }
+        }
+        // 分组模式模板：语句链按 Demo 的原子组合独立书写（不从生产 state 推导），
+        // 防止生产 state 与断言同时漂移。
+        const statementList = (start: BlocklyCore.Block | null): string[] => {
+          const out: string[] = [];
+          let cursor = start;
+          while (cursor) {
+            const name = cursor.getField('VAR')?.getText() ?? 'guard';
+            // variables_set 记它的值表达式根类型；其它语句（守卫/循环）记块类型
+            const kind = cursor.type === 'variables_set'
+              ? cursor.getInput('VALUE')?.connection?.targetBlock()?.type ?? 'empty'
+              : cursor.type;
+            out.push(`${name}:${kind}`);
+            cursor = cursor.getNextBlock();
+          }
+          return out;
+        };
+        const expectStatements = (expected: string[], where: string) => {
+          let start: BlocklyCore.Block | null = bodyRoot;
+          if (where === 'loop') {
+            // 循环体：先在语句链里找到 ctrl_iterate，再取它的 DO
+            while (start && start.type !== 'ctrl_iterate') start = start.getNextBlock();
+            start = start?.getInputTargetBlock('DO') ?? null;
+          }
+          const actual = statementList(start);
+          const wanted = expected;
+          if (actual.join(',') !== wanted.join(',')) {
+            throw new Error(`${tc.name}: ${where === 'loop' ? '循环体' : '语句链'}错误（实际 ${actual.join(',')}；预期 ${wanted.join(',')}）`);
+          }
+        };
+        if (tc.name === 'crypto_encrypt_func' || tc.name === 'crypto_decrypt_func') {
+          expectStatements(['guard:controls_if', 'guard:controls_if', 'n:data_block_count', 'acc:data_bytes_slice', 'i:ctrl_iterate'], 'body');
+          expectStatements(['acc:data_bytes_concat'], 'loop');
+          const expectedLoopValue = tc.name === 'crypto_decrypt_func' ? 'aes_decrypt_block' : 'aes_encrypt_block';
+          const loopValue = (() => {
+            let cursor: BlocklyCore.Block | null = bodyRoot;
+            while (cursor && cursor.type !== 'ctrl_iterate') cursor = cursor.getNextBlock();
+            const first = cursor?.getInputTargetBlock('DO') ?? null;
+            return first?.getInput('VALUE')?.connection?.targetBlock()
+              ?.getInput('B')?.connection?.targetBlock()?.type;
+          })();
+          if (loopValue !== expectedLoopValue) {
+            throw new Error(`${tc.name}: 循环体未调用 ${expectedLoopValue}（实际 ${loopValue ?? '空'}）`);
+          }
+          if (returnRoot?.type !== 'variables_get' || returnRoot.getField('VAR')?.getText() !== 'acc') {
+            throw new Error(`${tc.name}: RETURN 未接 acc`);
+          }
+        }
+        if (tc.name === 'proc_mode_ecb') {
+          expectStatements(['guard:controls_if', 'guard:controls_if', 'n:data_block_count', 'acc:data_bytes_slice', 'i:ctrl_iterate'], 'body');
+          expectStatements(['acc:data_bytes_concat'], 'loop');
+          if (returnRoot?.type !== 'variables_get' || returnRoot.getField('VAR')?.getText() !== 'acc') {
+            throw new Error(`${tc.name}: RETURN 未接 acc`);
+          }
+        }
+        if (tc.name === 'proc_mode_cbc') {
+          expectStatements(['guard:controls_if', 'guard:controls_if', 'n:data_block_count', 'acc:data_bytes_slice', 'prev:variables_get', 'i:ctrl_iterate'], 'body');
+          expectStatements(['c:aes_encrypt_block', 'acc:data_bytes_concat', 'prev:variables_get'], 'loop');
+          if (returnRoot?.type !== 'variables_get' || returnRoot.getField('VAR')?.getText() !== 'acc') {
+            throw new Error(`${tc.name}: RETURN 未接 acc`);
+          }
+        }
+        if (tc.name === 'proc_mode_ctr') {
+          expectStatements(['n:data_block_count', 'acc:data_bytes_slice', 'counter:variables_get', 'i:ctrl_iterate'], 'body');
+          expectStatements(['ks:aes_encrypt_block', 'chunk:data_bytes_slice', 'acc:data_bytes_concat', 'counter:data_bytes_increment'], 'loop');
+          if (returnRoot?.type !== 'variables_get' || returnRoot.getField('VAR')?.getText() !== 'acc') {
+            throw new Error(`${tc.name}: RETURN 未接 acc`);
+          }
+        }
+        if (tc.name === 'proc_mode_gcm') {
+          expectStatements(['h:aes_encrypt_block', 'j0:gcm_j0', 'c:gcm_gctr', 's:gcm_ghash'], 'body');
+          if (returnRoot?.type !== 'data_bytes_concat') {
+            throw new Error(`${tc.name}: RETURN 不是 C‖T 的拼接`);
+          }
+        }
+        // SM3 模板：compress(V=IV, W=pad(msg))——压缩块吃 IV 与填充后的消息，WP 留空。
+        if (tc.name === 'proc_sm3_hash') {
+          if (returnRoot?.type !== 'hash_sm3_compress') {
+            throw new Error(`${tc.name}: RETURN 根不是 hash_sm3_compress`);
+          }
+          if (returnRoot.getInputTargetBlock('V')?.type !== 'data_value') {
+            throw new Error(`${tc.name}: V 输入未接 IV 常量`);
+          }
+          const padded = returnRoot.getInputTargetBlock('W');
+          if (padded?.type !== 'hash_sm3_pad' || padded.getInputTargetBlock('INPUT')?.type !== 'variables_get') {
+            throw new Error(`${tc.name}: W 输入未接 pad(msg)`);
+          }
+        }
         const expectedTypes = [
           tc.name,
           ...tc.returnChain,
@@ -741,16 +1005,23 @@ async function main() {
     if (tc.bodyState) {
       fs.writeFileSync(`${tmpDir}/${tc.name}.dump.py`, pyCode);
       fs.writeFileSync(`${tmpDir}/${tc.name}.dump.js`, jsCode);
-      // 多语句模板：验证 def 签名（双参数 ek/m）+ RETURN 引用 ret 变量 + 语句链注入
+      // 有 BODY 模板至少要注入语句链，否则说明 bodyState 没落进 BODY 输入
+      const stmtCount = (pyCode.match(/ = /g) || []).length;
+      if (stmtCount < 1) {
+        problems.push('BODY 语句注入不足: ' + stmtCount);
+      }
+    }
+    // ML-KEM-Encaps 的专项形态断言：双参数 ek/m + RETURN 引用 ret + 完整 28 条语句
+    if (tc.name === 'proc_mlkem_encaps') {
       if (!pyCode.includes('def Tpl_mlkem_encaps(ek: bytes, m: bytes)')) {
         problems.push('def 签名非双参数 ek/m');
       }
       if (!pyCode.includes('return ret')) {
         problems.push('RETURN 未引用 ret');
       }
-      const stmtCount = (pyCode.match(/ = /g) || []).length;
-      if (stmtCount < 10) {
-        problems.push('BODY 语句注入不足: ' + stmtCount);
+      const mlkemStmtCount = (pyCode.match(/ = /g) || []).length;
+      if (mlkemStmtCount < 10) {
+        problems.push('BODY 语句注入不足: ' + mlkemStmtCount);
       }
     }
     // 1. 注入契约：return 表达式存在且引用 param 变量（variables_get 注入成功）
@@ -758,7 +1029,7 @@ async function main() {
     const jsReturnLine = jsCode.split('\n').filter((l) => l.trim().startsWith('return ')).join(' ');
     const pyHasParam = pyReturnLine.includes(tc.paramName) && pyReturnLine.length > 'return '.length;
     const jsHasParam = jsReturnLine.includes(tc.paramName) && jsReturnLine.length > 'return '.length;
-    if (!tc.bodyState && !pyHasParam && !jsHasParam) {
+    if (!tc.bodyState && !tc.returnState && !pyHasParam && !jsHasParam) {
       problems.push('return 链未注入 param 变量');
     }
     // 链块数检查：return 表达式应含至少一个链块调用（非裸变量）

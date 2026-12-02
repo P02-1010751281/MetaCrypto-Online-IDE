@@ -59,7 +59,7 @@ K2 = dbl(K1)
 验证入口：`cmac-xts-primitives-contract.test.ts` 双语言复现 RFC 4493 §4 的 `L→K1→K2`，
 `demos/procedures/CMAC-AES.json` 的 `CMAC_SUBKEYS` 过程在 `verify:demos` 中执行同一 `K1‖K2`。
 
-画布上另可逐步拼出这条链：`mode_ecb_encrypt` 以 `0^128` 与密钥算出 `L`（Bytes），经
+画布上另可逐步拼出这条链：`aes_encrypt_block` 以 `0^128` 与密钥算出 `L`（Bytes），经
 `data_bytes_to_int_list` 显式转成 IntList 后接两次 `cmac_double` 得 `K1`、`K2`；连接结果由
 `p4-connect-probe` 的 `subkey-l-convert` / `subkey-double` 两条用例实测（直连 `subkey-l` 仍被拒），
 `K1`/`K2` 数值由 `cmac-xts-primitives-contract.test.ts` 与 RFC 4493 §4 逐字节比对。边界：加倍链的产物

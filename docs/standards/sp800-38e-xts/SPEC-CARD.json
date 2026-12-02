@@ -169,14 +169,24 @@
       ],
       "blocks": {
         "existing": [
-          "xts_encrypt",
+          "aes_encrypt_block",
+          "data_byte_length",
+          "data_block_count",
+          "data_bytes_slice",
+          "data_bytes_xor",
+          "data_bytes_concat",
+          "data_bytes_equal",
+          "data_bytes_to_int_list",
+          "data_int_list_to_bytes",
+          "ctrl_iterate",
+          "ctrl_abort",
           "xts_tweak_mul"
         ],
         "planned": []
       },
       "vectors": {
         "status": "wired",
-        "detail": "demos/procedures/XTS-Encrypt.json 经 verify:demos 双语言执行 IEEE 1619-2007 XTS-AES-128 经典向量（64 字节数据单元）与 16/17/31/47 字节消息、相同半钥拒绝与短于一个分组的拒绝；该向量属项目固定回归（来源标准付费、未随仓库分发），不是官方向量，仓库内亦无第三方独立复算"
+        "detail": "demos/procedures/XTS-Encrypt.json 经 verify:demos 双语言执行 IEEE 1619-2007 经典向量（64 字节数据单元）与 16/17/31/47 字节消息、相同半钥拒绝与短于一个分组的拒绝；该端点块已降格为过程，工作区的 XTS_Encrypt 只用基元搭出整条流程，tests/unit/deprecated-blocks.test.ts 把组合与 xts_encrypt 块在 64/47 字节两条向量上逐字节对拍，并核对 K1==K2 与短数据单元在两条路径上都被拒绝；tests/unit/demo-vector-crosscheck.test.ts 用 cryptography 的 XTS 模式独立复算 5 条输出，tests/unit/xts-demo-differential.test.ts 另在 16–1024 字节的 18 种长度 × 2 组 tweak 上与生成的 JS/Python 代码逐字节差分一致；IEEE 1619-2007 为付费文档、未随仓库分发，故仍不登记为官方向量"
       }
     }
   ],
@@ -194,12 +204,12 @@
   "limits": [
     "SP 800-38E 本身不含 XTS-AES-Enc 的算法步骤：§3 把算法委托给 IEEE Std 1619-2007，仓库未分发该付费标准，因此两条目的 pseudocode 是项目实现摘要（fidelity=paraphrase），不是标准逐字锚点。",
     "只覆盖加密方向与 XTS-AES-128（32 字节 K1‖K2）；不含解密、XTS-AES-256、密钥管理/XML 表示与侧信道。",
-    "§4 的数据单元上限（2^20 个 AES 块 = 16 MiB）只在块内做长度检查；固定回归最大只到 64 字节数据单元，未覆盖上限附近的行为。",
+    "§4 的数据单元上限（2^20 个 AES 块 = 16 MiB）只在块内做长度检查；登记向量最大只到 64 字节数据单元、长度差分只到 1024 字节，未覆盖上限附近（16 MiB）的行为。",
     "§5 允许在物理存储上交换最后完整块与部分块；项目块固定输出 Ref.[2] 的排序，没有可配置的交换接口。"
   ],
   "open_questions": [
     "IEEE 1619-2007 §5 的 XTS-AES-Enc 步骤与 GF(2^128) α 乘法的字节序没有本地可复核来源；本项目实现采用低位字节在前、0x87 进字节 0，与 CMAC 子密钥加倍的 big-endian 约定相反，需外部标准对照后才能声称一致。",
-    "仓库内没有第三方 XTS 实现复算，demo 属 fixed-regression；官方 KAT（IEEE 1619 或 ACVP）缺失。",
+    "官方 KAT（IEEE 1619 或 ACVP）未随仓库分发；`cryptography` 的 XTS 模式可复算登记向量，并在 16–1024 字节的 18 种长度上做生成代码差分，因此台账类别记 `cross-implementation`，但仍不是官方向量。",
     "文本层把 2^20 拉平成 220（见 A2 的 known_defects），逐字复核上限条款必须回看 PDF。"
   ]
 }

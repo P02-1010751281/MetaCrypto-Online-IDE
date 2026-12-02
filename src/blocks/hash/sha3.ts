@@ -230,7 +230,7 @@ Blockly.Blocks['sha3_hash'] = {
     this.setColour(200);
     this.setTooltip(
       Blockly.Msg.CRYPTO_SHA3_HASH_TOOLTIP ||
-        'SHA3-224/256/384/512 one-shot hash (FIPS 202): sponge with 0x06 padding, output size/8 bytes',
+        'SHA3-224/256/384/512 one-shot hash (FIPS 202): sponge with 0x06 padding, output size/8 bytes. 此块已降格为过程，不再列在工具箱：同样的结果由 keccak_state_init → sponge_pad → sponge_absorb → sponge_squeeze 搭出（见演示 SHA3-Hash），本块仅为旧工作区兼容保留。',
     );
     this.setHelpUrl('https://csrc.nist.gov/pubs/fips/202/final');
   },

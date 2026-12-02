@@ -4,48 +4,1576 @@
     "blocks": [
       {
         "type": "procedures_defreturn",
-        "id": "demo_xts_def_0001",
+        "id": "xts_def_encrypt",
         "x": 100,
         "y": 100,
         "extraState": {
-          "params": [],
-          "hasStatements": false
+          "params": [
+            {
+              "name": "key",
+              "id": "key",
+              "type": "bytes"
+            },
+            {
+              "name": "tweak",
+              "id": "tweak",
+              "type": "int_list"
+            },
+            {
+              "name": "data",
+              "id": "data",
+              "type": "bytes"
+            }
+          ]
         },
         "fields": {
           "NAME": "XTS_Encrypt"
         },
         "inputs": {
+          "STACK": {
+            "block": {
+              "type": "variables_set",
+              "id": "xts_set_L_01",
+              "fields": {
+                "VAR": {
+                  "id": "L"
+                }
+              },
+              "inputs": {
+                "VALUE": {
+                  "block": {
+                    "type": "data_byte_length",
+                    "id": "xts_len_data_01",
+                    "inputs": {
+                      "X": {
+                        "block": {
+                          "type": "variables_get",
+                          "id": "xts_get_01",
+                          "fields": {
+                            "VAR": {
+                              "id": "data"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "next": {
+                "block": {
+                  "type": "controls_if",
+                  "id": "xts_if_short_01",
+                  "inputs": {
+                    "IF0": {
+                      "block": {
+                        "type": "logic_compare",
+                        "id": "xts_cmp_01",
+                        "fields": {
+                          "OP": "LT"
+                        },
+                        "inputs": {
+                          "A": {
+                            "block": {
+                              "type": "variables_get",
+                              "id": "xts_get_02",
+                              "fields": {
+                                "VAR": {
+                                  "id": "L"
+                                }
+                              }
+                            }
+                          },
+                          "B": {
+                            "block": {
+                              "type": "data_value",
+                              "id": "xts_value_01",
+                              "fields": {
+                                "NUM": "16"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "DO0": {
+                      "block": {
+                        "type": "ctrl_abort",
+                        "id": "xts_abort_short_01",
+                        "fields": {
+                          "MESSAGE": "XTS data unit must be 16 bytes to 16 MiB"
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "controls_if",
+                      "id": "xts_if_long_01",
+                      "inputs": {
+                        "IF0": {
+                          "block": {
+                            "type": "logic_compare",
+                            "id": "xts_cmp_02",
+                            "fields": {
+                              "OP": "GT"
+                            },
+                            "inputs": {
+                              "A": {
+                                "block": {
+                                  "type": "variables_get",
+                                  "id": "xts_get_03",
+                                  "fields": {
+                                    "VAR": {
+                                      "id": "L"
+                                    }
+                                  }
+                                }
+                              },
+                              "B": {
+                                "block": {
+                                  "type": "data_value",
+                                  "id": "xts_value_02",
+                                  "fields": {
+                                    "NUM": "16777216"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "DO0": {
+                          "block": {
+                            "type": "ctrl_abort",
+                            "id": "xts_abort_long_01",
+                            "fields": {
+                              "MESSAGE": "XTS data unit must be 16 bytes to 16 MiB"
+                            }
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "controls_if",
+                          "id": "xts_if_key_01",
+                          "inputs": {
+                            "IF0": {
+                              "block": {
+                                "type": "logic_compare",
+                                "id": "xts_cmp_03",
+                                "fields": {
+                                  "OP": "NEQ"
+                                },
+                                "inputs": {
+                                  "A": {
+                                    "block": {
+                                      "type": "data_byte_length",
+                                      "id": "xts_len_key_01",
+                                      "inputs": {
+                                        "X": {
+                                          "block": {
+                                            "type": "variables_get",
+                                            "id": "xts_get_04",
+                                            "fields": {
+                                              "VAR": {
+                                                "id": "key"
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "B": {
+                                    "block": {
+                                      "type": "data_value",
+                                      "id": "xts_value_03",
+                                      "fields": {
+                                        "NUM": "32"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "DO0": {
+                              "block": {
+                                "type": "ctrl_abort",
+                                "id": "xts_abort_key_01",
+                                "fields": {
+                                  "MESSAGE": "XTS-AES-128 key must be 32 bytes (K1||K2)"
+                                }
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "variables_set",
+                              "id": "xts_set_k1_01",
+                              "fields": {
+                                "VAR": {
+                                  "id": "k1"
+                                }
+                              },
+                              "inputs": {
+                                "VALUE": {
+                                  "block": {
+                                    "type": "data_bytes_slice",
+                                    "id": "xts_slice_k1_01",
+                                    "inputs": {
+                                      "X": {
+                                        "block": {
+                                          "type": "variables_get",
+                                          "id": "xts_get_05",
+                                          "fields": {
+                                            "VAR": {
+                                              "id": "key"
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "START": {
+                                        "block": {
+                                          "type": "data_value",
+                                          "id": "xts_value_04",
+                                          "fields": {
+                                            "NUM": "0"
+                                          }
+                                        }
+                                      },
+                                      "LENGTH": {
+                                        "block": {
+                                          "type": "data_value",
+                                          "id": "xts_value_05",
+                                          "fields": {
+                                            "NUM": "16"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "next": {
+                                "block": {
+                                  "type": "variables_set",
+                                  "id": "xts_set_k2_01",
+                                  "fields": {
+                                    "VAR": {
+                                      "id": "k2"
+                                    }
+                                  },
+                                  "inputs": {
+                                    "VALUE": {
+                                      "block": {
+                                        "type": "data_bytes_slice",
+                                        "id": "xts_slice_k2_01",
+                                        "inputs": {
+                                          "X": {
+                                            "block": {
+                                              "type": "variables_get",
+                                              "id": "xts_get_06",
+                                              "fields": {
+                                                "VAR": {
+                                                  "id": "key"
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "START": {
+                                            "block": {
+                                              "type": "data_value",
+                                              "id": "xts_value_06",
+                                              "fields": {
+                                                "NUM": "16"
+                                              }
+                                            }
+                                          },
+                                          "LENGTH": {
+                                            "block": {
+                                              "type": "data_value",
+                                              "id": "xts_value_07",
+                                              "fields": {
+                                                "NUM": "16"
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "next": {
+                                    "block": {
+                                      "type": "controls_if",
+                                      "id": "xts_if_same_key_01",
+                                      "inputs": {
+                                        "IF0": {
+                                          "block": {
+                                            "type": "data_bytes_equal",
+                                            "id": "xts_equal_keys_01",
+                                            "inputs": {
+                                              "A": {
+                                                "block": {
+                                                  "type": "variables_get",
+                                                  "id": "xts_get_07",
+                                                  "fields": {
+                                                    "VAR": {
+                                                      "id": "k1"
+                                                    }
+                                                  }
+                                                }
+                                              },
+                                              "B": {
+                                                "block": {
+                                                  "type": "variables_get",
+                                                  "id": "xts_get_08",
+                                                  "fields": {
+                                                    "VAR": {
+                                                      "id": "k2"
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "DO0": {
+                                          "block": {
+                                            "type": "ctrl_abort",
+                                            "id": "xts_abort_same_key_01",
+                                            "fields": {
+                                              "MESSAGE": "XTS keys K1 and K2 must be distinct"
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "next": {
+                                        "block": {
+                                          "type": "controls_if",
+                                          "id": "xts_if_tweak_01",
+                                          "inputs": {
+                                            "IF0": {
+                                              "block": {
+                                                "type": "logic_compare",
+                                                "id": "xts_cmp_04",
+                                                "fields": {
+                                                  "OP": "NEQ"
+                                                },
+                                                "inputs": {
+                                                  "A": {
+                                                    "block": {
+                                                      "type": "data_byte_length",
+                                                      "id": "xts_len_tweak_01",
+                                                      "inputs": {
+                                                        "X": {
+                                                          "block": {
+                                                            "type": "variables_get",
+                                                            "id": "xts_get_09",
+                                                            "fields": {
+                                                              "VAR": {
+                                                                "id": "tweak"
+                                                              }
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  },
+                                                  "B": {
+                                                    "block": {
+                                                      "type": "data_value",
+                                                      "id": "xts_value_08",
+                                                      "fields": {
+                                                        "NUM": "16"
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            },
+                                            "DO0": {
+                                              "block": {
+                                                "type": "ctrl_abort",
+                                                "id": "xts_abort_tweak_01",
+                                                "fields": {
+                                                  "MESSAGE": "XTS tweak must be 16 bytes"
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "next": {
+                                            "block": {
+                                              "type": "variables_set",
+                                              "id": "xts_set_t_01",
+                                              "fields": {
+                                                "VAR": {
+                                                  "id": "T"
+                                                }
+                                              },
+                                              "inputs": {
+                                                "VALUE": {
+                                                  "block": {
+                                                    "type": "aes_encrypt_block",
+                                                    "id": "xts_aes_t_01",
+                                                    "inputs": {
+                                                      "STATE": {
+                                                        "block": {
+                                                          "type": "data_int_list_to_bytes",
+                                                          "id": "xts_tweak_bytes_01",
+                                                          "inputs": {
+                                                            "INT_LIST": {
+                                                              "block": {
+                                                                "type": "variables_get",
+                                                                "id": "xts_get_10",
+                                                                "fields": {
+                                                                  "VAR": {
+                                                                    "id": "tweak"
+                                                                  }
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        }
+                                                      },
+                                                      "KEY": {
+                                                        "block": {
+                                                          "type": "variables_get",
+                                                          "id": "xts_get_11",
+                                                          "fields": {
+                                                            "VAR": {
+                                                              "id": "k2"
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              },
+                                              "next": {
+                                                "block": {
+                                                  "type": "variables_set",
+                                                  "id": "xts_set_n_01",
+                                                  "fields": {
+                                                    "VAR": {
+                                                      "id": "n"
+                                                    }
+                                                  },
+                                                  "inputs": {
+                                                    "VALUE": {
+                                                      "block": {
+                                                        "type": "data_block_count",
+                                                        "id": "xts_count_blocks_01",
+                                                        "inputs": {
+                                                          "X": {
+                                                            "block": {
+                                                              "type": "variables_get",
+                                                              "id": "xts_get_12",
+                                                              "fields": {
+                                                                "VAR": {
+                                                                  "id": "data"
+                                                                }
+                                                              }
+                                                            }
+                                                          },
+                                                          "SIZE": {
+                                                            "block": {
+                                                              "type": "data_value",
+                                                              "id": "xts_value_09",
+                                                              "fields": {
+                                                                "NUM": "16"
+                                                              }
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  },
+                                                  "next": {
+                                                    "block": {
+                                                      "type": "variables_set",
+                                                      "id": "xts_set_tail_01",
+                                                      "fields": {
+                                                        "VAR": {
+                                                          "id": "tail"
+                                                        }
+                                                      },
+                                                      "inputs": {
+                                                        "VALUE": {
+                                                          "block": {
+                                                            "type": "math_modulo",
+                                                            "id": "xts_mod_tail_01",
+                                                            "inputs": {
+                                                              "DIVIDEND": {
+                                                                "block": {
+                                                                  "type": "variables_get",
+                                                                  "id": "xts_get_13",
+                                                                  "fields": {
+                                                                    "VAR": {
+                                                                      "id": "L"
+                                                                    }
+                                                                  }
+                                                                }
+                                                              },
+                                                              "DIVISOR": {
+                                                                "block": {
+                                                                  "type": "data_value",
+                                                                  "id": "xts_value_10",
+                                                                  "fields": {
+                                                                    "NUM": "16"
+                                                                  }
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        }
+                                                      },
+                                                      "next": {
+                                                        "block": {
+                                                          "type": "variables_set",
+                                                          "id": "xts_set_normal_01",
+                                                          "fields": {
+                                                            "VAR": {
+                                                              "id": "normal"
+                                                            }
+                                                          },
+                                                          "inputs": {
+                                                            "VALUE": {
+                                                              "block": {
+                                                                "type": "variables_get",
+                                                                "id": "xts_get_14",
+                                                                "fields": {
+                                                                  "VAR": {
+                                                                    "id": "n"
+                                                                  }
+                                                                }
+                                                              }
+                                                            }
+                                                          },
+                                                          "next": {
+                                                            "block": {
+                                                              "type": "controls_if",
+                                                              "id": "xts_if_tail_01",
+                                                              "inputs": {
+                                                                "IF0": {
+                                                                  "block": {
+                                                                    "type": "logic_compare",
+                                                                    "id": "xts_cmp_tail_01",
+                                                                    "fields": {
+                                                                      "OP": "NEQ"
+                                                                    },
+                                                                    "inputs": {
+                                                                      "A": {
+                                                                        "block": {
+                                                                          "type": "variables_get",
+                                                                          "id": "xts_get_15",
+                                                                          "fields": {
+                                                                            "VAR": {
+                                                                              "id": "tail"
+                                                                            }
+                                                                          }
+                                                                        }
+                                                                      },
+                                                                      "B": {
+                                                                        "block": {
+                                                                          "type": "data_value",
+                                                                          "id": "xts_value_11",
+                                                                          "fields": {
+                                                                            "NUM": "0"
+                                                                          }
+                                                                        }
+                                                                      }
+                                                                    }
+                                                                  }
+                                                                },
+                                                                "DO0": {
+                                                                  "block": {
+                                                                    "type": "variables_set",
+                                                                    "id": "xts_set_normal_ts_01",
+                                                                    "fields": {
+                                                                      "VAR": {
+                                                                        "id": "normal"
+                                                                      }
+                                                                    },
+                                                                    "inputs": {
+                                                                      "VALUE": {
+                                                                        "block": {
+                                                                          "type": "math_arithmetic",
+                                                                          "id": "xts_normal_minus_01",
+                                                                          "fields": {
+                                                                            "OP": "MINUS"
+                                                                          },
+                                                                          "inputs": {
+                                                                            "A": {
+                                                                              "block": {
+                                                                                "type": "variables_get",
+                                                                                "id": "xts_get_16",
+                                                                                "fields": {
+                                                                                  "VAR": {
+                                                                                    "id": "n"
+                                                                                  }
+                                                                                }
+                                                                              }
+                                                                            },
+                                                                            "B": {
+                                                                              "block": {
+                                                                                "type": "data_value",
+                                                                                "id": "xts_value_12",
+                                                                                "fields": {
+                                                                                  "NUM": "2"
+                                                                                }
+                                                                              }
+                                                                            }
+                                                                          }
+                                                                        }
+                                                                      }
+                                                                    }
+                                                                  }
+                                                                }
+                                                              },
+                                                              "next": {
+                                                                "block": {
+                                                                  "type": "variables_set",
+                                                                  "id": "xts_set_out_01",
+                                                                  "fields": {
+                                                                    "VAR": {
+                                                                      "id": "out"
+                                                                    }
+                                                                  },
+                                                                  "inputs": {
+                                                                    "VALUE": {
+                                                                      "block": {
+                                                                        "type": "data_value",
+                                                                        "id": "xts_value_13",
+                                                                        "fields": {
+                                                                          "NUM": "[]"
+                                                                        }
+                                                                      }
+                                                                    }
+                                                                  },
+                                                                  "next": {
+                                                                    "block": {
+                                                                      "type": "ctrl_iterate",
+                                                                      "id": "xts_loop_blocks_01",
+                                                                      "fields": {
+                                                                        "VAR": "i"
+                                                                      },
+                                                                      "inputs": {
+                                                                        "TIMES": {
+                                                                          "block": {
+                                                                            "type": "variables_get",
+                                                                            "id": "xts_get_17",
+                                                                            "fields": {
+                                                                              "VAR": {
+                                                                                "id": "normal"
+                                                                              }
+                                                                            }
+                                                                          }
+                                                                        },
+                                                                        "DO": {
+                                                                          "block": {
+                                                                            "type": "variables_set",
+                                                                            "id": "xts_set_blk_01",
+                                                                            "fields": {
+                                                                              "VAR": {
+                                                                                "id": "blk"
+                                                                              }
+                                                                            },
+                                                                            "inputs": {
+                                                                              "VALUE": {
+                                                                                "block": {
+                                                                                  "type": "data_bytes_slice",
+                                                                                  "id": "xts_slice_blk_01",
+                                                                                  "inputs": {
+                                                                                    "X": {
+                                                                                      "block": {
+                                                                                        "type": "variables_get",
+                                                                                        "id": "xts_get_18",
+                                                                                        "fields": {
+                                                                                          "VAR": {
+                                                                                            "id": "data"
+                                                                                          }
+                                                                                        }
+                                                                                      }
+                                                                                    },
+                                                                                    "START": {
+                                                                                      "block": {
+                                                                                        "type": "math_arithmetic",
+                                                                                        "id": "xts_off_01",
+                                                                                        "fields": {
+                                                                                          "OP": "MULTIPLY"
+                                                                                        },
+                                                                                        "inputs": {
+                                                                                          "A": {
+                                                                                            "block": {
+                                                                                              "type": "variables_get",
+                                                                                              "id": "xts_get_19",
+                                                                                              "fields": {
+                                                                                                "VAR": {
+                                                                                                  "id": "i"
+                                                                                                }
+                                                                                              }
+                                                                                            }
+                                                                                          },
+                                                                                          "B": {
+                                                                                            "block": {
+                                                                                              "type": "data_value",
+                                                                                              "id": "xts_value_14",
+                                                                                              "fields": {
+                                                                                                "NUM": "16"
+                                                                                              }
+                                                                                            }
+                                                                                          }
+                                                                                        }
+                                                                                      }
+                                                                                    },
+                                                                                    "LENGTH": {
+                                                                                      "block": {
+                                                                                        "type": "data_value",
+                                                                                        "id": "xts_value_15",
+                                                                                        "fields": {
+                                                                                          "NUM": "16"
+                                                                                        }
+                                                                                      }
+                                                                                    }
+                                                                                  }
+                                                                                }
+                                                                              }
+                                                                            },
+                                                                            "next": {
+                                                                              "block": {
+                                                                                "type": "variables_set",
+                                                                                "id": "xts_set_pp_01",
+                                                                                "fields": {
+                                                                                  "VAR": {
+                                                                                    "id": "pp"
+                                                                                  }
+                                                                                },
+                                                                                "inputs": {
+                                                                                  "VALUE": {
+                                                                                    "block": {
+                                                                                      "type": "data_bytes_xor",
+                                                                                      "id": "xts_xor_pp_01",
+                                                                                      "inputs": {
+                                                                                        "A": {
+                                                                                          "block": {
+                                                                                            "type": "variables_get",
+                                                                                            "id": "xts_get_20",
+                                                                                            "fields": {
+                                                                                              "VAR": {
+                                                                                                "id": "blk"
+                                                                                              }
+                                                                                            }
+                                                                                          }
+                                                                                        },
+                                                                                        "B": {
+                                                                                          "block": {
+                                                                                            "type": "variables_get",
+                                                                                            "id": "xts_get_21",
+                                                                                            "fields": {
+                                                                                              "VAR": {
+                                                                                                "id": "T"
+                                                                                              }
+                                                                                            }
+                                                                                          }
+                                                                                        }
+                                                                                      }
+                                                                                    }
+                                                                                  }
+                                                                                },
+                                                                                "next": {
+                                                                                  "block": {
+                                                                                    "type": "variables_set",
+                                                                                    "id": "xts_set_cc_01",
+                                                                                    "fields": {
+                                                                                      "VAR": {
+                                                                                        "id": "cc"
+                                                                                      }
+                                                                                    },
+                                                                                    "inputs": {
+                                                                                      "VALUE": {
+                                                                                        "block": {
+                                                                                          "type": "aes_encrypt_block",
+                                                                                          "id": "xts_aes_block_01",
+                                                                                          "inputs": {
+                                                                                            "STATE": {
+                                                                                              "block": {
+                                                                                                "type": "variables_get",
+                                                                                                "id": "xts_get_22",
+                                                                                                "fields": {
+                                                                                                  "VAR": {
+                                                                                                    "id": "pp"
+                                                                                                  }
+                                                                                                }
+                                                                                              }
+                                                                                            },
+                                                                                            "KEY": {
+                                                                                              "block": {
+                                                                                                "type": "variables_get",
+                                                                                                "id": "xts_get_23",
+                                                                                                "fields": {
+                                                                                                  "VAR": {
+                                                                                                    "id": "k1"
+                                                                                                  }
+                                                                                                }
+                                                                                              }
+                                                                                            }
+                                                                                          }
+                                                                                        }
+                                                                                      }
+                                                                                    },
+                                                                                    "next": {
+                                                                                      "block": {
+                                                                                        "type": "variables_set",
+                                                                                        "id": "xts_set_out_loop_01",
+                                                                                        "fields": {
+                                                                                          "VAR": {
+                                                                                            "id": "out"
+                                                                                          }
+                                                                                        },
+                                                                                        "inputs": {
+                                                                                          "VALUE": {
+                                                                                            "block": {
+                                                                                              "type": "data_bytes_concat",
+                                                                                              "id": "xts_concat_out_01",
+                                                                                              "inputs": {
+                                                                                                "A": {
+                                                                                                  "block": {
+                                                                                                    "type": "variables_get",
+                                                                                                    "id": "xts_get_24",
+                                                                                                    "fields": {
+                                                                                                      "VAR": {
+                                                                                                        "id": "out"
+                                                                                                      }
+                                                                                                    }
+                                                                                                  }
+                                                                                                },
+                                                                                                "B": {
+                                                                                                  "block": {
+                                                                                                    "type": "data_bytes_xor",
+                                                                                                    "id": "xts_xor_c_01",
+                                                                                                    "inputs": {
+                                                                                                      "A": {
+                                                                                                        "block": {
+                                                                                                          "type": "variables_get",
+                                                                                                          "id": "xts_get_25",
+                                                                                                          "fields": {
+                                                                                                            "VAR": {
+                                                                                                              "id": "cc"
+                                                                                                            }
+                                                                                                          }
+                                                                                                        }
+                                                                                                      },
+                                                                                                      "B": {
+                                                                                                        "block": {
+                                                                                                          "type": "variables_get",
+                                                                                                          "id": "xts_get_26",
+                                                                                                          "fields": {
+                                                                                                            "VAR": {
+                                                                                                              "id": "T"
+                                                                                                            }
+                                                                                                          }
+                                                                                                        }
+                                                                                                      }
+                                                                                                    }
+                                                                                                  }
+                                                                                                }
+                                                                                              }
+                                                                                            }
+                                                                                          }
+                                                                                        },
+                                                                                        "next": {
+                                                                                          "block": {
+                                                                                            "type": "variables_set",
+                                                                                            "id": "xts_set_t_loop_01",
+                                                                                            "fields": {
+                                                                                              "VAR": {
+                                                                                                "id": "T"
+                                                                                              }
+                                                                                            },
+                                                                                            "inputs": {
+                                                                                              "VALUE": {
+                                                                                                "block": {
+                                                                                                  "type": "data_int_list_to_bytes",
+                                                                                                  "id": "xts_t_bytes_01",
+                                                                                                  "inputs": {
+                                                                                                    "INT_LIST": {
+                                                                                                      "block": {
+                                                                                                        "type": "xts_tweak_mul",
+                                                                                                        "id": "xts_mul_t_01",
+                                                                                                        "inputs": {
+                                                                                                          "TWEAK": {
+                                                                                                            "block": {
+                                                                                                              "type": "data_bytes_to_int_list",
+                                                                                                              "id": "xts_t_to_il_01",
+                                                                                                              "inputs": {
+                                                                                                                "BYTES": {
+                                                                                                                  "block": {
+                                                                                                                    "type": "variables_get",
+                                                                                                                    "id": "xts_get_27",
+                                                                                                                    "fields": {
+                                                                                                                      "VAR": {
+                                                                                                                        "id": "T"
+                                                                                                                      }
+                                                                                                                    }
+                                                                                                                  }
+                                                                                                                }
+                                                                                                              }
+                                                                                                            }
+                                                                                                          }
+                                                                                                        }
+                                                                                                      }
+                                                                                                    }
+                                                                                                  }
+                                                                                                }
+                                                                                              }
+                                                                                            }
+                                                                                          }
+                                                                                        }
+                                                                                      }
+                                                                                    }
+                                                                                  }
+                                                                                }
+                                                                              }
+                                                                            }
+                                                                          }
+                                                                        }
+                                                                      },
+                                                                      "next": {
+                                                                        "block": {
+                                                                          "type": "controls_if",
+                                                                          "id": "xts_if_cts_01",
+                                                                          "inputs": {
+                                                                            "IF0": {
+                                                                              "block": {
+                                                                                "type": "logic_compare",
+                                                                                "id": "xts_cmp_tail_cts_01",
+                                                                                "fields": {
+                                                                                  "OP": "NEQ"
+                                                                                },
+                                                                                "inputs": {
+                                                                                  "A": {
+                                                                                    "block": {
+                                                                                      "type": "variables_get",
+                                                                                      "id": "xts_get_28",
+                                                                                      "fields": {
+                                                                                        "VAR": {
+                                                                                          "id": "tail"
+                                                                                        }
+                                                                                      }
+                                                                                    }
+                                                                                  },
+                                                                                  "B": {
+                                                                                    "block": {
+                                                                                      "type": "data_value",
+                                                                                      "id": "xts_value_16",
+                                                                                      "fields": {
+                                                                                        "NUM": "0"
+                                                                                      }
+                                                                                    }
+                                                                                  }
+                                                                                }
+                                                                              }
+                                                                            },
+                                                                            "DO0": {
+                                                                              "block": {
+                                                                                "type": "variables_set",
+                                                                                "id": "xts_set_pp_cts_01",
+                                                                                "fields": {
+                                                                                  "VAR": {
+                                                                                    "id": "pp"
+                                                                                  }
+                                                                                },
+                                                                                "inputs": {
+                                                                                  "VALUE": {
+                                                                                    "block": {
+                                                                                      "type": "data_bytes_xor",
+                                                                                      "id": "xts_xor_prev_01",
+                                                                                      "inputs": {
+                                                                                        "A": {
+                                                                                          "block": {
+                                                                                            "type": "data_bytes_slice",
+                                                                                            "id": "xts_slice_prev_01",
+                                                                                            "inputs": {
+                                                                                              "X": {
+                                                                                                "block": {
+                                                                                                  "type": "variables_get",
+                                                                                                  "id": "xts_get_29",
+                                                                                                  "fields": {
+                                                                                                    "VAR": {
+                                                                                                      "id": "data"
+                                                                                                    }
+                                                                                                  }
+                                                                                                }
+                                                                                              },
+                                                                                              "START": {
+                                                                                                "block": {
+                                                                                                  "type": "math_arithmetic",
+                                                                                                  "id": "xts_prev_off_01",
+                                                                                                  "fields": {
+                                                                                                    "OP": "MULTIPLY"
+                                                                                                  },
+                                                                                                  "inputs": {
+                                                                                                    "A": {
+                                                                                                      "block": {
+                                                                                                        "type": "variables_get",
+                                                                                                        "id": "xts_get_30",
+                                                                                                        "fields": {
+                                                                                                          "VAR": {
+                                                                                                            "id": "normal"
+                                                                                                          }
+                                                                                                        }
+                                                                                                      }
+                                                                                                    },
+                                                                                                    "B": {
+                                                                                                      "block": {
+                                                                                                        "type": "data_value",
+                                                                                                        "id": "xts_value_17",
+                                                                                                        "fields": {
+                                                                                                          "NUM": "16"
+                                                                                                        }
+                                                                                                      }
+                                                                                                    }
+                                                                                                  }
+                                                                                                }
+                                                                                              },
+                                                                                              "LENGTH": {
+                                                                                                "block": {
+                                                                                                  "type": "data_value",
+                                                                                                  "id": "xts_value_18",
+                                                                                                  "fields": {
+                                                                                                    "NUM": "16"
+                                                                                                  }
+                                                                                                }
+                                                                                              }
+                                                                                            }
+                                                                                          }
+                                                                                        },
+                                                                                        "B": {
+                                                                                          "block": {
+                                                                                            "type": "variables_get",
+                                                                                            "id": "xts_get_31",
+                                                                                            "fields": {
+                                                                                              "VAR": {
+                                                                                                "id": "T"
+                                                                                              }
+                                                                                            }
+                                                                                          }
+                                                                                        }
+                                                                                      }
+                                                                                    }
+                                                                                  }
+                                                                                },
+                                                                                "next": {
+                                                                                  "block": {
+                                                                                    "type": "variables_set",
+                                                                                    "id": "xts_set_cc_cts_01",
+                                                                                    "fields": {
+                                                                                      "VAR": {
+                                                                                        "id": "cc"
+                                                                                      }
+                                                                                    },
+                                                                                    "inputs": {
+                                                                                      "VALUE": {
+                                                                                        "block": {
+                                                                                          "type": "aes_encrypt_block",
+                                                                                          "id": "xts_aes_prev_01",
+                                                                                          "inputs": {
+                                                                                            "STATE": {
+                                                                                              "block": {
+                                                                                                "type": "variables_get",
+                                                                                                "id": "xts_get_32",
+                                                                                                "fields": {
+                                                                                                  "VAR": {
+                                                                                                    "id": "pp"
+                                                                                                  }
+                                                                                                }
+                                                                                              }
+                                                                                            },
+                                                                                            "KEY": {
+                                                                                              "block": {
+                                                                                                "type": "variables_get",
+                                                                                                "id": "xts_get_33",
+                                                                                                "fields": {
+                                                                                                  "VAR": {
+                                                                                                    "id": "k1"
+                                                                                                  }
+                                                                                                }
+                                                                                              }
+                                                                                            }
+                                                                                          }
+                                                                                        }
+                                                                                      }
+                                                                                    },
+                                                                                    "next": {
+                                                                                      "block": {
+                                                                                        "type": "variables_set",
+                                                                                        "id": "xts_set_stolen_01",
+                                                                                        "fields": {
+                                                                                          "VAR": {
+                                                                                            "id": "stolen"
+                                                                                          }
+                                                                                        },
+                                                                                        "inputs": {
+                                                                                          "VALUE": {
+                                                                                            "block": {
+                                                                                              "type": "data_bytes_xor",
+                                                                                              "id": "xts_xor_stolen_01",
+                                                                                              "inputs": {
+                                                                                                "A": {
+                                                                                                  "block": {
+                                                                                                    "type": "variables_get",
+                                                                                                    "id": "xts_get_34",
+                                                                                                    "fields": {
+                                                                                                      "VAR": {
+                                                                                                        "id": "cc"
+                                                                                                      }
+                                                                                                    }
+                                                                                                  }
+                                                                                                },
+                                                                                                "B": {
+                                                                                                  "block": {
+                                                                                                    "type": "variables_get",
+                                                                                                    "id": "xts_get_35",
+                                                                                                    "fields": {
+                                                                                                      "VAR": {
+                                                                                                        "id": "T"
+                                                                                                      }
+                                                                                                    }
+                                                                                                  }
+                                                                                                }
+                                                                                              }
+                                                                                            }
+                                                                                          }
+                                                                                        },
+                                                                                        "next": {
+                                                                                          "block": {
+                                                                                            "type": "variables_set",
+                                                                                            "id": "xts_set_t_cts_01",
+                                                                                            "fields": {
+                                                                                              "VAR": {
+                                                                                                "id": "T"
+                                                                                              }
+                                                                                            },
+                                                                                            "inputs": {
+                                                                                              "VALUE": {
+                                                                                                "block": {
+                                                                                                  "type": "data_int_list_to_bytes",
+                                                                                                  "id": "xts_t_bytes_cts_01",
+                                                                                                  "inputs": {
+                                                                                                    "INT_LIST": {
+                                                                                                      "block": {
+                                                                                                        "type": "xts_tweak_mul",
+                                                                                                        "id": "xts_mul_cts_01",
+                                                                                                        "inputs": {
+                                                                                                          "TWEAK": {
+                                                                                                            "block": {
+                                                                                                              "type": "data_bytes_to_int_list",
+                                                                                                              "id": "xts_t_to_il_cts_01",
+                                                                                                              "inputs": {
+                                                                                                                "BYTES": {
+                                                                                                                  "block": {
+                                                                                                                    "type": "variables_get",
+                                                                                                                    "id": "xts_get_36",
+                                                                                                                    "fields": {
+                                                                                                                      "VAR": {
+                                                                                                                        "id": "T"
+                                                                                                                      }
+                                                                                                                    }
+                                                                                                                  }
+                                                                                                                }
+                                                                                                              }
+                                                                                                            }
+                                                                                                          }
+                                                                                                        }
+                                                                                                      }
+                                                                                                    }
+                                                                                                  }
+                                                                                                }
+                                                                                              }
+                                                                                            },
+                                                                                            "next": {
+                                                                                              "block": {
+                                                                                                "type": "variables_set",
+                                                                                                "id": "xts_set_pp2_01",
+                                                                                                "fields": {
+                                                                                                  "VAR": {
+                                                                                                    "id": "pp2"
+                                                                                                  }
+                                                                                                },
+                                                                                                "inputs": {
+                                                                                                  "VALUE": {
+                                                                                                    "block": {
+                                                                                                      "type": "data_bytes_concat",
+                                                                                                      "id": "xts_concat_pp2_01",
+                                                                                                      "inputs": {
+                                                                                                        "A": {
+                                                                                                          "block": {
+                                                                                                            "type": "data_bytes_slice",
+                                                                                                            "id": "xts_slice_tail_01",
+                                                                                                            "inputs": {
+                                                                                                              "X": {
+                                                                                                                "block": {
+                                                                                                                  "type": "variables_get",
+                                                                                                                  "id": "xts_get_37",
+                                                                                                                  "fields": {
+                                                                                                                    "VAR": {
+                                                                                                                      "id": "data"
+                                                                                                                    }
+                                                                                                                  }
+                                                                                                                }
+                                                                                                              },
+                                                                                                              "START": {
+                                                                                                                "block": {
+                                                                                                                  "type": "math_arithmetic",
+                                                                                                                  "id": "xts_start_off_01",
+                                                                                                                  "fields": {
+                                                                                                                    "OP": "MULTIPLY"
+                                                                                                                  },
+                                                                                                                  "inputs": {
+                                                                                                                    "A": {
+                                                                                                                      "block": {
+                                                                                                                        "type": "math_arithmetic",
+                                                                                                                        "id": "xts_next_off_01",
+                                                                                                                        "fields": {
+                                                                                                                          "OP": "ADD"
+                                                                                                                        },
+                                                                                                                        "inputs": {
+                                                                                                                          "A": {
+                                                                                                                            "block": {
+                                                                                                                              "type": "variables_get",
+                                                                                                                              "id": "xts_get_38",
+                                                                                                                              "fields": {
+                                                                                                                                "VAR": {
+                                                                                                                                  "id": "normal"
+                                                                                                                                }
+                                                                                                                              }
+                                                                                                                            }
+                                                                                                                          },
+                                                                                                                          "B": {
+                                                                                                                            "block": {
+                                                                                                                              "type": "data_value",
+                                                                                                                              "id": "xts_value_19",
+                                                                                                                              "fields": {
+                                                                                                                                "NUM": "1"
+                                                                                                                              }
+                                                                                                                            }
+                                                                                                                          }
+                                                                                                                        }
+                                                                                                                      }
+                                                                                                                    },
+                                                                                                                    "B": {
+                                                                                                                      "block": {
+                                                                                                                        "type": "data_value",
+                                                                                                                        "id": "xts_value_20",
+                                                                                                                        "fields": {
+                                                                                                                          "NUM": "16"
+                                                                                                                        }
+                                                                                                                      }
+                                                                                                                    }
+                                                                                                                  }
+                                                                                                                }
+                                                                                                              },
+                                                                                                              "LENGTH": {
+                                                                                                                "block": {
+                                                                                                                  "type": "variables_get",
+                                                                                                                  "id": "xts_get_39",
+                                                                                                                  "fields": {
+                                                                                                                    "VAR": {
+                                                                                                                      "id": "tail"
+                                                                                                                    }
+                                                                                                                  }
+                                                                                                                }
+                                                                                                              }
+                                                                                                            }
+                                                                                                          }
+                                                                                                        },
+                                                                                                        "B": {
+                                                                                                          "block": {
+                                                                                                            "type": "data_bytes_slice",
+                                                                                                            "id": "xts_slice_stolen_01",
+                                                                                                            "inputs": {
+                                                                                                              "X": {
+                                                                                                                "block": {
+                                                                                                                  "type": "variables_get",
+                                                                                                                  "id": "xts_get_40",
+                                                                                                                  "fields": {
+                                                                                                                    "VAR": {
+                                                                                                                      "id": "stolen"
+                                                                                                                    }
+                                                                                                                  }
+                                                                                                                }
+                                                                                                              },
+                                                                                                              "START": {
+                                                                                                                "block": {
+                                                                                                                  "type": "variables_get",
+                                                                                                                  "id": "xts_get_41",
+                                                                                                                  "fields": {
+                                                                                                                    "VAR": {
+                                                                                                                      "id": "tail"
+                                                                                                                    }
+                                                                                                                  }
+                                                                                                                }
+                                                                                                              },
+                                                                                                              "LENGTH": {
+                                                                                                                "block": {
+                                                                                                                  "type": "math_arithmetic",
+                                                                                                                  "id": "xts_rest_len_01",
+                                                                                                                  "fields": {
+                                                                                                                    "OP": "MINUS"
+                                                                                                                  },
+                                                                                                                  "inputs": {
+                                                                                                                    "A": {
+                                                                                                                      "block": {
+                                                                                                                        "type": "data_value",
+                                                                                                                        "id": "xts_value_21",
+                                                                                                                        "fields": {
+                                                                                                                          "NUM": "16"
+                                                                                                                        }
+                                                                                                                      }
+                                                                                                                    },
+                                                                                                                    "B": {
+                                                                                                                      "block": {
+                                                                                                                        "type": "variables_get",
+                                                                                                                        "id": "xts_get_42",
+                                                                                                                        "fields": {
+                                                                                                                          "VAR": {
+                                                                                                                            "id": "tail"
+                                                                                                                          }
+                                                                                                                        }
+                                                                                                                      }
+                                                                                                                    }
+                                                                                                                  }
+                                                                                                                }
+                                                                                                              }
+                                                                                                            }
+                                                                                                          }
+                                                                                                        }
+                                                                                                      }
+                                                                                                    }
+                                                                                                  }
+                                                                                                },
+                                                                                                "next": {
+                                                                                                  "block": {
+                                                                                                    "type": "variables_set",
+                                                                                                    "id": "xts_set_cc2_01",
+                                                                                                    "fields": {
+                                                                                                      "VAR": {
+                                                                                                        "id": "cc2"
+                                                                                                      }
+                                                                                                    },
+                                                                                                    "inputs": {
+                                                                                                      "VALUE": {
+                                                                                                        "block": {
+                                                                                                          "type": "aes_encrypt_block",
+                                                                                                          "id": "xts_aes_cts_01",
+                                                                                                          "inputs": {
+                                                                                                            "STATE": {
+                                                                                                              "block": {
+                                                                                                                "type": "data_bytes_xor",
+                                                                                                                "id": "xts_xor_pp2_01",
+                                                                                                                "inputs": {
+                                                                                                                  "A": {
+                                                                                                                    "block": {
+                                                                                                                      "type": "variables_get",
+                                                                                                                      "id": "xts_get_43",
+                                                                                                                      "fields": {
+                                                                                                                        "VAR": {
+                                                                                                                          "id": "pp2"
+                                                                                                                        }
+                                                                                                                      }
+                                                                                                                    }
+                                                                                                                  },
+                                                                                                                  "B": {
+                                                                                                                    "block": {
+                                                                                                                      "type": "variables_get",
+                                                                                                                      "id": "xts_get_44",
+                                                                                                                      "fields": {
+                                                                                                                        "VAR": {
+                                                                                                                          "id": "T"
+                                                                                                                        }
+                                                                                                                      }
+                                                                                                                    }
+                                                                                                                  }
+                                                                                                                }
+                                                                                                              }
+                                                                                                            },
+                                                                                                            "KEY": {
+                                                                                                              "block": {
+                                                                                                                "type": "variables_get",
+                                                                                                                "id": "xts_get_45",
+                                                                                                                "fields": {
+                                                                                                                  "VAR": {
+                                                                                                                    "id": "k1"
+                                                                                                                  }
+                                                                                                                }
+                                                                                                              }
+                                                                                                            }
+                                                                                                          }
+                                                                                                        }
+                                                                                                      }
+                                                                                                    },
+                                                                                                    "next": {
+                                                                                                      "block": {
+                                                                                                        "type": "variables_set",
+                                                                                                        "id": "xts_set_out_cts_01",
+                                                                                                        "fields": {
+                                                                                                          "VAR": {
+                                                                                                            "id": "out"
+                                                                                                          }
+                                                                                                        },
+                                                                                                        "inputs": {
+                                                                                                          "VALUE": {
+                                                                                                            "block": {
+                                                                                                              "type": "data_bytes_concat",
+                                                                                                              "id": "xts_concat_stolen_01",
+                                                                                                              "inputs": {
+                                                                                                                "A": {
+                                                                                                                  "block": {
+                                                                                                                    "type": "data_bytes_concat",
+                                                                                                                    "id": "xts_concat_out_cts_01",
+                                                                                                                    "inputs": {
+                                                                                                                      "A": {
+                                                                                                                        "block": {
+                                                                                                                          "type": "variables_get",
+                                                                                                                          "id": "xts_get_46",
+                                                                                                                          "fields": {
+                                                                                                                            "VAR": {
+                                                                                                                              "id": "out"
+                                                                                                                            }
+                                                                                                                          }
+                                                                                                                        }
+                                                                                                                      },
+                                                                                                                      "B": {
+                                                                                                                        "block": {
+                                                                                                                          "type": "data_bytes_xor",
+                                                                                                                          "id": "xts_xor_c_cts_01",
+                                                                                                                          "inputs": {
+                                                                                                                            "A": {
+                                                                                                                              "block": {
+                                                                                                                                "type": "variables_get",
+                                                                                                                                "id": "xts_get_47",
+                                                                                                                                "fields": {
+                                                                                                                                  "VAR": {
+                                                                                                                                    "id": "cc2"
+                                                                                                                                  }
+                                                                                                                                }
+                                                                                                                              }
+                                                                                                                            },
+                                                                                                                            "B": {
+                                                                                                                              "block": {
+                                                                                                                                "type": "variables_get",
+                                                                                                                                "id": "xts_get_48",
+                                                                                                                                "fields": {
+                                                                                                                                  "VAR": {
+                                                                                                                                    "id": "T"
+                                                                                                                                  }
+                                                                                                                                }
+                                                                                                                              }
+                                                                                                                            }
+                                                                                                                          }
+                                                                                                                        }
+                                                                                                                      }
+                                                                                                                    }
+                                                                                                                  }
+                                                                                                                },
+                                                                                                                "B": {
+                                                                                                                  "block": {
+                                                                                                                    "type": "data_bytes_slice",
+                                                                                                                    "id": "xts_slice_head_01",
+                                                                                                                    "inputs": {
+                                                                                                                      "X": {
+                                                                                                                        "block": {
+                                                                                                                          "type": "variables_get",
+                                                                                                                          "id": "xts_get_49",
+                                                                                                                          "fields": {
+                                                                                                                            "VAR": {
+                                                                                                                              "id": "stolen"
+                                                                                                                            }
+                                                                                                                          }
+                                                                                                                        }
+                                                                                                                      },
+                                                                                                                      "START": {
+                                                                                                                        "block": {
+                                                                                                                          "type": "data_value",
+                                                                                                                          "id": "xts_value_22",
+                                                                                                                          "fields": {
+                                                                                                                            "NUM": "0"
+                                                                                                                          }
+                                                                                                                        }
+                                                                                                                      },
+                                                                                                                      "LENGTH": {
+                                                                                                                        "block": {
+                                                                                                                          "type": "variables_get",
+                                                                                                                          "id": "xts_get_50",
+                                                                                                                          "fields": {
+                                                                                                                            "VAR": {
+                                                                                                                              "id": "tail"
+                                                                                                                            }
+                                                                                                                          }
+                                                                                                                        }
+                                                                                                                      }
+                                                                                                                    }
+                                                                                                                  }
+                                                                                                                }
+                                                                                                              }
+                                                                                                            }
+                                                                                                          }
+                                                                                                        }
+                                                                                                      }
+                                                                                                    }
+                                                                                                  }
+                                                                                                }
+                                                                                              }
+                                                                                            }
+                                                                                          }
+                                                                                        }
+                                                                                      }
+                                                                                    }
+                                                                                  }
+                                                                                }
+                                                                              }
+                                                                            }
+                                                                          }
+                                                                        }
+                                                                      }
+                                                                    }
+                                                                  }
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
           "RETURN": {
             "block": {
-              "type": "xts_encrypt",
-              "id": "demo_xts_enc_0002",
-              "inputs": {
-                "KEY": {
-                  "block": {
-                    "type": "data_value",
-                    "id": "demo_xts_key_0003",
-                    "fields": {
-                      "NUM": "[0x00,0x01,0x02,0x03,0x04,0x05,0x06,0x07,0x08,0x09,0x0a,0x0b,0x0c,0x0d,0x0e,0x0f,0x10,0x11,0x12,0x13,0x14,0x15,0x16,0x17,0x18,0x19,0x1a,0x1b,0x1c,0x1d,0x1e,0x1f]"
-                    }
-                  }
-                },
-                "TWEAK": {
-                  "block": {
-                    "type": "data_value",
-                    "id": "demo_xts_tweak_0004",
-                    "fields": {
-                      "NUM": "[0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x01,0x02,0x03,0x04,0x05,0x06,0x07,0x08]"
-                    }
-                  }
-                },
-                "MSG": {
-                  "block": {
-                    "type": "data_value",
-                    "id": "demo_xts_msg_0005",
-                    "fields": {
-                      "NUM": "[0x00,0x01,0x02,0x03,0x04,0x05,0x06,0x07,0x08,0x09,0x0a,0x0b,0x0c,0x0d,0x0e,0x0f,0x10,0x11,0x12,0x13,0x14,0x15,0x16,0x17,0x18,0x19,0x1a,0x1b,0x1c,0x1d,0x1e,0x1f,0x20,0x21,0x22,0x23,0x24,0x25,0x26,0x27,0x28,0x29,0x2a,0x2b,0x2c,0x2d,0x2e,0x2f,0x30,0x31,0x32,0x33,0x34,0x35,0x36,0x37,0x38,0x39,0x3a,0x3b,0x3c,0x3d,0x3e,0x3f]"
-                    }
-                  }
+              "type": "variables_get",
+              "id": "xts_get_51",
+              "fields": {
+                "VAR": {
+                  "id": "out"
                 }
               }
             }
@@ -56,10 +1584,9 @@
         "type": "procedures_defreturn",
         "id": "demo_xts_mul_def_2000",
         "x": 100,
-        "y": 300,
+        "y": 2200,
         "extraState": {
-          "params": [],
-          "hasStatements": false
+          "params": []
         },
         "fields": {
           "NAME": "XTS_TWEAK_MUL"
@@ -85,5 +1612,79 @@
         }
       }
     ]
-  }
+  },
+  "variables": [
+    {
+      "name": "key",
+      "id": "key"
+    },
+    {
+      "name": "tweak",
+      "id": "tweak"
+    },
+    {
+      "name": "data",
+      "id": "data"
+    },
+    {
+      "name": "L",
+      "id": "L"
+    },
+    {
+      "name": "k1",
+      "id": "k1"
+    },
+    {
+      "name": "k2",
+      "id": "k2"
+    },
+    {
+      "name": "T",
+      "id": "T"
+    },
+    {
+      "name": "n",
+      "id": "n"
+    },
+    {
+      "name": "tail",
+      "id": "tail"
+    },
+    {
+      "name": "normal",
+      "id": "normal"
+    },
+    {
+      "name": "out",
+      "id": "out"
+    },
+    {
+      "name": "blk",
+      "id": "blk"
+    },
+    {
+      "name": "pp",
+      "id": "pp"
+    },
+    {
+      "name": "cc",
+      "id": "cc"
+    },
+    {
+      "name": "stolen",
+      "id": "stolen"
+    },
+    {
+      "name": "pp2",
+      "id": "pp2"
+    },
+    {
+      "name": "cc2",
+      "id": "cc2"
+    },
+    {
+      "name": "i",
+      "id": "i"
+    }
+  ]
 }

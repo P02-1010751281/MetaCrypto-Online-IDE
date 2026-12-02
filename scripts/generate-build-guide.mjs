@@ -53,6 +53,9 @@ const FAMILIES = [
       'procedures/XTS-Encrypt.json',
       'procedures/ASCON.json',
       'procedures/ASCON-Extended.json',
+      'procedures/AES-Whole.json',
+      'procedures/SM4-Whole.json',
+      'procedures/Ascon-Permute.json',
     ],
   },
   {
@@ -70,6 +73,7 @@ const FAMILIES = [
       'procedures/SHA3-Hash.json',
       'procedures/SM3-Hash.json',
       'procedures/HMAC-SHA256.json',
+      'procedures/Blake2b.json'
     ],
   },
   {
@@ -100,7 +104,11 @@ const FAMILIES = [
     en: 'RSA',
     introZh: 'RSA 目前以接口块提供：密钥生成、加解密和签名验签各一个块，块内是教学用 PKCS#1 v1.5 流程。',
     introEn: 'RSA is provided as interface blocks: one each for key generation, encryption/decryption, and sign/verify, using a teaching PKCS#1 v1.5 flow.',
-    files: ['procedures/RSA-Encrypt.json', 'procedures/RSA-Sign.json'],
+    files: [
+      'procedures/RSA-Encrypt.json',
+      'procedures/RSA-Sign.json',
+      'procedures/Miller-Rabin.json',
+    ],
   },
   {
     id: 'sm2',

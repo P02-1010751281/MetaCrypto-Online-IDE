@@ -1,7 +1,7 @@
 # 积木块总览与标准依据入口
 
 
-**总块数**: 258 个唯一自定义块类型（29 个模板注册项，其中 3 个重叠；合并去重后 284 个类型）
+**总块数**: 288 个唯一自定义块类型（29 个模板注册项，其中 3 个重叠；合并去重后 314 个类型）
 
 本页是积木块文档的总览，不按篇幅表示能力权重。分类详情页使用统一的证据入口：标准原文与结构化条目说明规范内容，编辑器工具箱和代码生成说明实际可用的块，演示工作区说明可执行范围，覆盖矩阵和边界说明负责区分“已实现”“教学子集”和“尚未覆盖”。
 
@@ -92,3 +92,41 @@ GB/T 与 GM/T 条目是不同标准记录。标准信息公共服务平台将这
 | 数学、编码与函数模板 | NTT、有限域、多项式、通用编码及 29 个模板注册项 | [numtheory.md](numtheory.md)、[data-encoding.md](data-encoding.md) |
 
 > 本表归纳能力家族，不逐一对应工具箱类别，也不提供可相加的小计；NTT 等共享原语会在多个算法族中复用。完整类型总数以 `ALL_BLOCK_TYPES` 的递归去重结果为准。
+
+## 块层分层与组合下沉
+
+块层按「能不能由已注册基元逐个接出」分三类，不按算法名分：
+
+| 层次 | 判定 | 例子 |
+|------|------|------|
+| 不可约基元 | 标准里就是一个不可再分步骤，或实现依赖它才有意义 | `aes_encrypt_block`、`gcm_ghash`、`hmac_sha256`、`sha256_compress` |
+| 可下沉复合块 | 标准里是若干已暴露步骤的串联，输入输出都能由基元接出来 | `hkdf` = `hkdf_extract` → `hkdf_expand`（RFC 5869 §2） |
+| 过程组合（procedure） | 用户在工作区里用 `procedures_defreturn` 把基元串成函数，演示即其载体 | `demos/procedures/AES-Whole.json`、`demos/procedures/HKDF-SHA256.json` |
+
+已降格的块**不删除**：ID 仍注册、生成器仍可用，已保存的工作区和历史演示照旧打开，只是不再出现在工具箱里；替代链与等效演示见下表。登记表在 `src/blocks/deprecated.ts`，是工具箱过滤与本页状态的唯一事实源。
+
+| 已降格块 | 标准依据 | 替代基元链 | 状态 |
+|------|------|------|------|
+| `hkdf` | RFC 5869 §2（Extract 再 Expand） | `hkdf_extract` → `hkdf_expand` | 已下沉：工具箱不再列出；演示 `demos/procedures/HKDF-SHA256.json` 用基元搭出同一结果 |
+| `mode_ecb_encrypt` | SP 800-38A §6.1（逐分组加密） | `data_bytes_pad` → `data_bytes_slice` → `aes_encrypt_block` → `data_bytes_concat` | 已下沉：工具箱不再列出；演示 `demos/procedures/Mode-ECB.json` 用基元搭出同一密文 |
+| `mode_ecb_decrypt` | SP 800-38A §6.1（逐分组解密） | `data_bytes_slice` → `aes_decrypt_block` → `data_bytes_concat` | 已下沉：工具箱不再列出；演示 `demos/procedures/Mode-ECB.json` 用基元搭出同一明文 |
+| `mode_cbc_encrypt` | SP 800-38A §6.2（C_i = E_K(P_i ⊕ C_{i-1})） | `data_bytes_slice` → `data_bytes_xor` → `aes_encrypt_block` → `data_bytes_concat` | 已下沉：工具箱不再列出；演示 `demos/procedures/Mode-CBC.json` 用基元搭出同一密文 |
+| `mode_ctr_encrypt` | SP 800-38A §6.5（计器模式） | `aes_encrypt_block` → `data_bytes_xor` → `data_bytes_increment` | 已下沉：工具箱不再列出；演示 `demos/procedures/Mode-CTR.json` 用基元搭出同一密文 |
+| `ccm_decrypt` | SP 800-38C §6.2（CTR 解密 + CBC-MAC 重算 + 标签比对） | `data_byte_length` → `data_bytes_slice` → `ccm_ctr` → `ccm_cbc_mac` → `ccm_counter_block` → `aes_encrypt_block` → `data_int_list_to_bytes` → `data_bytes_xor` → `data_bytes_equal` → `logic_negate`/`controls_if` → `ctrl_abort` | 已下沉：工具箱不再列出；演示 `demos/procedures/CCM-Encrypt.json` 成功路径回出明文、篡改标签回 `TAG-REJECTED` |
+| `ccm_encrypt` | SP 800-38C §6.1（B0 → CBC-MAC → CTR → T = MSB_t(X ⊕ S0) → C‖T） | `ccm_cbc_mac` → `ccm_ctr` → `ccm_counter_block` → `data_int_list_to_bytes` → `aes_encrypt_block` → `data_bytes_xor` → `data_bytes_slice` → `data_bytes_concat`（tagLen 为值输入） | 已下沉：工具箱不再列出；演示 `demos/procedures/CCM-Encrypt.json` 用同一张图跑附录 C 的 t=4/6/8，由 `scripts/build-demo-ccm.py` 生成、`npm run demo:ccm:check` 校验 |
+| `gcm_encrypt` | SP 800-38D §7.1（H → J0 → C = GCTR(inc32(J0), P) → S = GHASH(A, C) → T = S ⊕ E(J0) → C‖T） | `aes_encrypt_block` → `data_bytes_to_int_list` → `gcm_j0` → `gcm_inc32` → `gcm_gctr` → `gcm_ghash` → `data_int_list_to_bytes` → `data_bytes_concat` | 已下沉：工具箱不再列出；演示 `demos/procedures/GCM-Encrypt.json` 用基元搭出同一条 密文‖标签 |
+| `cmac_mac` | SP 800-38B §6.2（子密钥 + 末块掩码 + CBC-MAC） | `cmac_subkeys` → `data_bytes_slice` → `cmac_last_mask` → `ctrl_iterate` → `data_bytes_xor` → `aes_encrypt_block`（空消息 n=1 的分支用 `controls_if`） | 已下沉：工具箱不再列出；演示 `demos/procedures/CMAC-AES.json` 用基元搭出同一标签 |
+| `sha3_hash` | FIPS 202 §4 / §6（pad10*1 0x06 + 吸收 + 挤压） | `keccak_state_init` → `sponge_pad` → `sponge_absorb` → `sponge_squeeze` | 已下沉：工具箱不再列出；演示 `demos/procedures/SHA3-Hash.json` 用海绵基元搭出同一结果 |
+| `xts_encrypt` | SP 800-38E / IEEE 1619（T·α 逐块推进 + 末尾密文窃取） | `data_byte_length` → `data_block_count` → `data_bytes_slice` → `aes_encrypt_block`（T = E_K2(tweak)）→ `ctrl_iterate`（`data_bytes_xor` / `aes_encrypt_block` / `data_bytes_concat`，`xts_tweak_mul` 经显式转换推进 tweak）→ `controls_if`（密文窃取）→ `ctrl_abort`（非法输入） | 已下沉：工具箱不再列出；演示 `demos/procedures/XTS-Encrypt.json` 用基元搭出同一密文（整块与密文窃取两条路径），由 `scripts/build-demo-xts.py` 生成、`npm run demo:xts:check` 校验 |
+
+迁移规则：
+
+1. 新工作区用基元链，或从「演示」面板打开对应演示副本再改；
+2. 旧工作区不必改，块照旧打开并出码；
+3. 等价性由 `tests/unit/deprecated-blocks.test.ts` 钉住——同一组官方向量下，复合块与基元链在 JavaScript / Python 两端的执行输出逐字节相同（HKDF：RFC 5869 §A.1、§A.3；SHA3-256：`"abc"` 与 135 字节 rate 边界；CMAC-AES：RFC 4493 §4 的 0/16/40/64 字节消息；GCM：TC13/TC1/TC2；XTS：IEEE 1619 的 64 字节向量与 47 字节密文窃取；CCM：附录 C 的 Example 1/2/3），该测试同时要求每个降格条目都有等价用例。
+
+至此块层不再有需要下沉的复合块。`ccm_encrypt` 之所以能在这轮下沉，是因为把 CCM 原语的 `TAGLEN` 从下拉字段改成了**值输入**：`ccm_b0` 与 `ccm_cbc_mac` 用值输入（SP 800-38C §5.1 的 t，偶数 4–16），`ccm_counter_block` 与 `ccm_ctr` 上不参与计算的 `TAGLEN` 直接删掉。这样一张过程图就能覆盖附录 C 的 t=4/6/8（`CCM_Encrypt` 与 `CCM_Decrypt` 都以 tagLen 为参数），不必为每个取值复制一份图。旧工作区里字段中存着的 t 由 `src/utils/migration/` 搬到连好的 `data_value` 块，密文不变（`migration.test.ts` 正反用例 + `deprecated-blocks.test.ts` 三组向量逐字节等价）。
+
+`ccm_decrypt` 的失败路径曾经是这条线的缺口：它要在标签不符时中止，而画布上原本没有中止手段。补上 `data_bytes_equal`（逐字节比较，长度不等返回 false）与 `ctrl_abort`（JS `throw` / Python `raise`）之后，这条端点已经整条下沉，成功与拒绝两条路径都在演示里登记。
+
+SHA-256 的逐块迭代不是块下沉（没有对应的复合块）：演示 `demos/procedures/SHA256-Hash.json` 的 `SHA256_Hash` 过程已经改成「填充 → 数块 → 逐块调度/压缩 → 状态转字节」的整条 FIPS 180-4 §6.2.2 链路，单块与两块各一条官方向量。

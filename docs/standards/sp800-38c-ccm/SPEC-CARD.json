@@ -201,6 +201,11 @@
             "name": "AADLEN",
             "type": "Number",
             "note": "关联数据长度（字节）；>0 时置 Adata 位"
+          },
+          {
+            "name": "TAGLEN",
+            "type": "Number",
+            "note": "§5.1 的 t，偶数 4–16；进入 flags 的 (M−2)/2 位"
           }
         ],
         "outputs": [
@@ -212,7 +217,7 @@
         ]
       },
       "params": {
-        "tag_len_octets": "TAGLEN 字段（4/6/8/10/12/14/16）",
+        "tag_len_octets": "tagLen 值输入（§5.1 的 t，偶数 4–16）",
         "layout": "B0 = flags ‖ N ‖ l(m)（q = 15 − |N| 字节大端）"
       },
       "normative_level": "MUST",
@@ -350,6 +355,11 @@
           {
             "name": "MSG",
             "type": "Bytes"
+          },
+          {
+            "name": "TAGLEN",
+            "type": "Number",
+            "note": "§5.1 的 t，偶数 4–16（传给 B0 flags）"
           }
         ],
         "outputs": [
@@ -420,7 +430,7 @@
       },
       "params": {
         "counter_start": 1,
-        "tag_mask": "S0 在 ccm_encrypt 内用于掩码标签"
+        "tag_mask": "S0 在 CCM_Encrypt 过程内用于掩码标签"
       },
       "normative_level": "MUST",
       "level": "L2",
@@ -481,7 +491,7 @@
       },
       "params": {
         "direction": "仅 generation-encryption",
-        "tag_len_octets": "TAGLEN 字段"
+        "tag_len_octets": "tagLen 值输入（SP 800-38C §5.1 的 t，偶数 4–16）"
       },
       "normative_level": "MUST",
       "level": "L3",
@@ -499,9 +509,14 @@
       ],
       "blocks": {
         "existing": [
-          "ccm_encrypt",
           "ccm_cbc_mac",
-          "ccm_ctr"
+          "ccm_ctr",
+          "ccm_counter_block",
+          "aes_encrypt_block",
+          "data_bytes_xor",
+          "data_bytes_slice",
+          "data_bytes_concat",
+          "data_int_list_to_bytes"
         ],
         "planned": []
       },
@@ -545,7 +560,7 @@
       },
       "params": {
         "direction": "仅 decryption-verification",
-        "tag_len_octets": "TAGLEN 字段"
+        "tag_len_octets": "tagLen 值输入（§5.1 的 t，偶数 4–16）"
       },
       "normative_level": "MUST",
       "level": "L3",
@@ -563,9 +578,16 @@
       ],
       "blocks": {
         "existing": [
-          "ccm_decrypt",
           "ccm_cbc_mac",
-          "ccm_ctr"
+          "ccm_ctr",
+          "ccm_counter_block",
+          "aes_encrypt_block",
+          "data_byte_length",
+          "data_bytes_slice",
+          "data_bytes_xor",
+          "data_bytes_equal",
+          "data_int_list_to_bytes",
+          "ctrl_abort"
         ],
         "planned": []
       },

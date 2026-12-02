@@ -35,6 +35,55 @@ function registerAsconPermute(): string {
   ]);
 }
 
+/** 40 字节状态 → 5 个 64 位 lane（字节 8i..8i+7 小端，NIST SP 800-232） */
+function registerAsconBytesToState(): string {
+  return javascriptGenerator.provideFunction_('asconBytesToState', [
+    'function ' + javascriptGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(bytes) {',
+    '  var M = 0xffffffffffffffffn;',
+    '  if (bytes.length !== 40) throw new Error("Ascon state must be 40 bytes");',
+    '  var S = [];',
+    '  for (var i = 0; i < 5; i++) {',
+    '    var x = 0n;',
+    '    for (var j = 0; j < 8; j++) {',
+    '      var b = bytes[8 * i + j];',
+    '      if (typeof b !== "number" || !Number.isSafeInteger(b) || b < 0 || b > 255) throw new TypeError("Ascon state must be bytes from 0 to 255");',
+    '      x |= BigInt(b) << (8n * BigInt(j));',
+    '    }',
+    '    S.push(x & M);',
+    '  }',
+    '  return S;',
+    '}',
+  ]);
+}
+
+/** 5 个 64 位 lane → 40 字节状态（小端写回） */
+function registerAsconStateToBytes(): string {
+  return javascriptGenerator.provideFunction_('asconStateToBytes', [
+    'function ' + javascriptGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(S) {',
+    '  var out = [];',
+    '  for (var i = 0; i < 5; i++) {',
+    '    for (var j = 0; j < 8; j++) out.push(Number((S[i] >> (8n * BigInt(j))) & 0xffn));',
+    '  }',
+    '  return out;',
+    '}',
+  ]);
+}
+
+/** Ascon-p 置换块：40 字节状态 + 轮数 → 40 字节状态（rounds 只收 1..12） */
+function registerAsconPermuteBytes(): string {
+  const bytesToState = registerAsconBytesToState();
+  const stateToBytes = registerAsconStateToBytes();
+  const perm = registerAsconPermute();
+  return javascriptGenerator.provideFunction_('asconPermuteBytes', [
+    'function ' + javascriptGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(state, rounds) {',
+    '  if (typeof rounds !== "number" || !Number.isSafeInteger(rounds) || rounds < 1 || rounds > 12) throw new RangeError("Ascon permutation rounds must be an integer from 1 to 12");',
+    '  var S = ' + bytesToState + '(state);',
+    '  ' + perm + '(S, rounds);',
+    '  return ' + stateToBytes + '(S);',
+    '}',
+  ]);
+}
+
 /** 完整 Ascon-AEAD128 加密（返回 密文‖标签 字节数组） */
 function registerAsconEncrypt(): string {
   const perm = registerAsconPermute();
@@ -185,4 +234,11 @@ javascriptGenerator.forBlock['ascon_cxof128'] = (block: Block): [string, number]
   const len = javascriptGenerator.valueToCode(block, 'LEN', Order.ATOMIC) || '0';
   const fn = registerAsconHashXof();
   return ['Uint8Array.from(' + fn + '(' + msg + ', ' + len + ', ' + custom + ', 0x0000080000cc0004n))', Order.ATOMIC];
+};
+
+javascriptGenerator.forBlock['ascon_permute'] = (block: Block): [string, number] => {
+  const state = javascriptGenerator.valueToCode(block, 'STATE', Order.ATOMIC) || '[]';
+  const rounds = javascriptGenerator.valueToCode(block, 'ROUNDS', Order.ATOMIC) || '0';
+  const fn = registerAsconPermuteBytes();
+  return ['Uint8Array.from(' + fn + '(' + state + ', ' + rounds + '))', Order.ATOMIC];
 };

@@ -77,6 +77,9 @@ Low-order X25519 `u` inputs can produce an all-zero output. RFC 7748 §6.1 allow
 |----|----|------|----------|
 | `ctrl_iterate` | 1 | stmt(→→) | Number→— |
 | `ctrl_range` | 1 | stmt(→→) | Number&Number→— |
+| `ctrl_abort` | 1 | stmt(→→) | Text(field)→— |
+
+`ctrl_abort` is the failure-path exit: it raises and stops the enclosing procedure — JavaScript emits `throw new Error(text)`, Python emits `raise ValueError(text)`, and later statements never run. It exists because the full semantics of some endpoints include rejecting on a failed check (the tag comparison in CCM decryption §6.2, the key and argument checks in XTS), while `crypto_return` can only return a value early and cannot express rejection.
 
 `ctrl_range` maps literally to Python `range(FROM, TO)`: `TO` is an **exclusive** bound, so the body never runs when `FROM >= TO`. `FROM` and `TO` are value inputs (not number fields), so variables and expressions such as `range(n, m)` or `range(0, len(x))` are accepted. Its split from `controls_for` is the interval semantics: `controls_for` is inclusive and counts down when the start exceeds the end; only this block corresponds literally to `range(a, b)`. An empty body is filled with `pass` on the Python side and a comment on the JavaScript side.
 
@@ -93,7 +96,7 @@ The interval is fixed before the loop starts: Python's `range(...)` evaluates it
 | `crypto_decrypt_func` | 2 | stmt(→→) | —→— |
 | `crypto_hash_func` | 2 | stmt(→→) | —→— |
 
-`crypto_encrypt_func`, `crypto_decrypt_func`, and `crypto_hash_func` are editable composition starters, not complete algorithms for production use or standards-conformance claims. The default encryption/decryption templates only prefill an ECB composition and do not provide a key; the default hash template prefills only SHA-256 padding, not the full compression/iteration process. Users must complete the parameters and algorithm flow, then validate the result.
+`crypto_encrypt_func`, `crypto_decrypt_func`, and `crypto_hash_func` are editable composition starters, not complete algorithms for production use or standards-conformance claims. The encryption/decryption templates prefill the SP 800-38A §6.1 ECB atom composition (`aes_encrypt_block` / `aes_decrypt_block` plus a per-block loop and empty/unaligned-input guards), with the plaintext (or ciphertext) and a 16-byte key as parameters; padding is the caller's job and unaligned input aborts. The default hash template prefills only SHA-256 padding, not the full compression/iteration process. Users must complete the parameters and algorithm flow, then validate the result.
 
 `primitive_def` emits the fixed entry `def primitive(n_bytes, seed=b"") -> bytes` used by the backend randomness assessment. Empty `n_bytes` and `seed` default to 32 bytes and the empty byte string; the `return bytes` input must be connected to a byte-typed expression, or the body must return through `crypto_return`. The block declares only the assessment entry contract; it does not prove that the tested algorithm is correct, random, or standards-compliant.
 

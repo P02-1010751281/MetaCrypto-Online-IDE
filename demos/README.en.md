@@ -47,6 +47,11 @@ The demos below wrap atomic-block chains with `procedures_defreturn` (custom fun
 | Falcon full chain (teaching degree) | `procedures/Falcon-FullChain.json` | Runs Keygen → Gram → ffLDL → Sign → Verify at n=4: the random stream is expanded from a fixed seed by `pq_xof` (SHAKE-256), both languages report `VERIFY_OK`, and flipping the last signature byte is rejected. The parameters are teaching values (`⌊β²⌋=1e6`, slen=512), **not** the Table 3.3 standard parameter sets |
 | RSA encrypt/decrypt | `procedures/RSA-Encrypt.json` | PKCS#1 v1.5 teaching implementation (512-bit modulus); the demo checks the round trip and output container, with no third-party cross-computation in-repo |
 | RSA sign | `procedures/RSA-Sign.json` | PKCS#1 v1.5 SHA-256 teaching implementation (512-bit modulus); the demo checks verification results, with no third-party cross-computation in-repo |
+| AES whole-block primitives | `procedures/AES-Whole.json` | FIPS 197 Appendix A.1 (all 44 schedule words) plus the Appendix B single-block example; decryption is the same example reversed |
+| SM4 whole-block primitives | `procedures/SM4-Whole.json` | GB/T 32907-2016 A.1 example (first/last round keys and ciphertext) and step 2 of the A.1 iteration chain; all-zero input is a fixed regression |
+| Ascon permutation | `procedures/Ascon-Permute.json` | Project fixed regression (p^12/p^8 of the zero state, self-composition, state 0x00..0x27) checked against an independent implementation of the SP 800-232 round function; not an official vector |
+| Miller–Rabin primality | `procedures/Miller-Rabin.json` | Project fixed regression: known primes and composites plus the strong pseudoprime 3215031751 at rounds=4/5; compared with sympy.isprime |
+| BLAKE2b | `procedures/Blake2b.json` | RFC 7693 Appendix A, the official blake2b-kat.txt/blake2-kat.json empty and keyed vectors, plus a CPython hashlib cross-check |
 | DRBG | `procedures/DRBG.json` | Three fixed outputs covering direct generation, instantiate/generate, and reseed/generate; not the full CAVP suite |
 | GM RNG teaching path | `procedures/GM-RNG.json` | Project fixed-input/output regression; not an official vector. Cross-language agreement checks this case only, not independent algorithm correctness; not full RNG/entropy-source validation |
 | Argon2 | `procedures/ARGON2.json` | RFC 9106 three vectors |
@@ -56,10 +61,10 @@ The demos below wrap atomic-block chains with `procedures_defreturn` (custom fun
 | PBKDF2-SM3 | `procedures/PBKDF2-SM3.json` | GM/T 0091 (SM3 variant) |
 | ZUC EEA3 stream | `procedures/EEA3.json` | GB/T 33133.2 Annex A.1 |
 | ZUC EIA3 message integrity | `procedures/EIA3.json` | GB/T 33133.3-2021 Appendix B Examples 1 and 2 (1/577 bits) |
-| GCM | `procedures/GCM-Encrypt.json` | SP 800-38D Test Case 2 and Test Case 13; plus a project-chosen zero key/IV + 16-byte AAD variant (not a standard TC). **TC3 is not covered** |
+| GCM | `procedures/GCM-Encrypt.json` | SP 800-38D Test Case 2, Test Case 3 and Test Case 13 (TC2/TC3 use zero key/IV and a 16-byte zero plaintext, with empty and 16-byte AAD respectively) |
 | CCM | `procedures/CCM-Encrypt.json` | SP 800-38C Annex C Example 1-3; five primitive procedures in the same workspace check each stage with Example 1 parameters; `CCM_Decrypt` follows §6.2 back to the payload and proves a tampered tag is rejected |
 | CMAC | `procedures/CMAC-AES.json` | RFC 4493 §4 AES-128 (0/16/40/64-byte messages; same-section subkeys K1‖K2) |
-| XTS | `procedures/XTS-Encrypt.json` | SP 800-38E + IEEE 1619-2007; the `xts_tweak_mul` procedure in the same workspace checks the high-bit carry path |
+| XTS | `procedures/XTS-Encrypt.json` | SP 800-38E + IEEE 1619-2007; `XTS_Encrypt` builds both the full-block and ciphertext-stealing paths from primitives (rejections included), and `XTS_TWEAK_MUL` checks the high-bit carry |
 | ASCON | `procedures/ASCON.json` · `procedures/ASCON-Extended.json` | Fixed AEAD / Hash / XOF cases, empty-message decryption, and bad-tag/parameter rejection; not the full 1,089-case AEAD KAT or complete Hash/XOF suites |
 
 ## Procedure-Wrapped Demos (PQC math foundations / property-vector verification)
@@ -88,7 +93,7 @@ The demos below are the PQC gap-fill batch outputs, verified dual-language with 
 | SM4 function wrap | `Procedure-SM4-Round.json` | `procedures_defreturn` wrapping `sm4_round_func` → `SM4_Round(state_0..3, rk)` |
 | AES function wrap | `Procedure-AES-Round.json` | Explicit `AddRoundKey(MixColumns(ShiftRows(SubBytes(state))), round_key)` connections; fixed-input regression `4807…c59f`, not an official appendix vector |
 | AES round chain | `procedures/AES-Round.json` / `procedures/AES-LastRound.json` | Normal round + final round (without MixColumns); fixed-input regression, not a full official encryption vector |
-| SHA-256 hash | `procedures/SHA256-Hash.json` | pad + compress chain |
+| SHA-256 hash | `procedures/SHA256-Hash.json` | pad + per-block schedule/compress iteration; FIPS 180-4 A.1 (one block) and A.2 (two blocks, 448-bit message) |
 | HMAC-SHA256 | `procedures/HMAC-SHA256.json` | double-hash HMAC chain |
 | HKDF / PBKDF2 | `procedures/HKDF-SHA256.json` / `procedures/PBKDF2.json` / `procedures/PBKDF2-SHA256.json` / `procedures/PBKDF2-SM3.json` | KDF chains |
 | Mode encryption | `procedures/Mode-ECB.json` / `procedures/Mode-CBC.json` / `procedures/Mode-CTR.json` | ECB/CBC/CTR mode chains |

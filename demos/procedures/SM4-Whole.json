@@ -1,0 +1,108 @@
+{
+ "blocks": {
+  "languageVersion": 0,
+  "blocks": [
+   {
+    "type": "procedures_defreturn",
+    "id": "def_SM4_WholeKey",
+    "x": 40,
+    "y": 40,
+    "extraState": {
+     "params": [
+      {
+       "name": "k",
+       "id": "k",
+       "type": "bytes"
+      }
+     ],
+     "hasStatements": false
+    },
+    "fields": {
+     "NAME": "SM4_WholeKey"
+    },
+    "inputs": {
+     "RETURN": {
+      "block": {
+       "type": "sm4_key_expand",
+       "id": "sw_kx",
+       "inline": true,
+       "inputs": {
+        "KEY": {
+         "block": {
+          "type": "variables_get",
+          "id": "sw_kx_k",
+          "fields": {
+           "VAR": {
+            "id": "k",
+            "name": "k"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   {
+    "type": "procedures_defreturn",
+    "id": "def_SM4_WholeEnc",
+    "x": 360,
+    "y": 40,
+    "extraState": {
+     "params": [
+      {
+       "name": "s",
+       "id": "s",
+       "type": "bytes"
+      },
+      {
+       "name": "k",
+       "id": "k",
+       "type": "bytes"
+      }
+     ],
+     "hasStatements": false
+    },
+    "fields": {
+     "NAME": "SM4_WholeEnc"
+    },
+    "inputs": {
+     "RETURN": {
+      "block": {
+       "type": "sm4_encrypt_block",
+       "id": "sw_enc",
+       "inline": true,
+       "inputs": {
+        "STATE": {
+         "block": {
+          "type": "variables_get",
+          "id": "sw_enc_s",
+          "fields": {
+           "VAR": {
+            "id": "s",
+            "name": "s"
+           }
+          }
+         }
+        },
+        "KEY": {
+         "block": {
+          "type": "variables_get",
+          "id": "sw_enc_k",
+          "fields": {
+           "VAR": {
+            "id": "k",
+            "name": "k"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  ]
+ }
+}

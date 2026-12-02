@@ -78,6 +78,7 @@ function reportExcessiveNesting(message = ui('workspaceNestingLimit')): void {
   errorHandler.handleError('WORKSPACE_ERROR', message);
 }
 import { migrateXmlText, migrateJsonState } from '@/utils/migration';
+import { syncCallParams } from '@/blocks/procedure/blocks/shared';
 import { closeAllSboxPopups } from '@/blocks/sbox/sbox';
 
 export const jsonTypes = ['.json', '.txt', 'text/json', 'application/json'];
@@ -362,6 +363,7 @@ export function loadJson(
     if (legacyFound.value) {
       fixSboxFieldsAfterLoad(workspace, sboxFieldValues);
     }
+    syncTemplateCallArity(workspace);
 
     return true;
   } catch (error) {
@@ -378,6 +380,34 @@ export function loadJson(
       }
     }
     return false;
+  }
+}
+
+/**
+ * 载入后把「模板已被参数化」的 call 块参数补齐到当前 arity。
+ * 旧工作区里模板是单参数、call 也是单参数；模板定义变成 2–4 参数后若不刷新，
+ * 生成代码会出现 `def f(a, b)` 被 `f(a)` 调用。只处理参数化模板的调用，其余块不动。
+ */
+function syncTemplateCallArity(workspace: Blockly.WorkspaceSvg): void {
+  const templateNames = new Set<string>();
+  for (const block of workspace.getAllBlocks(false)) {
+    if (typeof block.getFieldValue !== 'function') continue;
+    const name = block.getField('FUNC_NAME') ? block.getFieldValue('FUNC_NAME') : null;
+    if (typeof name !== 'string') continue;
+    // 只有多参数模板实例带 PARAM_NAME_0；单参数模板与其它块跳过
+    if (block.getField('PARAM_NAME_0') === null) continue;
+    templateNames.add(name);
+  }
+  if (!templateNames.size) return;
+  for (const block of workspace.getAllBlocks(false)) {
+    if (block.type !== 'procedures_callreturn' && block.type !== 'procedures_callnoreturn') continue;
+    const target = block.getFieldValue('NAME');
+    if (typeof target !== 'string' || !templateNames.has(target)) continue;
+    try {
+      syncCallParams(block, target);
+    } catch (error) {
+      console.warn('[serialization] 模板调用参数同步失败:', error);
+    }
   }
 }
 

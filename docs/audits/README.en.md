@@ -27,6 +27,7 @@ Reports are grouped by source:
 |---|---|
 | [AUDIT-REPORT.md](./project/AUDIT-REPORT.md) | Overall check of custom block types, function templates and the teaching surface |
 | [WORKTREE-REVIEW-2026-11-22.md](./project/WORKTREE-REVIEW-2026-11-22.md) | Changes in both worktrees: gates, findings and disposition |
+| [WORKTREE-REVIEW-2026-12-01.md](./project/WORKTREE-REVIEW-2026-12-01.md) | Pre-commit review of the block-layer batch: XML migration defect, 10 pre-existing red unit tests, commit boundary and derived-artifact coupling |
 
 ## Reading boundaries
 

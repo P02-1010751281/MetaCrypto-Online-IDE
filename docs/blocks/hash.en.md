@@ -24,6 +24,8 @@ This is the category detail page under the [block overview](INDEX.en.md). “Has
 | `hash_sha256_compress_w` | 1 | value(→) | IntList&IntList→IntList | FIPS 180-4 §6.2.2 steps 2–4 given the expanded 64-word schedule: initialize, 64 rounds, add back |
 | `hash_sha224_hash` | 1 | value(→) | null→Bytes | SHA-224 one-shot hash (FIPS 180-4: sha256 core + SHA-224 IV, 28-byte output) |
 
+> The `SHA256_Hash` procedure in [`procedures/SHA256-Hash.json`](../../demos/procedures/SHA256-Hash.json) wires the whole of §6.2.2 on the canvas: `hash_sha256_pad` → `data_block_count` → `ctrl_iterate` (per 64-byte block `data_bytes_slice` → `hash_sha256_schedule` → `hash_sha256_compress_w`) → `hash_state_to_bytes`, with the initial state supplied by `data_int_list_to_words32`. The single-block case is FIPS 180-4 A.1 (`"abc"`); the two-block case is the 448-bit message of A.2. `hash_sha256_compress` remains a single-block convenience endpoint (exactly one block) and is not equivalent to the whole hash.
+
 ## SHA-3 / Keccak (FIPS 202)
 
 | Block | Layer | Connection | Input→Output | Description |
@@ -52,6 +54,8 @@ This is the category detail page under the [block overview](INDEX.en.md). “Has
 | `hkdf_extract` | 1 | value(→) | IntList&Bytes→Bytes | HKDF-Extract (RFC 5869 §2.2): PRK = HMAC-SHA256(salt, IKM); an empty salt falls back to 32 zero bytes |
 | `hkdf_expand` | 1 | value(→) | Bytes&IntList&Number→Bytes | HKDF-Expand (RFC 5869 §2.3): T(i) = HMAC-SHA256(PRK, T(i-1)‖info‖i), concatenated and truncated; L ≤ 8160 |
 | `hkdf` | 1 | value(→) | IntList&Bytes&IntList&Number→Bytes | HKDF(salt, ikm, info, keyLen) → derived key; Extract = HMAC-SHA256(salt, IKM), Expand = HMAC(PRK, T‖info‖i) concat-truncate; empty salt → 32 zero bytes; official vectors (RFC 5869 §A.1) |
+
+> `hkdf` has been demoted to a procedure: the ID stays registered so old workspaces still open, but the toolbox no longer lists it and it no longer counts as an active block; the replacement chain and equivalent demo are in the [block overview](./INDEX.en.md#block-layers-and-composition-sinking).
 
 ## Password KDF PBKDF2 (RFC 8018 / SP 800-132)
 
@@ -125,6 +129,9 @@ Regression coverage for HMAC checks generated JavaScript and Python against RFC 
 | Block | Layer | Connection | Input→Output | Notes |
 |----|----|------|----------|------|
 | `sha3_hash` | 1 | value(→) | Bytes→Bytes | SHA3-224/256/384/512 (`SIZE` dropdown); byte-aligned inputs only; fixed results cover `abc` and each rate-minus-one-byte input in generated JavaScript and Python; not a complete official test suite |
+
+> `sha3_hash` has been demoted to a procedure: the ID stays registered so old workspaces still open, but the toolbox no longer lists it and it no longer counts as an active block; the replacement chain and equivalent demo are in the [block overview](./INDEX.en.md#block-layers-and-composition-sinking).
+| `blake2b` | 1 | value(→) | Bytes&Number&Bytes→Bytes | RFC 7693 BLAKE2b: unkeyed and keyed modes, 1–64 output bytes; checked against the RFC 7693 Appendix A `abc` value, the official `blake2b-kat.txt`/`blake2-kat.json` empty and keyed vectors, and cross-computed with CPython `hashlib.blake2b` |
 
 The SHA-3 wrapper block is checked against fixed outputs and a native SHA-3 implementation. The project has not run the complete official FIPS 202 test set or algorithm validation.
 

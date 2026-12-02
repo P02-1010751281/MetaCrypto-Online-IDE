@@ -1,0 +1,15 @@
+/**
+ * SHA-256 / SM3 模板预填（由 scripts/build-hash-template-prefill.py 从 Demo 生成，勿手改）
+ *
+ * 这两个模板以前只预填一个 padding 块，名为 Hash 却返回填充后的消息。现在预填的是
+ * `demos/procedures/SHA256-Hash.json` 与 `demos/procedures/SM3-Hash.json` 的同一张原子组合图：
+ *   SHA-256：pad → 分块计数 → IV(WORDS32) → 逐块 {schedule → compress} → hash_state_to_bytes
+ *   SM3：compress(V=IV, W=pad(msg))——该压缩块内部完成扩展与 64 轮
+ * 结构取自 Demo、不是新写的算法；模板检查用已知答案驱动（"abc" 的摘要）验证，而不只是冒烟。
+ */
+
+export const SHA256_HASH_BODY_STATE: unknown = {'type': 'variables_set', 'fields': {'VAR': {'id': 'padded', 'name': 'padded'}}, 'inputs': {'VALUE': {'block': {'type': 'hash_sha256_pad', 'inputs': {'INPUT': {'block': {'type': 'variables_get', 'fields': {'VAR': {'id': 'msg', 'name': 'msg'}}}}}}}}, 'next': {'block': {'type': 'variables_set', 'fields': {'VAR': {'id': 'n', 'name': 'n'}}, 'inputs': {'VALUE': {'block': {'type': 'data_block_count', 'inputs': {'X': {'block': {'type': 'variables_get', 'fields': {'VAR': {'id': 'padded', 'name': 'padded'}}}}, 'SIZE': {'block': {'type': 'data_value', 'fields': {'NUM': '64'}}}}}}}, 'next': {'block': {'type': 'variables_set', 'fields': {'VAR': {'id': 'v', 'name': 'v'}}, 'inputs': {'VALUE': {'block': {'type': 'data_int_list_to_words32', 'inputs': {'INT_LIST': {'block': {'type': 'data_value', 'fields': {'NUM': '[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]'}}}}}}}, 'next': {'block': {'type': 'ctrl_iterate', 'fields': {'VAR': 'i'}, 'inputs': {'TIMES': {'block': {'type': 'variables_get', 'fields': {'VAR': {'id': 'n', 'name': 'n'}}}}, 'DO': {'block': {'type': 'variables_set', 'fields': {'VAR': {'id': 'w', 'name': 'w'}}, 'inputs': {'VALUE': {'block': {'type': 'hash_sha256_schedule', 'inputs': {'BLOCK': {'block': {'type': 'data_bytes_slice', 'inputs': {'X': {'block': {'type': 'variables_get', 'fields': {'VAR': {'id': 'padded', 'name': 'padded'}}}}, 'START': {'block': {'type': 'math_arithmetic', 'fields': {'OP': 'MULTIPLY'}, 'inputs': {'A': {'block': {'type': 'variables_get', 'fields': {'VAR': {'id': 'i', 'name': 'i'}}}}, 'B': {'block': {'type': 'data_value', 'fields': {'NUM': '64'}}}}}}, 'LENGTH': {'block': {'type': 'data_value', 'fields': {'NUM': '64'}}}}}}}}}}, 'next': {'block': {'type': 'variables_set', 'fields': {'VAR': {'id': 'v', 'name': 'v'}}, 'inputs': {'VALUE': {'block': {'type': 'hash_sha256_compress_w', 'inputs': {'V': {'block': {'type': 'variables_get', 'fields': {'VAR': {'id': 'v', 'name': 'v'}}}}, 'W': {'block': {'type': 'variables_get', 'fields': {'VAR': {'id': 'w', 'name': 'w'}}}}}}}}}}}}}}}}}}}};
+
+export const SHA256_HASH_RETURN_STATE: unknown = {'type': 'hash_state_to_bytes', 'fields': {'WORDBITS': '32'}, 'inputs': {'STATE': {'block': {'type': 'variables_get', 'fields': {'VAR': {'id': 'v', 'name': 'v'}}}}}};
+
+export const SM3_HASH_RETURN_STATE: unknown = {'type': 'hash_sm3_compress', 'inputs': {'V': {'block': {'type': 'data_value', 'fields': {'NUM': '[0x7380166f,0x4914b2b9,0x172442d7,0xda8a0600,0xa96f30bc,0x163138aa,0xe38dee4d,0xb0fb0e4e]'}}}, 'W': {'block': {'type': 'hash_sm3_pad', 'inputs': {'INPUT': {'block': {'type': 'variables_get', 'fields': {'VAR': {'id': 'msg', 'name': 'msg'}}}}}}}}};

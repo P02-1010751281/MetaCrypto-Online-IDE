@@ -27,6 +27,7 @@ function registerCcmB0(): string {
     'function ' + javascriptGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(nonce, msgLen, aadLen, tagLen) {',
     '  var L = 15 - nonce.length;',
     '  if (L < 2 || L > 8) throw new Error("CCM nonce must be 7-13 bytes");',
+    '  if (typeof tagLen !== "number" || tagLen % 2 !== 0 || tagLen < 4 || tagLen > 16) throw new RangeError("CCM tagLen must be an even integer from 4 to 16 (SP 800-38C 5.1)");',
     '  var flags = (aadLen > 0 ? 0x40 : 0) | (((tagLen - 2) / 2) << 3) | (L - 1);',
     '  var B = [flags].concat(nonce);',
     '  // 注意：q >>> (8*bi) 在 bi>=4 时位移回绕，必须用 Math.floor 除法',
@@ -36,10 +37,10 @@ function registerCcmB0(): string {
   ]);
 }
 
-/** 计数器块 A_i（SP 800-38C §A.3）：flags(=L−1) ‖ nonce ‖ i（L 字节大端） */
+/** 计数器块 A_i（SP 800-38C §A.3）：flags(=L−1) ‖ nonce ‖ i（L 字节大端）；标签长度不进入本块 */
 function registerCcmCounterBlock(): string {
   return javascriptGenerator.provideFunction_('ccmCounterBlock', [
-    'function ' + javascriptGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(nonce, i, tagLen) {',
+    'function ' + javascriptGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(nonce, i) {',
     '  var L = 15 - nonce.length;',
     '  if (L < 2 || L > 8) throw new Error("CCM nonce must be 7-13 bytes");',
     '  return ' + registerCcmCtrBlock() + '(L - 1, nonce, L, i);',
@@ -92,12 +93,12 @@ function registerCcmCtr(): string {
   const counterBlock = registerCcmCounterBlock();
   registerAesEcb();
   return javascriptGenerator.provideFunction_('ccmCtr', [
-    'function ' + javascriptGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(key, nonce, msg, tagLen) {',
+    'function ' + javascriptGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(key, nonce, msg) {',
     '  if (key.length !== 16) throw new Error("CCM key must be 16 bytes");',
     '  var out = [];',
     '  var nBlocks = Math.ceil(msg.length / 16);',
     '  for (var i2 = 1; i2 <= nBlocks; i2++) {',
-    '    var S = aesEncryptBlock(' + counterBlock + '(nonce, i2, tagLen), key);',
+    '    var S = aesEncryptBlock(' + counterBlock + '(nonce, i2), key);',
     '    var start = (i2 - 1) * 16;',
     '    for (var j2 = 0; j2 < 16 && start + j2 < msg.length; j2++) out.push((msg[start + j2] ^ S[j2]) & 0xFF);',
     '  }',
@@ -118,8 +119,8 @@ function registerCcmEncrypt(): string {
     '  if (L < 2 || L > 8) throw new Error("CCM nonce must be 7-13 bytes");',
     '  var X = ' + cbcMac + '(key, nonce, aad, msg, tagLen);',
     '  // CTR：计数器块 flags 仅含 (L-1)（无 AAD/标签长度位，SP 800-38C A.3）；S0 掩码标签，S1..Sn 加密明文',
-    '  var S0 = aesEncryptBlock(' + counterBlock + '(nonce, 0, tagLen), key);',
-    '  var out = ' + ctr + '(key, nonce, msg, tagLen);',
+    '  var S0 = aesEncryptBlock(' + counterBlock + '(nonce, 0), key);',
+    '  var out = ' + ctr + '(key, nonce, msg);',
     '  for (var t = 0; t < tagLen; t++) out.push((X[t] ^ S0[t]) & 0xFF);',
     '  return out;',
     '}',
@@ -138,10 +139,10 @@ function registerCcmDecrypt(): string {
     '  var body = [], tag = [];',
     '  for (var i = 0; i < ct.length - tagLen; i++) body.push(ct[i]);',
     '  for (var j = 0; j < tagLen; j++) tag.push(ct[ct.length - tagLen + j]);',
-    '  var P = ' + ctr + '(key, nonce, body, tagLen);',
+    '  var P = ' + ctr + '(key, nonce, body);',
     '  // §6.2 步 7-10：CBC-MAC 的输入是解出的明文 P，不是密文段',
     '  var X = ' + cbcMac + '(key, nonce, aad, P, tagLen);',
-    '  var S0 = aesEncryptBlock(' + counterBlock + '(nonce, 0, tagLen), key);',
+    '  var S0 = aesEncryptBlock(' + counterBlock + '(nonce, 0), key);',
     '  var diff = 0;',
     '  for (var t = 0; t < tagLen; t++) diff |= X[t] ^ S0[t] ^ tag[t];',
     '  if (diff !== 0) throw new Error("CCM tag mismatch: authentication failed");',
@@ -150,8 +151,9 @@ function registerCcmDecrypt(): string {
   ]);
 }
 
-function ccmTagLen(block: Block): number {
-  return Number(block.getFieldValue('TAGLEN')) || 16;
+/** `TAGLEN` 是值输入（SP 800-38C §5.1 的 t），未连接时按端点默认 16 生成。 */
+function ccmTagLen(block: Block): string {
+  return javascriptGenerator.valueToCode(block, 'TAGLEN', Order.ATOMIC) || '16';
 }
 
 javascriptGenerator.forBlock['ccm_encrypt'] = function (block: Block): [string, number] {
@@ -188,7 +190,7 @@ javascriptGenerator.forBlock['ccm_counter_block'] = function (block: Block): [st
   const nonce = javascriptGenerator.valueToCode(block, 'NONCE', Order.ATOMIC) || '[]';
   const index = javascriptGenerator.valueToCode(block, 'I', Order.ATOMIC) || '0';
   const fn = registerCcmCounterBlock();
-  return [fn + '(' + nonce + ', ' + index + ', ' + ccmTagLen(block) + ')', Order.ATOMIC];
+  return [fn + '(' + nonce + ', ' + index + ')', Order.ATOMIC];
 };
 
 javascriptGenerator.forBlock['ccm_cbc_mac'] = function (block: Block): [string, number] {
@@ -207,7 +209,7 @@ javascriptGenerator.forBlock['ccm_ctr'] = function (block: Block): [string, numb
   const msg = javascriptGenerator.valueToCode(block, 'MSG', Order.ATOMIC) || '[]';
   registerAesEcb();
   const fn = registerCcmCtr();
-  return ['Uint8Array.from(' + fn + '(' + key + ', ' + nonce + ', ' + msg + ', ' + ccmTagLen(block) + '))', Order.ATOMIC];
+  return ['Uint8Array.from(' + fn + '(' + key + ', ' + nonce + ', ' + msg + '))', Order.ATOMIC];
 };
 
 /** AAD 长度编码（SP 800-38C §A.2.2） */

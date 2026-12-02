@@ -119,8 +119,9 @@ function _makeTemplateBlock(
   };
 }
 
-_makeTemplateBlock('crypto_encrypt_func', 'message', 'message', Blockly.Msg.CRYPTO_PROCEDURES_ENCRYPT_LABEL || '🔐 encrypt', 'base');
-_makeTemplateBlock('crypto_decrypt_func', 'ciphertext', 'message', Blockly.Msg.CRYPTO_PROCEDURES_DECRYPT_LABEL || '🔓 decrypt', 'base');
+// 通用加/解密模板按 SP 800-38A §6.1 的原子组合签名：明文/密文 + 密钥，不再预填退役复合块。
+_makeTemplateBlock('crypto_encrypt_func', [{ name: 'message', type: 'bytes' }, { name: 'key', type: 'bytes' }], 'bytes', Blockly.Msg.CRYPTO_PROCEDURES_ENCRYPT_LABEL || '🔐 encrypt', 'base');
+_makeTemplateBlock('crypto_decrypt_func', [{ name: 'ciphertext', type: 'bytes' }, { name: 'key', type: 'bytes' }], 'bytes', Blockly.Msg.CRYPTO_PROCEDURES_DECRYPT_LABEL || '🔓 decrypt', 'base');
 _makeTemplateBlock('crypto_hash_func', 'message', 'message', Blockly.Msg.CRYPTO_PROCEDURES_HASH_LABEL || '#️⃣ hash', 'base');
 
 const MSG = Blockly.Msg as Record<string, string>;
@@ -140,10 +141,12 @@ _makeTemplateBlock('proc_sponge_duplex', 'state', 'int_list', MSG.PROC_SPONGE_DU
 _makeTemplateBlock('proc_mlkem_keygen', 'seed', 'seed', MSG.PROC_MLKEM_KEYGEN_LABEL || '🔧 ML_KEM_KeyGen', 'pqc');
 _makeTemplateBlock('proc_mlkem_encaps', [{ name: 'ek', type: 'bytes' }, { name: 'm', type: 'bytes' }], 'bytes', MSG.PROC_MLKEM_ENCAPS_LABEL || '🔧 ML_KEM_Encaps', 'pqc');
 _makeTemplateBlock('proc_zuc_keystream', 'key', 'bytes', MSG.PROC_ZUC_KEYSTREAM_LABEL || '🔧 ZUC_Keystream', 'zuc');
-_makeTemplateBlock('proc_mode_ecb', 'data', 'bytes', MSG.PROC_MODE_ECB_LABEL || '🔧 ECB', 'mode');
-_makeTemplateBlock('proc_mode_cbc', 'data', 'bytes', MSG.PROC_MODE_CBC_LABEL || '🔧 CBC', 'mode');
-_makeTemplateBlock('proc_mode_ctr', 'data', 'bytes', MSG.PROC_MODE_CTR_LABEL || '🔧 CTR', 'mode');
-_makeTemplateBlock('proc_mode_gcm', 'data', 'bytes', MSG.PROC_MODE_GCM_LABEL || '🔧 GCM', 'mode');
+// 模式模板按 NIST SP 800-38A / SP 800-38D 的参数表签名（data + key + iv/nonce；GCM 另有 aad，
+// 且 iv/aad 在原子块端口上是 int_list）。
+_makeTemplateBlock('proc_mode_ecb', [{ name: 'data', type: 'bytes' }, { name: 'key', type: 'bytes' }], 'bytes', MSG.PROC_MODE_ECB_LABEL || '🔧 ECB', 'mode');
+_makeTemplateBlock('proc_mode_cbc', [{ name: 'data', type: 'bytes' }, { name: 'key', type: 'bytes' }, { name: 'iv', type: 'bytes' }], 'bytes', MSG.PROC_MODE_CBC_LABEL || '🔧 CBC', 'mode');
+_makeTemplateBlock('proc_mode_ctr', [{ name: 'data', type: 'bytes' }, { name: 'key', type: 'bytes' }, { name: 'nonce', type: 'bytes' }], 'bytes', MSG.PROC_MODE_CTR_LABEL || '🔧 CTR', 'mode');
+_makeTemplateBlock('proc_mode_gcm', [{ name: 'key', type: 'bytes' }, { name: 'iv', type: 'int_list' }, { name: 'aad', type: 'int_list' }, { name: 'msg', type: 'bytes' }], 'bytes', MSG.PROC_MODE_GCM_LABEL || '🔧 GCM', 'mode');
 _makeTemplateBlock('proc_ntt_vec', 'vec', 'int_list', MSG.PROC_NTT_VEC_LABEL || '🔧 NTT_Vec', 'pqc');
 _makeTemplateBlock('proc_pq_cbd', 'seed', 'seed', MSG.PROC_PQ_CBD_LABEL || '🔧 CBD_NTT_Vec', 'pqc');
 _makeTemplateBlock('proc_pq_mat_mul', 'mat', 'int_list', MSG.PROC_PQ_MAT_MUL_LABEL || '🔧 Scalar_Mat×Vec', 'pqc');

@@ -24,6 +24,8 @@
 | `hash_sha256_compress_w` | 1 | value(→) | IntList&IntList→IntList | FIPS 180-4 §6.2.2 步骤 2–4：给定已展开的 64 字调度，做初始化、64 轮与加回 |
 | `hash_sha224_hash` | 1 | value(→) | null→Bytes | SHA-224 一键哈希（FIPS 180-4：sha256 核 + SHA-224 IV，28 字节输出） |
 
+> 演示 [`procedures/SHA256-Hash.json`](../../demos/procedures/SHA256-Hash.json) 的 `SHA256_Hash` 过程把 §6.2.2 的整条链路接在画布上：`hash_sha256_pad` → `data_block_count` → `ctrl_iterate`（每个 64 字节块 `data_bytes_slice` → `hash_sha256_schedule` → `hash_sha256_compress_w`）→ `hash_state_to_bytes`，初始状态由 `data_int_list_to_words32` 给 IV。单块用例是 FIPS 180-4 A.1（`"abc"`），两块用例是 A.2 的 448-bit 消息。`hash_sha256_compress` 仍是单块便捷端点（输入必须恰好一块），与整条哈希不等价。
+
 ## SHA-3 / Keccak (FIPS 202)
 
 | 块 | 层 | 连接 | 输入→输出 | 说明 |
@@ -52,6 +54,8 @@
 | `hkdf_extract` | 1 | value(→) | IntList&Bytes→Bytes | HKDF-Extract (RFC 5869 §2.2)：PRK = HMAC-SHA256(salt, IKM)，salt 空按 32 零字节兜底 |
 | `hkdf_expand` | 1 | value(→) | Bytes&IntList&Number→Bytes | HKDF-Expand (RFC 5869 §2.3)：T(i) = HMAC-SHA256(PRK, T(i-1)‖info‖i) 串联截断；L ≤ 8160 |
 | `hkdf` | 1 | value(→) | IntList&Bytes&IntList&Number→Bytes | HKDF(salt, ikm, info, keyLen) → 派生密钥；Extract = HMAC-SHA256(salt, IKM)，Expand = HMAC(PRK, T‖info‖i) 串联截断；salt 空按 32 零字节兜底；官方向量（RFC 5869 §A.1） |
+
+> `hkdf` 已降格为过程：ID 仍注册、旧工作区照旧打开，但工具箱不再列出，也不再计入活动块清单；替代链与等效演示见[积木块总览](./INDEX.md#块层分层与组合下沉)。
 
 ## 口令密钥派生 PBKDF2 (RFC 8018 / SP 800-132)
 
@@ -125,6 +129,9 @@ HMAC 块的回归对生成的 JavaScript/Python 代码核验 SHA-256 的 RFC 423
 | 块 | 层 | 连接 | 输入→输出 | 说明 |
 |----|----|------|----------|------|
 | `sha3_hash` | 1 | value(→) | Bytes→Bytes | SHA3-224/256/384/512（SIZE 下拉）；仅支持字节对齐输入；双语言固定结果覆盖 `abc` 和各自 rate−1 字节输入，非完整官方测试集 |
+
+> `sha3_hash` 已降格为过程：ID 仍注册、旧工作区照旧打开，但工具箱不再列出，也不再计入活动块清单；替代链与等效演示见[积木块总览](./INDEX.md#块层分层与组合下沉)。
+| `blake2b` | 1 | value(→) | Bytes&Number&Bytes→Bytes | RFC 7693 BLAKE2b：未加密钥/加密钥两种模式，输出 1–64 字节；已核对 RFC 7693 附录 A 的 `abc`、官方 `blake2b-kat.txt`/`blake2-kat.json` 的空串与加密钥向量，并用 CPython `hashlib.blake2b` 交叉复算 |
 
 上述填充与压缩块的回归覆盖：SHA-2 与 SM3 的填充边界（含 SM3 64-bit 长度字段 `2^32` bit 边界）、严格 UTF-8/Hex 与非法字节拒绝、海绵吸收的整块与部分 rate 块、SHAKE 的字节输入契约，以及 SHA-256 压缩块的状态/块长度和两种语言的输出一致性。这些是项目回归，不代表完整官方测试集或正式认证。
 ## 哈希基密码教学结构件（参考 SLH-DSA / FIPS 205）

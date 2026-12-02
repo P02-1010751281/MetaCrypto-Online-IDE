@@ -93,6 +93,9 @@ export const MESSAGES_EN: Record<string, string> = {
   CRYPTO_ITERATE_TIMES: 'times',
   CRYPTO_ITERATE_DO: 'Do',
   CRYPTO_ITERATE_TOOLTIP: 'Custom iteration loop',
+  CRYPTO_ABORT: 'Abort(',
+  CRYPTO_ABORT_TOOLTIP:
+    'Aborts the current procedure with an error: JavaScript emits throw new Error(...), Python emits raise ValueError(...); used for reject-on-failure paths, so later statements never run',
 
   CRYPTO_CURVE_PARAMS: 'Elliptic Curve Params',
   CRYPTO_CURVE_PARAMS_TOOLTIP: 'Set elliptic curve a, b, p parameters',
@@ -186,12 +189,31 @@ export const MESSAGES_EN: Record<string, string> = {
   CRYPTO_BYTES_XOR: 'Byte XOR(',
   CRYPTO_BYTES_XOR_TOOLTIP:
     'A ⊕ B byte by byte: both inputs must be the same length; a length mismatch or out-of-range element raises instead of padding or truncating',
+  CRYPTO_BYTES_EQUAL: 'Bytes equal(',
+  CRYPTO_BYTES_EQUAL_TOOLTIP:
+    'Compares two byte strings byte by byte: true when both length and contents match; a length mismatch is false without raising; out-of-range elements or non-byte input raise',
+  CRYPTO_BYTES_CONCAT: 'Byte Concat(',
+  CRYPTO_BYTES_CONCAT_TOOLTIP:
+    'A‖B: concatenates two byte strings in order; the result length is the sum of both; out-of-range elements raise instead of being dropped',
+  CRYPTO_BYTES_SLICE: 'Byte Slice(',
+  CRYPTO_BYTES_SLICE_TOOLTIP:
+    'Takes LENGTH bytes starting at START, truncating at the end (a START past the length yields an empty string); START and LENGTH must be non-negative integers, no negative indexing',
+  CRYPTO_BYTES_PAD: 'Pad Right(',
+  CRYPTO_BYTES_PAD_TOOLTIP:
+    'Pads with 0x00 on the right up to SIZE bytes; an input longer than SIZE raises instead of being truncated',
+  CRYPTO_BYTES_INCREMENT: 'Bytes Increment(',
+  CRYPTO_BYTES_INCREMENT_TOOLTIP:
+    'Increments the whole byte string as a big-endian unsigned integer, carrying through every byte and wrapping on top-byte overflow; the result keeps the length, an empty input raises',
 
   CRYPTO_MEASURE_BIT_LENGTH: 'Bit Length(',
   CRYPTO_MEASURE_BIT_LENGTH_TOOLTIP: 'Return the bit length of the input',
   CRYPTO_MEASURE_BYTE_LENGTH: 'Byte Length(',
   CRYPTO_MEASURE_BYTE_LENGTH_TOOLTIP: 'Return the byte length of the input',
+  CRYPTO_BLOCK_COUNT: 'Block Count(',
+  CRYPTO_BLOCK_COUNT_TOOLTIP:
+    'Number of blocks for a block size: ⌈byte length/SIZE⌉; SIZE must be a positive integer, an empty input yields 0; used as the loop bound for per-block processing',
 
+  CRYPTO_NUMBER_LABEL: 'Value input (number/text/string/expression/constant)',
   CRYPTO_NUMBER_TOOLTIP: 'Enter a number or expression',
 
   CRYPTO_PARTITION_SPLIT: 'Split',
@@ -247,7 +269,9 @@ export const MESSAGES_EN: Record<string, string> = {
   CRYPTO_CATEGORY_ECC: 'Elliptic Curve',
   CRYPTO_CATEGORY_POSTQUANTUM_BASIC: 'PQC · Basic',
   CRYPTO_CATEGORY_POSTQUANTUM_ADVANCED: 'PQC · Advanced',
-  CRYPTO_CATEGORY_ZUC: 'ZUC Stream Cipher',
+  CRYPTO_CATEGORY_ZUC: 'Stream Cipher',
+  CRYPTO_TOOLBOX_SECTION_BLOCK: 'Blocks',
+  CRYPTO_TOOLBOX_SECTION_FUNCTIONS: 'Function / Procedure',
   CRYPTO_CATEGORY_PROCEDURE: 'Functions',
   CRYPTO_CATEGORY_CRYPTO_TEMPLATES: 'Crypto Templates',
 
@@ -264,8 +288,8 @@ export const MESSAGES_EN: Record<string, string> = {
   PROC_AES_KEY_SCHEDULE_LABEL: '🔧 AES key-schedule empty loop (10x)',
   PROC_SM4_ROUND_LABEL: '🔧 SM4_Round',
   PROC_SM4_KEY_SCHEDULE_LABEL: '🔧 SM4 key-schedule empty loop (32x)',
-  PROC_SHA256_HASH_LABEL: '🔧 SHA-256 padding fragment',
-  PROC_SM3_HASH_LABEL: '🔧 SM3 padding fragment',
+  PROC_SHA256_HASH_LABEL: '🔧 SHA-256 (atom composition)',
+  PROC_SM3_HASH_LABEL: '🔧 SM3 (atom composition)',
   PROC_HMAC_SHA256_LABEL: '🔧 HMAC-SHA-256 scaffold (message unset)',
   PROC_SM3_HMAC_LABEL: '🔧 SM3-HMAC scaffold (message unset)',
   PROC_PBKDF2_LABEL: '🔧 PBKDF2 empty-loop scaffold',
@@ -275,10 +299,10 @@ export const MESSAGES_EN: Record<string, string> = {
   PROC_ZUC_KEYSTREAM_LABEL: '🔧 ZUC keystream scaffold (IV/length unset)',
   PROC_MD_ITERATE_LABEL: '🔧 MD_Iterate',
   PROC_SPONGE_DUPLEX_LABEL: '🔧 Sponge squeeze scaffold (not duplex)',
-  PROC_MODE_ECB_LABEL: '🔧 AES-128-ECB (key unset)',
-  PROC_MODE_CBC_LABEL: '🔧 AES-128-CBC (key/IV unset)',
-  PROC_MODE_CTR_LABEL: '🔧 AES-128-CTR (key/nonce unset)',
-  PROC_MODE_GCM_LABEL: '🔧 GCM scaffold (CTR only; no authentication)',
+  PROC_MODE_ECB_LABEL: '🔧 AES-128-ECB (data/key)',
+  PROC_MODE_CBC_LABEL: '🔧 AES-128-CBC (data/key/iv)',
+  PROC_MODE_CTR_LABEL: '🔧 AES-128-CTR (data/key/nonce)',
+  PROC_MODE_GCM_LABEL: '🔧 GCM (key/iv/aad/msg)',
   PROC_NTT_VEC_LABEL: '🔧 NTT_Vec',
   PROC_PQ_CBD_LABEL: '🔧 CBD_NTT_Vec',
   PROC_PQ_MAT_MUL_LABEL: '🔧 Scalar Mat×Vec teaching',

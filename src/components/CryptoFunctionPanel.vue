@@ -4,18 +4,18 @@
       <div class="cfp-panel" :class="{ 'cfp-panel-docked': docked }">
         <!-- 面板头只取全局 panel-chrome.css 的 .section-head 一套：停靠态与浮层态
              共用同一个头（曾经浮层另写了一份 .cfp-header：14px 标题、48px 高、
-             无标签的 ✕，与其余四个面板全不一致）。浮层多一条底边线（--divided），
+             无标签的 ×，与其余四个面板全不一致）。浮层多一条底边线（--divided），
              停靠态不画线——与项目 / 文件面板的停靠头一致。 -->
-        <div class="section-head cfp-head" :class="{ 'section-head--divided': !docked }">
+        <div class="section-head">
           <span class="section-title">{{ msg.CRYPTO_FUNCTIONS_PANEL_TITLE || 'Crypto Functions' }}</span>
           <div class="section-actions">
             <button
               class="ghost-btn"
-              :title="msg.CRYPTO_CLOSE || '关闭'"
-              :aria-label="msg.CRYPTO_CLOSE || '关闭'"
+              :title="ui('closePanel')"
+              :aria-label="ui('closePanel')"
               @click="$emit('close')"
             >
-              ✕
+              ×
             </button>
           </div>
         </div>
@@ -37,7 +37,7 @@
                   :class="isInToolbox(tpl.type) ? 'cfp-item-in-toolbox' : ''"
                   :title="isInToolbox(tpl.type) ? (msg.CRYPTO_FUNCTIONS_REMOVE_TIP || 'Remove from toolbox') : (msg.CRYPTO_FUNCTIONS_ADD_TIP || 'Add to toolbox')"
                   @click="toggleTpl(tpl.type)"
-                >{{ isInToolbox(tpl.type) ? '✕' : '＋📦' }}</button>
+                >{{ isInToolbox(tpl.type) ? '×' : '＋📦' }}</button>
                 <button class="cfp-item-btn cfp-item-export" :title="msg.CRYPTO_FUNCTIONS_EXPORT_TIP || 'Export'" @click="exportTemplate(tpl.type)">📤</button>
               </span>
             </div>
@@ -65,6 +65,7 @@ import * as Blockly from 'blockly/core';
 import { toolboxTemplates, toggleTemplate } from '@cc/blocks/procedure/toolbox-state';
 import { TEMPLATE_REGISTRY } from '@cc/blocks/procedure/blocks';
 import { createToolboxConfig } from '@cc/utils/toolbox-config';
+import { ui } from '@/composables/locale';
 
 const msg = Blockly.Msg as Record<string, string>;
 const props = defineProps<{
@@ -336,19 +337,18 @@ function download(content: string, filename: string) {
 /* 停靠态：占满左栏剩余空间，不带遮罩、不带浮层装饰。 */
 .cfp-dock { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .cfp-panel-docked { width: 100%; max-height: none; height: 100%; border: none; border-radius: 0; box-shadow: none; }
-.cfp-actions { display: flex; gap: 4px; padding: 8px 14px; border-bottom: 1px solid var(--color-border); }
+.cfp-actions { display: flex; gap: 4px; padding: 8px var(--panel-pad-x); border-bottom: 1px solid var(--color-border); }
 /* 面板头的横向内边距：与 .cfp-cat-header / .cfp-actions 的 14px 对齐（全局
    .section-head 不带内边距；.section-head--divided 给的是 --panel-pad-x=8px，
    对话框的内容边距是 14px，所以这里用双类覆盖它）。 */
-.section-head.cfp-head { padding: 0 14px; }
 .cfp-btn { flex: 1; padding: 6px 8px; border: 1px solid var(--color-border); border-radius: 5px; background: var(--color-bg-hover); color: var(--color-text); font-size: 12px; cursor: pointer; }
 .cfp-btn:hover { background: var(--color-border); }
 .cfp-btn-new { background: var(--color-primary); color: #fff; border-color: var(--color-primary); }
 .cfp-btn-new:hover { background: var(--color-primary-dark); border-color: var(--color-primary-dark); }
 .cfp-list { flex: 1; overflow-y: auto; padding: 6px 0; }
 .cfp-category { margin-bottom: 2px; }
-.cfp-cat-header { padding: 6px 14px; font-size: 11px; font-weight: 700; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.5px; }
-.cfp-item { display: flex; flex-wrap: wrap; align-items: center; padding: 5px 12px; gap: 2px 6px; }
+.cfp-cat-header { padding: 6px var(--panel-pad-x); font-size: 11px; font-weight: 700; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.5px; }
+.cfp-item { display: flex; flex-wrap: wrap; align-items: center; padding: 5px var(--panel-pad-x); gap: 2px 6px; }
 .cfp-item:hover { background: var(--color-bg-hover); }
 /* 名字与动作在首行；参数完整显示在第二行——248px 停靠时参数是区分同族模板的唯一信息，不能被省略号截断。 */
 .cfp-name { flex: 1 1 60%; min-width: 0; font-size: 12px; color: var(--color-text); font-family: ui-monospace, monospace; white-space: normal; overflow-wrap: anywhere; }

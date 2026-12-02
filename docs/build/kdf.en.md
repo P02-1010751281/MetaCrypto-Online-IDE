@@ -15,8 +15,8 @@ HKDF, PBKDF2, and Argon2 are currently interface blocks; this page explains each
 ### HKDF-SHA256
 
 - Evidence class: standards or official cases
-- Parameter scope: HMAC-SHA-256，L=42 bytes
-- Basis: RFC 5869 A.1 Test Case 1
+- Parameter scope: HMAC-SHA-256，L=42 bytes（§A.1）+ L=32 bytes（§A.3）
+- Basis: RFC 5869 §A.1 Test Case 1（SHA-256，L=42）与 §A.3 空 salt/空 info 路径（L=32）；演示本身已改为基元组合 hkdf_extract → hkdf_expand，复合块 hkdf 仅作旧工作区兼容保留（source text in Chinese）
 - Check: `print(''.join(f'{x:02x}' for x in HKDF_Sha256()))`
 - Expected result: `3cb25f25faacd57a90434f64d0362f2a2d2d0a90cf1a5a4c5db02d56ecc4c5bf34007208d5b887185865 8da4…`
 
@@ -24,17 +24,19 @@ HKDF, PBKDF2, and Argon2 are currently interface blocks; this page explains each
 
 **Return value of `HKDF_Sha256()`**
 
-- `hkdf`
-  - `SALT` ←
-    - constant `[0x00,0x01,0x02,0x03,0x04,0x05,0x06,0x07,0x08,0x09,0x0a,0x0…`
-  - `IKM` ←
-    - constant `[0x0b,0x0b,0x0b,0x0b,0x0b,0x0b,0x0b,0x0b,0x0b,0x0b,0x0b,0x0…`
+- `hkdf_expand` (HKDF-Expand (RFC 5869 §2.3): T(i) = HMAC-SHA256(PRK, T(i-1)‖info‖i), co…)
+  - `PRK` ←
+    - `hkdf_extract` (HKDF-Extract (RFC 5869 §2.2): PRK = HMAC-SHA256(salt, IKM); an empty sa…)
+      - `SALT` ←
+        - constant `[0x00,0x01,0x02,0x03,0x04,0x05,0x06,0x07,0x08,0x09,0x0a,0x0…`
+      - `IKM` ←
+        - constant `[0x0b,0x0b,0x0b,0x0b,0x0b,0x0b,0x0b,0x0b,0x0b,0x0b,0x0b,0x0…`
   - `INFO` ←
     - constant `[0xf0,0xf1,0xf2,0xf3,0xf4,0xf5,0xf6,0xf7,0xf8,0xf9]`
   - `LEN` ←
     - constant `42`
 
-**Algorithm blocks used by this function**: `hkdf`
+**Algorithm blocks used by this function**: `hkdf_expand` · `hkdf_extract`
 
 ### PBKDF2
 

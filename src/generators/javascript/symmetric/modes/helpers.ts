@@ -1,7 +1,7 @@
 import { javascriptGenerator } from 'blockly/javascript';
 
 /** 注册完整 AES-128 块加密函数（含密钥扩展 + 10 轮）。 */
-function registerAesEncryptBlock(): string {
+export function registerAesEncryptBlock(): string {
   return javascriptGenerator.provideFunction_('aesEncryptBlock', [
     'function ' + javascriptGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(state, key) {',
     '  var sbox = [' +
@@ -128,7 +128,7 @@ export function registerAesCtr(): string {
 }
 
 /** 注册完整 AES-128 块解密函数（逆 S-box + 逆轮变换 + 逆列混合）。 */
-function registerAesDecryptBlock(): string {
+export function registerAesDecryptBlock(): string {
   return javascriptGenerator.provideFunction_('aesDecryptBlock', [
     'function ' + javascriptGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(state, key) {',
     '  var sbox = [' +

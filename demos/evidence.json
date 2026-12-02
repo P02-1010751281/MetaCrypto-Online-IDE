@@ -33,9 +33,10 @@
     "rechecked": "本轮用 cryptography AESCCM 复算 Example 1/2/3 的 C‖T 全部一致"
   },
   "procedures/XTS-Encrypt.json": {
-    "class": "fixed-regression",
-    "evidence": "IEEE 1619-2007 XTS-AES-128 经典向量（key=00..1f、tweak=00000000000000000102030405060708、64 字节数据单元）；同工作区的 XTS_TWEAK_MUL 过程核对 GF(2^128) 最高位进位路径（T=0^120‖0x80 → 0x87‖0…0）；该标准为付费文档且未随仓库分发，仓库内无可离线核对的来源，故不登记为官方向量",
-    "parameterSet": "AES-128 XTS（32B key 拆两半、16B tweak、支持密文窃取）"
+    "class": "cross-implementation",
+    "evidence": "IEEE 1619-2007 经典向量（key=00..1f、tweak=00000000000000000102030405060708、64 字节数据单元）；16 字节整块与 17/31/47 字节密文窃取路径的输出由 `cryptography` 的 XTS 模式独立复算一致（`tests/unit/demo-vector-crosscheck.test.ts`），另在 16–1024 字节的 18 种数据单元长度 × 2 组 tweak 上做生成代码差分（`tests/unit/xts-demo-differential.test.ts`）；同工作区的 XTS_TWEAK_MUL 过程核对 GF(2^128) 最高位进位路径（T=0^120‖0x80 → 0x87‖0…0）；IEEE 1619-2007 为付费文档且未随仓库分发，故不登记为官方向量",
+    "parameterSet": "AES-128 XTS（32B key 拆两半、16B tweak、支持密文窃取）",
+    "rechecked": "本轮用 cryptography 49 的 XTS 模式复算 5 条登记向量，并在 18 种长度 × 2 组 tweak 上与演示生成的 JS/Python 代码逐字节对照，全部一致"
   },
   "procedures/X25519.json": {
     "class": "official-vector",
@@ -54,9 +55,9 @@
   },
   "procedures/HKDF-SHA256.json": {
     "class": "official-vector",
-    "evidence": "RFC 5869 A.1 Test Case 1",
-    "parameterSet": "HMAC-SHA-256，L=42 bytes",
-    "rechecked": "本轮用独立实现复算 OKM 3cb25f25… 一致"
+    "evidence": "RFC 5869 §A.1 Test Case 1（SHA-256，L=42）与 §A.3 空 salt/空 info 路径（L=32）；演示本身已改为基元组合 hkdf_extract → hkdf_expand，复合块 hkdf 仅作旧工作区兼容保留",
+    "parameterSet": "HMAC-SHA-256，L=42 bytes（§A.1）+ L=32 bytes（§A.3）",
+    "rechecked": "独立实现复算 OKM 3cb25f25… 与 8da4e775… 一致；tests/unit/deprecated-blocks.test.ts 对复合块与基元链两种写法逐字节比对"
   },
   "procedures/PBKDF2-SHA256.json": {
     "class": "cross-implementation",
@@ -71,7 +72,7 @@
     "class": "official-vector",
     "evidence": "算法定义见 NIST SP 800-38D；测试来源为 NIST ACVP AES-GCM 官方用例（tgId=1，encrypt、tagLen=128、96-bit IV，15 例，含 tcId；这 15 例均为空明文）。注意：SP 800-38D 正文与附录不含测试用例表，TC 编号属 GCM 规范（McGrew & Viega）体系",
     "parameterSet": "AES-128 GCM；96-bit IV、tagLen=128（ACVP tgId=1 全 15 例）；项目另有 120-bit IV/AAD 变体",
-    "rechecked": "tests/unit/gcm-acvp-official-vectors.test.ts 用官方 (key,iv,aad,pt) 驱动 gcm_encrypt，双语言与官方 ct‖tag 逐字节一致；TC2/TC13 另经 cryptography 复算。注意：SP 800-38D 正文与附录不含测试用例表，TC 编号属 GCM 规范体系"
+    "rechecked": "tests/unit/gcm-acvp-official-vectors.test.ts 用官方 (key,iv,aad,pt) 驱动 gcm_encrypt，双语言与官方 ct‖tag 逐字节一致；TC2/TC3/TC13 另经 cryptography 复算。注意：SP 800-38D 正文与附录不含测试用例表，TC 编号属 GCM 规范体系"
   },
   "procedures/DRBG.json": {
     "class": "fixed-regression",
@@ -159,7 +160,7 @@
     "class": "cross-implementation",
     "evidence": "FIPS 202 定义的 SHA3-256（rate=1088、capacity=512）在 \"abc\" 上的期望值经 Python hashlib 独立复算一致；135 字节用例是项目固定回归。FIPS 202 正文不含附录向量，官方参数化数据须走 CAVP/ACVTS",
     "parameterSet": "SHA3-256（1600-bit 状态、rate 1088）",
-    "rechecked": "本轮用 Python hashlib.sha3_256 复算 abc 一致"
+    "rechecked": "本轮用 Python hashlib.sha3_256 复算 abc 与 135 字节两例一致；演示已改为海绵基元组合（keccak_state_init → sponge_pad → sponge_absorb → sponge_squeeze），复合块 sha3_hash 仅作旧工作区兼容保留，tests/unit/deprecated-blocks.test.ts 对两种写法逐字节比对"
   },
   "procedures/AES-Round.json": {
     "class": "fixed-regression",
@@ -192,8 +193,8 @@
   "procedures/SHA256-Hash.json": {
     "class": "official-vector",
     "evidence": "FIPS 180-4 附录 A.2 指向的 NIST SHA-2 示例页（SHA-256(abc)）；另有 NIST CAVP SHA256ShortMsg 中单块（Len ≤ 440 bit）子集",
-    "parameterSet": "SHA-256（单块 pad→compress 路径；Len ≤ 440 bit）",
-    "rechecked": "tests/unit/sha2-cavp-official-vectors.test.ts 覆盖官方单块子集；项目无多块 SHA-256 块，超出单分组的官方用例未覆盖"
+    "parameterSet": "SHA-256（逐块 pad → schedule → compress；FIPS 180-4 A.1 单块 \"abc\" 与 A.2 448-bit 两块）",
+    "rechecked": "tests/unit/sha2-cavp-official-vectors.test.ts 覆盖官方单块子集；演示同时跑 A.2 的两块向量，证明循环按 data_block_count 迭代而不是空转"
   },
   "procedures/PBKDF2.json": {
     "class": "cross-implementation",
@@ -309,5 +310,30 @@
     "class": "fixed-regression",
     "evidence": "项目固定回归：同一 SHAKE-256 种子经 pq_xof 展开成随机流，n=4 教学度数上跑 Keygen → Gram → ffLDL → Sign → Verify，双语言均为 VERIFY_OK 且翻转签名末字节后被拒。参数（n=4、⌊β²⌋=1e6、slen=512）不是 Table 3.3 的标准参数集，标准度数由单测与 Falcon-1024 验签 Demo 覆盖",
     "parameterSet": "n = 4（教学度数）、q = 12289、σ ≈ 169.126、⌊β²⌋ = 1000000、slen = 512；签名 105 字节"
+  },
+  "procedures/AES-Whole.json": {
+    "class": "official-vector",
+    "evidence": "FIPS 197 附录 A.1（密钥扩展 w[0..43] 全 44 字）与附录 B（明文 3243f6a8…0734 的单分组密文）；解密为同一示例的反向核对",
+    "parameterSet": "AES-128（128 位密钥、10 轮）"
+  },
+  "procedures/SM4-Whole.json": {
+    "class": "official-vector",
+    "evidence": "GB/T 32907-2016 附录 A.1 示例（密钥扩展 rk[0]=f12186f9 … rk[31]=9124a012，密文 681edf34…36e4246）与 A.1 迭代链第 2 步；全零输入另有项目固定回归（OpenSSL/gmssl 交叉核对）",
+    "parameterSet": "SM4-128（128 位密钥、32 轮）"
+  },
+  "procedures/Ascon-Permute.json": {
+    "class": "fixed-regression",
+    "evidence": "项目固定回归：全零状态 p^12/p^8、p^12 的自复合与 0x00..0x27 状态的 p^12，由按 SP 800-232 轮函数独立复算的参考实现逐字节核对；标准未公布该置换的输出向量，因此不登记为官方向量",
+    "parameterSet": "Ascon-p（320 位状态，12/8 轮）"
+  },
+  "procedures/Miller-Rabin.json": {
+    "class": "fixed-regression",
+    "evidence": "项目固定回归：已知素数（2、7919、2^61−1、2^127−1）与已知合数（2047、561、1105、2^93−1），以及强伪素数 3215031751 在 rounds=4 通过、rounds=5 被拒的边界；判定与 sympy.isprime 逐例对照",
+    "parameterSet": "固定素基底 2…37 的确定性 Miller–Rabin，rounds 1–12"
+  },
+  "procedures/Blake2b.json": {
+    "class": "cross-implementation",
+    "evidence": "与独立实现交叉复算：期望值取自 RFC 7693 附录 A 与官方 blake2b-kat.txt/blake2-kat.json，并由 CPython hashlib.blake2b 逐条复算确认（RFC 7693 未作为跟踪标准目录收录，故不登记为 official-vector）",
+    "parameterSet": "BLAKE2b（输出 1–64 字节，unkeyed 与 keyed）"
   }
 }

@@ -1,24 +1,9 @@
 #!/usr/bin/env bash
-# 在受限宿主上构建 MetaCrypto Online IDE 的 AppImage。
-#
-# 直接跑 `npx tauri build --bundles appimage` 会在三个与项目代码无关的
-# 宿主环境问题上失败，本脚本逐个绕过：
-#
-#   1. FUSE 不可用 —— linuxdeploy 是 AppImage，挂载被拒
-#      （fusermount: mount failed: Operation not permitted）。
-#      解法：APPIMAGE_EXTRACT_AND_RUN=1，让 AppImage 自解压运行。
-#
-#   2. 内置 strip 太旧 —— 不认识新版 glibc 的 .relr.dyn 段
-#      （unknown type [0x13] section '.relr.dyn'）。
-#      解法：NO_STRIP=1，跳过 strip。
-#
-#   3. appimagetool 下载 runtime 不跟随 HTTP 302 ——
-#      GitHub Release 已改为经 release-assets.githubusercontent.com 重定向，
-#      appimagetool 内置下载器拿到 302 直接判定失败
-#      （Failed to download runtime: server returned status code 302）。
-#      解法：自己用 curl -L 取回 runtime，通过 LDAI_RUNTIME_FILE 交给插件。
-#
-# 三个解法都只影响构建环境，不改变应用本身与 tauri.conf.json。
+# 在受限宿主上构建 AppImage。`npx tauri build --bundles appimage` 会在三个宿主环境问题上失败：
+#   1. FUSE 不可用 → APPIMAGE_EXTRACT_AND_RUN=1
+#   2. 内置 strip 不认识 .relr.dyn → NO_STRIP=1
+#   3. appimagetool 不跟随 runtime 的 302 重定向 → 自行 curl -L 取回，经 LDAI_RUNTIME_FILE 传入
+# 三个解法只影响构建环境，不改变应用本身与 tauri.conf.json。
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -29,7 +14,7 @@ BUNDLE_DIR="src-tauri/target/release/bundle/appimage"
 # 改名或改 productName 时这三行必须同步，否则脚本会把旧路径当成"未生成"。
 APP_DIR="$BUNDLE_DIR/MetaCrypto Online IDE.AppDir"
 OUTPUT="$BUNDLE_DIR/MetaCrypto Online IDE_2.0.0_amd64.AppImage"
-RUNTIME_CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/ciphercat-appimage"
+RUNTIME_CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/metacrypto-online-ide-appimage"
 RUNTIME_FILE="$RUNTIME_CACHE/runtime-x86_64"
 RUNTIME_URL="https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-x86_64"
 

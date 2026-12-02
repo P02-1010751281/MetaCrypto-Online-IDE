@@ -27,6 +27,7 @@
 |---|---|
 | [AUDIT-REPORT.md](./project/AUDIT-REPORT.md) | 自定义块类型、函数模板与教学表面的整体核对 |
 | [WORKTREE-REVIEW-2026-11-22.md](./project/WORKTREE-REVIEW-2026-11-22.md) | 两仓工作区改动：门禁、问题清单与处理状态 |
+| [WORKTREE-REVIEW-2026-12-01.md](./project/WORKTREE-REVIEW-2026-12-01.md) | 块层批提交前审查：XML 迁移缺陷、10 个既有单测红、提交边界与派生件耦合 |
 
 ## 阅读边界
 

@@ -1,27 +1,8 @@
 #!/bin/bash
-# MetaCrypto Online IDE → metacrypt_server 同步脚本（2026-08-01 重写）
-# 将 MetaCrypto Online IDE 的 Blockly 核心改动同步到 metacrypt_server
-#
-# 背景：2026-08-01 平台重构 Step2 features 化后，metacrypt 的 Blockly 核心
-# 从 frontend/src/blockly/ 移至 frontend/src/features/blockly/core/。
-# 旧脚本路径已失效 + 目录名不匹配（bit→bitwise、postquantum→post-quantum），
-# 且 metacrypt 侧残留已删除文件（convenience.ts、gf-mul.ts）。
-# 本次重写为"全量镜像 + 目录映射 + 旧文件清理"。
-#
-# 使用方法：
-#   1. MetaCrypto Online IDE 侧修复完成并自验（vue-tsc/build）后运行
-#   2. 运行此脚本，然后在 metacrypt_server 运行 npm run build 验证
-#   3. 若 metacrypt 镜像区有未提交改动，脚本会中止；确认可丢弃后加 --overwrite-local
-#
-# 导入别名转换（MetaCrypto Online IDE @/ → metacrypt @/features/blockly/core/）：
-#   @/constants/block-types          → @/features/blockly/core/constants/block-types
-#   @/blocks/procedure/blocks        → @/features/blockly/core/blocks/procedure/blocks
-#   @/utils/migration                → @/features/blockly/core/utils/migration
-# 注意：镜像后 metacrypt 的 blocks/index.ts 会被 MetaCrypto Online IDE 版本覆盖（含 REMAINING_BLOCK_TYPES
-# 合并进 ALL_BLOCK_TYPES，这是期望行为——metacrypt 旧 index 漏了 remaining）。
-# metacrypt 专属文件（generators/mcl/、utils/workspace/、blockly-patches.ts、generator/、
-# constants/mcl-highlight.ts）不在镜像范围，保留。utils/locale/ 与 utils/migration/ 自
-# 2026-11-15 起改为镜像（见 [3.8]），不再是 metacrypt 专属。
+# MetaCrypto Online IDE → metacrypt_server 同步：全量镜像 + 目录映射 + 旧文件清理。
+# 用法：MetaCrypto Online IDE 侧自验通过后运行，再在 metacrypt_server 跑 npm run build 验证。
+# 镜像区有未提交改动时脚本中止；确认可丢弃后加 --overwrite-local。
+# 路径映射表见下方 mirror_pairs()；包边界与导入改写规则见 fix_imports() 的注释。
 
 set -e
 

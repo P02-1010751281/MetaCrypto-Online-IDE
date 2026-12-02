@@ -214,6 +214,44 @@ describe('demo vector cross-check', () => {
     });
   });
 
+  // XTS 的独立复算走 `cryptography` 的 XTS 模式（≥43）；旧环境缺该模式时整组跳过，不记为通过。
+  const XTS_CASES: Expectation[] = [
+    // 64 字节整块数据单元（IEEE 1619-2007 经典向量）
+    { demo: 'procedures/XTS-Encrypt.json', line: 0 },
+    // 16 字节整块、17/31/47 字节末尾部分块（密文窃取）
+    { demo: 'procedures/XTS-Encrypt.json', line: 1 },
+    { demo: 'procedures/XTS-Encrypt.json', line: 2 },
+    { demo: 'procedures/XTS-Encrypt.json', line: 3 },
+    { demo: 'procedures/XTS-Encrypt.json', line: 4 },
+  ];
+  const PYTHON_XTS_PROBE = `
+import binascii, json
+from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+
+def aes_xts(key, tweak, data):
+    encryptor = Cipher(algorithms.AES(key), modes.XTS(tweak)).encryptor()
+    return encryptor.update(data) + encryptor.finalize()
+
+key = bytes(range(32))
+unit_seq = bytes([0] * 8 + [1, 2, 3, 4, 5, 6, 7, 8])
+print(json.dumps([
+    binascii.hexlify(aes_xts(key, unit_seq, bytes(range(64)))).decode(),
+    binascii.hexlify(aes_xts(key, bytes(16), bytes(16))).decode(),
+    *[binascii.hexlify(aes_xts(key, bytes(16), bytes(range(n)))).decode() for n in (17, 31, 47)],
+]))
+`;
+
+  function xtsAvailable(): boolean {
+    try {
+      execFileSync(python3, ['-c', 'from cryptography.hazmat.primitives.ciphers import modes; assert hasattr(modes, "XTS")'], {
+        stdio: ['ignore', 'ignore', 'ignore'],
+      });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   const probePath = resolve(process.cwd(), 'tests/unit/helpers/demo-vector-probe.py');
   const python3 = process.platform === 'win32' ? 'python' : 'python3';
 
@@ -224,6 +262,19 @@ describe('demo vector cross-check', () => {
     expect(recomputed).toHaveLength(SM2_GATE_CASES.length);
 
     SM2_GATE_CASES.forEach(({ demo, line }, index) => {
+      const expected = (registry[demo]?.py?.expect || '').split('\n')[line]?.trim();
+      expect(expected, `${demo} 缺少第 ${line} 行期望值`).toBeTruthy();
+      expect(recomputed[index], `${demo} 第 ${line} 行与独立复算不一致`).toBe(expected);
+    });
+  });
+
+  it.skipIf(!xtsAvailable())('recomputes the XTS data-unit vectors with an independent implementation', () => {
+    const recomputed = JSON.parse(
+      execFileSync(python3, ['-c', PYTHON_XTS_PROBE], { encoding: 'utf8' }),
+    ) as string[];
+    expect(recomputed).toHaveLength(XTS_CASES.length);
+
+    XTS_CASES.forEach(({ demo, line }, index) => {
       const expected = (registry[demo]?.py?.expect || '').split('\n')[line]?.trim();
       expect(expected, `${demo} 缺少第 ${line} 行期望值`).toBeTruthy();
       expect(recomputed[index], `${demo} 第 ${line} 行与独立复算不一致`).toBe(expected);

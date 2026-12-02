@@ -45,8 +45,8 @@
 |---|---|---|
 | [NIST FIPS 180-4 — SHA-2 参考](./01-SHA2.md) | §6.1–§6.7 | 部分实现（不代表完整标准覆盖） |
 | [SHA-2 — 消息填充原语](./02-Padding.md) | FIPS 180-4 §5.1，§5.2 | SHA-224/256、SHA-384/512 填充路径已映射 |
-| [SHA-2 — 消息扩展原语](./03-MessageExpansion.md) | FIPS 180-4 §6.2.2、§6.4.2 | 仅参考（未映射为块实现） |
-| [SHA-2 — 压缩函数原语](./04-Compression.md) | FIPS 180-4 §6.2.2、§6.4.2 | 仅参考（未映射为块实现） |
+| [SHA-2 — 消息扩展原语](./03-MessageExpansion.md) | FIPS 180-4 §6.2.2、§6.4.2 | 已映射：`hash_sha256_schedule` / `hash_sha512_schedule`（步骤 1） |
+| [SHA-2 — 压缩函数原语](./04-Compression.md) | FIPS 180-4 §6.2.2、§6.4.2 | 已映射：`hash_sha256_compress` / `hash_sha512_compress` 与 `*_compress_w` |
 | [SHA-2 — 摘要输出与变体原语](./05-Digest.md) | FIPS 180-4 §6 | SHA-224/256、SHA-384/512 已覆盖；SHA-512/t 未覆盖 |
 
 ## 实现与验证映射
@@ -60,7 +60,7 @@
 | `hash_sha512_compress` | FIPS 180-4 §6.4；8 个 64-bit 初始状态字、单个 1024-bit 分组、内部扩展 80-word 消息调度并执行压缩 | 同一 `sha512-block-contract.test.ts` 以实际 Pad→Compress Blockly 连接，从 SHA-512 IV 得到固定 `abc` 摘要状态，JS/Python 均比对 | 完整 SHAVS 测试向量集、任意中间状态/多分组流程、其它运行环境及正式算法验证 |
 | `hash_sha512_hash`(SHA-384/512 下拉) | FIPS 180-4 §6.4/§6.5 SHA-512 与 SHA-384；共用 64-bit 核但使用各自 IV，SHA-384 截断到 384 bit | 同一测试通过实际 Blockly 哈希块核对 SHA-512/384 的 `abc` 固定结果；`procedures/SHA512-Hash.json`、`SHA384-Hash.json` 另由 Demo 双语言驱动执行 | 完整官方向量集、空/多分组消息矩阵、其它运行环境及 CAVP/产品认证 |
 
-示例工作区：`demos/SHA256-Atomic-Hash.json`、`demos/procedures/SHA224-Hash.json`、`demos/procedures/SHA256-Hash.json`、`demos/procedures/SHA384-Hash.json`、`demos/procedures/SHA512-Hash.json`；Procedure 模板：`proc_sha256_hash（仅 padding 片段）`、`proc_md_iterate`。
+示例工作区：`demos/SHA256-Atomic-Hash.json`、`demos/procedures/SHA224-Hash.json`、`demos/procedures/SHA256-Hash.json`、`demos/procedures/SHA384-Hash.json`、`demos/procedures/SHA512-Hash.json`；Procedure 模板：`proc_sha256_hash（pad → 逐块压缩 → 摘要；模板检查断言附录 A.1 的 abc 摘要）`、`proc_md_iterate`。
 
 以上是当前实现与回归范围，不代表已通过认证或完成完整标准测试；逐块证据与缺项见[标准符合性对象清单](../CONFORMANCE-INVENTORY.md)。
 

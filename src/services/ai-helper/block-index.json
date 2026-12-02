@@ -3,7 +3,7 @@
   "sources": {
     "contract": {
       "path": "docs/blocks/BLOCK-IO-CONTRACT.json",
-      "contentFnv1a64": "75ee3572b9b1ea5c"
+      "contentFnv1a64": "ed86e7504fa04f8c"
     },
     "signatures": {
       "path": "experiments/ai-helper-2026-11-14/out/code-signatures.json",
@@ -11,17 +11,17 @@
     }
   },
   "stats": {
-    "blockTypes": 284,
-    "localizedZh": 38,
+    "blockTypes": 288,
+    "localizedZh": 46,
     "creationErrors": [],
     "labelCoverage": {
       "en": {
-        "labeled": 284,
-        "total": 284
+        "labeled": 288,
+        "total": 288
       },
       "zh": {
-        "labeled": 284,
-        "total": 284
+        "labeled": 288,
+        "total": 288
       }
     },
     "unlabeled": {
@@ -76,6 +76,135 @@
       "tooltips": {
         "en": "AES AddRoundKey: 状态 ⊕ 轮密钥   [IntList & IntList → IntList] (FIPS 197 §5.1.4)",
         "zh": "AES AddRoundKey: 状态 ⊕ 轮密钥   [IntList & IntList → IntList] (FIPS 197 §5.1.4)"
+      }
+    },
+    {
+      "blockType": "aes_decrypt_block",
+      "inputs": [
+        {
+          "name": "STATE",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "KEY",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "Bytes"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "AES DecryptBlock(",
+          ", key:"
+        ],
+        "zh": [
+          "AES DecryptBlock(",
+          ", key:"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "AES-128 单分组解密 (FIPS 197 §5.3 Algorithm 3, InvCipher)：16 字节密文 + 16 字节密钥 → 16 字节明文。  [Bytes & Bytes → Bytes]",
+        "zh": "AES-128 单分组解密 (FIPS 197 §5.3 Algorithm 3, InvCipher)：16 字节密文 + 16 字节密钥 → 16 字节明文。  [Bytes & Bytes → Bytes]"
+      }
+    },
+    {
+      "blockType": "aes_encrypt_block",
+      "inputs": [
+        {
+          "name": "STATE",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "KEY",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "Bytes"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "AES EncryptBlock(",
+          ", key:"
+        ],
+        "zh": [
+          "AES EncryptBlock(",
+          ", key:"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "AES-128 单分组加密 (FIPS 197 §5.1 Algorithm 1)：16 字节状态 + 16 字节密钥 → 16 字节密文，内部完成密钥扩展与 10 轮。不要与「原子轮块」混用：本块是整块基元。  [Bytes & Bytes → Bytes]",
+        "zh": "AES-128 单分组加密 (FIPS 197 §5.1 Algorithm 1)：16 字节状态 + 16 字节密钥 → 16 字节密文，内部完成密钥扩展与 10 轮。不要与「原子轮块」混用：本块是整块基元。  [Bytes & Bytes → Bytes]"
+      }
+    },
+    {
+      "blockType": "aes_key_expand",
+      "inputs": [
+        {
+          "name": "KEY",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "Bytes"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "AES KeyExpansion("
+        ],
+        "zh": [
+          "AES KeyExpansion("
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "AES-128 密钥扩展 (FIPS 197 §5.2 Algorithm 2)：key 16 字节 → 176 字节轮密钥 w[0..43]，按 rk[round] = w[16·round .. 16·round+15] 切片后交给 AES AddRoundKey。  [Bytes → Bytes]",
+        "zh": "AES-128 密钥扩展 (FIPS 197 §5.2 Algorithm 2)：key 16 字节 → 176 字节轮密钥 w[0..43]，按 rk[round] = w[16·round .. 16·round+15] 切片后交给 AES AddRoundKey。  [Bytes → Bytes]"
       }
     },
     {
@@ -756,6 +885,52 @@
       }
     },
     {
+      "blockType": "ascon_permute",
+      "inputs": [
+        {
+          "name": "STATE",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "ROUNDS",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "Bytes"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "Ascon-Permute(",
+          "rounds:"
+        ],
+        "zh": [
+          "Ascon-Permute(",
+          "rounds:"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Ascon-p 320 位置换（NIST SP 800-232）：40 字节状态按 lane i=0..4 取字节 8i..8i+7，以小端解释为 5 个 64 位字，执行 p^rounds（rounds 取 1..12 的整数，SP 800-232 用 12 与 8），再小端写回 40 字节。这是 Ascon-p 置换，不是完整 AEAD。",
+        "zh": "Ascon-p 320 位置换（NIST SP 800-232）：40 字节状态按 lane i=0..4 取字节 8i..8i+7，以小端解释为 5 个 64 位字，执行 p^rounds（rounds 取 1..12 的整数，SP 800-232 用 12 与 8），再小端写回 40 字节。这是 Ascon-p 置换，不是完整 AEAD。"
+      }
+    },
+    {
       "blockType": "ascon_xof128",
       "inputs": [
         {
@@ -1413,6 +1588,61 @@
       }
     },
     {
+      "blockType": "blake2b",
+      "inputs": [
+        {
+          "name": "MSG",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "OUTLEN",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
+          "name": "KEY",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "Bytes"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "BLAKE2b( msg:",
+          "outLen:",
+          "key:"
+        ],
+        "zh": [
+          "BLAKE2b( msg:",
+          "outLen:",
+          "key:"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "BLAKE2b 摘要（RFC 7693）：MSG 为字节串或 UTF-8 文本，OUTLEN 取 1..64 字节；KEY 为空字节串时按 unkeyed 计算，1..64 字节时按 keyed 计算（key 补齐到 128 字节作为首块）。不支持 salt 与 personalization。向量覆盖：RFC 7693 附录 A 的 \"abc\"、官方 blake2b-kat.txt 的 key=000102…3f 组、以及 outlen=32/20 的变长输出。",
+        "zh": "BLAKE2b 摘要（RFC 7693）：MSG 为字节串或 UTF-8 文本，OUTLEN 取 1..64 字节；KEY 为空字节串时按 unkeyed 计算，1..64 字节时按 keyed 计算（key 补齐到 128 字节作为首块）。不支持 salt 与 personalization。向量覆盖：RFC 7693 附录 A 的 \"abc\"、官方 blake2b-kat.txt 的 key=000102…3f 组、以及 outlen=32/20 的变长输出。"
+      }
+    },
+    {
       "blockType": "bn_add",
       "inputs": [
         {
@@ -1694,6 +1924,13 @@
           ]
         },
         {
+          "name": "TAGLEN",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
           "name": "",
           "type": 5,
           "check": null
@@ -1713,29 +1950,19 @@
           "CCM-B0 首个计数器块( nonce:",
           "msgLen:",
           "aadLen:",
-          "tagLen:",
-          "4"
+          "tagLen:"
         ],
         "zh": [
           "CCM-B0 首个计数器块( nonce:",
           "msgLen:",
           "aadLen:",
-          "tagLen:",
-          "4"
+          "tagLen:"
         ]
       },
-      "options": [
-        "10",
-        "12",
-        "14",
-        "16",
-        "4",
-        "6",
-        "8"
-      ],
+      "options": [],
       "tooltips": {
-        "en": "CCM 首块 B0（SP 800-38C §6.1 步骤 1，布局见 §A.2.1）：flags（Adata 位 + (M−2)/2 + L−1）‖ nonce ‖ 明文长度（L 字节大端）。输出 16 字节，是 CBC-MAC 的起始块。",
-        "zh": "CCM 首块 B0（SP 800-38C §6.1 步骤 1，布局见 §A.2.1）：flags（Adata 位 + (M−2)/2 + L−1）‖ nonce ‖ 明文长度（L 字节大端）。输出 16 字节，是 CBC-MAC 的起始块。"
+        "en": "CCM 首块 B0（SP 800-38C §6.1 步骤 1，布局见 §A.2.1）：flags（Adata 位 + (M−2)/2 + L−1）‖ nonce ‖ 明文长度（L 字节大端）。tagLen 是取值 4–16 的偶数（§5.1），来自值输入而不是下拉；输出 16 字节，是 CBC-MAC 的起始块。",
+        "zh": "CCM 首块 B0（SP 800-38C §6.1 步骤 1，布局见 §A.2.1）：flags（Adata 位 + (M−2)/2 + L−1）‖ nonce ‖ 明文长度（L 字节大端）。tagLen 是取值 4–16 的偶数（§5.1），来自值输入而不是下拉；输出 16 字节，是 CBC-MAC 的起始块。"
       }
     },
     {
@@ -1770,6 +1997,13 @@
           ]
         },
         {
+          "name": "TAGLEN",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
           "name": "",
           "type": 5,
           "check": null
@@ -1793,30 +2027,20 @@
           "nonce:",
           "aad:",
           "msg:",
-          "tagLen:",
-          "4"
+          "tagLen:"
         ],
         "zh": [
           "CCM-CBC-MAC( key:",
           "nonce:",
           "aad:",
           "msg:",
-          "tagLen:",
-          "4"
+          "tagLen:"
         ]
       },
-      "options": [
-        "10",
-        "12",
-        "14",
-        "16",
-        "4",
-        "6",
-        "8"
-      ],
+      "options": [],
       "tooltips": {
-        "en": "CCM CBC-MAC（SP 800-38C §6.1 步骤 2–4，格式化见 §A.2）：对 B0 ‖ 长度编码 AAD ‖ 明文（各段零填充到 16 字节）做整串 CBC-MAC，输出 16 字节 X。实际标签还需与 E_K(A_0) 异或后截断，本块不代替 ccm_encrypt。",
-        "zh": "CCM CBC-MAC（SP 800-38C §6.1 步骤 2–4，格式化见 §A.2）：对 B0 ‖ 长度编码 AAD ‖ 明文（各段零填充到 16 字节）做整串 CBC-MAC，输出 16 字节 X。实际标签还需与 E_K(A_0) 异或后截断，本块不代替 ccm_encrypt。"
+        "en": "CCM CBC-MAC（SP 800-38C §6.1 步骤 2–4，格式化见 §A.2）：对 B0 ‖ 长度编码 AAD ‖ 明文（各段零填充到 16 字节）做整串 CBC-MAC，输出 16 字节 X。tagLen 取值 4–16 的偶数，进入 B0 的 flags；实际标签还需与 E_K(A_0) 异或后截断，本块不代替 CCM_Encrypt 过程。",
+        "zh": "CCM CBC-MAC（SP 800-38C §6.1 步骤 2–4，格式化见 §A.2）：对 B0 ‖ 长度编码 AAD ‖ 明文（各段零填充到 16 字节）做整串 CBC-MAC，输出 16 字节 X。tagLen 取值 4–16 的偶数，进入 B0 的 flags；实际标签还需与 E_K(A_0) 异或后截断，本块不代替 CCM_Encrypt 过程。"
       }
     },
     {
@@ -1854,29 +2078,17 @@
       "labels": {
         "en": [
           "CCM 计数器块 A_i( nonce:",
-          "i:",
-          "tagLen:",
-          "4"
+          "i:"
         ],
         "zh": [
           "CCM 计数器块 A_i( nonce:",
-          "i:",
-          "tagLen:",
-          "4"
+          "i:"
         ]
       },
-      "options": [
-        "10",
-        "12",
-        "14",
-        "16",
-        "4",
-        "6",
-        "8"
-      ],
+      "options": [],
       "tooltips": {
-        "en": "CCM 计数器块 A_i（SP 800-38C §6.1 步骤 5，布局见 §A.3）：flags（仅 L−1，无 Adata/标签位）‖ nonce ‖ i（L 字节大端）。A_0 用于掩码标签，A_1… 用于 CTR 加密。",
-        "zh": "CCM 计数器块 A_i（SP 800-38C §6.1 步骤 5，布局见 §A.3）：flags（仅 L−1，无 Adata/标签位）‖ nonce ‖ i（L 字节大端）。A_0 用于掩码标签，A_1… 用于 CTR 加密。"
+        "en": "CCM 计数器块 A_i（SP 800-38C §6.1 步骤 5，布局见 §A.3）：flags（仅 L−1，无 Adata/标签位）‖ nonce ‖ i（L 字节大端）。A_0 用于掩码标签，A_1… 用于 CTR 加密；标签长度不进入本块（§A.3 的 flags 只有 L−1）。",
+        "zh": "CCM 计数器块 A_i（SP 800-38C §6.1 步骤 5，布局见 §A.3）：flags（仅 L−1，无 Adata/标签位）‖ nonce ‖ i（L 字节大端）。A_0 用于掩码标签，A_1… 用于 CTR 加密；标签长度不进入本块（§A.3 的 flags 只有 L−1）。"
       }
     },
     {
@@ -1922,186 +2134,18 @@
         "en": [
           "CCM-CTR( key:",
           "nonce:",
-          "msg:",
-          "tagLen:",
-          "4"
+          "msg:"
         ],
         "zh": [
           "CCM-CTR( key:",
           "nonce:",
-          "msg:",
-          "tagLen:",
-          "4"
+          "msg:"
         ]
       },
-      "options": [
-        "10",
-        "12",
-        "14",
-        "16",
-        "4",
-        "6",
-        "8"
-      ],
+      "options": [],
       "tooltips": {
-        "en": "CCM 计数器模式（SP 800-38C §6.1 步骤 6–8，计数器块见 §A.3）：用 A_1… 生成密钥流并与明文异或，只输出密文，不含认证标签。认证与标签由 ccm_cbc_mac / ccm_encrypt 负责。",
-        "zh": "CCM 计数器模式（SP 800-38C §6.1 步骤 6–8，计数器块见 §A.3）：用 A_1… 生成密钥流并与明文异或，只输出密文，不含认证标签。认证与标签由 ccm_cbc_mac / ccm_encrypt 负责。"
-      }
-    },
-    {
-      "blockType": "ccm_decrypt",
-      "inputs": [
-        {
-          "name": "KEY",
-          "type": 1,
-          "check": [
-            "Bytes"
-          ]
-        },
-        {
-          "name": "NONCE",
-          "type": 1,
-          "check": [
-            "IntList"
-          ]
-        },
-        {
-          "name": "AAD",
-          "type": 1,
-          "check": [
-            "IntList"
-          ]
-        },
-        {
-          "name": "CT",
-          "type": 1,
-          "check": [
-            "Bytes"
-          ]
-        },
-        {
-          "name": "",
-          "type": 5,
-          "check": null
-        }
-      ],
-      "outputCheck": [
-        "Bytes"
-      ],
-      "previousStatement": null,
-      "nextStatement": null,
-      "pythonTemplate": "bytes(ccm_decrypt(zzsigv_KEY, zzsigv_NONCE, zzsigv_AAD, zzsigv_CT, 16))",
-      "pythonDefinitions": [
-        "ccm_decrypt"
-      ],
-      "labels": {
-        "en": [
-          "CCM-Decrypt(",
-          "nonce:",
-          "aad:",
-          "ct‖tag:",
-          "16",
-          "tagLen)"
-        ],
-        "zh": [
-          "CCM-Decrypt(",
-          "nonce:",
-          "aad:",
-          "ct‖tag:",
-          "16",
-          "tagLen)"
-        ]
-      },
-      "options": [
-        "10",
-        "12",
-        "14",
-        "16",
-        "4",
-        "6",
-        "8"
-      ],
-      "tooltips": {
-        "en": "CCM 解密并验证 (NIST SP 800-38C §6.2)：输入 密文‖标签，先 CTR 解出明文，再重算 CBC-MAC 标签逐字节比对；标签不符直接抛错，不返回未认证明文。返回的明文只代表标签比对通过，不代表常量时间。",
-        "zh": "CCM 解密并验证 (NIST SP 800-38C §6.2)：输入 密文‖标签，先 CTR 解出明文，再重算 CBC-MAC 标签逐字节比对；标签不符直接抛错，不返回未认证明文。返回的明文只代表标签比对通过，不代表常量时间。"
-      }
-    },
-    {
-      "blockType": "ccm_encrypt",
-      "inputs": [
-        {
-          "name": "KEY",
-          "type": 1,
-          "check": [
-            "Bytes"
-          ]
-        },
-        {
-          "name": "NONCE",
-          "type": 1,
-          "check": [
-            "IntList"
-          ]
-        },
-        {
-          "name": "AAD",
-          "type": 1,
-          "check": [
-            "IntList"
-          ]
-        },
-        {
-          "name": "MSG",
-          "type": 1,
-          "check": [
-            "Bytes"
-          ]
-        },
-        {
-          "name": "",
-          "type": 5,
-          "check": null
-        }
-      ],
-      "outputCheck": [
-        "Bytes"
-      ],
-      "previousStatement": null,
-      "nextStatement": null,
-      "pythonTemplate": "bytes(ccm_encrypt(zzsigv_KEY, zzsigv_NONCE, zzsigv_AAD, zzsigv_MSG, 16))",
-      "pythonDefinitions": [
-        "ccm_encrypt"
-      ],
-      "labels": {
-        "en": [
-          "CCM-Encrypt(",
-          "nonce:",
-          "aad:",
-          "msg:",
-          "16",
-          "tagLen)"
-        ],
-        "zh": [
-          "CCM-Encrypt(",
-          "nonce:",
-          "aad:",
-          "msg:",
-          "16",
-          "tagLen)"
-        ]
-      },
-      "options": [
-        "10",
-        "12",
-        "14",
-        "16",
-        "4",
-        "6",
-        "8"
-      ],
-      "tooltips": {
-        "en": "CCM 认证加密（NIST SP 800-38C §6.1 步骤 1–8）：CBC-MAC 认证标签（B0 标志位含 nonce 长度/明文长度/标签长度）+ CTR 加密，输出 密文‖标签。AES-128 官方向量（附录 C Example 1-3）验证通过。",
-        "zh": "CCM 认证加密（NIST SP 800-38C §6.1 步骤 1–8）：CBC-MAC 认证标签（B0 标志位含 nonce 长度/明文长度/标签长度）+ CTR 加密，输出 密文‖标签。AES-128 官方向量（附录 C Example 1-3）验证通过。"
+        "en": "CCM 计数器模式（SP 800-38C §6.1 步骤 6–8，计数器块见 §A.3）：用 A_1… 生成密钥流并与明文异或，只输出密文，不含认证标签。标签长度不进入本块；认证与标签由 ccm_cbc_mac 与 CCM_Encrypt 过程负责。",
+        "zh": "CCM 计数器模式（SP 800-38C §6.1 步骤 6–8，计数器块见 §A.3）：用 A_1… 生成密钥流并与明文异或，只输出密文，不含认证标签。标签长度不进入本块；认证与标签由 ccm_cbc_mac 与 CCM_Encrypt 过程负责。"
       }
     },
     {
@@ -2228,60 +2272,6 @@
       }
     },
     {
-      "blockType": "cmac_mac",
-      "inputs": [
-        {
-          "name": "KEY",
-          "type": 1,
-          "check": [
-            "Bytes"
-          ]
-        },
-        {
-          "name": "MSG",
-          "type": 1,
-          "check": [
-            "Bytes"
-          ]
-        },
-        {
-          "name": "",
-          "type": 5,
-          "check": null
-        }
-      ],
-      "outputCheck": [
-        "Bytes"
-      ],
-      "previousStatement": null,
-      "nextStatement": null,
-      "pythonTemplate": "bytes(cmac_cbc(zzsigv_MSG, zzsigv_KEY, aes_encrypt_block, cmac_double))",
-      "pythonDefinitions": [
-        "cmac_subkeys",
-        "cmac_cbc"
-      ],
-      "labels": {
-        "en": [
-          "CMAC(",
-          "msg:",
-          "AES-128 (SP 800-38B)"
-        ],
-        "zh": [
-          "CMAC(",
-          "msg:",
-          "AES-128 (SP 800-38B)"
-        ]
-      },
-      "options": [
-        "AES-128 (SP 800-38B)",
-        "SM4 (GB/T 15852)"
-      ],
-      "tooltips": {
-        "en": "CMAC 认证标签（NIST SP 800-38B §6.2，子密钥生成见 §6.1）：子密钥生成（GF(2^128) 加倍）+ CBC-MAC。已核对 SP 800-38B / RFC 4493 的 AES-128 向量（0/16/40/64 字节）与 SM4 同类结构路径；不是完整 CMAC 测试集或认证。",
-        "zh": "CMAC 认证标签（NIST SP 800-38B §6.2，子密钥生成见 §6.1）：子密钥生成（GF(2^128) 加倍）+ CBC-MAC。已核对 SP 800-38B / RFC 4493 的 AES-128 向量（0/16/40/64 字节）与 SM4 同类结构路径；不是完整 CMAC 测试集或认证。"
-      }
-    },
-    {
       "blockType": "cmac_subkeys",
       "inputs": [
         {
@@ -2375,7 +2365,12 @@
           "check": null
         },
         {
-          "name": "PARAM_INPUT",
+          "name": "PARAM_INPUT_0",
+          "type": 5,
+          "check": null
+        },
+        {
+          "name": "PARAM_INPUT_1",
           "type": 5,
           "check": null
         },
@@ -2401,6 +2396,8 @@
           "crypto_decrypt_func",
           "message",
           "ciphertext",
+          "bytes",
+          "key",
           "Do",
           "return"
         ],
@@ -2409,7 +2406,8 @@
           "crypto_decrypt_func",
           "消息",
           "ciphertext",
-          "message",
+          "bytes",
+          "key",
           "执行",
           "返回"
         ]
@@ -2437,7 +2435,12 @@
           "check": null
         },
         {
-          "name": "PARAM_INPUT",
+          "name": "PARAM_INPUT_0",
+          "type": 5,
+          "check": null
+        },
+        {
+          "name": "PARAM_INPUT_1",
           "type": 5,
           "check": null
         },
@@ -2462,6 +2465,8 @@
           "🔐 encrypt",
           "crypto_encrypt_func",
           "message",
+          "bytes",
+          "key",
           "Do",
           "return"
         ],
@@ -2470,6 +2475,8 @@
           "crypto_encrypt_func",
           "消息",
           "message",
+          "bytes",
+          "key",
           "执行",
           "返回"
         ]
@@ -2574,6 +2581,36 @@
       "tooltips": {
         "en": "Return a value from a crypto function.",
         "zh": "Return a value from a crypto function."
+      }
+    },
+    {
+      "blockType": "ctrl_abort",
+      "inputs": [
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "Abort(",
+          "aborted"
+        ],
+        "zh": [
+          "中止(",
+          "aborted"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Aborts the current procedure with an error: JavaScript emits throw new Error(...), Python emits raise ValueError(...); used for reject-on-failure paths, so later statements never run",
+        "zh": "中止当前过程并抛错：JavaScript 生成 throw new Error(...)，Python 生成 raise ValueError(...)；用于「校验/认证不通过即拒绝」，后续语句不会执行"
       }
     },
     {
@@ -2713,6 +2750,52 @@
       }
     },
     {
+      "blockType": "data_block_count",
+      "inputs": [
+        {
+          "name": "X",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "SIZE",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "Number"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "Block Count(",
+          "size:"
+        ],
+        "zh": [
+          "分组块数(",
+          "size:"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Number of blocks for a block size: ⌈byte length/SIZE⌉; SIZE must be a positive integer, an empty input yields 0; used as the loop bound for per-block processing",
+        "zh": "按分组长度计算块数 ⌈字节长度/SIZE⌉；SIZE 须为正整数，空输入得 0，用于逐块处理的循环次数"
+      }
+    },
+    {
       "blockType": "data_byte_length",
       "inputs": [
         {
@@ -2750,6 +2833,232 @@
       "tooltips": {
         "en": "Return the byte length of the input",
         "zh": "返回输入的字节长度"
+      }
+    },
+    {
+      "blockType": "data_bytes_concat",
+      "inputs": [
+        {
+          "name": "A",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "B",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "Bytes"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "Byte Concat("
+        ],
+        "zh": [
+          "字节串拼接("
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "A‖B: concatenates two byte strings in order; the result length is the sum of both; out-of-range elements raise instead of being dropped",
+        "zh": "A‖B：按顺序拼接两段字节，结果长度等于两段之和；元素越界报错，不静默丢弃"
+      }
+    },
+    {
+      "blockType": "data_bytes_equal",
+      "inputs": [
+        {
+          "name": "A",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "B",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "Boolean"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "Bytes equal("
+        ],
+        "zh": [
+          "字节串相等("
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Compares two byte strings byte by byte: true when both length and contents match; a length mismatch is false without raising; out-of-range elements or non-byte input raise",
+        "zh": "逐字节比较两段字节：长度相同且每个字节都相同为真；长度不等为假（不报错），元素越界或非字节序列报错"
+      }
+    },
+    {
+      "blockType": "data_bytes_increment",
+      "inputs": [
+        {
+          "name": "X",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "Bytes"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "Bytes Increment("
+        ],
+        "zh": [
+          "字节串加一("
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Increments the whole byte string as a big-endian unsigned integer, carrying through every byte and wrapping on top-byte overflow; the result keeps the length, an empty input raises",
+        "zh": "把整段字节当大端无符号整数加一，进位贯穿全串、最高字节溢出后回绕；结果等长，空输入报错"
+      }
+    },
+    {
+      "blockType": "data_bytes_pad",
+      "inputs": [
+        {
+          "name": "X",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "SIZE",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "Bytes"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "Pad Right(",
+          "size:"
+        ],
+        "zh": [
+          "右补零(",
+          "size:"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Pads with 0x00 on the right up to SIZE bytes; an input longer than SIZE raises instead of being truncated",
+        "zh": "在右侧补 0x00 到 SIZE 字节；输入已超过 SIZE 时报错，不截断"
+      }
+    },
+    {
+      "blockType": "data_bytes_slice",
+      "inputs": [
+        {
+          "name": "X",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "START",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
+          "name": "LENGTH",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "Bytes"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "Byte Slice(",
+          "start:",
+          "len:"
+        ],
+        "zh": [
+          "字节串切片(",
+          "start:",
+          "len:"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Takes LENGTH bytes starting at START, truncating at the end (a START past the length yields an empty string); START and LENGTH must be non-negative integers, no negative indexing",
+        "zh": "从 START 起取 LENGTH 个字节，越界按剩余长度截断（START 超过长度得空串）；START/LENGTH 须为非负整数，不做负索引"
       }
     },
     {
@@ -3088,9 +3397,11 @@
       "pythonDefinitions": [],
       "labels": {
         "en": [
+          "Value input (number/text/string/expression/constant)",
           "0"
         ],
         "zh": [
+          "值输入(数字/文本/字符串/表达式/常数)",
           "0"
         ]
       },
@@ -5447,77 +5758,6 @@
       }
     },
     {
-      "blockType": "gcm_encrypt",
-      "inputs": [
-        {
-          "name": "KEY",
-          "type": 1,
-          "check": [
-            "Bytes"
-          ]
-        },
-        {
-          "name": "IV",
-          "type": 1,
-          "check": [
-            "IntList"
-          ]
-        },
-        {
-          "name": "AAD",
-          "type": 1,
-          "check": [
-            "IntList"
-          ]
-        },
-        {
-          "name": "MSG",
-          "type": 1,
-          "check": [
-            "Bytes"
-          ]
-        },
-        {
-          "name": "",
-          "type": 5,
-          "check": null
-        }
-      ],
-      "outputCheck": [
-        "Bytes"
-      ],
-      "previousStatement": null,
-      "nextStatement": null,
-      "pythonTemplate": "bytes(gcm_encrypt(zzsigv_KEY, zzsigv_IV, zzsigv_AAD, zzsigv_MSG))",
-      "pythonDefinitions": [
-        "gcm_mul",
-        "gcm_ghash",
-        "gcm_j0",
-        "gcm_inc32",
-        "gcm_gctr",
-        "gcm_encrypt"
-      ],
-      "labels": {
-        "en": [
-          "GCM-Encrypt(",
-          "iv:",
-          "aad:",
-          "msg:"
-        ],
-        "zh": [
-          "GCM-Encrypt(",
-          "iv:",
-          "aad:",
-          "msg:"
-        ]
-      },
-      "options": [],
-      "tooltips": {
-        "en": "GCM 认证加密 (NIST SP 800-38D)：GHASH（GF(2^128)）+ GCTR，输出 密文‖128 位标签。iv 为 12 字节时 J0 = iv‖0^31‖1，否则 GHASH 派生。已核对向量：GCM 规范 Test Case 2/13（编号源自 GCM 规范）+ NIST ACVP AES-GCM 官方用例（tagLen=128、96-bit IV，15 例）；SP 800-38D 正文不含用例表，也不构成完整测试集。",
-        "zh": "GCM 认证加密 (NIST SP 800-38D)：GHASH（GF(2^128)）+ GCTR，输出 密文‖128 位标签。iv 为 12 字节时 J0 = iv‖0^31‖1，否则 GHASH 派生。已核对向量：GCM 规范 Test Case 2/13（编号源自 GCM 规范）+ NIST ACVP AES-GCM 官方用例（tagLen=128、96-bit IV，15 例）；SP 800-38D 正文不含用例表，也不构成完整测试集。"
-      }
-    },
-    {
       "blockType": "gcm_gctr",
       "inputs": [
         {
@@ -7622,74 +7862,6 @@
       }
     },
     {
-      "blockType": "hkdf",
-      "inputs": [
-        {
-          "name": "SALT",
-          "type": 1,
-          "check": [
-            "IntList"
-          ]
-        },
-        {
-          "name": "IKM",
-          "type": 1,
-          "check": [
-            "Bytes"
-          ]
-        },
-        {
-          "name": "INFO",
-          "type": 1,
-          "check": [
-            "IntList"
-          ]
-        },
-        {
-          "name": "LEN",
-          "type": 1,
-          "check": [
-            "Number"
-          ]
-        },
-        {
-          "name": "",
-          "type": 5,
-          "check": null
-        }
-      ],
-      "outputCheck": [
-        "Bytes"
-      ],
-      "previousStatement": null,
-      "nextStatement": null,
-      "pythonTemplate": "bytes(hkdf(zzsigv_SALT, zzsigv_IKM, zzsigv_INFO, zzsigv_LEN))",
-      "pythonDefinitions": [
-        "hkdf_extract",
-        "hkdf_expand",
-        "hkdf"
-      ],
-      "labels": {
-        "en": [
-          "HKDF(",
-          "ikm:",
-          "info:",
-          "keyLen:"
-        ],
-        "zh": [
-          "HKDF(",
-          "ikm:",
-          "info:",
-          "keyLen:"
-        ]
-      },
-      "options": [],
-      "tooltips": {
-        "en": "HKDF 密钥派生 (RFC 5869, HMAC-SHA256)：Extract = HMAC(salt, IKM) → PRK，Expand = HMAC(PRK, T‖info‖i) 串联截断。salt 为空时按 32 字节零兜底。官方向量（RFC 5869 §A.1）验证通过。",
-        "zh": "HKDF 密钥派生 (RFC 5869, HMAC-SHA256)：Extract = HMAC(salt, IKM) → PRK，Expand = HMAC(PRK, T‖info‖i) 串联截断。salt 为空时按 32 字节零兜底。官方向量（RFC 5869 §A.1）验证通过。"
-      }
-    },
-    {
       "blockType": "hkdf_expand",
       "inputs": [
         {
@@ -8589,6 +8761,54 @@
       }
     },
     {
+      "blockType": "miller_rabin",
+      "inputs": [
+        {
+          "name": "N",
+          "type": 1,
+          "check": [
+            "IntList"
+          ]
+        },
+        {
+          "name": "ROUNDS",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "Boolean"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "MillerRabin(n =",
+          ", rounds =",
+          ") → Boolean"
+        ],
+        "zh": [
+          "MillerRabin(n =",
+          ", rounds =",
+          ") → Boolean"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Miller–Rabin 素性测试（确定性固定基底）：第 i 轮用 bases[i]，bases = [2,3,5,7,11,13,17,19,23,29,31,37]，rounds 取 1..12 的前 rounds 个。这不是概率版 Miller–Rabin，也不是 FIPS 186-5 的完整素性判定流程。n 为低位在前的无符号 32 位 limb 数组（与 bn_* 一致，空列表表示 0）；n < 2 返回 false，越界 limb 或 rounds 超出 1..12 时报错。注意：对同一合数，rounds 越大最多只会更严格；已知 3215031751 通过基底 2/3/5/7，rounds = 4 返回 true、rounds = 5 加入基底 11 后返回 false。",
+        "zh": "Miller–Rabin 素性测试（确定性固定基底）：第 i 轮用 bases[i]，bases = [2,3,5,7,11,13,17,19,23,29,31,37]，rounds 取 1..12 的前 rounds 个。这不是概率版 Miller–Rabin，也不是 FIPS 186-5 的完整素性判定流程。n 为低位在前的无符号 32 位 limb 数组（与 bn_* 一致，空列表表示 0）；n < 2 返回 false，越界 limb 或 rounds 超出 1..12 时报错。注意：对同一合数，rounds 越大最多只会更严格；已知 3215031751 通过基底 2/3/5/7，rounds = 4 返回 true、rounds = 5 加入基底 11 后返回 false。"
+      }
+    },
+    {
       "blockType": "mldsa_sign",
       "inputs": [
         {
@@ -8695,215 +8915,6 @@
       "tooltips": {
         "en": "ML-DSA-44 验签 (FIPS 204)：1312 字节公钥 + 消息 + 2420 字节签名 → 布尔。项目回归含 1 组 ML-DSA-44 确定性固定样例（来源 ID 未登记，不作为官方 ACVP 证据）；非完整验证或认证。",
         "zh": "ML-DSA-44 验签 (FIPS 204)：1312 字节公钥 + 消息 + 2420 字节签名 → 布尔。项目回归含 1 组 ML-DSA-44 确定性固定样例（来源 ID 未登记，不作为官方 ACVP 证据）；非完整验证或认证。"
-      }
-    },
-    {
-      "blockType": "mode_cbc_encrypt",
-      "inputs": [
-        {
-          "name": "DATA",
-          "type": 1,
-          "check": [
-            "Bytes"
-          ]
-        },
-        {
-          "name": "KEY",
-          "type": 1,
-          "check": [
-            "Bytes"
-          ]
-        },
-        {
-          "name": "IV",
-          "type": 1,
-          "check": [
-            "Bytes"
-          ]
-        },
-        {
-          "name": "",
-          "type": 5,
-          "check": null
-        }
-      ],
-      "outputCheck": [
-        "Bytes"
-      ],
-      "previousStatement": null,
-      "nextStatement": null,
-      "pythonTemplate": "bytes(aes_cbc_encrypt(zzsigv_DATA, zzsigv_KEY, zzsigv_IV))",
-      "pythonDefinitions": [
-        "aes_cbc_encrypt"
-      ],
-      "labels": {
-        "en": [
-          "AES-CBC-Encrypt(",
-          ", key:",
-          ", iv:"
-        ],
-        "zh": [
-          "AES-CBC-Encrypt(",
-          ", key:",
-          ", iv:"
-        ]
-      },
-      "options": [],
-      "tooltips": {
-        "en": "AES-CBC 加密：每个块先与前一块密文 XOR 再加密。 (SP 800-38A §6.2)",
-        "zh": "AES-CBC 加密：每个块先与前一块密文 XOR 再加密。 (SP 800-38A §6.2)"
-      }
-    },
-    {
-      "blockType": "mode_ctr_encrypt",
-      "inputs": [
-        {
-          "name": "DATA",
-          "type": 1,
-          "check": [
-            "Bytes"
-          ]
-        },
-        {
-          "name": "KEY",
-          "type": 1,
-          "check": [
-            "Bytes"
-          ]
-        },
-        {
-          "name": "NONCE",
-          "type": 1,
-          "check": [
-            "Bytes"
-          ]
-        },
-        {
-          "name": "",
-          "type": 5,
-          "check": null
-        }
-      ],
-      "outputCheck": [
-        "Bytes"
-      ],
-      "previousStatement": null,
-      "nextStatement": null,
-      "pythonTemplate": "bytes(aes_ctr_encrypt(zzsigv_DATA, zzsigv_KEY, zzsigv_NONCE))",
-      "pythonDefinitions": [
-        "aes_ctr_encrypt"
-      ],
-      "labels": {
-        "en": [
-          "AES-CTR-Encrypt(",
-          ", key:",
-          ", nonce:"
-        ],
-        "zh": [
-          "AES-CTR-Encrypt(",
-          ", key:",
-          ", nonce:"
-        ]
-      },
-      "options": [],
-      "tooltips": {
-        "en": "AES-CTR 加密：计数器值加密后与明文 XOR。 (SP 800-38A §6.5)",
-        "zh": "AES-CTR 加密：计数器值加密后与明文 XOR。 (SP 800-38A §6.5)"
-      }
-    },
-    {
-      "blockType": "mode_ecb_decrypt",
-      "inputs": [
-        {
-          "name": "DATA",
-          "type": 1,
-          "check": [
-            "Bytes"
-          ]
-        },
-        {
-          "name": "KEY",
-          "type": 1,
-          "check": [
-            "Bytes"
-          ]
-        },
-        {
-          "name": "",
-          "type": 5,
-          "check": null
-        }
-      ],
-      "outputCheck": [
-        "Bytes"
-      ],
-      "previousStatement": null,
-      "nextStatement": null,
-      "pythonTemplate": "bytes(aes_ecb_decrypt(zzsigv_DATA, zzsigv_KEY))",
-      "pythonDefinitions": [
-        "aes_decrypt_block",
-        "aes_ecb_decrypt"
-      ],
-      "labels": {
-        "en": [
-          "AES-ECB-Decrypt(",
-          ", key:"
-        ],
-        "zh": [
-          "AES-ECB-Decrypt(",
-          ", key:"
-        ]
-      },
-      "options": [],
-      "tooltips": {
-        "en": "AES-ECB 解密：仅接受完整的 16 字节密文分组，不移除 PKCS#7 或其他填充。 (SP 800-38A §6.1)",
-        "zh": "AES-ECB 解密：仅接受完整的 16 字节密文分组，不移除 PKCS#7 或其他填充。 (SP 800-38A §6.1)"
-      }
-    },
-    {
-      "blockType": "mode_ecb_encrypt",
-      "inputs": [
-        {
-          "name": "DATA",
-          "type": 1,
-          "check": [
-            "Bytes"
-          ]
-        },
-        {
-          "name": "KEY",
-          "type": 1,
-          "check": [
-            "Bytes"
-          ]
-        },
-        {
-          "name": "",
-          "type": 5,
-          "check": null
-        }
-      ],
-      "outputCheck": [
-        "Bytes"
-      ],
-      "previousStatement": null,
-      "nextStatement": null,
-      "pythonTemplate": "bytes(aes_ecb_encrypt(zzsigv_DATA, zzsigv_KEY))",
-      "pythonDefinitions": [],
-      "labels": {
-        "en": [
-          "AES-ECB-Encrypt(",
-          ", key:"
-        ],
-        "zh": [
-          "AES-ECB-Encrypt(",
-          ", key:"
-        ]
-      },
-      "options": [],
-      "tooltips": {
-        "en": "⚠️ AES-ECB 加密（仅教学演示）：每个明文块独立用 AES-128 加密。ECB 泄露明文模式信息，勿用于真实加密。 (SP 800-38A §6.1)",
-        "zh": "⚠️ AES-ECB 加密（仅教学演示）：每个明文块独立用 AES-128 加密。ECB 泄露明文模式信息，勿用于真实加密。 (SP 800-38A §6.1)"
       }
     },
     {
@@ -11595,63 +11606,6 @@
       }
     },
     {
-      "blockType": "sha3_hash",
-      "inputs": [
-        {
-          "name": "MSG",
-          "type": 1,
-          "check": [
-            "Bytes"
-          ]
-        },
-        {
-          "name": "",
-          "type": 5,
-          "check": null
-        },
-        {
-          "name": "",
-          "type": 5,
-          "check": null
-        }
-      ],
-      "outputCheck": [
-        "Bytes"
-      ],
-      "previousStatement": null,
-      "nextStatement": null,
-      "pythonTemplate": "sha3_hash(zzsigv_MSG, 224, 144)",
-      "pythonDefinitions": [
-        "sha3_absorb",
-        "sha3_squeeze",
-        "sha3_hash"
-      ],
-      "labels": {
-        "en": [
-          "SHA3-Hash( msg:",
-          "size:",
-          "224",
-          "bits"
-        ],
-        "zh": [
-          "SHA3-Hash( msg:",
-          "size:",
-          "224",
-          "bits"
-        ]
-      },
-      "options": [
-        "224",
-        "256",
-        "384",
-        "512"
-      ],
-      "tooltips": {
-        "en": "SHA3-224/256/384/512 one-shot hash (FIPS 202): sponge with 0x06 padding, output size/8 bytes",
-        "zh": "SHA3-224/256/384/512 one-shot hash (FIPS 202): sponge with 0x06 padding, output size/8 bytes"
-      }
-    },
-    {
       "blockType": "slh_addr",
       "inputs": [
         {
@@ -12437,6 +12391,89 @@
       "tooltips": {
         "en": "SM2 验签 (GB/T 32918.2-2016)。pax/pay = 公钥 PA 坐标 hex(32B)，ida = 用户标识字符串，msg = 消息字节，r/s = 签名 hex(32B)。内部：t = (r+s) mod n，(x0',y0') = [s]G + [t]PA，R = (e + x0') mod n，R == r 则通过。已核对 GB/T 32918.2-2016 附录 A 示例 1；不是完整标准测试集。",
         "zh": "SM2 验签 (GB/T 32918.2-2016)。pax/pay = 公钥 PA 坐标 hex(32B)，ida = 用户标识字符串，msg = 消息字节，r/s = 签名 hex(32B)。内部：t = (r+s) mod n，(x0',y0') = [s]G + [t]PA，R = (e + x0') mod n，R == r 则通过。已核对 GB/T 32918.2-2016 附录 A 示例 1；不是完整标准测试集。"
+      }
+    },
+    {
+      "blockType": "sm4_encrypt_block",
+      "inputs": [
+        {
+          "name": "STATE",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "KEY",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "Bytes"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "SM4 Encrypt(",
+          ", key:"
+        ],
+        "zh": [
+          "SM4 Encrypt(",
+          ", key:"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "SM4 单分组加密: 16 字节明文分组 + 16 字节主密钥 → 16 字节密文分组（内部做密钥扩展与 32 轮）   [Bytes & Bytes → Bytes] (GB/T 32907-2016 §6.2)",
+        "zh": "SM4 单分组加密: 16 字节明文分组 + 16 字节主密钥 → 16 字节密文分组（内部做密钥扩展与 32 轮）   [Bytes & Bytes → Bytes] (GB/T 32907-2016 §6.2)"
+      }
+    },
+    {
+      "blockType": "sm4_key_expand",
+      "inputs": [
+        {
+          "name": "KEY",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "Bytes"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "SM4 KeyExpand("
+        ],
+        "zh": [
+          "SM4 KeyExpand("
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "SM4 密钥扩展: 16 字节主密钥 → 32 个轮密钥 rk[0..31] 依次拼接的 128 字节   [Bytes → Bytes] (GB/T 32907-2016 §6.3)",
+        "zh": "SM4 密钥扩展: 16 字节主密钥 → 32 个轮密钥 rk[0..31] 依次拼接的 128 字节   [Bytes → Bytes] (GB/T 32907-2016 §6.3)"
       }
     },
     {
@@ -13854,64 +13891,6 @@
       "tooltips": {
         "en": "X25519 (RFC 7748)：标量和 u 坐标各为 32 个字节值，标量自动 clamp、u 最高位清零，输出 32 字节。当前高层实现非恒定时间，仅用于教学/回归，不应用于生产私钥。",
         "zh": "X25519 (RFC 7748)：标量和 u 坐标各为 32 个字节值，标量自动 clamp、u 最高位清零，输出 32 字节。当前高层实现非恒定时间，仅用于教学/回归，不应用于生产私钥。"
-      }
-    },
-    {
-      "blockType": "xts_encrypt",
-      "inputs": [
-        {
-          "name": "KEY",
-          "type": 1,
-          "check": [
-            "Bytes"
-          ]
-        },
-        {
-          "name": "TWEAK",
-          "type": 1,
-          "check": [
-            "IntList"
-          ]
-        },
-        {
-          "name": "MSG",
-          "type": 1,
-          "check": [
-            "Bytes"
-          ]
-        },
-        {
-          "name": "",
-          "type": 5,
-          "check": null
-        }
-      ],
-      "outputCheck": [
-        "Bytes"
-      ],
-      "previousStatement": null,
-      "nextStatement": null,
-      "pythonTemplate": "bytes(xts_encrypt(zzsigv_KEY, zzsigv_TWEAK, zzsigv_MSG))",
-      "pythonDefinitions": [
-        "xts_tweak_mul",
-        "xts_encrypt"
-      ],
-      "labels": {
-        "en": [
-          "XTS-Encrypt(",
-          "tweak:",
-          "data:"
-        ],
-        "zh": [
-          "XTS-Encrypt(",
-          "tweak:",
-          "data:"
-        ]
-      },
-      "options": [],
-      "tooltips": {
-        "en": "XTS 磁盘加密模式 (NIST SP 800-38E)：key = K1‖K2（32 字节且两半不同），tweak = 数据单元号（16 字节），数据单元为 16 字节至 16 MiB，支持 ciphertext stealing。",
-        "zh": "XTS 磁盘加密模式 (NIST SP 800-38E)：key = K1‖K2（32 字节且两半不同），tweak = 数据单元号（16 字节），数据单元为 16 字节至 16 MiB，支持 ciphertext stealing。"
       }
     },
     {

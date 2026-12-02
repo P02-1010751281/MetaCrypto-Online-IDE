@@ -40,12 +40,33 @@ import { GMDRBG_BLOCK_TYPES } from '@/blocks/gmdrbg';
 import { MLDSA_BLOCK_TYPES, MLDSA_PRIMITIVE_BLOCK_TYPES } from '@/blocks/mldsa';
 import { FALCON_BLOCK_TYPES } from '@/blocks/falcon';
 import { SM9_BLOCK_TYPES } from '@/blocks/sm9';
-import { RSA_BLOCK_TYPES } from '@/blocks/rsa';
+import { RSA_ALL_BLOCK_TYPES } from '@/blocks/rsa';
+import { isDeprecatedBlock } from '@/blocks/deprecated';
+
+type ToolboxBlockEntry = { kind?: string; type?: string };
+
+/**
+ * 从静态类目清单里剔除已降格为过程的复合块。
+ *
+ * 这些块仍然注册（旧工作区要能打开、生成器要能出码），只是不再出现在工具箱里；
+ * 登记表与替代组合在 `src/blocks/deprecated.ts`，`tests/unit/deprecated-blocks.test.ts`
+ * 钉住「工具箱不列、注册仍在、替代演示只用基元」三条。
+ */
+function pruneDeprecated<T>(toolbox: T): T {
+  const contents = (toolbox as { contents?: Array<{ contents?: ToolboxBlockEntry[] }> }).contents;
+  for (const category of contents ?? []) {
+    if (!Array.isArray(category.contents)) continue;
+    category.contents = category.contents.filter(
+      (item) => !(item.kind === 'block' && typeof item.type === 'string' && isDeprecatedBlock(item.type)),
+    );
+  }
+  return toolbox;
+}
 
 export function createToolboxConfig() {
   const msg = Blockly.Msg as Record<string, string>;
 
-  const ctrlTypes: CtrlBlockType[] = ['ctrl_iterate', 'ctrl_range'];
+  const ctrlTypes: CtrlBlockType[] = ['ctrl_iterate', 'ctrl_range', 'ctrl_abort'];
   const arrTypes: ArrayBlockType[] = ['arr_append', 'arr_partition_to_array'];
   const dataTypes: DataBlockType[] = [
     'data_bit_length',
@@ -57,6 +78,12 @@ export function createToolboxConfig() {
     'data_int_list_to_bytes',
     'data_int_list_to_words32',
     'data_bytes_xor',
+    'data_bytes_concat',
+    'data_bytes_slice',
+    'data_bytes_pad',
+    'data_bytes_increment',
+    'data_bytes_equal',
+    'data_block_count',
     'data_value',
     'data_int_list',
     'seed_bytes',
@@ -241,7 +268,7 @@ export function createToolboxConfig() {
     colour: '#D35400',
     contents: [
       ...NT_BLOCK_TYPES.map((type) => ({ kind: 'block' as const, type })),
-      ...RSA_BLOCK_TYPES.map((type) => ({ kind: 'block' as const, type })),
+      ...RSA_ALL_BLOCK_TYPES.map((type) => ({ kind: 'block' as const, type })),
     ],
   };
 
@@ -263,7 +290,7 @@ export function createToolboxConfig() {
 
   const zuc = {
     kind: 'category',
-    name: msg.CRYPTO_CATEGORY_ZUC || 'ZUC Stream Cipher',
+    name: msg.CRYPTO_CATEGORY_ZUC || 'Stream Cipher',
     colour: '#8E44AD',
     contents: ZUC_BLOCK_TYPES.map((type) => ({ kind: 'block' as const, type })),
   };
@@ -313,12 +340,26 @@ export function createToolboxConfig() {
     custom: 'CRYPTO_TEMPLATES',
   };
 
-  return {
+  return pruneDeprecated({
     kind: 'categoryToolbox' as const,
     contents: [
       ctrl, variable, math, array, data, bit, logicUnit, sbox, hash, symmetric,
       numtheory, ecc, zuc, postquantumBasic, postquantumAdvanced,
       procedureNative, cryptoTemplates,
     ],
-  };
+  });
+}
+
+/**
+ * 函数/过程组在工具箱里的起始下标：工具箱上部全部是块类目，从这一位起是函数与模板。
+ *
+ * 用下标而不是类目名，是因为类目名随语言包变（`Functions` / `函数`），而 inject 发生在
+ * 语言包就绪之前；`tests/unit/toolbox-function-group.test.ts` 钉住「这一位之后只剩
+ * 函数与模板」这条结构断言。
+ */
+export function getFunctionGroupStartIndex(): number {
+  const contents = (createToolboxConfig() as { contents: Array<{ custom?: string }> }).contents;
+  return contents.findIndex(
+    (item) => item.custom === 'CRYPTO_PROCEDURE' || item.custom === 'CRYPTO_TEMPLATES',
+  );
 }

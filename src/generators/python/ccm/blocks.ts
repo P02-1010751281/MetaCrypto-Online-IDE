@@ -16,15 +16,21 @@ function registerCcmB0(): string {
     '    L = 15 - len(nonce)',
     '    if not (2 <= L <= 8):',
     '        raise ValueError("CCM nonce must be 7-13 bytes")',
+    '    # 与 JS 侧同口径：接受整值浮点并归一为整数（4.0 → 4），拒绝布尔、分数与越界。',
+    '    if isinstance(tag_len, bool) or not isinstance(tag_len, (int, float)) or int(tag_len) != tag_len:',
+    '        raise ValueError("CCM tagLen must be an even integer from 4 to 16 (SP 800-38C 5.1)")',
+    '    tag_len = int(tag_len)',
+    '    if tag_len % 2 or not 4 <= tag_len <= 16:',
+    '        raise ValueError("CCM tagLen must be an even integer from 4 to 16 (SP 800-38C 5.1)")',
     '    flags = (0x40 if aad_len else 0) | (((tag_len - 2) // 2) << 3) | (L - 1)',
     '    return [flags] + list(nonce) + list(int(msg_len).to_bytes(L, "big"))',
   ]);
 }
 
-/** 计数器块 A_i（SP 800-38C §A.3）：flags(=L−1) ‖ nonce ‖ i（L 字节大端） */
+/** 计数器块 A_i（SP 800-38C §A.3）：flags(=L−1) ‖ nonce ‖ i（L 字节大端）；标签长度不进入本块 */
 function registerCcmCounterBlock(): string {
   return pythonGenerator.provideFunction_('ccm_counter_block', [
-    'def ' + pythonGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(nonce, i, tag_len):',
+    'def ' + pythonGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(nonce, i):',
     '    L = 15 - len(nonce)',
     '    if not (2 <= L <= 8):',
     '        raise ValueError("CCM nonce must be 7-13 bytes")',
@@ -76,13 +82,13 @@ function registerCcmCtr(): string {
   const counterBlock = registerCcmCounterBlock();
   registerAesEcb();
   return pythonGenerator.provideFunction_('ccm_ctr', [
-    'def ' + pythonGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(key, nonce, msg, tag_len):',
+    'def ' + pythonGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(key, nonce, msg):',
     '    if len(key) != 16:',
     '        raise ValueError("CCM key must be 16 bytes")',
     '    out = bytearray()',
     '    n = (len(msg) + 15) // 16',
     '    for i in range(1, n + 1):',
-    '        S = aes_encrypt_block(' + counterBlock + '(nonce, i, tag_len), key)',
+    '        S = aes_encrypt_block(' + counterBlock + '(nonce, i), key)',
     '        start = (i - 1) * 16',
     '        for j in range(min(16, len(msg) - start)):',
     '            out.append((msg[start + j] ^ S[j]) & 0xFF)',
@@ -101,8 +107,8 @@ function registerCcmEncrypt(): string {
     '        raise ValueError("CCM key must be 16 bytes")',
     '    X = bytearray(' + cbcMac + '(key, nonce, aad, msg, tag_len))',
     '    # CTR：计数器块 flags 仅含 (L-1)（无 AAD/标签长度位，SP 800-38C A.3）；S0 掩码标签，S1..Sn 加密明文',
-    '    S0 = aes_encrypt_block(' + counterBlock + '(nonce, 0, tag_len), key)',
-    '    out = bytearray(' + ctr + '(key, nonce, msg, tag_len))',
+    '    S0 = aes_encrypt_block(' + counterBlock + '(nonce, 0), key)',
+    '    out = bytearray(' + ctr + '(key, nonce, msg))',
     '    for t in range(tag_len):',
     '        out.append((X[t] ^ S0[t]) & 0xFF)',
     '    return list(out)',
@@ -123,10 +129,10 @@ function registerCcmDecrypt(): string {
     '        raise ValueError("CCM ciphertext must be longer than tagLen (SP 800-38C 6.2 step 1)")',
     '    body = list(ct[:len(ct) - tag_len])',
     '    tag = list(ct[len(ct) - tag_len:])',
-    '    P = ' + ctr + '(key, nonce, body, tag_len)',
+    '    P = ' + ctr + '(key, nonce, body)',
     '    # §6.2 步 7-10：CBC-MAC 的输入是解出的明文 P，不是密文段',
     '    X = bytearray(' + cbcMac + '(key, nonce, aad, P, tag_len))',
-    '    S0 = aes_encrypt_block(' + counterBlock + '(nonce, 0, tag_len), key)',
+    '    S0 = aes_encrypt_block(' + counterBlock + '(nonce, 0), key)',
     '    diff = 0',
     '    for t in range(tag_len):',
     '        diff |= X[t] ^ S0[t] ^ tag[t]',
@@ -136,8 +142,9 @@ function registerCcmDecrypt(): string {
   ]);
 }
 
-function ccmTagLen(block: Block): number {
-  return Number(block.getFieldValue('TAGLEN')) || 16;
+/** `TAGLEN` 是值输入（SP 800-38C §5.1 的 t），未连接时按端点默认 16 生成。 */
+function ccmTagLen(block: Block): string {
+  return pythonGenerator.valueToCode(block, 'TAGLEN', Order.ATOMIC) || '16';
 }
 
 pythonGenerator.forBlock['ccm_encrypt'] = function (block: Block): [string, number] {
@@ -174,7 +181,7 @@ pythonGenerator.forBlock['ccm_counter_block'] = function (block: Block): [string
   const nonce = pythonGenerator.valueToCode(block, 'NONCE', Order.ATOMIC) || '[]';
   const index = pythonGenerator.valueToCode(block, 'I', Order.ATOMIC) || '0';
   const fn = registerCcmCounterBlock();
-  return [fn + '(' + nonce + ', ' + index + ', ' + ccmTagLen(block) + ')', Order.ATOMIC];
+  return [fn + '(' + nonce + ', ' + index + ')', Order.ATOMIC];
 };
 
 pythonGenerator.forBlock['ccm_cbc_mac'] = function (block: Block): [string, number] {
@@ -193,7 +200,7 @@ pythonGenerator.forBlock['ccm_ctr'] = function (block: Block): [string, number] 
   const msg = pythonGenerator.valueToCode(block, 'MSG', Order.ATOMIC) || '[]';
   registerAesEcb();
   const fn = registerCcmCtr();
-  return ['bytes(' + fn + '(' + key + ', ' + nonce + ', ' + msg + ', ' + ccmTagLen(block) + '))', Order.ATOMIC];
+  return ['bytes(' + fn + '(' + key + ', ' + nonce + ', ' + msg + '))', Order.ATOMIC];
 };
 
 /** AAD 长度编码（SP 800-38C §A.2.2） */

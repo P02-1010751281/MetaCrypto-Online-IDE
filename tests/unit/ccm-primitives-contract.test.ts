@@ -33,12 +33,10 @@ function generate(
   blockType: string,
   lists: Record<string, number[]>,
   numbers: Record<string, number> = {},
-  tagLen = TAG_LEN,
 ): string {
   const workspace = new Blockly.Workspace();
   try {
     const block = workspace.newBlock(blockType);
-    if (block.getField('TAGLEN')) block.setFieldValue(String(tagLen), 'TAGLEN');
     for (const [input, values] of Object.entries(lists)) {
       const source = workspace.newBlock('data_value');
       source.setFieldValue(`[${values.join(', ')}]`, 'NUM');
@@ -47,6 +45,33 @@ function generate(
     for (const [input, value] of Object.entries(numbers)) {
       const source = workspace.newBlock('data_value');
       source.setFieldValue(String(value), 'NUM');
+      block.getInput(input)!.connection!.connect(source.outputConnection!);
+    }
+    const generator = language === 'javascript' ? javascriptGenerator : pythonGenerator;
+    return generator.workspaceToCode(workspace);
+  } finally {
+    workspace.dispose();
+  }
+}
+
+/** 与 `generate` 相同，但数字输入的取值按原文写入：用来表达 `4.0` 这类整值浮点。 */
+function generateWithLiterals(
+  language: 'javascript' | 'python',
+  blockType: string,
+  lists: Record<string, number[]>,
+  literals: Record<string, string>,
+): string {
+  const workspace = new Blockly.Workspace();
+  try {
+    const block = workspace.newBlock(blockType);
+    for (const [input, values] of Object.entries(lists)) {
+      const source = workspace.newBlock('data_value');
+      source.setFieldValue(`[${values.join(', ')}]`, 'NUM');
+      block.getInput(input)!.connection!.connect(source.outputConnection!);
+    }
+    for (const [input, literal] of Object.entries(literals)) {
+      const source = workspace.newBlock('data_value');
+      source.setFieldValue(literal, 'NUM');
       block.getInput(input)!.connection!.connect(source.outputConnection!);
     }
     const generator = language === 'javascript' ? javascriptGenerator : pythonGenerator;
@@ -89,7 +114,7 @@ function runBoth(
 
 describe('CCM primitive block contract (SP 800-38C Appendix C Example 1)', () => {
   it('B0 matches flags ‖ nonce ‖ l(m) for Example 1', () => {
-    const [js, py] = runBoth('ccm_b0', { NONCE }, { MSGLEN: MSG.length, AADLEN: AAD.length });
+    const [js, py] = runBoth('ccm_b0', { NONCE }, { MSGLEN: MSG.length, AADLEN: AAD.length, TAGLEN: TAG_LEN });
     expect(js).toBe(EXPECTED_B0);
     expect(py).toBe(EXPECTED_B0);
   });
@@ -112,14 +137,40 @@ describe('CCM primitive block contract (SP 800-38C Appendix C Example 1)', () =>
   });
 
   it('CBC-MAC returns 16 bytes and both languages agree', () => {
-    const [js, py] = runBoth('ccm_cbc_mac', { KEY, NONCE, AAD, MSG });
+    const [js, py] = runBoth('ccm_cbc_mac', { KEY, NONCE, AAD, MSG }, { TAGLEN: TAG_LEN });
     expect(js).toHaveLength(32);
     expect(js).toBe(py);
   });
 
+  it('rejects tagLen outside the even 4..16 range in both languages', () => {
+    for (const bad of [0, 2, 3, 5, 17]) {
+      const numbers = { MSGLEN: MSG.length, AADLEN: AAD.length, TAGLEN: bad };
+      expect(() => evaluateJavaScript(generate('javascript', 'ccm_b0', { NONCE }, numbers)), `t=${bad}`).toThrow();
+      expect(() => evaluatePython(generate('python', 'ccm_b0', { NONCE }, numbers)), `t=${bad}`).toThrow();
+    }
+  });
+
+  it('JS 与 Python 对整值浮点 tagLen 同口径：4.0 归一为 4，4.5 两侧都拒绝', () => {
+    // 生成器把 tagLen 当值输入透传，字面量 4.0 会原样出现在代码里。两侧必须都归一，
+    // 否则同一工作区在 JS 出码、在 Python 报错（2026-12-01 审查发现的口径分裂）。
+    const js = evaluateJavaScript(
+      generateWithLiterals('javascript', 'ccm_b0', { NONCE }, { MSGLEN: '4', AADLEN: '8', TAGLEN: '4.0' }),
+    );
+    const py = evaluatePython(
+      generateWithLiterals('python', 'ccm_b0', { NONCE }, { MSGLEN: '4', AADLEN: '8', TAGLEN: '4.0' }),
+    );
+    expect(js).toBe(py);
+    expect(js).toBe(EXPECTED_B0);
+    for (const bad of ['4.5', '5.0']) {
+      const literals = { MSGLEN: '4', AADLEN: '8', TAGLEN: bad };
+      expect(() => evaluateJavaScript(generateWithLiterals('javascript', 'ccm_b0', { NONCE }, literals)), bad).toThrow();
+      expect(() => evaluatePython(generateWithLiterals('python', 'ccm_b0', { NONCE }, literals)), bad).toThrow();
+    }
+  });
+
   it('rejects a nonce shorter than 7 bytes in both languages', () => {
     const short = NONCE.slice(0, 5);
-    expect(() => evaluateJavaScript(generate('javascript', 'ccm_b0', { NONCE: short }, { MSGLEN: 4, AADLEN: 0 }))).toThrow();
-    expect(() => evaluatePython(generate('python', 'ccm_b0', { NONCE: short }, { MSGLEN: 4, AADLEN: 0 }))).toThrow();
+    expect(() => evaluateJavaScript(generate('javascript', 'ccm_b0', { NONCE: short }, { MSGLEN: 4, AADLEN: 0, TAGLEN: TAG_LEN }))).toThrow();
+    expect(() => evaluatePython(generate('python', 'ccm_b0', { NONCE: short }, { MSGLEN: 4, AADLEN: 0, TAGLEN: TAG_LEN }))).toThrow();
   });
 });

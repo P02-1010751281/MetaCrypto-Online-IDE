@@ -7,14 +7,14 @@
 | 标准定位 | FIPS 180-4 §6.2.2、§6.4.2 |
 | 原文证据 | [source：fips180-4-SHA2](./00-Standard-Source.md)（本目录 PDF 清单见 source 页） |
 | 原文位置 | SHA-256：[提取稿第 1052 行](./00-Standard-Source.md#L1052)；SHA-512：[第 1142 行](./00-Standard-Source.md#L1142) |
-| 项目状态 | 仅参考（未映射为块实现） |
+| 项目状态 | 已映射：`hash_sha256_schedule` / `hash_sha512_schedule`（§6.2.2 / §6.4.2 步骤 1） |
 
 ## 原文定位与引用
 
 > 本页拆出 FIPS 180-4 §6.2.2 和 §6.4.2 中的消息调度；说明性定位引文来自 source，完整上下文仍以 PDF 为准。
 
 
-原件：[FIPS 180-4 PDF](./NIST.FIPS.180-4.pdf)。消息扩展目前由压缩块内部执行，没有独立 Blockly 块，因此单独记录为可核验算法阶段。
+原件：[FIPS 180-4 PDF](./NIST.FIPS.180-4.pdf)。消息调度有独立块：`hash_sha256_schedule` / `hash_sha512_schedule` 单独执行步骤 1，`hash_sha256_compress_w` / `hash_sha512_compress_w` 消费其产物执行步骤 2–4；`hash_sha256_compress` / `hash_sha512_compress` 保留一次调用完成步骤 1–4 的形态。
 
 ## 标准定义
 

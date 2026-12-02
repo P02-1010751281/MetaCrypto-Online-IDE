@@ -48,7 +48,7 @@ describe('索引新鲜度', () => {
     expect(readFileSync(PRODUCT_INDEX)).toEqual(readFileSync(ARCHIVE_INDEX));
   });
 
-  it('规模与块清单一致（284 块、中英标签各 284、67 个块带下拉选项）', () => {
+  it('规模与块清单一致（288 块、中英标签各 288、59 个块带下拉选项）', () => {
     // 257 → 261（2026-11-28）：索引此前未跟上两次已提交的块登记——`falcon_samplerz`
     // （§197）与 `data_int_list_to_words32`（bf90dc3）都在代码里但没进索引；本次重建补上这 2 块，
     // 再加上新增的 `falcon_compress` / `falcon_decompress`（§199），合计 257 + 4 = 261。
@@ -75,12 +75,17 @@ describe('索引新鲜度', () => {
     // 281 → 283（2026-11-29）：`falcon_keygen` / `falcon_gram`（Algorithm 4）进索引；
     // 同样中英标签齐备、无下拉字段，选项块数仍 67、localizedZh 仍 38。
     // 283 → 284（2026-11-29）：`falcon_sign`（Algorithm 10）进索引；同样无下拉字段。
-    expect(index.stats.blockTypes).toBe(284);
-    expect(index.blocks).toHaveLength(284);
-    expect(index.stats.labelCoverage.en).toEqual({ labeled: 284, total: 284 });
-    expect(index.stats.labelCoverage.zh).toEqual({ labeled: 284, total: 284 });
-    expect(index.stats.localizedZh).toBe(38);
-    expect(index.blocks.filter((block) => block.options.length > 0)).toHaveLength(67);
+    // 284 → 288（2026-12-01）：块层下沉后的重建。索引按**活动块**建（`ALL_BLOCK_TYPES`）：
+    // 11 个降格身份退出（其中 `ccm_encrypt`、`gcm_encrypt`、`hkdf` 等带下拉，选项块数因此
+    // 67 → 59），新增的 AES/SM4 整块、BLAKE2b、Miller-Rabin、Ascon 置换与 6 个 `data_*`
+    // 基元并入；中英标签齐备，`localizedZh` 38 → 46。
+    // 索引必须用「契约键」口径重建，不能用把模板块/原生块并进来的实验性索引器（那会得到 400 型）。
+    expect(index.stats.blockTypes).toBe(288);
+    expect(index.blocks).toHaveLength(288);
+    expect(index.stats.labelCoverage.en).toEqual({ labeled: 288, total: 288 });
+    expect(index.stats.labelCoverage.zh).toEqual({ labeled: 288, total: 288 });
+    expect(index.stats.localizedZh).toBe(46);
+    expect(index.blocks.filter((block) => block.options.length > 0)).toHaveLength(59);
     expect(index.stats.creationErrors).toHaveLength(0);
   });
 });

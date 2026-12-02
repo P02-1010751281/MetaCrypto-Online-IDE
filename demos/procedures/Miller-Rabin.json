@@ -1,0 +1,66 @@
+{
+ "blocks": {
+  "languageVersion": 0,
+  "blocks": [
+   {
+    "type": "procedures_defreturn",
+    "id": "def_MillerRabin",
+    "x": 40,
+    "y": 40,
+    "extraState": {
+     "params": [
+      {
+       "name": "n",
+       "id": "n",
+       "type": "int_list"
+      },
+      {
+       "name": "rounds",
+       "id": "rounds",
+       "type": "int"
+      }
+     ],
+     "hasStatements": false
+    },
+    "fields": {
+     "NAME": "MillerRabin"
+    },
+    "inputs": {
+     "RETURN": {
+      "block": {
+       "type": "miller_rabin",
+       "id": "mr_call",
+       "inline": true,
+       "inputs": {
+        "N": {
+         "block": {
+          "type": "variables_get",
+          "id": "mr_n",
+          "fields": {
+           "VAR": {
+            "id": "n",
+            "name": "n"
+           }
+          }
+         }
+        },
+        "ROUNDS": {
+         "block": {
+          "type": "variables_get",
+          "id": "mr_r",
+          "fields": {
+           "VAR": {
+            "id": "rounds",
+            "name": "rounds"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  ]
+ }
+}

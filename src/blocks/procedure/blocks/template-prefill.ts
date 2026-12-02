@@ -1,5 +1,14 @@
 import * as Blockly from 'blockly/core';
 import { MLKEM_ENCAPS_BODY_STATE, MLKEM_ENCAPS_RETURN_STATE } from '../encaps-prefill';
+import { SHA256_HASH_BODY_STATE, SHA256_HASH_RETURN_STATE, SM3_HASH_RETURN_STATE } from '../hash-prefill';
+import {
+  MODE_ECB_BODY_STATE, MODE_ECB_RETURN_STATE,
+  MODE_CBC_BODY_STATE, MODE_CBC_RETURN_STATE,
+  MODE_CTR_BODY_STATE, MODE_CTR_RETURN_STATE,
+  MODE_GCM_BODY_STATE, MODE_GCM_RETURN_STATE,
+  CRYPTO_ENCRYPT_BODY_STATE, CRYPTO_ENCRYPT_RETURN_STATE,
+  CRYPTO_DECRYPT_BODY_STATE, CRYPTO_DECRYPT_RETURN_STATE,
+} from '../mode-prefill';
 import type { AnyBlock } from './shared';
 
 interface TemplatePrefill {
@@ -27,14 +36,15 @@ export const TEMPLATE_PREFILL: Record<string, TemplatePrefill> = {
     returnChain: ['variables_get', 'aes_sub_bytes', 'aes_shift_rows', 'aes_add_round_key'],
     paramVarName: 'state',
   },
-  // SHA-256：pad(msg) → compress — W/V 输入留空
+  // SHA-256：pad → 分块计数 → IV → 逐块 {schedule → compress} → 摘要（取自 SHA256-Hash Demo）
   proc_sha256_hash: {
-    returnChain: ['variables_get', 'hash_sha256_pad'],
+    bodyState: SHA256_HASH_BODY_STATE as Blockly.serialization.blocks.State,
+    returnState: SHA256_HASH_RETURN_STATE as Blockly.serialization.blocks.State,
     paramVarName: 'msg',
   },
-  // SM3：pad(msg) → compress — W/WP/V 输入留空
+  // SM3：compress(V=IV, W=pad(msg))——压缩块内部完成消息扩展与 64 轮（取自 SM3-Hash Demo）
   proc_sm3_hash: {
-    returnChain: ['variables_get', 'hash_sm3_pad'],
+    returnState: SM3_HASH_RETURN_STATE as Blockly.serialization.blocks.State,
     paramVarName: 'msg',
   },
   // NTT：NTT(vec)
@@ -67,25 +77,29 @@ export const TEMPLATE_PREFILL: Record<string, TemplatePrefill> = {
     returnChain: ['variables_get', 'pq_mat_vec_mul'],
     paramVarName: 'mat',
   },
-  // ECB：ECB-Encrypt(data, key) — key 输入留空
+  // ECB（SP 800-38A §6.1）：逐块 CIPH_K(P_i)；空输入/非整块由守卫中止，不替调用方补零
   proc_mode_ecb: {
-    returnChain: ['variables_get', 'mode_ecb_encrypt'],
+    bodyState: MODE_ECB_BODY_STATE as Blockly.serialization.blocks.State,
+    returnState: MODE_ECB_RETURN_STATE as Blockly.serialization.blocks.State,
     paramVarName: 'data',
   },
-  // CBC：CBC-Encrypt(data, key, iv) — key/iv 输入留空
+  // CBC（SP 800-38A §6.2）：C_i = CIPH_K(P_i ⊕ C_{i-1})，链初值取 IV
   proc_mode_cbc: {
-    returnChain: ['variables_get', 'mode_cbc_encrypt'],
+    bodyState: MODE_CBC_BODY_STATE as Blockly.serialization.blocks.State,
+    returnState: MODE_CBC_RETURN_STATE as Blockly.serialization.blocks.State,
     paramVarName: 'data',
   },
-  // CTR：CTR-Encrypt(data, key, nonce) — key/nonce 输入留空
+  // CTR（SP 800-38A §6.5）：O_j = CIPH_K(T_j)，末块按剩余长度截断
   proc_mode_ctr: {
-    returnChain: ['variables_get', 'mode_ctr_encrypt'],
+    bodyState: MODE_CTR_BODY_STATE as Blockly.serialization.blocks.State,
+    returnState: MODE_CTR_RETURN_STATE as Blockly.serialization.blocks.State,
     paramVarName: 'data',
   },
-  // GCM 起始骨架仅预填 CTR 核心；缺少 GHASH/认证标签，不是可用的 GCM 加密流程。
+  // GCM（SP 800-38D §7.1 Algorithm 4）：H → J0 → GCTR → GHASH → C‖T（t=128）
   proc_mode_gcm: {
-    returnChain: ['variables_get', 'mode_ctr_encrypt'],
-    paramVarName: 'data',
+    bodyState: MODE_GCM_BODY_STATE as Blockly.serialization.blocks.State,
+    returnState: MODE_GCM_RETURN_STATE as Blockly.serialization.blocks.State,
+    paramVarName: 'key',
   },
   // PBKDF2：1000 次空循环起始骨架（password 参数）；未实现 PRF/派生计算。
   proc_pbkdf2: {
@@ -104,14 +118,16 @@ export const TEMPLATE_PREFILL: Record<string, TemplatePrefill> = {
     returnChain: ['variables_get', 'hash_sha256_pad'],
     paramVarName: 'message',
   },
-  // 通用加密函数：ECB 链（key 输入留空）
+  // 通用加密函数：ECB 原子组合（SP 800-38A §6.1），参数 message/key；空或非整块中止
   crypto_encrypt_func: {
-    returnChain: ['variables_get', 'mode_ecb_encrypt'],
+    bodyState: CRYPTO_ENCRYPT_BODY_STATE as Blockly.serialization.blocks.State,
+    returnState: CRYPTO_ENCRYPT_RETURN_STATE as Blockly.serialization.blocks.State,
     paramVarName: 'message',
   },
-  // 通用解密函数：ECB 解密链（key 输入留空）
+  // 通用解密函数：ECB 原子组合（SP 800-38A §6.1），参数 ciphertext/key
   crypto_decrypt_func: {
-    returnChain: ['variables_get', 'mode_ecb_decrypt'],
+    bodyState: CRYPTO_DECRYPT_BODY_STATE as Blockly.serialization.blocks.State,
+    returnState: CRYPTO_DECRYPT_RETURN_STATE as Blockly.serialization.blocks.State,
     paramVarName: 'ciphertext',
   },
   // 仅预填 sponge_squeeze(state)，outlen 留空；不是 duplex 构造。

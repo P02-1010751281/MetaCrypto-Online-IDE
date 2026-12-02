@@ -14,6 +14,7 @@ Padding, compression, sponge, and HMAC: this family is the closest thing to asse
 | `SHA3-Hash` | `demos/procedures/SHA3-Hash.json` |
 | `SM3-Hash` | `demos/procedures/SM3-Hash.json` |
 | `HMAC-SHA256` | `demos/procedures/HMAC-SHA256.json` |
+| `Blake2b` | `demos/procedures/Blake2b.json` |
 
 ### SHA256-Atomic-Hash
 
@@ -59,24 +60,57 @@ Padding, compression, sponge, and HMAC: this family is the closest thing to asse
 ### SHA256-Hash
 
 - Evidence class: standards or official cases
-- Parameter scope: SHA-256（单块 pad→compress 路径；Len ≤ 440 bit）（source text in Chinese）
+- Parameter scope: SHA-256（逐块 pad → schedule → compress；FIPS 180-4 A.1 单块 "abc" 与 A.2 448-bit 两块）（source text in Chinese）
 - Basis: FIPS 180-4 附录 A.2 指向的 NIST SHA-2 示例页（SHA-256(abc)）；另有 NIST CAVP SHA256ShortMsg 中单块（Len ≤ 440 bit）子集（source text in Chinese）
-- Check: `msg = b'abc'`
-- Expected result: `ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad`
+- Check: `print(bytes(SHA256_Hash(b'abc')).hex())`
+- Expected result: `ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad 248d6a61d20638b8e5c02693…`
 
 #### Assembly steps
 
-**Return value of `SHA256_Hash(msg: message)`**
+**Body of `SHA256_Hash(message: message)` (in order)**
 
-- `hash_sha256_compress` (Requires 8 32-bit chaining words and exactly one 64-byte message block;…)
-  - `V` ←
-    - constant `[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9…`
-  - `W` ←
-    - `hash_sha256_pad` (Byte-sequence padding; byte values must be `0` to `255`; strict UTF-8 t…)
-      - `INPUT` ←
-        - variable `msg`
+1. `variables_set`: variable=lWii-`F3YH0^38CRI?33
+    - `VALUE` ←
+      - `hash_sha256_pad` (Byte-sequence padding; byte values must be `0` to `255`; strict UTF-8 t…)
+        - `INPUT` ←
+          - variable `message`
+2. `variables_set`: variable=}fj^3.D[X]a}w%Bw]s!]
+    - `VALUE` ←
+      - `data_block_count`
+        - `X` ←
+          - variable `lWii-`F3YH0^38CRI?33`
+        - `SIZE` ←
+          - constant `64`
+3. `variables_set`: variable=L_|vAs6_P@6w[HCi|hjN
+    - `VALUE` ←
+      - `data_int_list_to_words32`
+        - `INT_LIST` ←
+          - constant `[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9…`
+4. `ctrl_iterate`: variable=i
+    - `TIMES` ←
+      - variable `}fj^3.D[X]a}w%Bw]s!]`
+    - `DO` ←
+      - `variables_set`: variable=j)i5Yl8k^4rb$57zxowv
+        - `VALUE` ←
+          - `hash_sha256_schedule`
+            - `BLOCK` ←
+              - `data_bytes_slice`
+                - … (deeper inputs live in the workspace)
+      - `variables_set`: variable=L_|vAs6_P@6w[HCi|hjN
+        - `VALUE` ←
+          - `hash_sha256_compress_w` (FIPS 180-4 §6.2.2 steps 2–4 given the expanded 64-word schedule: initia…)
+            - `V` ←
+              - variable `L_|vAs6_P@6w[HCi|hjN`
+            - `W` ←
+              - variable `j)i5Yl8k^4rb$57zxowv`
 
-**Algorithm blocks used by this function**: `hash_sha256_compress` · `hash_sha256_pad`
+**Return value of `SHA256_Hash(message: message)`**
+
+- `hash_state_to_bytes` (Concatenates state words big-endian; the word width is 32 or 64 bits an…): WORDBITS=32
+  - `STATE` ←
+    - variable `L_|vAs6_P@6w[HCi|hjN`
+
+**Algorithm blocks used by this function**: `ctrl_iterate` · `data_block_count` · `data_bytes_slice` · `data_int_list_to_words32` · `hash_sha256_compress_w` · `hash_sha256_pad` · `hash_sha256_schedule` · `math_arithmetic`
 
 ### SHA384-Hash
 
@@ -126,11 +160,18 @@ Padding, compression, sponge, and HMAC: this family is the closest thing to asse
 
 **Return value of `SHA3_Hash(msg: message)`**
 
-- `sha3_hash` (SHA3-224/256/384/512 (`SIZE` dropdown); byte-aligned inputs only; fixed…): SIZE=256
-  - `MSG` ←
-    - variable `msg`
+- `sponge_squeeze` (sponge squeeze): RATE=1088
+  - `STATE` ←
+    - `sponge_absorb` (Sponge absorb; input length must be a whole multiple of the selected ra…): RATE=1088
+      - `STATE` ←
+        - `keccak_state_init` (Creates a state of 25 zero lanes for Keccak-f)
+      - `BLOCK` ←
+        - `sponge_pad` (pad10*1 padding; byte values must be `0..255`, text is strict UTF-8): RATE=1088，SUFFIX=0x06
+          - … (deeper inputs live in the workspace)
+  - `OUTLEN` ←
+    - constant `32`
 
-**Algorithm blocks used by this function**: `sha3_hash`
+**Algorithm blocks used by this function**: `keccak_state_init` · `sponge_absorb` · `sponge_pad` · `sponge_squeeze`
 
 ### SM3-Hash
 
@@ -173,4 +214,26 @@ Padding, compression, sponge, and HMAC: this family is the closest thing to asse
     - variable `msg`
 
 **Algorithm blocks used by this function**: `hash_hmac`
+
+### Blake2b
+
+- Evidence class: cross-checked with an independent implementation
+- Parameter scope: BLAKE2b（输出 1–64 字节，unkeyed 与 keyed）（source text in Chinese）
+- Basis: 与独立实现交叉复算：期望值取自 RFC 7693 附录 A 与官方 blake2b-kat.txt/blake2-kat.json，并由 CPython hashlib.blake2b 逐条复算确认（RFC 7693 未作为跟踪标准目录收录，故不登记为 official-vector）（source text in Chinese）
+- Check: `msg = bytes.fromhex('616263')`
+- Expected result: `ba80a53f981c4d0d6a2797b69f12f6e94c212f14685ac4b74b12bb6fdbffa2d17d87c5392aab792dc252d5de4…`
+
+#### Assembly steps
+
+**Return value of `Blake2b(msg: bytes, outlen: int, key: bytes)`**
+
+- `blake2b` (RFC 7693 BLAKE2b: unkeyed and keyed modes, 1–64 output bytes; checked a…)
+  - `MSG` ←
+    - variable `msg`
+  - `OUTLEN` ←
+    - variable `outlen`
+  - `KEY` ←
+    - variable `key`
+
+**Algorithm blocks used by this function**: `blake2b`
 

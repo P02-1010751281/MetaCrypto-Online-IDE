@@ -1,7 +1,7 @@
 import { pythonGenerator } from 'blockly/python';
 
 /** 注册完整 AES-128 块加密函数。 */
-function registerAesEncryptBlock(): string {
+export function registerAesEncryptBlock(): string {
   return pythonGenerator.provideFunction_('aes_encrypt_block', [
     'def ' + pythonGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(state, key):',
     '    SBOX = [',
@@ -118,7 +118,7 @@ export function registerAesCtr(): string {
 }
 
 /** 注册完整 AES-128 块解密函数（逆 S-box + 逆轮变换 + 逆列混合）。 */
-function registerAesDecryptBlock(): string {
+export function registerAesDecryptBlock(): string {
   return pythonGenerator.provideFunction_('aes_decrypt_block', [
     'def ' + pythonGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(state, key):',
     '    SBOX = [',

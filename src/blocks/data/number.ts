@@ -18,7 +18,9 @@ export type NumberBlockType = (typeof NUMBER_BLOCK_TYPES)[number];
 
 Blockly.Blocks['data_value'] = {
   init: function () {
-    this.appendDummyInput().appendField(new Blockly.FieldTextInput('0'), 'NUM');
+    this.appendDummyInput()
+      .appendField(Blockly.Msg.CRYPTO_NUMBER_LABEL || 'Number/expression input')
+      .appendField(new Blockly.FieldTextInput('0'), 'NUM');
     this.setOutput(true, null);
     this.setColour(230);
     this.setTooltip(

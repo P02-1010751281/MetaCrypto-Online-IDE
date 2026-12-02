@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as Blockly from 'blockly/core';
 import 'blockly/blocks';
+import '@/blocks/procedure/blocks';
 
 const { saveDialog, writeTextFile } = vi.hoisted(() => ({
   saveDialog: vi.fn(),
@@ -265,5 +266,27 @@ describe('workspace serialization rollback', () => {
 
     await expect(downloadContent('{"blocks":{}}', 'workspace.json')).resolves.toBeNull();
     expect(document.querySelector('a[download]')).toBeNull();
+  });
+});
+
+describe('template call arity after load', () => {
+  it('refreshes legacy single-param template calls to the current 2-param arity', () => {
+    const workspace = createWorkspace();
+    const legacy = JSON.stringify({
+      blocks: {
+        languageVersion: 0,
+        blocks: [
+          { type: 'proc_mode_ecb', id: 'tpl', x: 400, y: 100, fields: { FUNC_NAME: 'proc_mode_ecb' }, extraState: { prefilled: true } },
+          { type: 'procedures_callreturn', id: 'call', x: 100, y: 100, fields: { NAME: 'proc_mode_ecb' }, extraState: { params: [{ name: 'data', id: 'param_data' }] } },
+        ],
+      },
+      variables: [{ name: 'data', id: 'param_data' }],
+    });
+    expect(loadJson(workspace, legacy)).toBe(true);
+    const call = workspace.getAllBlocks(false).find((block) => block.type === 'procedures_callreturn');
+    expect(call, 'call 块应存在于工作区').toBeTruthy();
+    const args = (call as unknown as { arguments_?: string[] }).arguments_ ?? [];
+    expect(args).toEqual(['data', 'key']);
+    workspace.dispose();
   });
 });

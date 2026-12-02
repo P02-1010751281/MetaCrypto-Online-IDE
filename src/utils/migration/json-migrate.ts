@@ -7,6 +7,52 @@ import {
 } from './json-sbox';
 import { legacyPartitionMode } from './partition-mode';
 
+
+/**
+ * 2026-12-01 起，模式/通用加解密模板从单参数改为多参数（参数表与 TEMPLATE_REGISTRY 一致）。
+ * 旧工作区里这些模板实例只有 `PARAM_NAME` / `PARAM_TYPE` 两个字段，加载后会退回 init 默认值、
+ * 且引用它们的 call 块仍是旧 arity。这里先把字段补成 `PARAM_NAME_i` / `PARAM_TYPE_i`；
+ * call 块的参数同步在 serialization 载入后统一做（需要工作区内真实模板块才能解析）。
+ * 该表与 TEMPLATE_REGISTRY 的对应项由 tests/unit/migration.test.ts 交叉核对，防止两处漂移。
+ */
+export const MULTI_PARAM_TEMPLATE_PARAMS: Record<string, ReadonlyArray<{ name: string; type: string }>> = {
+  proc_mode_ecb: [{ name: 'data', type: 'bytes' }, { name: 'key', type: 'bytes' }],
+  proc_mode_cbc: [{ name: 'data', type: 'bytes' }, { name: 'key', type: 'bytes' }, { name: 'iv', type: 'bytes' }],
+  proc_mode_ctr: [{ name: 'data', type: 'bytes' }, { name: 'key', type: 'bytes' }, { name: 'nonce', type: 'bytes' }],
+  proc_mode_gcm: [{ name: 'key', type: 'bytes' }, { name: 'iv', type: 'int_list' }, { name: 'aad', type: 'int_list' }, { name: 'msg', type: 'bytes' }],
+  crypto_encrypt_func: [{ name: 'message', type: 'bytes' }, { name: 'key', type: 'bytes' }],
+  crypto_decrypt_func: [{ name: 'ciphertext', type: 'bytes' }, { name: 'key', type: 'bytes' }],
+};
+
+function migrateMultiParamTemplateFields(value: unknown): void {
+  if (Array.isArray(value)) {
+    for (const item of value) migrateMultiParamTemplateFields(item);
+    return;
+  }
+  if (typeof value !== 'object' || value === null) return;
+
+  const record = value as Record<string, unknown>;
+  const type = record.type;
+  if (typeof type === 'string' && type in MULTI_PARAM_TEMPLATE_PARAMS) {
+    const params = MULTI_PARAM_TEMPLATE_PARAMS[type];
+    const fields =
+      typeof record.fields === 'object' && record.fields !== null
+        ? (record.fields as Record<string, unknown>)
+        : {};
+    if (!('PARAM_NAME_0' in fields)) {
+      params.forEach((param, index) => {
+        fields[`PARAM_NAME_${index}`] = param.name;
+        fields[`PARAM_TYPE_${index}`] = param.type;
+      });
+      // 旧的单参字段对新块定义已无意义，删掉避免加载时产生未知字段告警
+      delete fields.PARAM_NAME;
+      delete fields.PARAM_TYPE;
+      record.fields = fields;
+    }
+  }
+  for (const item of Object.values(record)) migrateMultiParamTemplateFields(item);
+}
+
 export function migrateJsonState(
   state: Record<string, unknown>,
 ): Record<string, unknown> {
@@ -36,6 +82,10 @@ export function migrateJsonState(
     migrateAssignmentBlocks(parsed);
     // ctrl_iterate 的 TIMES：数字字段 → 值输入（次数不丢）
     migrateIterateTimesField(parsed);
+    // ccm_b0 / ccm_cbc_mac 的 TAGLEN：下拉字段 → 值输入（t 不丢；counter_block/ctr 的死参数删掉）
+    migrateCcmTagLenField(parsed);
+    // 多参数模板（模式/通用加解密）：旧单参实例补 PARAM_NAME_i / PARAM_TYPE_i
+    migrateMultiParamTemplateFields(parsed);
     return parsed as Record<string, unknown>;
   } catch (cause) {
     // 迁移失败时按原状态加载（旧字段至少还能被读出来），但必须留下痕迹：
@@ -293,4 +343,44 @@ function _migrateSingleBlock(block: Record<string, unknown>): void {
     inputs.VALUE = inputs.RIGHT;
     delete inputs.RIGHT;
   }
+}
+
+/**
+ * `ccm_b0` / `ccm_cbc_mac` 的 `TAGLEN` 从下拉字段改成值输入（SP 800-38C §5.1 的 t）。
+ *
+ * 为什么改：t 是标量参数，做成下拉时一张过程图只能固定一个值；改成值输入后
+ * `CCM_Encrypt` / `CCM_Decrypt` 才能按参数覆盖 t=4/6/8。旧工作区把 t 存在字段里，
+ * 这里搬到 `data_value` 影子块——丢掉会静默把 t 变成默认 16，密文跟着变。
+ * `ccm_counter_block` / `ccm_ctr` 的 `TAGLEN` 从来不参与计算（§A.3 的 flags 只有 L−1），直接删。
+ */
+function migrateCcmTagLenField(value: unknown): void {
+  if (Array.isArray(value)) {
+    for (const item of value) migrateCcmTagLenField(item);
+    return;
+  }
+  if (typeof value !== 'object' || value === null) return;
+
+  const record = value as Record<string, unknown>;
+  const type = record.type;
+  const fields =
+    typeof record.fields === 'object' && record.fields !== null
+      ? (record.fields as Record<string, unknown>)
+      : null;
+  if (fields && 'TAGLEN' in fields) {
+    const tagLen = fields.TAGLEN;
+    if (type === 'ccm_b0' || type === 'ccm_cbc_mac') {
+      delete fields.TAGLEN;
+      if (typeof record.inputs !== 'object' || record.inputs === null) record.inputs = {};
+      const inputs = record.inputs as Record<string, unknown>;
+      if (!('TAGLEN' in inputs)) {
+        inputs.TAGLEN = {
+          shadow: { type: 'data_value', fields: { NUM: String(tagLen ?? '16') } },
+        };
+      }
+    } else if (type === 'ccm_counter_block' || type === 'ccm_ctr') {
+      delete fields.TAGLEN;
+    }
+  }
+
+  for (const child of Object.values(record)) migrateCcmTagLenField(child);
 }

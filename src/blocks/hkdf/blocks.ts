@@ -24,7 +24,7 @@ Blockly.Blocks['hkdf'] = {
     this.setOutput(true, TYPE_BYTES);
     this.setColour(190);
     this.setTooltip(
-      'HKDF 密钥派生 (RFC 5869, HMAC-SHA256)：Extract = HMAC(salt, IKM) → PRK，Expand = HMAC(PRK, T‖info‖i) 串联截断。salt 为空时按 32 字节零兜底。官方向量（RFC 5869 §A.1）验证通过。',
+      'HKDF 密钥派生 (RFC 5869, HMAC-SHA256)：Extract = HMAC(salt, IKM) → PRK，Expand = HMAC(PRK, T‖info‖i) 串联截断。salt 为空时按 32 字节零兜底。官方向量（RFC 5869 §A.1）验证通过。此块已降格为过程，不再列在工具箱：同样的结果由 hkdf_extract → hkdf_expand 两步搭出（见演示 HKDF-SHA256），本块仅为旧工作区兼容保留。',
     );
     this.setHelpUrl('https://www.rfc-editor.org/rfc/rfc5869');
   },

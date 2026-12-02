@@ -4,74 +4,32 @@
     "blocks": [
       {
         "type": "procedures_defreturn",
-        "id": "demo_ccm_def_0001",
+        "id": "ccm_def_b0",
         "x": 100,
         "y": 100,
         "extraState": {
-          "params": [],
-          "hasStatements": false
-        },
-        "fields": {
-          "NAME": "CCM_Encrypt"
-        },
-        "inputs": {
-          "RETURN": {
-            "block": {
-              "type": "ccm_encrypt",
-              "id": "demo_ccm_enc_0002",
-              "fields": {
-                "TAGLEN": "8"
-              },
-              "inputs": {
-                "KEY": {
-                  "block": {
-                    "type": "data_value",
-                    "id": "demo_ccm_key_0003",
-                    "fields": {
-                      "NUM": "[0x40,0x41,0x42,0x43,0x44,0x45,0x46,0x47,0x48,0x49,0x4a,0x4b,0x4c,0x4d,0x4e,0x4f]"
-                    }
-                  }
-                },
-                "NONCE": {
-                  "block": {
-                    "type": "data_value",
-                    "id": "demo_ccm_nonce_0004",
-                    "fields": {
-                      "NUM": "[0x10,0x11,0x12,0x13,0x14,0x15,0x16,0x17,0x18,0x19,0x1a,0x1b]"
-                    }
-                  }
-                },
-                "AAD": {
-                  "block": {
-                    "type": "data_value",
-                    "id": "demo_ccm_aad_0005",
-                    "fields": {
-                      "NUM": "[0x00,0x01,0x02,0x03,0x04,0x05,0x06,0x07,0x08,0x09,0x0a,0x0b,0x0c,0x0d,0x0e,0x0f,0x10,0x11,0x12,0x13]"
-                    }
-                  }
-                },
-                "MSG": {
-                  "block": {
-                    "type": "data_value",
-                    "id": "demo_ccm_msg_0006",
-                    "fields": {
-                      "NUM": "[0x20,0x21,0x22,0x23,0x24,0x25,0x26,0x27,0x28,0x29,0x2a,0x2b,0x2c,0x2d,0x2e,0x2f,0x30,0x31,0x32,0x33,0x34,0x35,0x36,0x37]"
-                    }
-                  }
-                }
-              }
+          "params": [
+            {
+              "name": "nonce",
+              "id": "ccm_nonce",
+              "type": "int_list"
+            },
+            {
+              "name": "msgLen",
+              "id": "ccm_msg_len",
+              "type": "number"
+            },
+            {
+              "name": "aadLen",
+              "id": "ccm_aad_len",
+              "type": "number"
+            },
+            {
+              "name": "tagLen",
+              "id": "ccm_tag_len",
+              "type": "number"
             }
-          }
-        }
-      },
-      {
-        "type": "procedures_defreturn",
-        "id": "demo_ccm_b0_def_1000",
-        "x": 100,
-        "y": 300,
-        "extraState": {
-          "params": [],
-          "hasStatements": false
+          ]
         },
         "fields": {
           "NAME": "CCM_B0"
@@ -80,35 +38,49 @@
           "RETURN": {
             "block": {
               "type": "ccm_b0",
-              "id": "demo_ccm_b0_1001",
-              "fields": {
-                "TAGLEN": "4"
-              },
+              "id": "ccm_b0_01",
               "inputs": {
                 "NONCE": {
                   "block": {
-                    "type": "data_value",
-                    "id": "demo_ccm_b0_nonce_1002",
+                    "type": "variables_get",
+                    "id": "ccm_get_01",
                     "fields": {
-                      "NUM": "[0x10,0x11,0x12,0x13,0x14,0x15,0x16]"
+                      "VAR": {
+                        "id": "ccm_nonce"
+                      }
                     }
                   }
                 },
                 "MSGLEN": {
                   "block": {
-                    "type": "data_value",
-                    "id": "demo_ccm_b0_msglen_1003",
+                    "type": "variables_get",
+                    "id": "ccm_get_02",
                     "fields": {
-                      "NUM": "4"
+                      "VAR": {
+                        "id": "ccm_msg_len"
+                      }
                     }
                   }
                 },
                 "AADLEN": {
                   "block": {
-                    "type": "data_value",
-                    "id": "demo_ccm_b0_aadlen_1004",
+                    "type": "variables_get",
+                    "id": "ccm_get_03",
                     "fields": {
-                      "NUM": "8"
+                      "VAR": {
+                        "id": "ccm_aad_len"
+                      }
+                    }
+                  }
+                },
+                "TAGLEN": {
+                  "block": {
+                    "type": "variables_get",
+                    "id": "ccm_get_04",
+                    "fields": {
+                      "VAR": {
+                        "id": "ccm_tag_len"
+                      }
                     }
                   }
                 }
@@ -119,12 +91,17 @@
       },
       {
         "type": "procedures_defreturn",
-        "id": "demo_ccm_aadp_def_1100",
+        "id": "ccm_def_aad_prefix",
         "x": 100,
-        "y": 500,
+        "y": 360,
         "extraState": {
-          "params": [],
-          "hasStatements": false
+          "params": [
+            {
+              "name": "aadLen",
+              "id": "ccm_aad_len",
+              "type": "number"
+            }
+          ]
         },
         "fields": {
           "NAME": "CCM_AAD_PREFIX"
@@ -133,14 +110,16 @@
           "RETURN": {
             "block": {
               "type": "ccm_aad_len_prefix",
-              "id": "demo_ccm_aadp_1101",
+              "id": "ccm_aad_prefix_01",
               "inputs": {
                 "AADLEN": {
                   "block": {
-                    "type": "data_value",
-                    "id": "demo_ccm_aadp_len_1102",
+                    "type": "variables_get",
+                    "id": "ccm_get_05",
                     "fields": {
-                      "NUM": "8"
+                      "VAR": {
+                        "id": "ccm_aad_len"
+                      }
                     }
                   }
                 }
@@ -151,12 +130,22 @@
       },
       {
         "type": "procedures_defreturn",
-        "id": "demo_ccm_ctrblk_def_1200",
+        "id": "ccm_def_counter_block",
         "x": 100,
-        "y": 700,
+        "y": 620,
         "extraState": {
-          "params": [],
-          "hasStatements": false
+          "params": [
+            {
+              "name": "nonce",
+              "id": "ccm_nonce",
+              "type": "int_list"
+            },
+            {
+              "name": "i",
+              "id": "ccm_index",
+              "type": "number"
+            }
+          ]
         },
         "fields": {
           "NAME": "CCM_COUNTER_BLOCK"
@@ -165,26 +154,27 @@
           "RETURN": {
             "block": {
               "type": "ccm_counter_block",
-              "id": "demo_ccm_ctrblk_1201",
-              "fields": {
-                "TAGLEN": "4"
-              },
+              "id": "ccm_counter_block_01",
               "inputs": {
                 "NONCE": {
                   "block": {
-                    "type": "data_value",
-                    "id": "demo_ccm_ctrblk_nonce_1202",
+                    "type": "variables_get",
+                    "id": "ccm_get_06",
                     "fields": {
-                      "NUM": "[0x10,0x11,0x12,0x13,0x14,0x15,0x16]"
+                      "VAR": {
+                        "id": "ccm_nonce"
+                      }
                     }
                   }
                 },
                 "I": {
                   "block": {
-                    "type": "data_value",
-                    "id": "demo_ccm_ctrblk_i_1203",
+                    "type": "variables_get",
+                    "id": "ccm_get_07",
                     "fields": {
-                      "NUM": "0"
+                      "VAR": {
+                        "id": "ccm_index"
+                      }
                     }
                   }
                 }
@@ -195,12 +185,37 @@
       },
       {
         "type": "procedures_defreturn",
-        "id": "demo_ccm_cbc_def_1300",
+        "id": "ccm_def_cbc_mac",
         "x": 100,
-        "y": 900,
+        "y": 880,
         "extraState": {
-          "params": [],
-          "hasStatements": false
+          "params": [
+            {
+              "name": "key",
+              "id": "ccm_key",
+              "type": "bytes"
+            },
+            {
+              "name": "nonce",
+              "id": "ccm_nonce",
+              "type": "int_list"
+            },
+            {
+              "name": "aad",
+              "id": "ccm_aad",
+              "type": "int_list"
+            },
+            {
+              "name": "msg",
+              "id": "ccm_msg",
+              "type": "bytes"
+            },
+            {
+              "name": "tagLen",
+              "id": "ccm_tag_len",
+              "type": "number"
+            }
+          ]
         },
         "fields": {
           "NAME": "CCM_CBC_MAC"
@@ -209,44 +224,60 @@
           "RETURN": {
             "block": {
               "type": "ccm_cbc_mac",
-              "id": "demo_ccm_cbc_1301",
-              "fields": {
-                "TAGLEN": "4"
-              },
+              "id": "ccm_cbc_mac_proc_01",
               "inputs": {
                 "KEY": {
                   "block": {
-                    "type": "data_value",
-                    "id": "demo_ccm_cbc_key_1302",
+                    "type": "variables_get",
+                    "id": "ccm_get_08",
                     "fields": {
-                      "NUM": "[0x40,0x41,0x42,0x43,0x44,0x45,0x46,0x47,0x48,0x49,0x4a,0x4b,0x4c,0x4d,0x4e,0x4f]"
+                      "VAR": {
+                        "id": "ccm_key"
+                      }
                     }
                   }
                 },
                 "NONCE": {
                   "block": {
-                    "type": "data_value",
-                    "id": "demo_ccm_cbc_nonce_1303",
+                    "type": "variables_get",
+                    "id": "ccm_get_09",
                     "fields": {
-                      "NUM": "[0x10,0x11,0x12,0x13,0x14,0x15,0x16]"
+                      "VAR": {
+                        "id": "ccm_nonce"
+                      }
                     }
                   }
                 },
                 "AAD": {
                   "block": {
-                    "type": "data_value",
-                    "id": "demo_ccm_cbc_aad_1304",
+                    "type": "variables_get",
+                    "id": "ccm_get_10",
                     "fields": {
-                      "NUM": "[0x00,0x01,0x02,0x03,0x04,0x05,0x06,0x07]"
+                      "VAR": {
+                        "id": "ccm_aad"
+                      }
                     }
                   }
                 },
                 "MSG": {
                   "block": {
-                    "type": "data_value",
-                    "id": "demo_ccm_cbc_msg_1305",
+                    "type": "variables_get",
+                    "id": "ccm_get_11",
                     "fields": {
-                      "NUM": "[0x20,0x21,0x22,0x23]"
+                      "VAR": {
+                        "id": "ccm_msg"
+                      }
+                    }
+                  }
+                },
+                "TAGLEN": {
+                  "block": {
+                    "type": "variables_get",
+                    "id": "ccm_get_12",
+                    "fields": {
+                      "VAR": {
+                        "id": "ccm_tag_len"
+                      }
                     }
                   }
                 }
@@ -257,12 +288,27 @@
       },
       {
         "type": "procedures_defreturn",
-        "id": "demo_ccm_ctr_def_1400",
+        "id": "ccm_def_ctr",
         "x": 100,
-        "y": 1100,
+        "y": 1140,
         "extraState": {
-          "params": [],
-          "hasStatements": false
+          "params": [
+            {
+              "name": "key",
+              "id": "ccm_key",
+              "type": "bytes"
+            },
+            {
+              "name": "nonce",
+              "id": "ccm_nonce",
+              "type": "int_list"
+            },
+            {
+              "name": "msg",
+              "id": "ccm_msg",
+              "type": "bytes"
+            }
+          ]
         },
         "fields": {
           "NAME": "CCM_CTR"
@@ -271,35 +317,38 @@
           "RETURN": {
             "block": {
               "type": "ccm_ctr",
-              "id": "demo_ccm_ctr_1401",
-              "fields": {
-                "TAGLEN": "4"
-              },
+              "id": "ccm_ctr_proc_01",
               "inputs": {
                 "KEY": {
                   "block": {
-                    "type": "data_value",
-                    "id": "demo_ccm_ctr_key_1402",
+                    "type": "variables_get",
+                    "id": "ccm_get_13",
                     "fields": {
-                      "NUM": "[0x40,0x41,0x42,0x43,0x44,0x45,0x46,0x47,0x48,0x49,0x4a,0x4b,0x4c,0x4d,0x4e,0x4f]"
+                      "VAR": {
+                        "id": "ccm_key"
+                      }
                     }
                   }
                 },
                 "NONCE": {
                   "block": {
-                    "type": "data_value",
-                    "id": "demo_ccm_ctr_nonce_1403",
+                    "type": "variables_get",
+                    "id": "ccm_get_14",
                     "fields": {
-                      "NUM": "[0x10,0x11,0x12,0x13,0x14,0x15,0x16]"
+                      "VAR": {
+                        "id": "ccm_nonce"
+                      }
                     }
                   }
                 },
                 "MSG": {
                   "block": {
-                    "type": "data_value",
-                    "id": "demo_ccm_ctr_msg_1404",
+                    "type": "variables_get",
+                    "id": "ccm_get_15",
                     "fields": {
-                      "NUM": "[0x20,0x21,0x22,0x23]"
+                      "VAR": {
+                        "id": "ccm_msg"
+                      }
                     }
                   }
                 }
@@ -310,60 +359,1327 @@
       },
       {
         "type": "procedures_defreturn",
-        "id": "demo_ccm_dec_def_1500",
+        "id": "ccm_def_encrypt",
         "x": 100,
-        "y": 1300,
+        "y": 1400,
         "extraState": {
-          "params": [],
-          "hasStatements": false
+          "params": [
+            {
+              "name": "key",
+              "id": "ccm_key",
+              "type": "bytes"
+            },
+            {
+              "name": "nonce",
+              "id": "ccm_nonce",
+              "type": "int_list"
+            },
+            {
+              "name": "aad",
+              "id": "ccm_aad",
+              "type": "int_list"
+            },
+            {
+              "name": "msg",
+              "id": "ccm_msg",
+              "type": "bytes"
+            },
+            {
+              "name": "tagLen",
+              "id": "ccm_tag_len",
+              "type": "number"
+            }
+          ]
+        },
+        "fields": {
+          "NAME": "CCM_Encrypt"
+        },
+        "inputs": {
+          "STACK": {
+            "block": {
+              "type": "variables_set",
+              "id": "ccm_set_x_01",
+              "fields": {
+                "VAR": {
+                  "id": "ccm_x"
+                }
+              },
+              "inputs": {
+                "VALUE": {
+                  "block": {
+                    "type": "ccm_cbc_mac",
+                    "id": "ccm_cbc_mac_01",
+                    "inputs": {
+                      "KEY": {
+                        "block": {
+                          "type": "variables_get",
+                          "id": "ccm_get_17",
+                          "fields": {
+                            "VAR": {
+                              "id": "ccm_key"
+                            }
+                          }
+                        }
+                      },
+                      "NONCE": {
+                        "block": {
+                          "type": "variables_get",
+                          "id": "ccm_get_18",
+                          "fields": {
+                            "VAR": {
+                              "id": "ccm_nonce"
+                            }
+                          }
+                        }
+                      },
+                      "AAD": {
+                        "block": {
+                          "type": "variables_get",
+                          "id": "ccm_get_19",
+                          "fields": {
+                            "VAR": {
+                              "id": "ccm_aad"
+                            }
+                          }
+                        }
+                      },
+                      "MSG": {
+                        "block": {
+                          "type": "variables_get",
+                          "id": "ccm_get_20",
+                          "fields": {
+                            "VAR": {
+                              "id": "ccm_msg"
+                            }
+                          }
+                        }
+                      },
+                      "TAGLEN": {
+                        "block": {
+                          "type": "variables_get",
+                          "id": "ccm_get_21",
+                          "fields": {
+                            "VAR": {
+                              "id": "ccm_tag_len"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "next": {
+                "block": {
+                  "type": "variables_set",
+                  "id": "ccm_set_a0_01",
+                  "fields": {
+                    "VAR": {
+                      "id": "ccm_a0"
+                    }
+                  },
+                  "inputs": {
+                    "VALUE": {
+                      "block": {
+                        "type": "ccm_counter_block",
+                        "id": "ccm_a0_block_01",
+                        "inputs": {
+                          "NONCE": {
+                            "block": {
+                              "type": "variables_get",
+                              "id": "ccm_get_22",
+                              "fields": {
+                                "VAR": {
+                                  "id": "ccm_nonce"
+                                }
+                              }
+                            }
+                          },
+                          "I": {
+                            "block": {
+                              "type": "data_value",
+                              "id": "ccm_zero_ctr_01",
+                              "fields": {
+                                "NUM": "0"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "variables_set",
+                      "id": "ccm_set_s0_01",
+                      "fields": {
+                        "VAR": {
+                          "id": "ccm_s0"
+                        }
+                      },
+                      "inputs": {
+                        "VALUE": {
+                          "block": {
+                            "type": "aes_encrypt_block",
+                            "id": "ccm_aes_s0_01",
+                            "inputs": {
+                              "STATE": {
+                                "block": {
+                                  "type": "data_int_list_to_bytes",
+                                  "id": "ccm_a0_bytes_01",
+                                  "inputs": {
+                                    "INT_LIST": {
+                                      "block": {
+                                        "type": "variables_get",
+                                        "id": "ccm_get_23",
+                                        "fields": {
+                                          "VAR": {
+                                            "id": "ccm_a0"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "KEY": {
+                                "block": {
+                                  "type": "variables_get",
+                                  "id": "ccm_get_24",
+                                  "fields": {
+                                    "VAR": {
+                                      "id": "ccm_key"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "variables_set",
+                          "id": "ccm_set_masked_01",
+                          "fields": {
+                            "VAR": {
+                              "id": "ccm_masked"
+                            }
+                          },
+                          "inputs": {
+                            "VALUE": {
+                              "block": {
+                                "type": "data_bytes_xor",
+                                "id": "ccm_xor_mask_01",
+                                "inputs": {
+                                  "A": {
+                                    "block": {
+                                      "type": "variables_get",
+                                      "id": "ccm_get_25",
+                                      "fields": {
+                                        "VAR": {
+                                          "id": "ccm_x"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "B": {
+                                    "block": {
+                                      "type": "variables_get",
+                                      "id": "ccm_get_26",
+                                      "fields": {
+                                        "VAR": {
+                                          "id": "ccm_s0"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "variables_set",
+                              "id": "ccm_set_tag_01",
+                              "fields": {
+                                "VAR": {
+                                  "id": "ccm_tag"
+                                }
+                              },
+                              "inputs": {
+                                "VALUE": {
+                                  "block": {
+                                    "type": "data_bytes_slice",
+                                    "id": "ccm_slice_tag_01",
+                                    "inputs": {
+                                      "X": {
+                                        "block": {
+                                          "type": "variables_get",
+                                          "id": "ccm_get_27",
+                                          "fields": {
+                                            "VAR": {
+                                              "id": "ccm_masked"
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "START": {
+                                        "block": {
+                                          "type": "data_value",
+                                          "id": "ccm_tag_start_01",
+                                          "fields": {
+                                            "NUM": "0"
+                                          }
+                                        }
+                                      },
+                                      "LENGTH": {
+                                        "block": {
+                                          "type": "variables_get",
+                                          "id": "ccm_get_28",
+                                          "fields": {
+                                            "VAR": {
+                                              "id": "ccm_tag_len"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "next": {
+                                "block": {
+                                  "type": "variables_set",
+                                  "id": "ccm_set_out_01",
+                                  "fields": {
+                                    "VAR": {
+                                      "id": "ccm_out"
+                                    }
+                                  },
+                                  "inputs": {
+                                    "VALUE": {
+                                      "block": {
+                                        "type": "ccm_ctr",
+                                        "id": "ccm_ctr_01",
+                                        "inputs": {
+                                          "KEY": {
+                                            "block": {
+                                              "type": "variables_get",
+                                              "id": "ccm_get_29",
+                                              "fields": {
+                                                "VAR": {
+                                                  "id": "ccm_key"
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "NONCE": {
+                                            "block": {
+                                              "type": "variables_get",
+                                              "id": "ccm_get_30",
+                                              "fields": {
+                                                "VAR": {
+                                                  "id": "ccm_nonce"
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "MSG": {
+                                            "block": {
+                                              "type": "variables_get",
+                                              "id": "ccm_get_31",
+                                              "fields": {
+                                                "VAR": {
+                                                  "id": "ccm_msg"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "next": {
+                                    "block": {
+                                      "type": "variables_set",
+                                      "id": "ccm_set_out_tag_01",
+                                      "fields": {
+                                        "VAR": {
+                                          "id": "ccm_out"
+                                        }
+                                      },
+                                      "inputs": {
+                                        "VALUE": {
+                                          "block": {
+                                            "type": "data_bytes_concat",
+                                            "id": "ccm_concat_out_01",
+                                            "inputs": {
+                                              "A": {
+                                                "block": {
+                                                  "type": "variables_get",
+                                                  "id": "ccm_get_32",
+                                                  "fields": {
+                                                    "VAR": {
+                                                      "id": "ccm_out"
+                                                    }
+                                                  }
+                                                }
+                                              },
+                                              "B": {
+                                                "block": {
+                                                  "type": "variables_get",
+                                                  "id": "ccm_get_33",
+                                                  "fields": {
+                                                    "VAR": {
+                                                      "id": "ccm_tag"
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "RETURN": {
+            "block": {
+              "type": "variables_get",
+              "id": "ccm_get_16",
+              "fields": {
+                "VAR": {
+                  "id": "ccm_out"
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "procedures_defreturn",
+        "id": "ccm_def_decrypt",
+        "x": 100,
+        "y": 2020,
+        "extraState": {
+          "params": [
+            {
+              "name": "key",
+              "id": "ccm_key",
+              "type": "bytes"
+            },
+            {
+              "name": "nonce",
+              "id": "ccm_nonce",
+              "type": "int_list"
+            },
+            {
+              "name": "aad",
+              "id": "ccm_aad",
+              "type": "int_list"
+            },
+            {
+              "name": "ct",
+              "id": "ccm_ct",
+              "type": "bytes"
+            },
+            {
+              "name": "tagLen",
+              "id": "ccm_tag_len",
+              "type": "number"
+            }
+          ]
         },
         "fields": {
           "NAME": "CCM_Decrypt"
         },
         "inputs": {
-          "RETURN": {
+          "STACK": {
             "block": {
-              "type": "ccm_decrypt",
-              "id": "demo_ccm_dec_1501",
+              "type": "variables_set",
+              "id": "ccm_set_body_len_01",
               "fields": {
-                "TAGLEN": "4"
+                "VAR": {
+                  "id": "ccm_body_len"
+                }
               },
               "inputs": {
-                "KEY": {
+                "VALUE": {
                   "block": {
-                    "type": "data_value",
-                    "id": "demo_ccm_dec_key_1502",
+                    "type": "math_arithmetic",
+                    "id": "ccm_body_len_01",
                     "fields": {
-                      "NUM": "[0x40,0x41,0x42,0x43,0x44,0x45,0x46,0x47,0x48,0x49,0x4a,0x4b,0x4c,0x4d,0x4e,0x4f]"
+                      "OP": "MINUS"
+                    },
+                    "inputs": {
+                      "A": {
+                        "block": {
+                          "type": "data_byte_length",
+                          "id": "ccm_len_ct_01",
+                          "inputs": {
+                            "X": {
+                              "block": {
+                                "type": "variables_get",
+                                "id": "ccm_get_35",
+                                "fields": {
+                                  "VAR": {
+                                    "id": "ccm_ct"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "B": {
+                        "block": {
+                          "type": "variables_get",
+                          "id": "ccm_get_36",
+                          "fields": {
+                            "VAR": {
+                              "id": "ccm_tag_len"
+                            }
+                          }
+                        }
+                      }
                     }
                   }
-                },
-                "NONCE": {
-                  "block": {
-                    "type": "data_value",
-                    "id": "demo_ccm_dec_nonce_1503",
-                    "fields": {
-                      "NUM": "[0x10,0x11,0x12,0x13,0x14,0x15,0x16]"
+                }
+              },
+              "next": {
+                "block": {
+                  "type": "variables_set",
+                  "id": "ccm_set_body_01",
+                  "fields": {
+                    "VAR": {
+                      "id": "ccm_body"
+                    }
+                  },
+                  "inputs": {
+                    "VALUE": {
+                      "block": {
+                        "type": "data_bytes_slice",
+                        "id": "ccm_slice_body_01",
+                        "inputs": {
+                          "X": {
+                            "block": {
+                              "type": "variables_get",
+                              "id": "ccm_get_37",
+                              "fields": {
+                                "VAR": {
+                                  "id": "ccm_ct"
+                                }
+                              }
+                            }
+                          },
+                          "START": {
+                            "block": {
+                              "type": "data_value",
+                              "id": "ccm_body_start_01",
+                              "fields": {
+                                "NUM": "0"
+                              }
+                            }
+                          },
+                          "LENGTH": {
+                            "block": {
+                              "type": "variables_get",
+                              "id": "ccm_get_38",
+                              "fields": {
+                                "VAR": {
+                                  "id": "ccm_body_len"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "variables_set",
+                      "id": "ccm_set_tag_in_01",
+                      "fields": {
+                        "VAR": {
+                          "id": "ccm_tag"
+                        }
+                      },
+                      "inputs": {
+                        "VALUE": {
+                          "block": {
+                            "type": "data_bytes_slice",
+                            "id": "ccm_slice_tag_in_01",
+                            "inputs": {
+                              "X": {
+                                "block": {
+                                  "type": "variables_get",
+                                  "id": "ccm_get_39",
+                                  "fields": {
+                                    "VAR": {
+                                      "id": "ccm_ct"
+                                    }
+                                  }
+                                }
+                              },
+                              "START": {
+                                "block": {
+                                  "type": "variables_get",
+                                  "id": "ccm_get_40",
+                                  "fields": {
+                                    "VAR": {
+                                      "id": "ccm_body_len"
+                                    }
+                                  }
+                                }
+                              },
+                              "LENGTH": {
+                                "block": {
+                                  "type": "variables_get",
+                                  "id": "ccm_get_41",
+                                  "fields": {
+                                    "VAR": {
+                                      "id": "ccm_tag_len"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "variables_set",
+                          "id": "ccm_set_plain_01",
+                          "fields": {
+                            "VAR": {
+                              "id": "ccm_plain"
+                            }
+                          },
+                          "inputs": {
+                            "VALUE": {
+                              "block": {
+                                "type": "ccm_ctr",
+                                "id": "ccm_ctr_decrypt_01",
+                                "inputs": {
+                                  "KEY": {
+                                    "block": {
+                                      "type": "variables_get",
+                                      "id": "ccm_get_42",
+                                      "fields": {
+                                        "VAR": {
+                                          "id": "ccm_key"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "NONCE": {
+                                    "block": {
+                                      "type": "variables_get",
+                                      "id": "ccm_get_43",
+                                      "fields": {
+                                        "VAR": {
+                                          "id": "ccm_nonce"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "MSG": {
+                                    "block": {
+                                      "type": "variables_get",
+                                      "id": "ccm_get_44",
+                                      "fields": {
+                                        "VAR": {
+                                          "id": "ccm_body"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "variables_set",
+                              "id": "ccm_set_x_check_01",
+                              "fields": {
+                                "VAR": {
+                                  "id": "ccm_x"
+                                }
+                              },
+                              "inputs": {
+                                "VALUE": {
+                                  "block": {
+                                    "type": "ccm_cbc_mac",
+                                    "id": "ccm_cbc_mac_verify_01",
+                                    "inputs": {
+                                      "KEY": {
+                                        "block": {
+                                          "type": "variables_get",
+                                          "id": "ccm_get_45",
+                                          "fields": {
+                                            "VAR": {
+                                              "id": "ccm_key"
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "NONCE": {
+                                        "block": {
+                                          "type": "variables_get",
+                                          "id": "ccm_get_46",
+                                          "fields": {
+                                            "VAR": {
+                                              "id": "ccm_nonce"
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "AAD": {
+                                        "block": {
+                                          "type": "variables_get",
+                                          "id": "ccm_get_47",
+                                          "fields": {
+                                            "VAR": {
+                                              "id": "ccm_aad"
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "MSG": {
+                                        "block": {
+                                          "type": "variables_get",
+                                          "id": "ccm_get_48",
+                                          "fields": {
+                                            "VAR": {
+                                              "id": "ccm_plain"
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "TAGLEN": {
+                                        "block": {
+                                          "type": "variables_get",
+                                          "id": "ccm_get_49",
+                                          "fields": {
+                                            "VAR": {
+                                              "id": "ccm_tag_len"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "next": {
+                                "block": {
+                                  "type": "variables_set",
+                                  "id": "ccm_set_a0_verify_01",
+                                  "fields": {
+                                    "VAR": {
+                                      "id": "ccm_a0"
+                                    }
+                                  },
+                                  "inputs": {
+                                    "VALUE": {
+                                      "block": {
+                                        "type": "ccm_counter_block",
+                                        "id": "ccm_a0_verify_01",
+                                        "inputs": {
+                                          "NONCE": {
+                                            "block": {
+                                              "type": "variables_get",
+                                              "id": "ccm_get_50",
+                                              "fields": {
+                                                "VAR": {
+                                                  "id": "ccm_nonce"
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "I": {
+                                            "block": {
+                                              "type": "data_value",
+                                              "id": "ccm_zero_ctr_verify_01",
+                                              "fields": {
+                                                "NUM": "0"
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "next": {
+                                    "block": {
+                                      "type": "variables_set",
+                                      "id": "ccm_set_s0_verify_01",
+                                      "fields": {
+                                        "VAR": {
+                                          "id": "ccm_s0"
+                                        }
+                                      },
+                                      "inputs": {
+                                        "VALUE": {
+                                          "block": {
+                                            "type": "aes_encrypt_block",
+                                            "id": "ccm_aes_s0_verify_01",
+                                            "inputs": {
+                                              "STATE": {
+                                                "block": {
+                                                  "type": "data_int_list_to_bytes",
+                                                  "id": "ccm_a0_bytes_verify_01",
+                                                  "inputs": {
+                                                    "INT_LIST": {
+                                                      "block": {
+                                                        "type": "variables_get",
+                                                        "id": "ccm_get_51",
+                                                        "fields": {
+                                                          "VAR": {
+                                                            "id": "ccm_a0"
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              },
+                                              "KEY": {
+                                                "block": {
+                                                  "type": "variables_get",
+                                                  "id": "ccm_get_52",
+                                                  "fields": {
+                                                    "VAR": {
+                                                      "id": "ccm_key"
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "next": {
+                                        "block": {
+                                          "type": "variables_set",
+                                          "id": "ccm_set_masked_verify_01",
+                                          "fields": {
+                                            "VAR": {
+                                              "id": "ccm_masked"
+                                            }
+                                          },
+                                          "inputs": {
+                                            "VALUE": {
+                                              "block": {
+                                                "type": "data_bytes_xor",
+                                                "id": "ccm_xor_mask_verify_01",
+                                                "inputs": {
+                                                  "A": {
+                                                    "block": {
+                                                      "type": "variables_get",
+                                                      "id": "ccm_get_53",
+                                                      "fields": {
+                                                        "VAR": {
+                                                          "id": "ccm_x"
+                                                        }
+                                                      }
+                                                    }
+                                                  },
+                                                  "B": {
+                                                    "block": {
+                                                      "type": "variables_get",
+                                                      "id": "ccm_get_54",
+                                                      "fields": {
+                                                        "VAR": {
+                                                          "id": "ccm_s0"
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "next": {
+                                            "block": {
+                                              "type": "variables_set",
+                                              "id": "ccm_set_t2_01",
+                                              "fields": {
+                                                "VAR": {
+                                                  "id": "ccm_t2"
+                                                }
+                                              },
+                                              "inputs": {
+                                                "VALUE": {
+                                                  "block": {
+                                                    "type": "data_bytes_slice",
+                                                    "id": "ccm_slice_t2_01",
+                                                    "inputs": {
+                                                      "X": {
+                                                        "block": {
+                                                          "type": "variables_get",
+                                                          "id": "ccm_get_55",
+                                                          "fields": {
+                                                            "VAR": {
+                                                              "id": "ccm_masked"
+                                                            }
+                                                          }
+                                                        }
+                                                      },
+                                                      "START": {
+                                                        "block": {
+                                                          "type": "data_value",
+                                                          "id": "ccm_tag_start_verify_01",
+                                                          "fields": {
+                                                            "NUM": "0"
+                                                          }
+                                                        }
+                                                      },
+                                                      "LENGTH": {
+                                                        "block": {
+                                                          "type": "variables_get",
+                                                          "id": "ccm_get_56",
+                                                          "fields": {
+                                                            "VAR": {
+                                                              "id": "ccm_tag_len"
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              },
+                                              "next": {
+                                                "block": {
+                                                  "type": "controls_if",
+                                                  "id": "ccm_if_tag_01",
+                                                  "inputs": {
+                                                    "IF0": {
+                                                      "block": {
+                                                        "type": "logic_negate",
+                                                        "id": "ccm_not_01",
+                                                        "inputs": {
+                                                          "BOOL": {
+                                                            "block": {
+                                                              "type": "data_bytes_equal",
+                                                              "id": "ccm_equal_tag_01",
+                                                              "inputs": {
+                                                                "A": {
+                                                                  "block": {
+                                                                    "type": "variables_get",
+                                                                    "id": "ccm_get_57",
+                                                                    "fields": {
+                                                                      "VAR": {
+                                                                        "id": "ccm_t2"
+                                                                      }
+                                                                    }
+                                                                  }
+                                                                },
+                                                                "B": {
+                                                                  "block": {
+                                                                    "type": "variables_get",
+                                                                    "id": "ccm_get_58",
+                                                                    "fields": {
+                                                                      "VAR": {
+                                                                        "id": "ccm_tag"
+                                                                      }
+                                                                    }
+                                                                  }
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    },
+                                                    "DO0": {
+                                                      "block": {
+                                                        "type": "ctrl_abort",
+                                                        "id": "ccm_abort_01",
+                                                        "fields": {
+                                                          "MESSAGE": "CCM tag mismatch"
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
                     }
                   }
-                },
-                "AAD": {
+                }
+              }
+            }
+          },
+          "RETURN": {
+            "block": {
+              "type": "variables_get",
+              "id": "ccm_get_34",
+              "fields": {
+                "VAR": {
+                  "id": "ccm_plain"
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "procedures_defreturn",
+        "id": "ccm_def_format",
+        "x": 100,
+        "y": 2640,
+        "extraState": {
+          "params": [
+            {
+              "name": "nonce",
+              "id": "ccm_nonce",
+              "type": "int_list"
+            },
+            {
+              "name": "aad",
+              "id": "ccm_aad",
+              "type": "int_list"
+            },
+            {
+              "name": "aadLen",
+              "id": "ccm_aad_len",
+              "type": "number"
+            },
+            {
+              "name": "msg",
+              "id": "ccm_msg",
+              "type": "int_list"
+            },
+            {
+              "name": "tagLen",
+              "id": "ccm_tag_len",
+              "type": "number"
+            }
+          ]
+        },
+        "fields": {
+          "NAME": "CCM_Format"
+        },
+        "inputs": {
+          "STACK": {
+            "block": {
+              "type": "variables_set",
+              "id": "ccm_set_fmt_b0_01",
+              "fields": {
+                "VAR": {
+                  "id": "ccm_b0_bytes_var"
+                }
+              },
+              "inputs": {
+                "VALUE": {
                   "block": {
-                    "type": "data_value",
-                    "id": "demo_ccm_dec_aad_1504",
-                    "fields": {
-                      "NUM": "[0x00,0x01,0x02,0x03,0x04,0x05,0x06,0x07]"
+                    "type": "data_int_list_to_bytes",
+                    "id": "ccm_fmt_b0_bytes_01",
+                    "inputs": {
+                      "INT_LIST": {
+                        "block": {
+                          "type": "ccm_b0",
+                          "id": "ccm_fmt_b0_01",
+                          "inputs": {
+                            "NONCE": {
+                              "block": {
+                                "type": "variables_get",
+                                "id": "ccm_get_60",
+                                "fields": {
+                                  "VAR": {
+                                    "id": "ccm_nonce"
+                                  }
+                                }
+                              }
+                            },
+                            "MSGLEN": {
+                              "block": {
+                                "type": "data_byte_length",
+                                "id": "ccm_len_msg_01",
+                                "inputs": {
+                                  "X": {
+                                    "block": {
+                                      "type": "data_int_list_to_bytes",
+                                      "id": "ccm_msg_len_bytes_01",
+                                      "inputs": {
+                                        "INT_LIST": {
+                                          "block": {
+                                            "type": "variables_get",
+                                            "id": "ccm_get_61",
+                                            "fields": {
+                                              "VAR": {
+                                                "id": "ccm_msg"
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "AADLEN": {
+                              "block": {
+                                "type": "variables_get",
+                                "id": "ccm_get_62",
+                                "fields": {
+                                  "VAR": {
+                                    "id": "ccm_aad_len"
+                                  }
+                                }
+                              }
+                            },
+                            "TAGLEN": {
+                              "block": {
+                                "type": "variables_get",
+                                "id": "ccm_get_63",
+                                "fields": {
+                                  "VAR": {
+                                    "id": "ccm_tag_len"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
                     }
                   }
-                },
-                "CT": {
-                  "block": {
-                    "type": "data_value",
-                    "id": "demo_ccm_dec_ct_1505",
-                    "fields": {
-                      "NUM": "[0x71,0x62,0x01,0x5b,0x4d,0xac,0x25,0x5d]"
+                }
+              },
+              "next": {
+                "block": {
+                  "type": "variables_set",
+                  "id": "ccm_set_fmt_aad_01",
+                  "fields": {
+                    "VAR": {
+                      "id": "ccm_body"
+                    }
+                  },
+                  "inputs": {
+                    "VALUE": {
+                      "block": {
+                        "type": "pq_byte_concat",
+                        "id": "ccm_fmt_aad_concat_01",
+                        "inputs": {
+                          "A": {
+                            "block": {
+                              "type": "data_int_list_to_bytes",
+                              "id": "ccm_fmt_prefix_bytes_01",
+                              "inputs": {
+                                "INT_LIST": {
+                                  "block": {
+                                    "type": "ccm_aad_len_prefix",
+                                    "id": "ccm_fmt_prefix_01",
+                                    "inputs": {
+                                      "AADLEN": {
+                                        "block": {
+                                          "type": "variables_get",
+                                          "id": "ccm_get_64",
+                                          "fields": {
+                                            "VAR": {
+                                              "id": "ccm_aad_len"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "B": {
+                            "block": {
+                              "type": "data_int_list_to_bytes",
+                              "id": "ccm_fmt_aad_bytes_01",
+                              "inputs": {
+                                "INT_LIST": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "id": "ccm_get_65",
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "ccm_aad"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "variables_set",
+                      "id": "ccm_set_fmt_b0_aad_01",
+                      "fields": {
+                        "VAR": {
+                          "id": "ccm_body"
+                        }
+                      },
+                      "inputs": {
+                        "VALUE": {
+                          "block": {
+                            "type": "pq_byte_concat",
+                            "id": "ccm_fmt_b0_aad_01",
+                            "inputs": {
+                              "A": {
+                                "block": {
+                                  "type": "variables_get",
+                                  "id": "ccm_get_66",
+                                  "fields": {
+                                    "VAR": {
+                                      "id": "ccm_b0_bytes_var"
+                                    }
+                                  }
+                                }
+                              },
+                              "B": {
+                                "block": {
+                                  "type": "pad_zero",
+                                  "id": "ccm_fmt_pad_aad_01",
+                                  "inputs": {
+                                    "DATA": {
+                                      "block": {
+                                        "type": "variables_get",
+                                        "id": "ccm_get_67",
+                                        "fields": {
+                                          "VAR": {
+                                            "id": "ccm_body"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "BLOCK_SIZE": {
+                                      "block": {
+                                        "type": "data_value",
+                                        "id": "ccm_pad_size_01",
+                                        "fields": {
+                                          "NUM": "16"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "variables_set",
+                          "id": "ccm_set_fmt_body_01",
+                          "fields": {
+                            "VAR": {
+                              "id": "ccm_body"
+                            }
+                          },
+                          "inputs": {
+                            "VALUE": {
+                              "block": {
+                                "type": "pq_byte_concat",
+                                "id": "ccm_fmt_body_msg_01",
+                                "inputs": {
+                                  "A": {
+                                    "block": {
+                                      "type": "variables_get",
+                                      "id": "ccm_get_68",
+                                      "fields": {
+                                        "VAR": {
+                                          "id": "ccm_body"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "B": {
+                                    "block": {
+                                      "type": "pad_zero",
+                                      "id": "ccm_fmt_pad_msg_01",
+                                      "inputs": {
+                                        "DATA": {
+                                          "block": {
+                                            "type": "data_int_list_to_bytes",
+                                            "id": "ccm_fmt_msg_bytes_01",
+                                            "inputs": {
+                                              "INT_LIST": {
+                                                "block": {
+                                                  "type": "variables_get",
+                                                  "id": "ccm_get_69",
+                                                  "fields": {
+                                                    "VAR": {
+                                                      "id": "ccm_msg"
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "BLOCK_SIZE": {
+                                          "block": {
+                                            "type": "data_value",
+                                            "id": "ccm_pad_size_02",
+                                            "fields": {
+                                              "NUM": "16"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
                     }
                   }
+                }
+              }
+            }
+          },
+          "RETURN": {
+            "block": {
+              "type": "variables_get",
+              "id": "ccm_get_59",
+              "fields": {
+                "VAR": {
+                  "id": "ccm_body"
                 }
               }
             }
@@ -371,5 +1687,87 @@
         }
       }
     ]
-  }
+  },
+  "variables": [
+    {
+      "name": "key",
+      "id": "ccm_key"
+    },
+    {
+      "name": "nonce",
+      "id": "ccm_nonce"
+    },
+    {
+      "name": "aad",
+      "id": "ccm_aad"
+    },
+    {
+      "name": "msg",
+      "id": "ccm_msg"
+    },
+    {
+      "name": "ct",
+      "id": "ccm_ct"
+    },
+    {
+      "name": "tagLen",
+      "id": "ccm_tag_len"
+    },
+    {
+      "name": "msgLen",
+      "id": "ccm_msg_len"
+    },
+    {
+      "name": "aadLen",
+      "id": "ccm_aad_len"
+    },
+    {
+      "name": "i",
+      "id": "ccm_index"
+    },
+    {
+      "name": "x",
+      "id": "ccm_x"
+    },
+    {
+      "name": "a0",
+      "id": "ccm_a0"
+    },
+    {
+      "name": "s0",
+      "id": "ccm_s0"
+    },
+    {
+      "name": "masked",
+      "id": "ccm_masked"
+    },
+    {
+      "name": "tag",
+      "id": "ccm_tag"
+    },
+    {
+      "name": "bodyLen",
+      "id": "ccm_body_len"
+    },
+    {
+      "name": "body",
+      "id": "ccm_body"
+    },
+    {
+      "name": "plain",
+      "id": "ccm_plain"
+    },
+    {
+      "name": "t2",
+      "id": "ccm_t2"
+    },
+    {
+      "name": "out",
+      "id": "ccm_out"
+    },
+    {
+      "name": "b0",
+      "id": "ccm_b0_bytes_var"
+    }
+  ]
 }

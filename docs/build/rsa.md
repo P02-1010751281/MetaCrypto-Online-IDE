@@ -8,6 +8,7 @@ RSA 目前以接口块提供：密钥生成、加解密和签名验签各一个�
 |---|---|
 | `RSA-Encrypt` | `demos/procedures/RSA-Encrypt.json` |
 | `RSA-Sign` | `demos/procedures/RSA-Sign.json` |
+| `Miller-Rabin` | `demos/procedures/Miller-Rabin.json` |
 
 ### RSA-Encrypt
 
@@ -88,4 +89,24 @@ RSA 目前以接口块提供：密钥生成、加解密和签名验签各一个�
     - 常量 `[0x02,0xa5,0x51,0x3b,0x95,0xf6,0xb0,0x20,0xd6,0x7e,0xb5,0x5…`
 
 **该函数用到的算法块**：`rsa_verify`
+
+### Miller-Rabin
+
+- 证据类别：项目固定回归（非官方向量）
+- 参数范围：固定素基底 2…37 的确定性 Miller–Rabin，rounds 1–12
+- 依据：项目固定回归：已知素数（2、7919、2^61−1、2^127−1）与已知合数（2047、561、1105、2^93−1），以及强伪素数 3215031751 在 rounds=4 通过、rounds=5 被拒的边界；判定与 sympy.isprime 逐例对照
+- 核对入口：`_v = MillerRabin([2], 12); print('2', 'true' if _v else 'false')`
+- 期望结果：`2 true 1 false 7919 true 2^61-1 true 2^127-1 true 2047 false 561 false 1105 false 2^93-1 …`
+
+#### 拼装步骤
+
+**函数 `MillerRabin(n: int_list, rounds: int)` 的返回值**
+
+- `miller_rabin`（Miller–Rabin 素性测试：`n` 为低位在前 32 位 limb 数组，`rounds` 取 1–12，用固定素基底（2,3,5,7…）
+  - `N` ←
+    - 变量 `n`
+  - `ROUNDS` ←
+    - 变量 `rounds`
+
+**该函数用到的算法块**：`miller_rabin`
 

@@ -13,6 +13,7 @@ import { search } from './ui-messages-zh-search';
 import { editor } from './ui-messages-zh-editor';
 import { workspaceEntry } from './ui-messages-zh-workspace-entry';
 import { proposal } from './ui-messages-zh-proposal';
+import { demos } from './ui-messages-zh-demos';
 
 export const UI_MESSAGES_ZH_HANS: Record<string, string> = {
   ...core,
@@ -20,4 +21,5 @@ export const UI_MESSAGES_ZH_HANS: Record<string, string> = {
   ...editor,
   ...workspaceEntry,
   ...proposal,
+  ...demos,
 };

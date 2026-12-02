@@ -41,4 +41,4 @@ T(i+1) = α · Ti  in GF(2^128)
 `xts_encrypt` 使用 AES-128 的双密钥输入（`K1‖K2` 且两半必须不同）、16 字节 tweak 和数据单元
 （16 字节至 16 MiB），返回密文；末尾部分块走 ciphertext stealing，因此接受非 16 字节倍数数据
 （Demo 覆盖 16/17/31/47 字节）。没有解密块，也不做数据单元号管理、密钥轮换或存储协议约束。
-Demo：`demos/procedures/XTS-Encrypt.json`（`fixed-regression`，IEEE 1619-2007 经典向量不可离线核对）。
+Demo：`demos/procedures/XTS-Encrypt.json`（`cross-implementation`，IEEE 1619-2007 原文不可离线核对，5 条数据单元输出由 `cryptography` 的 XTS 模式独立复算一致，并在 16–1024 字节的 18 种长度上做生成代码差分）。

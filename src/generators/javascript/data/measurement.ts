@@ -24,3 +24,21 @@ javascriptGenerator.forBlock['data_byte_length'] = function(block: Block): [stri
   })(${x})`;
   return [code, Order.ATOMIC];
 };
+
+/**
+ * `data_block_count`：⌈len(X)/SIZE⌉。
+ *
+ * 只做长度与分组长度的校验，不复制一份字节归一：这个块的语义是「分几块」，
+ * 元素值合不合法由后续真正取块的 `data_bytes_slice` / `data_bytes_pad` 把关。
+ */
+javascriptGenerator.forBlock['data_block_count'] = function(block: Block): [string, number] {
+  const x = javascriptGenerator.valueToCode(block, 'X', Order.ATOMIC) || '[]';
+  const size = javascriptGenerator.valueToCode(block, 'SIZE', Order.ATOMIC) || '0';
+  const code = `(function (value, size) {
+    var length = value instanceof ArrayBuffer ? value.byteLength : (value && typeof value.length === 'number' ? value.length : null);
+    if (length === null) throw new TypeError('Block Count expects a byte sequence');
+    if (!Number.isSafeInteger(size) || size <= 0) throw new RangeError('block size must be a positive safe integer');
+    return Math.ceil(length / size);
+  })(${x}, ${size})`;
+  return [code, Order.ATOMIC];
+};

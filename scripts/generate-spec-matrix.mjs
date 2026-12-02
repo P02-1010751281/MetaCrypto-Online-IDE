@@ -297,13 +297,24 @@ function render({ cardRows, entryRows, gaps, stats }) {
   return `${lines.join('\n')}`;
 }
 
+/** 负控自检的目标卡：按 id 选取，不按位置。位置依赖会让「新增一张排序靠前的卡片」随机关掉自检。 */
+const SELFTEST_CARD_ID = 'sp800-38b-cmac';
+
 /** 负控自检：每条变异都必须让渲染结果变化，否则说明这条连接是死代码。 */
 function selftest({ cards, demos, runs, contract }) {
   const baseline = buildMatrix({ cards, demos, runs, contract });
   const controls = [];
+  const targetIndex = cards.findIndex((item) => item.card?.id === SELFTEST_CARD_ID);
+  if (targetIndex < 0) {
+    return {
+      errors: [`自检目标卡 ${SELFTEST_CARD_ID} 不存在`],
+      summary: 'SPEC_MATRIX_SELFTEST controls=0 fired=0',
+    };
+  }
   const mutate = (label, mutateArgs, expect) => {
     const args = {
       cards: JSON.parse(JSON.stringify(cards)),
+      target: targetIndex,
       demos: demos.map((demo) => ({ file: demo.file, types: new Set(demo.types), procedures: [...demo.procedures] })),
       runs: JSON.parse(JSON.stringify(runs)),
       contract: new Set(contract),
@@ -315,19 +326,19 @@ function selftest({ cards, demos, runs, contract }) {
   };
 
   mutate('vectors-status', (args) => {
-    args.cards[0].card.entries[0].vectors.status = 'missing';
+    args.cards[args.target].card.entries[0].vectors.status = 'missing';
   }, ({ baseline, mutated }) => baseline.text !== mutated.text && mutated.gaps.length > baseline.gaps.length);
 
   mutate('declare-block', (args) => {
-    args.cards[0].card.entries[0].blocks.existing.push('not_a_real_block');
+    args.cards[args.target].card.entries[0].blocks.existing.push('not_a_real_block');
   }, ({ mutated }) => mutated.gaps.some((gap) => gap.kind === '契约缺失') && mutated.text.includes('not_a_real_block'));
 
   mutate('anchor-grade', (args) => {
-    args.cards[0].card.anchors[0].anchor_grade = 'B';
+    args.cards[args.target].card.anchors[0].anchor_grade = 'B';
   }, ({ baseline, mutated }) => baseline.text !== mutated.text);
 
   mutate('drop-demo', (args) => {
-    const target = args.cards[0].card.entries[1].blocks.existing[0];
+    const target = args.cards[args.target].card.entries[1].blocks.existing[0];
     args.demos = args.demos.filter((demo) => !demo.types.has(target));
   }, ({ baseline, mutated }) => baseline.gaps.length !== mutated.gaps.length || baseline.text !== mutated.text);
 
@@ -340,7 +351,7 @@ function selftest({ cards, demos, runs, contract }) {
   }, ({ mutated }) => mutated.text.includes('未登记'));
 
   mutate('level-inversion', (args) => {
-    args.cards[0].card.entries[0].level = 'L3';
+    args.cards[args.target].card.entries[0].level = 'L3';
   }, ({ mutated }) => mutated.gaps.some((gap) => gap.kind === '粒度倒置'));
 
   const errors = controls.filter((control) => !control.fired).map((control) => control.label);

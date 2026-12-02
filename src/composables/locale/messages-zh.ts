@@ -78,6 +78,9 @@ export const MESSAGES_ZH_HANS: Record<string, string> = {
   CRYPTO_ITERATE_TIMES: '次',
   CRYPTO_ITERATE_DO: '执行',
   CRYPTO_ITERATE_TOOLTIP: '自定义迭代循环',
+  CRYPTO_ABORT: '中止(',
+  CRYPTO_ABORT_TOOLTIP:
+    '中止当前过程并抛错：JavaScript 生成 throw new Error(...)，Python 生成 raise ValueError(...)；用于「校验/认证不通过即拒绝」，后续语句不会执行',
 
   CRYPTO_CURVE_PARAMS: '椭圆曲线参数',
   CRYPTO_CURVE_PARAMS_TOOLTIP: '依次设置椭圆曲线的a, b, p参数',
@@ -164,12 +167,31 @@ export const MESSAGES_ZH_HANS: Record<string, string> = {
   CRYPTO_BYTES_XOR: '逐字节异或(',
   CRYPTO_BYTES_XOR_TOOLTIP:
     'A ⊕ B：两段字节必须等长，结果等长；长度不等或元素越界一律报错，不补零、不截断',
+  CRYPTO_BYTES_EQUAL: '字节串相等(',
+  CRYPTO_BYTES_EQUAL_TOOLTIP:
+    '逐字节比较两段字节：长度相同且每个字节都相同为真；长度不等为假（不报错），元素越界或非字节序列报错',
+  CRYPTO_BYTES_CONCAT: '字节串拼接(',
+  CRYPTO_BYTES_CONCAT_TOOLTIP:
+    'A‖B：按顺序拼接两段字节，结果长度等于两段之和；元素越界报错，不静默丢弃',
+  CRYPTO_BYTES_SLICE: '字节串切片(',
+  CRYPTO_BYTES_SLICE_TOOLTIP:
+    '从 START 起取 LENGTH 个字节，越界按剩余长度截断（START 超过长度得空串）；START/LENGTH 须为非负整数，不做负索引',
+  CRYPTO_BYTES_PAD: '右补零(',
+  CRYPTO_BYTES_PAD_TOOLTIP:
+    '在右侧补 0x00 到 SIZE 字节；输入已超过 SIZE 时报错，不截断',
+  CRYPTO_BYTES_INCREMENT: '字节串加一(',
+  CRYPTO_BYTES_INCREMENT_TOOLTIP:
+    '把整段字节当大端无符号整数加一，进位贯穿全串、最高字节溢出后回绕；结果等长，空输入报错',
 
   CRYPTO_MEASURE_BIT_LENGTH: '位长度(',
   CRYPTO_MEASURE_BIT_LENGTH_TOOLTIP: '返回输入的位长度',
   CRYPTO_MEASURE_BYTE_LENGTH: '字节长度(',
   CRYPTO_MEASURE_BYTE_LENGTH_TOOLTIP: '返回输入的字节长度',
+  CRYPTO_BLOCK_COUNT: '分组块数(',
+  CRYPTO_BLOCK_COUNT_TOOLTIP:
+    '按分组长度计算块数 ⌈字节长度/SIZE⌉；SIZE 须为正整数，空输入得 0，用于逐块处理的循环次数',
 
+  CRYPTO_NUMBER_LABEL: '值输入(数字/文本/字符串/表达式/常数)',
   CRYPTO_NUMBER_TOOLTIP: '输入数值或表达式',
 
   CRYPTO_PARTITION_SPLIT: '分割',
@@ -223,7 +245,9 @@ export const MESSAGES_ZH_HANS: Record<string, string> = {
   CRYPTO_CATEGORY_ECC: '椭圆曲线运算单元',
   CRYPTO_CATEGORY_POSTQUANTUM_BASIC: '后量子基础块',
   CRYPTO_CATEGORY_POSTQUANTUM_ADVANCED: '后量子高级块',
-  CRYPTO_CATEGORY_ZUC: '祖冲之序列密码',
+  CRYPTO_CATEGORY_ZUC: '序列密码',
+  CRYPTO_TOOLBOX_SECTION_BLOCK: '算法积木',
+  CRYPTO_TOOLBOX_SECTION_FUNCTIONS: '函数与过程',
   CRYPTO_CATEGORY_PROCEDURE: '函数',
   CRYPTO_CATEGORY_CRYPTO_TEMPLATES: '加密模板',
 
@@ -248,8 +272,8 @@ export const MESSAGES_ZH_HANS: Record<string, string> = {
   PROC_AES_KEY_SCHEDULE_LABEL: '🔧 AES 密钥扩展空循环（10 次）',
   PROC_SM4_ROUND_LABEL: '🔧 SM4_Round',
   PROC_SM4_KEY_SCHEDULE_LABEL: '🔧 SM4 密钥扩展空循环（32 次）',
-  PROC_SHA256_HASH_LABEL: '🔧 SHA-256 填充片段',
-  PROC_SM3_HASH_LABEL: '🔧 SM3 填充片段',
+  PROC_SHA256_HASH_LABEL: '🔧 SHA-256（原子组合）',
+  PROC_SM3_HASH_LABEL: '🔧 SM3（原子组合）',
   PROC_HMAC_SHA256_LABEL: '🔧 HMAC-SHA-256 骨架（消息未连）',
   PROC_SM3_HMAC_LABEL: '🔧 SM3-HMAC 骨架（消息未连）',
   PROC_PBKDF2_LABEL: '🔧 PBKDF2 空循环骨架',
@@ -259,10 +283,10 @@ export const MESSAGES_ZH_HANS: Record<string, string> = {
   PROC_ZUC_KEYSTREAM_LABEL: '🔧 ZUC 密钥流骨架（IV/长度待填）',
   PROC_MD_ITERATE_LABEL: '🔧 MD_Iterate',
   PROC_SPONGE_DUPLEX_LABEL: '🔧 海绵挤压骨架（非 Duplex）',
-  PROC_MODE_ECB_LABEL: '🔧 AES-128-ECB（待填密钥）',
-  PROC_MODE_CBC_LABEL: '🔧 AES-128-CBC（待填密钥/IV）',
-  PROC_MODE_CTR_LABEL: '🔧 AES-128-CTR（待填密钥/Nonce）',
-  PROC_MODE_GCM_LABEL: '🔧 GCM 骨架（仅 CTR，无认证）',
+  PROC_MODE_ECB_LABEL: '🔧 AES-128-ECB（data/key）',
+  PROC_MODE_CBC_LABEL: '🔧 AES-128-CBC（data/key/iv）',
+  PROC_MODE_CTR_LABEL: '🔧 AES-128-CTR（data/key/nonce）',
+  PROC_MODE_GCM_LABEL: '🔧 GCM（key/iv/aad/msg）',
   PROC_NTT_VEC_LABEL: '🔧 NTT_Vec',
   PROC_PQ_CBD_LABEL: '🔧 CBD_NTT_Vec',
   PROC_PQ_MAT_MUL_LABEL: '🔧 标量 Mat×Vec 教学',

@@ -17,6 +17,12 @@ const DRIVER_TIMEOUT_MS = 25_000;
 interface TestSpec {
   py: { driver: string; expect: string };
   js: { driver: string; expect: string };
+  /**
+   * C 腿可选：只有登记的 demo 才跑。C 腿的 `driver` 与 py/js 语义不同——
+   * 它是插进生成代码 main() 输出区的 C 片段，空串表示用生成器的默认打印。
+   * 未登记 `c` 的 demo 输出 `[C] SKIPPED`，不参与 allPass。
+   */
+  c?: { driver: string; expect: string };
 }
 
 type DemoGlobals = typeof globalThis & {
@@ -157,7 +163,7 @@ async function main() {
   }
 
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'metacrypto-verify-'));
-  const results: Array<{ lang: string; pass: boolean; got: string; expect: string }> = [];
+  const results: Array<{ lang: string; pass: boolean; got: string; expect: string; skipped?: boolean }> = [];
 
   // Python
   let pyFile = '';
@@ -191,8 +197,76 @@ async function main() {
     results.push({ lang: 'JS', pass: false, got: `EXEC ERROR: ${errorDetail(e, 'message')} | stderr: ${errorDetail(e, 'stderr')} | file: ${jsFile}`, expect: spec.js.expect });
   }
 
+  // C（可选腿）：只有 tests.json 里该 demo 登记了 `c` 字段才跑。
+  // 生成器是普通 node 脚本（不经 vite），运行时是脚本旁边的 cc_rt.c；不新增 vite 入口。
+  // 路径与上面的 demos/tests.json 一样按 cwd 解析（verify-demos.mjs 以仓库根为 cwd 调用）。
+  const cBackendDir = path.resolve(process.cwd(), 'scripts/c-backend');
+  const cGenerator = path.join(cBackendDir, 'cgen.mjs');
+  const cRuntime = path.join(cBackendDir, 'cc_rt.c');
+  const ccCommand = process.env.METACRYPTO_CC || 'gcc';
+  if (!spec.c) {
+    results.push({ lang: 'C', pass: true, skipped: true, got: '', expect: '' });
+  } else {
+    let cSrc = '';
+    try {
+      const driverFile = path.join(tmpDir, 'driver.c');
+      const driverText = spec.c.driver ?? '';
+      fs.writeFileSync(driverFile, driverText);
+      let src: string;
+      try {
+        src = execFileSync(process.execPath, [cGenerator, path.resolve(file), '--driver', driverFile], {
+          encoding: 'utf8',
+          timeout: DRIVER_TIMEOUT_MS,
+          stdio: ['ignore', 'pipe', 'pipe'],
+        });
+      } catch (genError: unknown) {
+        // 生成器把可读原因打在 stderr 的 C-GEN-ERROR 行上，转成一行失败理由。
+        const detail = errorDetail(genError, 'stderr').trim().split('\n').filter(Boolean).pop()
+          ?? errorDetail(genError, 'message');
+        throw new Error(`C 代码生成失败: ${detail}`, { cause: genError });
+      }
+      cSrc = path.join(tmpDir, 'demo.c');
+      fs.writeFileSync(cSrc, src);
+      const cBin = path.join(tmpDir, 'demo-c');
+      execFileSync(ccCommand, [
+        '-std=c11', '-O2',
+        '-I', cBackendDir,
+        '-o', cBin, cSrc, cRuntime,
+      ], { encoding: 'utf8', timeout: DRIVER_TIMEOUT_MS, stdio: ['ignore', 'pipe', 'pipe'] });
+      const stdout = execFileSync(cBin, [], {
+        encoding: 'utf8',
+        timeout: DRIVER_TIMEOUT_MS,
+      }).trim();
+      const pass = stdout === spec.c.expect;
+      results.push({ lang: 'C', pass, got: stdout, expect: spec.c.expect });
+    } catch (e: unknown) {
+      const message = errorDetail(e, 'message');
+      const parts = [`C 腿失败: ${message}`];
+      const notFound = /ENOENT/.test(message);
+      if (notFound && message.includes(ccCommand)) {
+        parts.push(`未找到 C 编译器 \`${ccCommand}\`：该 demo 登记了 c 腿，需装好 gcc 或用 METACRYPTO_CC 指定`);
+      }
+      // 生成器的 C-GEN-ERROR 行已并进 message，stderr 与之重复时不重复贴。
+      const stderr = errorDetail(e, 'stderr').trim();
+      if (stderr && !stderr.includes(message)) {
+        parts.push(`stderr: ${stderr.split('\n').filter(Boolean).slice(-3).join(' | ')}`);
+      }
+      if (cSrc) parts.push(`src: ${cSrc}`);
+      results.push({
+        lang: 'C',
+        pass: false,
+        got: parts.join(' | '),
+        expect: spec.c.expect,
+      });
+    }
+  }
+
   let allPass = true;
   for (const r of results) {
+    if (r.skipped) {
+      console.log('\n[C] SKIPPED (未登记 c 腿)');
+      continue;
+    }
     console.log(`\n[${r.lang}] ${r.pass ? 'PASS' : 'FAIL'}`);
     if (!r.pass) {
       allPass = false;

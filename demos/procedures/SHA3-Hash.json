@@ -23,20 +23,58 @@
     "inputs": {
      "RETURN": {
       "block": {
-       "type": "sha3_hash",
-       "id": "demo_sha3_cmp_0002",
+       "type": "sponge_squeeze",
+       "id": "demo_sha3_sq_0002",
        "fields": {
-        "SIZE": "256"
+        "RATE": "1088"
        },
        "inputs": {
-        "MSG": {
+        "STATE": {
          "block": {
-          "type": "variables_get",
-          "id": "demo_sha3_var_0003",
+          "type": "sponge_absorb",
+          "id": "demo_sha3_ab_0003",
           "fields": {
-           "VAR": {
-            "id": "param_msg"
+           "RATE": "1088"
+          },
+          "inputs": {
+           "STATE": {
+            "block": {
+             "type": "keccak_state_init",
+             "id": "demo_sha3_init_0004"
+            }
+           },
+           "BLOCK": {
+            "block": {
+             "type": "sponge_pad",
+             "id": "demo_sha3_pad_0005",
+             "fields": {
+              "RATE": "1088",
+              "SUFFIX": "0x06"
+             },
+             "inputs": {
+              "INPUT": {
+               "block": {
+                "type": "variables_get",
+                "id": "demo_sha3_var_0003",
+                "fields": {
+                 "VAR": {
+                  "id": "param_msg"
+                 }
+                }
+               }
+              }
+             }
+            }
            }
+          }
+         }
+        },
+        "OUTLEN": {
+         "block": {
+          "type": "data_value",
+          "id": "demo_sha3_len_0006",
+          "fields": {
+           "NUM": "32"
           }
          }
         }
