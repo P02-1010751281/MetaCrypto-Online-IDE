@@ -1,152 +1,101 @@
 # RULES.md — MetaCrypto Online IDE 工程行为准则
 
-本文件定义 MetaCrypto Online IDE 项目的唯一工程行为准则，与 `CLAUDE.md` 分工明确：后者约束 AI 即时协作行为，本文件约束代码资产的结构性规则。
+## 1. 概览与范围
 
-## 概述与适用范围
+- **适用项目**：MetaCrypto Online IDE（npm 包名 `metacrypto-online-ide`）。
+- **生效范围**：`src/`、`tests/`、`scripts/`、配置文件。
+- **优先级**：本文件高于历史习惯与个人偏好；与全局 `~/.agents/AGENTS.md` 冲突时以本文件为准。
+- **许可**：AGPL-3.0，`LICENSE` 与 `LICENSE.txt` 逐字节一致。
 
-- **适用项目**：MetaCrypto Online IDE 项目
-- **生效范围**：所有源代码、配置文件、测试代码
-- **优先级**：本文件 > 历史习惯 > 个人偏好；与 `CLAUDE.md` 冲突时以本文件为准
+## 2. 元规则
 
-## 元规则：如何制定、修改和废除规则
+- **R-META-01** 修改本文件单独成一笔提交，不与业务改动混提；提交说明写变更理由、影响范围与需同步修改的文件。核对：`git show --stat <commit>` 只含本文件。
+- **R-META-02** 临时违反规则时，在提交说明或审查报告写「规则豁免」、规则编号、原因与恢复时间，并经 owner 确认。核对：声明能指到具体提交或报告段落；无声明视为绕过门禁。
+- **R-META-03** 质疑规则先提本文件的修改，合入前遵守现行规则。删除任务给待删项加 `@deprecated` 并写迁移路径，不算「擅自改动相邻代码」。
 
-### R-META-01 规则变更必须通过 PR
-任何对本文件或 `CLAUDE.md` 的修改必须通过 Pull Request，PR 描述须说明变更理由、影响范围、迁移方案。**验证标准**：直接 commit 修改规则文件视为违规。
+## 3. 文件组织
 
-### R-META-02 规则豁免流程
-紧急情况下需临时违反规则时，必须在 PR 中标注「规则豁免」及对应规则编号，说明原因及恢复时间，获得 reviewer 批准。**验证标准**：无豁免声明的违规视为故意绕过门禁。
+- **R-FILE-01** Vue 组件文件只导出一个组件；工具文件内函数属同一领域；单文件上限 500 行。超限须拆分，或在审查报告登记技术债并写拆分口径；新增文件不得一落地就超限。
+  核对（输出为空即通过）：`find src \( -name '*.ts' -o -name '*.vue' \) -print0 | xargs -0 wc -l | grep -v '^ *[0-9]* *\(total\|总计\)$' | awk '$1>500'`
+- **R-FILE-02** Vue 组件用 PascalCase（`CryptoBlockEditor.vue`），TypeScript 模块用 camelCase（`codeGenerator.ts`），类型定义加 `.types.ts`；`src/constants/` 用 camelCase，不加强制后缀。核对：人工比对同目录文件名形态。
+- **R-FILE-03** 新文件放入职责对应目录；`src/` 根只放 `main.ts`、`App.vue`、`vite-env.d.ts`、`app.css`。目录清单见结构文档。核对：`git status --porcelain -uall` 的新增文件不出现在 `src/` 根。
 
-### R-META-03 规则可挑战但必须先改规则
-对规则的质疑必须通过修改本文件或 `CLAUDE.md` 的 PR 发起；PR 合入前必须严格遵守现行规则。执行删除任务时添加 `@deprecated` 标记不违反 `CLAUDE.md` Rule 3。
+## 4. 依赖与可见性约束
 
-## 文件与目录规范
+- **R-MODULE-01** 新增文件不得比所在子树的现有最深段更深；确需再深一级在审查报告写理由。核对（输出为空即通过）：`find src/blocks -name '*.ts' | awk -F/ 'NF>5'`
+- **R-MODULE-02** 每个**块类目**子目录经 `index.ts` 统一导出，外部从 `index.ts` 导入。共享工具目录（`src/blocks/grid/` 只有 `grid-editor.ts`，被 sbox 与 data 直接按文件导入）不适用。核对（只应输出 `grid/`）：`for d in src/blocks/*/; do [ -f "$d/index.ts" ] || echo "缺 index.ts: $d"; done`
+- **R-MODULE-03** 方向为 `generators` → `blocks` → `constants`，禁止反向与循环。结构事实见结构文档，本文件只给核对命令：`npm run cycles:check`。
+- **R-MODULE-04** `blocks/`、`generators/`、`constants/`、`runtime/` 内部只用 `@cc/*` 与相对导入，不用应用级 `@/*`。`@cc/*` 是这几个包与宿主之间的唯一接口；宿主换名或迁移目录时只改别名映射，不改包内文件。
+  正向核对（输出为空即通过）：`grep -rn "from '@/" src/blocks src/generators src/constants src/runtime --include='*.ts'`
+  反向（应用层引用包内）现有 2 处，登记为技术债：`grep -rln "from '@cc/" src --include='*.ts' --include='*.vue' | grep -v '^src/blocks/\|^src/generators/\|^src/constants/\|^src/runtime/'`
 
-### R-FILE-01 单一职责原则
-每个文件只负责一件事：一个 Vue 组件、一个 composable、一个工具函数集合。禁止混合多个独立抽象。**验证标准**：Vue 组件文件不得导出多个组件；工具文件内函数必须属于同一领域；单文件超过 300 行需审查拆分。
+## 5. 风格与命名
 
-### R-FILE-02 文件命名约定
-- Vue 组件：PascalCase（`CryptoBlockEditor.vue`）
-- TypeScript 模块：camelCase（`codeGenerator.ts`）
-- 常量文件：camelCase + `.const.ts`（`blockCategories.const.ts`）
-- 类型定义：camelCase + `.types.ts`（`generator.types.ts`）
+- **R-CODE-01** `npm run lint:check` 退出码 0。禁止用 `// eslint-disable` 抑制警告；确需抑制时写明理由。
+- **R-CODE-02** `tsconfig.json` 保持 `strict: true`。禁止 `as any`、`@ts-ignore`、`@ts-nocheck`；需绕过时用 `unknown` 加类型守卫。核对：`npm run type-check` 退出码 0。
+- **R-CODE-03** 布尔量以 `is`、`has`、`can`、`should` 开头；回调以 `on` 或 `handle` 开头；常量用 UPPER_SNAKE_CASE。
+- **R-CODE-04** 默认不写注释。删掉后行为仍能从代码推断，或该约束能写成 lint、类型、测试、脚本，就删掉。保留两类：外部协议或平台的限制；工具与公开契约的要求。禁止辩解式注释（为什么没走另一条路、这次修复为何合理）：这类句子会过期且不可校验。脚本头部注释不超过 3 行，只写用途与指向判据文档的链接。核对：`python3 ~/.agents/skills/gated-review/scripts/comment-audit.py scripts/`
+- **R-CODE-05** 中文文档与 `.en.md` 孪生在同一次改动里同步，不留单语过期版本。核对：`git status --porcelain` 中同一目录的 `.md` 与 `.en.md` 成对出现。
 
-**验证标准**：运行 `find src -name "*.vue" -o -name "*.ts"` 检查命名一致性。
+## 6. 测试与门禁
 
-### R-FILE-03 目录结构与放置
-```
-src/
-├── blocks/          # Blockly 块定义（按密码学类型分组）
-├── components/      # Vue 通用组件
-├── composables/     # Composition API 逻辑复用
-├── constants/       # 常量定义
-├── generators/      # 代码生成器（javascript/python）
-├── styles/          # 全局样式
-├── utils/           # 纯工具函数（无副作用）
-```
-**验证标准**：新文件必须放入对应职责目录，禁止在 `src/` 根目录创建业务逻辑文件（`main.ts`、`App.vue`、`vite-env.d.ts` 除外）。
+- **R-TEST-01** 合入前以下命令全部退出码 0：
 
-## 子包与模块边界规范
-
-### R-MODULE-01 扁平子包结构
-`src/blocks/` 和 `src/generators/` 采用一级子目录组织，禁止嵌套超过两层：✅ `blocks/symmetric/sm4.ts`，❌ `blocks/symmetric/block/sm4/core.ts`。**为什么**：减少认知负荷，避免深层嵌套导致导入路径冗长。
-
-### R-MODULE-02 最小化公开接口
-每个子目录必须通过 `index.ts` 统一导出，外部模块只能从 `index.ts` 导入。**验证标准**：运行 `grep -r "from '\./blocks/symmetric/" src/` 检查是否有直接导入子模块的行为。
-
-### R-MODULE-03 依赖方向约束
-依赖必须单向流动：`generators` → `blocks` → `constants/types`，禁止反向依赖或循环依赖。**验证标准**：使用 `madge` 检测循环依赖：`npx madge --circular src/`
-
-## 代码风格与命名
-
-### R-CODE-01 遵循现有 ESLint 配置
-所有代码必须通过 `npm run lint:check`，禁止使用 `// eslint-disable` 抑制警告（除非有充分理由并注释说明）。**验证标准**：合并前必须运行 `npm run lint:check`，退出码为零。
-
-### R-CODE-02 TypeScript 严格模式
-必须启用 `tsconfig.json` 中的 `strict: true`，禁止使用 `any` 类型（特殊情况用 `unknown` 并做类型守卫）。**验证标准**：运行 `npm run type-check`，零错误才允许合并。
-
-### R-CODE-03 命名语义化
-- 布尔变量/函数：以 `is`、`has`、`can`、`should` 开头（`isValidKey`）
-- 回调函数：以 `on` 或 `handle` 开头（`onBlockChange`、`handleGenerateCode`）
-- 常量：UPPER_SNAKE_CASE（`MAX_BLOCK_COUNT`）
-
-## 测试与质量门禁
-
-### R-TEST-01 自动化门禁是唯一有效手段
-合并前必须全部通过（退出码为零）：
 ```bash
-npm run lint:check      # ESLint 检查
-npm run type-check      # TypeScript 类型检查
-npm run test:unit       # Vitest 单元测试
-npm run build           # 构建验证
-npm run build:check-bundle # 首屏入口体积回归阈值
-npm run verify:all      # 全部模板与 demo 的结构/生成/向量回归
-npm run docs:check-links # Markdown 本地链接检查
-npm run standards:check # 标准元数据、PDF 哈希和 Errata 检查
-npm run cycles:check    # TypeScript/Vue 循环依赖检查
-```
-**验证标准**：CI/PR 必须执行上述命令，任一失败则阻止合并。若配置本地 hook，必须与 CI 命令保持一致；当前仓库不假定存在未登记的 `simple-git-hooks` 配置。
-
-### R-TEST-02 可执行回归与单元测试
-当前使用 `test:unit` 覆盖核心工具函数，使用 `verify:all` 覆盖 29 个函数模板和 `demos/tests.json` 注册的 60 个 demo，并分别执行 JavaScript/Python 生成结果。新增稳定公共 API 后，应为 `generators/`、`composables/` 和 `utils/` 补充边界与异常单元测试；覆盖率门槛待测试面稳定后再设定，目标为不低于 80%。
-
-### R-TEST-04 标准证据链
-标准相关目录必须记录精确版本/发布日期、官方来源 URL、向量来源、已知 errata、实现状态和安全边界。通过 demo 或选定向量只表示功能回归通过，不得表述为 CAVP/ACVTS、CMVP/FIPS 140-3、constant-time 或形式化验证通过。
-
-### R-TEST-05 可信测评执行面
-MetaCrypto Online IDE 前端只提供 Blockly 编辑、代码生成和用户试运行；随机性样本生成、统计测评、隔离执行和最终报告必须在 `metacrypt_server` 后端完成。前端结果不得替代后端可信测评。
-
-### R-TEST-03 测试可维护性
-测试必须编码「为什么」而非仅「是什么」：
-```typescript
-// ✅ 好例子：说明意图
-test('SM4 block generates valid Kasm51 IV', () => {
-  // IV 必须是 16 字节，符合国密 SM4 标准
-  const code = generate(sm4Block);
-  expect(code).toMatch(/iv\s*=\s*0x[0-9A-F]{32}/);
-});
+npm run lint:check && npm run type-check && npm run test:unit && npm run build \
+  && npm run build:check-bundle && npm run verify:all && npm run docs:check-links \
+  && npm run cycles:check
 ```
 
-## 安全、性能与日志的硬性规则
+  `verify:all` 已包含标准元数据、规格卡、契约、模板与演示回归，以及侧栏面板 chrome 的
+  静态判据（`ui:chrome:check`，契约见 `src/styles/panel-chrome.css` 开头的 R1–R5）。
+- **R-TEST-02** 改动行为补对应测试或演示回归。新增稳定公共 API 后为 `generators/`、`composables/`、`utils/` 补边界与异常用例。覆盖率门槛待测试面稳定后设定。
+- **R-TEST-03** 测试名与注释说明「为什么是这条断言」，不只写「是什么」。
+- **R-TEST-04** 标准目录记录版本、官方来源、向量来源、errata、实现状态与安全边界。通过演示或选定向量只表示功能回归通过，不得表述为 CAVP/ACVTS、CMVP/FIPS 140-3、常量时间或形式化验证通过。
+- **R-TEST-05** 前端只做积木编辑、代码生成与用户试运行。随机性样本生成、统计测评、隔离执行与最终报告在 `metacrypt_server` 后端完成；前端结果不替代后端可信测评。
+- **R-TEST-06** 已跟踪文件不得依赖未跟踪文件。核对：在干净 worktree 上跑 `npm run type-check`。
 
-### R-SEC-01 禁止硬编码密钥
-密码学相关密钥、IV、盐值必须通过参数传入或从安全存储读取。**验证标准**：运行 `grep -rn "0x[0-9A-F]\{32,\}" src/` 检查疑似硬编码密钥。
+## 7. 安全、性能与日志
 
-### R-SEC-02 输入验证
-所有来自用户输入（Blockly 工作区、文件上传、API 响应）的数据必须进行类型和范围验证。**为什么**：防止注入攻击和运行时崩溃。
+- **R-SEC-01** 密钥、IV、盐通过参数传入或从安全存储读取。核对：`grep -rn "0x[0-9A-F]\{32,\}" src/`。命中逐条判断：算法常量表、测试向量、标准曲线参数属合法数据，豁免在审查报告写明；真实密钥、IV、盐属违规。
+- **R-SEC-02** 用户输入与外部响应的数据做类型与范围校验。数值进入受限类型时校验 `0 <= x < q`；字节与位互转校验容器类型与逐元素范围，不依赖 `Uint8Array` 截断。
+- **R-PERF-01** 派生状态用 `computed` 缓存，大列表用 `v-memo` 或虚拟滚动。优化前取一次测量结果。
+- **R-LOG-01** 生产构建移除 `console.log`、`console.debug`、`debugger`，保留 `console.warn`、`console.error`。
+- **R-LOG-02** 不写空 catch。只在能重试、能降级或能给出可行动提示的层处理异常，其余原样抛出。能用条件判断处理的业务逻辑不包 try-catch。
 
-### R-PERF-01 避免不必要的重渲染
-Vue 组件中使用 `computed` 缓存派生状态，大型列表使用 `v-memo` 或虚拟滚动。**验证标准**：Chrome DevTools Performance 面板检查组件重渲染次数。
+## 8. 提交与发布
 
-### R-LOG-01 生产环境禁用 console
-生产构建中必须移除 `console.log`、`console.debug` 和 `debugger`，仅保留 `console.warn/error`。**验证标准**：Vite 的 Terser 配置使用 `drop_debugger: true` 与 `pure_funcs: ['console.log', 'console.debug']`，并在构建产物中抽查确认。
+- **R-REL-01** 提交说明写清做了什么与为什么，不写「fix」「update」这类无信息量的标题。
+- **R-REL-02** 主干为 `main`。版本号遵循语义化版本，与 `package.json`、`src-tauri/tauri.conf.json` 一致。
+- **R-REL-03** 发布物由 `npm run build` 与 `npm run tauri:build` 产出。发布后只对已发布版本跑 fuzz 套件；确认的失败留回归用例。
 
-## 禁止事项
+## 9. 兼容与弃用
 
-### R-BAN-01 禁止隐式依赖
-❌ 依赖全局变量（`window.blocklyWorkspace`）、依赖模块加载顺序；✅ 通过 props、provide/inject、Pinia 显式传递依赖。**验证标准**：代码审查时检查是否存在未声明的全局访问。
+- **R-DEP-01** 废弃项加 JSDoc `@deprecated` 并写替代写法。核对：`grep -rn "@deprecated" src/`，每条命中须能找到迁移说明。
+- **R-DEP-02** `v2.x` 中标记废弃的项最早在 `v3.0.0` 删除。
+- **R-DEP-03** 破坏性变更给出弃用期、迁移路径与检测命令。
 
-### R-BAN-02 禁止可变全局状态
-禁止使用 `let` 声明模块级可变变量，状态必须通过 Vue reactive 系统或 Pinia 管理。**为什么**：全局可变状态导致难以追踪的 bug 和测试困难。
+## 10. 禁令
 
-### R-BAN-03 禁止魔法字符串
-禁止在多处重复使用相同字符串字面量，必须提取为常量：**验证标准**：运行 `grep -rn "'sm4_" src/ | wc -l` 检查重复字符串。
+| 编号 | 禁令 | 允许的替代做法 | 核对 |
+|---|---|---|---|
+| R-BAN-01 | 依赖全局变量或模块加载顺序 | 用 props、provide/inject、显式导入传依赖 | 代码审查 |
+| R-BAN-02 | 用 `let` 声明模块级业务状态 | 用 Vue reactive 或 Pinia；模块级单例缓存、worker 计数、序号生成器不算业务状态 | `grep -rn "^let " src/ --include=*.ts`，新增即失败 |
+| R-BAN-03 | 同一字面量在多处重复 | 出现 ≥3 处即提取为常量；测试向量、S 盒表、协议字段名豁免，豁免在审查报告写明 | `grep -rn "'<字面量>'" src/ \| wc -l` |
+| R-BAN-04 | 绕过类型检查 | 用 `unknown` 加守卫；确需 `as any` 时写明理由并经 owner 确认 | `grep -rn "as any\|@ts-ignore\|@ts-nocheck" src/ \| wc -l`，新增即失败 |
+| R-BAN-05 | 为单一调用点建抽象 | 内联；确有第二处使用再抽 | 代码审查 |
+| R-BAN-06 | 静默失败 | 见 R-LOG-02 | 代码审查 |
 
-### R-BAN-04 禁止绕过类型检查
-禁止使用 `as any`、`// @ts-ignore`、`// @ts-nocheck`，除非在 PR 中说明理由并获得批准。**为什么**：TypeScript 类型系统是防止运行时错误的第一道防线。
+**禁令基线（2026-11-27 实测，新增即失败，消除一处即缩减基线）**：R-BAN-02 = 28，R-BAN-04 = 6。
 
-### R-BAN-05 禁止过度抽象
-禁止为单一调用点创建抽象层，除非能证明未来有真实扩展需求。**验证标准**：代码审查时问「这个抽象是否被两处以上使用？如果没有，能否内联？」
+R-BAN-02 的 28 处多为模块级单例缓存与 worker 计数（`pythonWorker`、`outputChars`、`fileSeq`），不承载业务状态。R-BAN-04 的 6 处全是 Blockly `mutationToDom` 与 `gridData` 的私有字段访问，属第三方 API 未声明的类型缺口。
 
-### R-BAN-06 禁止静默失败与滥用异常
-所有异步操作必须有错误处理（try-catch 或 `.catch()`），禁止吞掉异常。**但优先使用条件判断而非异常**：能用 if-else 处理的业务逻辑不使用 try-catch，仅对真正的异常场景（网络请求、文件 I/O、第三方 API）使用 try-catch。**验证标准**：代码审查时检查 catch 块是否为空；检查是否用 try-catch 包裹可通过条件判断处理的逻辑。
+## 11. 未决
 
-## 面向删除设计
-
-### R-DEL-01 废弃标记规范
-废弃的 API 必须添加 JSDoc `@deprecated` 标记并说明迁移路径：**验证标准**：运行 `grep -rn "@deprecated" src/` 检查废弃 API 是否有迁移说明。
-
-### R-DEL-02 废弃期最少一个主版本
-废弃的 API 必须保留至少一个主版本周期（如 v2.x 中标记废弃，v3.0.0 才能删除）。**为什么**：给调用方足够时间迁移，避免破坏性变更。
+- **覆盖率门槛**：测试面稳定后再定，暂不写具体数值。
+- **应用层引用 `@cc/*`**：现有 2 处（`src/components/CryptoFunctionPanel.vue`、`src/services/ai-helper/reverse/c/ir-decl.ts`），补门禁还是拆接口未定。
+- **R-MODULE-01 深度命令**：`awk -F/ 'NF>5'` 与目录层级绑定，改目录结构后须同步调整。
 
 ---
-**最后更新**：2026-09-12 | **下次审查**：2026-12-12（每季度审查）
+
+**最后更新**：2026-11-27 | **下次审查**：2027-02-27
