@@ -26,6 +26,31 @@ function indentOf(line: string): number {
   return line.length - line.trimStart().length;
 }
 
+/**
+ * Python 字符串字面量 → 字段原始文本。
+ *
+ * 生成器用 `JSON.stringify` 转义中止文本（JS 与 Python 共用同一份转义），所以优先按 JSON
+ * 解回原文；解不动（例如 `\x1f` 这类 JSON 不认的转义）再退到「剥引号 + 只还原引号类转义」。
+ * 两种写法重新生成时都能逐字复现原来的 `raise ValueError(...)`。
+ */
+function stringLiteralValue(literal: string): string {
+  const quote = literal[0];
+  if ((quote !== '"' && quote !== "'") || literal.length < 2 || !literal.endsWith(quote)) {
+    return literal;
+  }
+  if (quote === '"') {
+    let decoded: string | undefined;
+    try {
+      const parsed: unknown = JSON.parse(literal);
+      if (typeof parsed === 'string') decoded = parsed;
+    } catch {
+      decoded = undefined; // 不是合法 JSON 转义：交给下面的裸引号剥离
+    }
+    if (decoded !== undefined) return decoded;
+  }
+  return literal.slice(1, -1).replace(/\\([\\'"])/g, '$1');
+}
+
 /** 从 `start` 起收集一段更深缩进的块，并按它自己的缩进去缩进（递归层只看相对缩进）。 */
 function collectIndented(lines: string[], start: number, baseIndent: number): BlockBody {
   const collected: string[] = [];
@@ -220,6 +245,20 @@ export function parsePythonBody(
       continue;
     }
     if (/^pass\s*$/.test(text)) {
+      index += 1;
+      continue;
+    }
+
+    // 6.5 中止：`ctrl_abort` 的生成代码固定是 `raise ValueError(<字符串字面量>)`。
+    // 模板层认不出它——字段槽位的捕获正则只收 `[\w.+-]+`，而错误文本里带空格与冒号
+    // （`CCM tag mismatch: authentication failed`），因此这里单列一条结构规则，与
+    // `ctrl_iterate` 的 `for` 头同样处理：先按块语义落节点，不交给模板层硬匹。
+    const abortMatch = /^raise\s+ValueError\(([\s\S]*)\)\s*$/.exec(text);
+    if (abortMatch) {
+      statements.push({
+        text,
+        node: node('ctrl_abort', { MESSAGE: stringLiteralValue(abortMatch[1].trim()) }),
+      });
       index += 1;
       continue;
     }

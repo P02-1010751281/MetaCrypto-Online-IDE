@@ -82,7 +82,7 @@ SIGNOFF_REVIEW problems=12
   正确的用法是先用 `cmac_last_mask` 处理末块（长度变成整块），否则块内零填充会静默改变输入；
 - s4 的 `arr_slice` 只能按**字节**截断；标准允许任意 bit 长度的 Tlen，bit 级截断在本项目不表达。
 
-指纹：`01-CMAC|build|4|0|3|49228f38`
+指纹：`01-CMAC|build|4|0|3|296c4202`
 
 ### 3.2 CMAC 02-Subkeys（能搭）
 
@@ -102,7 +102,7 @@ SIGNOFF_REVIEW problems=12
 - 过程块只能返回一个值，K1‖K2 的拆包发生在调用方，不属本条款步骤；
 - 子密钥块的实现固定 AES-128；SM4-CMAC 分支没有 GB/T 官方向量。
 
-指纹：`02-Subkeys|build|4|0|1|f2356192`
+指纹：`02-Subkeys|build|4|0|1|a76175fc`
 
 ### 3.3 CMAC 03-MAC（能搭）
 
@@ -127,7 +127,7 @@ SIGNOFF_REVIEW problems=12
 - s6 的零填充注意事项同 3.1 s3；
 - s8 用原生 `procedures_defreturn` 返回值，不构成算法证据。
 
-指纹：`03-MAC|build|8|0|1|42b4af9f`
+指纹：`03-MAC|build|8|0|1|ee22780b`
 
 ### 3.4 CCM 01-CCM（不能搭，`non-executable`）
 
@@ -144,7 +144,7 @@ SIGNOFF_REVIEW problems=12
   02–04 三页拆开判定。把它记 missing **不是**说 CCM 不能搭，而是说「这一页不应重复记能搭」；
 - 两条步骤都被端点块整体吸收，所以判据记 `none`；签核要确认的就是这个口径成立。
 
-指纹：`01-CCM|missing|2|1|2|2890eee2`
+指纹：`01-CCM|missing|2|1|2|29504b8e`
 
 ### 3.5 CCM 02-Formatting（能搭）
 
@@ -166,7 +166,7 @@ SIGNOFF_REVIEW problems=12
 - s5 的 `S_i` 必须经 `data_int_list_to_bytes` 转成字节串再接 AES（探针 `counter-bytes` / `bytes-ecb`）；
 - B 串整串组装仍是手工拼接：B0 与 AAD 编码块之间没有自动对齐检查，长度算错不会报错。
 
-指纹：`02-Formatting|build|6|0|2|b65e7140`
+指纹：`02-Formatting|build|6|0|2|7759cd78`
 
 ### 3.6 CCM 03-CBC-MAC（能搭）
 
@@ -186,7 +186,7 @@ SIGNOFF_REVIEW problems=12
   异或用 `data_bytes_xor`，MSB_t 用 `pq_bytes_slice`（按字节，t 以字节计）；探针 `mask-xor` / `xor-slice`；
 - 标准未公布 CBC-MAC 中间值，本条款的语义锚点是附录 C.1 的最终 C‖T（`ccm-primitives-contract` 与试点工程核对）。
 
-指纹：`03-CBC-MAC|build|3|0|1|077c9908`
+指纹：`03-CBC-MAC|build|3|0|1|e5b911c0`
 
 ### 3.7 CCM 04-CTR（能搭）
 
@@ -206,19 +206,19 @@ SIGNOFF_REVIEW problems=12
   超界回绕未验证；
 - 多块迭代（s1）用 `ctrl_iterate` 组合，属通用构件口径。
 
-指纹：`04-CTR|build|4|0|1|1616fd19`
+指纹：`04-CTR|build|4|0|1|b717625d`
 
 ## 4. 签核记录（在面板里填，此处留档）
 
 | 标准 | 条款 | 指纹（必须与面板一致） | 决定 | 签核人 | 时间 | 备注 |
 |---|---|---|---|---|---|---|
-| sp800-38b-cmac | 01-CMAC | `01-CMAC\|build\|4\|0\|3\|49228f38` | | | | |
-| sp800-38b-cmac | 02-Subkeys | `02-Subkeys\|build\|4\|0\|1\|f2356192` | | | | |
-| sp800-38b-cmac | 03-MAC | `03-MAC\|build\|8\|0\|1\|42b4af9f` | | | | |
-| sp800-38c-ccm | 01-CCM | `01-CCM\|missing\|2\|1\|2\|2890eee2` | | | | |
-| sp800-38c-ccm | 02-Formatting | `02-Formatting\|build\|6\|0\|2\|b65e7140` | | | | |
-| sp800-38c-ccm | 03-CBC-MAC | `03-CBC-MAC\|build\|3\|0\|1\|077c9908` | | | | |
-| sp800-38c-ccm | 04-CTR | `04-CTR\|build\|4\|0\|1\|1616fd19` | | | | |
+| sp800-38b-cmac | 01-CMAC | `01-CMAC\|build\|4\|0\|3\|296c4202` | | | | |
+| sp800-38b-cmac | 02-Subkeys | `02-Subkeys\|build\|4\|0\|1\|a76175fc` | | | | |
+| sp800-38b-cmac | 03-MAC | `03-MAC\|build\|8\|0\|1\|ee22780b` | | | | |
+| sp800-38c-ccm | 01-CCM | `01-CCM\|missing\|2\|1\|2\|29504b8e` | | | | |
+| sp800-38c-ccm | 02-Formatting | `02-Formatting\|build\|6\|0\|2\|7759cd78` | | | | |
+| sp800-38c-ccm | 03-CBC-MAC | `03-CBC-MAC\|build\|3\|0\|1\|e5b911c0` | | | | |
+| sp800-38c-ccm | 04-CTR | `04-CTR\|build\|4\|0\|1\|b717625d` | | | | |
 
 ## 5. 签核也不覆盖的边界
 
@@ -229,3 +229,104 @@ SIGNOFF_REVIEW problems=12
 - **块内零填充**：`mode_ecb_encrypt` / `mode_cbc_encrypt` 会把尾部不足一块的输入补零；CMAC 的正确用法要求
   末块先经 `cmac_last_mask` 补齐，这个使用约束由调用方负责，块不会替你检查；
 - **完整标准向量集、其它运行环境、正式算法/模块验证**：均未跑，仓库内测试不能替代认证。
+
+## 6. 2026-12-01 更新：指纹范围扩大 + 签核留档落盘（本节覆盖上文 §1–§4 里已作废的指纹值）
+
+### 6.1 指纹为什么变
+
+原指纹只绑「判据长什么样」与锚点**行区间**。这意味着两个漏洞：同一行区间里改写原文，签核照样显示有效；判据说「能用这些块搭」，试点工程重搭或向量结论翻转，签核也照样有效。`verdicts.ts` 早已写清「三档判据与试点工程是两份证据、不能互相顶替」，指纹却没体现这一点。
+
+现指纹（`src/services/ai-helper/signoff-fingerprint.ts`）在原有内容之外再绑：
+
+- 锚点的 `slice_sha256`（切片正文摘要，构建期由 `scripts/build-verdicts-index.mjs` 算；索引里 25 处）；
+- 试点工程的制品 `sha256`、源工程 `sha256`、向量读数 `sha256` 与 `pass`。
+
+「没登记」与「登记了但不通过」必须算出不同指纹，因此缺省写 `no-pilot` / `no-vectors`，不做静默等同。
+
+**因此上文 §3 的每条「指纹：」与 §4 表格里的 7 个指纹全部作废并已按新算法重写**（12 条条款、7 行签核表）。此前在浏览器里存过的签核记录一律显示「数据已变，需复核」——这正是设计意图，不是故障。
+
+### 6.2 试点工程的向量读数进了制品
+
+`build-verdicts-index.mjs` 为三份试点工程各登记一份读数（`p4/verify-project-readings*.json`），写进 `verdicts-index.json` 的 `pilot.vectors`：
+
+| 标准 | 向量 | pass | 读数文件 |
+|---|---|---|---|
+| fips180-4-SHA2 | FIPS 180-4 Appendix B.2 (448-bit message) | true | `verify-project-readings.json` |
+| sp800-38b-cmac | RFC 4493 §4 (AES-128) | true | `verify-project-readings-cmac.json` |
+| sp800-38c-ccm | NIST SP 800-38C Appendix C Example 1/2/3 (AES-128) | true | `verify-project-readings-ccm.json` |
+
+生成时校验「读数文件里的 `project` 等于登记的工程路径」，防止张冠李戴；`pass` 取「顶层 `pass` 且 `vector.python.pass`」两者同时为真，缺一按未过处理（不把「没测」写成「通过」）。
+
+### 6.3 「包=产品」的指纹对照第一次真的跑起来了
+
+`p4-signoff-review.mjs` 原来 import `signoff.ts` 做对照，但它带着 `@/constants` 别名，Node 解析不了，输出始终是 `FINGERPRINT_PARITY skipped`——等于「包里的指纹对不对」没人验。指纹实现抽到无 import 的 `signoff-fingerprint.ts` 之后：
+
+```text
+FINGERPRINT_PARITY node=v26.13.1 checked=12 mismatches=0
+```
+
+### 6.4 判据与替代链零悬空：判据给出来了
+
+复核脚本原来按「块必须在活动契约里」判定，于是 `mode_ecb_encrypt` / `mode_cbc_encrypt` / `mode_ctr_encrypt` / `ccm_encrypt` / `ccm_decrypt` 全被判成问题（9 条）。这是判据错，不是数据错：这些块被**刻意**降格为过程（`src/blocks/deprecated.ts` 是唯一事实源），仍注册、旧工作区照旧打开，只是不在工具箱出现。
+
+现判定改为：块在活动契约、原生清单或**已降格登记**里即合法；降格块记一条 note（`s: <block> 已降格为过程，替代演示 <demo>`），并**校验替代演示文件存在**——这就是方案里「判据与替代链零悬空」的可执行定义。当前读数：
+
+```text
+SIGNOFF_REVIEW problems=0 probeMentionsChecked=9
+FINGERPRINT_PARITY checked=12 mismatches=0
+```
+
+### 6.5 签核留档落在哪
+
+`experiments/ai-helper-2026-11-14/p4/signoff/`，命名 `<standardId>-<YYYY-MM-DD>.json`，契约见该目录的 `README.md`。复核命令：
+
+```sh
+npm run signoff:check    # 读 p4/signoff/*.json，按当前索引重算指纹，不符即 rc=1
+```
+
+它的判据三条：导出件的 `indexFingerprint` 与当前索引一致；每条记录的指纹与当前条款指纹一致；条款仍在索引里。三条各做过反例（改指纹、改索引指纹），都 rc=1 且打印具体不符项。
+
+### 6.6 本轮仍未做的事
+
+- **签核本身没有替代**：`signoff/` 现有 1 份导出件（`sp800-38b-cmac-2026-12-01.json`，CMAC 三条，operator=DTY，`signoff:check` 通过）；§4 表里 CCM 四行仍待签，FIPS 180-4 五行未进表。签核需要真实签核人（姓名/工号）与人工判断，脚本只负责「签完之后还作不作数」。建议先签 CMAC 三条（全 `build`、无降格块、无 `pad_zero` 口径变更），CCM 的 `01-CCM` 是 `missing` 档、`02-Formatting` 要先认可 `pad_zero` 行为，等口径定稿再签。
+- **签核独立性没有机制**：同一人既建判据又签核，等于自审。仓库没有第二个人的角色模型，这条只能写在流程里。
+- 三个建工程脚本（13 / 14 / 25 KB）仍是为每条标准手写，新增一条标准约 3–5 天，没有「可复用模板」。
+
+---
+
+## 7. 2026-12-01 复核：步骤改指基元 + CCM_Format 端到端演示（本节取代 §3/§4 的指纹）
+
+改了什么、为什么：
+
+1. **步骤不再点名已降格的块**。`src/blocks/deprecated.ts` 把 `mode_ecb_encrypt`、`mode_cbc_encrypt`
+   等从工具箱下掉后，判定步骤仍写着它们——「能搭」的证据指向了用户根本放不上画布的块。
+   本轮把 CMAC 的 `01-CMAC#s1`、`01-CMAC#s3`、`03-MAC#s6` 与 CCM 的 `02-Formatting#s5`、
+   `03-CBC-MAC#s3`、`04-CTR#s2`、`04-CTR#s4` 改指替代链上的基元（`aes_encrypt_block`、
+   `data_bytes_slice`、`data_bytes_xor`、`ctrl_iterate`），`p4-connect-probe` 的用例同步改块。
+2. **补上 `pad_zero` 的端到端证据**。此前 `02-Formatting#s3/#s6` 说 B 串可由
+   `ccm_b0` + `ccm_aad_len_prefix` + `pq_byte_concat` + `pad_zero` 拼出，但仓库里没有任何
+   工作区真的跑过这条组合。现在 `demos/procedures/CCM-Encrypt.json` 多了 `CCM_Format` 过程，
+   用这四个块组装附录 C 三个 Example 的整条 B 串；期望值按 §A.2 规则独立算出，并用 AES-CBC-MAC
+   复算得到附录 C 的官方标签；`verify:demos` 双语言逐字节比对。
+3. **03-CBC-MAC#s2 的口径写清楚**：整链由端点块 `ccm_cbc_mac` 吸收，逐块循环在生成器闭包内，
+   画布上按端点块计 canvas；与 01-CCM 的差异是 01 整页不可执行（导航页），不是可见性口径不同。
+4. 文档同步：`docs/standards/sp800-38c-ccm/{02,03,04}.md`、`README.md` 与
+   `docs/standards/sp800-38b-cmac/02-Subkeys.md` 里的 `mode_*` 写法改为基元，并注明演示证据。
+
+当前指纹（`node scripts/p4-signoff-review.mjs`，problems=0，12 条 self-check 与面板同算法）：
+
+| 条款 | 档位 | 步骤 | 指纹 |
+|---|---|---|---|
+| sp800-38b-cmac/01-CMAC | build | 4 | `b5f864be` |
+| sp800-38b-cmac/02-Subkeys | build | 4 | `6b1eaa59` |
+| sp800-38b-cmac/03-MAC | build | 8 | `e101b377` |
+| sp800-38c-ccm/01-CCM | missing（导航页） | 2 | `29504b8e` |
+| sp800-38c-ccm/02-Formatting | build | 6 | `0a7097cf` |
+| sp800-38c-ccm/03-CBC-MAC | build | 3 | `216b7bd5` |
+| sp800-38c-ccm/04-CTR | build | 4 | `d18c306f` |
+
+探针：CMAC 9/9、CCM 18/18 全 pass。签核导出件：
+`signoff/sp800-38b-cmac-2026-12-01.json`（3 条）与 `signoff/sp800-38c-ccm-2026-12-01.json`（4 条），
+operator=DTY，`npm run signoff:check` 读数 `files=2 records=7 errors=0`。
+
+**注意**：§3/§4 表里的指纹是 2026-11-23 的快照，已被本节取代；对着旧值复核会得到一组假 stale。

@@ -63,16 +63,18 @@ function generatePython(state: unknown): string {
   }
 }
 
-describe('反解析产物过类型门禁（63 个 demo）', () => {
+describe('反解析产物过类型门禁（68 个 demo）', () => {
   it('0 mismatch / 0 unknown，配对结构与 demo 基线一致', () => {
     const contract = loadContract();
     const files = workspaceFiles();
+    // 63 → 68（2026-12-01）：新增 AES-Whole / SM4-Whole / BLAKE2b / Miller-Rabin / Ascon-Permute
+    // 五个演示工作区；分母口径不变（另 3 个未跟踪新演示此前已计入）。
     // 61 → 63（2026-11-30）：新增 `Falcon-1024-Verify.json`（标准参数验签）与
     // `Falcon-FullChain.json`（n=4 全链）；分母口径不变
     // 60 → 61（2026-11-26）：`demos/procedures/Falcon-SamplerZ.json`（SamplerZ，
     // Falcon v1.2 Algorithm 15）登记为第 61 个演示工作区；分母口径不变
-    // （demos/ 6 个 + demos/procedures/ 57 个，tests.json 与 evidence.json 按 `blocks` 键排除）。
-    expect(files).toHaveLength(63);
+    // （demos/ 6 个 + demos/procedures/ 62 个，tests.json 与 evidence.json 按 `blocks` 键排除）。
+    expect(files).toHaveLength(68);
 
     const totals = { blocks: 0, pairs: 0, ok: 0, mismatch: 0, unknown: 0 };
     const failures: string[] = [];
@@ -97,9 +99,13 @@ describe('反解析产物过类型门禁（63 个 demo）', () => {
     // 1285 → 1287（2026-11-27）：`hash_sha256_compress` 的 `V` 收紧为 `Words32` 后
     // 从「无 check 不计对」变成「计一对」，两个 demo 各一处，故 pairs 与 ok 同步 +2。
     // 2231/1287 → 2278/1322（2026-11-30）：新增 Falcon-1024-Verify 与 Falcon-FullChain 两个 Demo。
-    // ok 1287 → 1316、unknown 0 → 6：全链 Demo 的 6 个形参声明为 Falcon 域类型（`bigpoly` / `fft_poly`），
-    // 反解析方向拿不到 Python 签名里的类型提示（原生 procedure 不写注解），因此这 6 对落在 unknown
-    // 而不是 mismatch——这是词表精度损失，不是往返错误。
-    expect(totals).toEqual({ blocks: 2278, pairs: 1322, ok: 1316, mismatch: 0, unknown: 6 });
+    // 2278/1322 → 2779/1543（2026-12-01）：CCM/XTS 演示由复合块改为基元图（块数大增），
+    // 并新增 5 个演示。unknown 的来源一直是同类：原生 `math_arithmetic` 与循环计数器无法定型；
+    // 另有全链 Demo 的 6 个形参声明为 Falcon 域类型（`bigpoly` / `fft_poly`），反解析方向拿不到
+    // Python 签名里的类型提示（原生 procedure 不写注解），因此这 6 对落在 unknown 而不是 mismatch
+    // ——这是词表精度损失，不是往返错误。
+    // 2779/1543 → 2810/1563（2026-12-02）：`271a7f1` 的同一批演示重建在提交树上的实际读数
+    // （工作区里 1543 是重建前的旧值）；ok 1462 → 1476、unknown 81 → 87，mismatch 仍为 0。
+    expect(totals).toEqual({ blocks: 2810, pairs: 1563, ok: 1476, mismatch: 0, unknown: 87 });
   });
 });

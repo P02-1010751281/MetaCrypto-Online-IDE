@@ -48,7 +48,7 @@ describe('索引新鲜度', () => {
     expect(readFileSync(PRODUCT_INDEX)).toEqual(readFileSync(ARCHIVE_INDEX));
   });
 
-  it('规模与块清单一致（288 块、中英标签各 288、59 个块带下拉选项）', () => {
+  it('规模与块清单一致（400 块 = 契约 288 ∪ 已注册 112、中英标签各 396、123 个块带下拉选项）', () => {
     // 257 → 261（2026-11-28）：索引此前未跟上两次已提交的块登记——`falcon_samplerz`
     // （§197）与 `data_int_list_to_words32`（bf90dc3）都在代码里但没进索引；本次重建补上这 2 块，
     // 再加上新增的 `falcon_compress` / `falcon_decompress`（§199），合计 257 + 4 = 261。
@@ -79,14 +79,30 @@ describe('索引新鲜度', () => {
     // 11 个降格身份退出（其中 `ccm_encrypt`、`gcm_encrypt`、`hkdf` 等带下拉，选项块数因此
     // 67 → 59），新增的 AES/SM4 整块、BLAKE2b、Miller-Rabin、Ascon 置换与 6 个 `data_*`
     // 基元并入；中英标签齐备，`localizedZh` 38 → 46。
-    // 索引必须用「契约键」口径重建，不能用把模板块/原生块并进来的实验性索引器（那会得到 400 型）。
-    expect(index.stats.blockTypes).toBe(288);
-    expect(index.blocks).toHaveLength(288);
-    expect(index.stats.labelCoverage.en).toEqual({ labeled: 288, total: 288 });
-    expect(index.stats.labelCoverage.zh).toEqual({ labeled: 288, total: 288 });
-    expect(index.stats.localizedZh).toBe(46);
-    expect(index.blocks.filter((block) => block.options.length > 0)).toHaveLength(59);
+    // 2026-12-02：口径回到「契约键 ∪ 已注册块」。2026-12-01 那句「实验性索引器（那会得到 400 型）」
+    // 撤掉——`R3-ABSENCE-CONTRACT.md` §2.5 记有 owner 2026-11-26 的授权与验收读数：只按契约建索引，
+    // 26 个 `proc_*` 模板（用户能从「加密模板」勾选后拖进工作区）与 86 个 Blockly 原生块会被答成
+    // 「库里没有」。288 只是契约键数，索引覆盖的是用户真能拖进工作区的块。现在的拆法：
+    // 契约 288 键 ⊆ 索引，另加 112 个已注册但不在契约里的块（端口信息为空，结构化筛选不认它们）。
+    // 三席评审（advisory-r5）一致选这一口径；`localizedZh` 46 → 138 是 112 个新块带来的派生量。
+    expect(index.stats.blockTypes).toBe(400);
+    expect(index.blocks).toHaveLength(400);
+    expect(index.stats.labelCoverage.en).toEqual({ labeled: 396, total: 400 });
+    expect(index.stats.labelCoverage.zh).toEqual({ labeled: 396, total: 400 });
+    // 缺显示文本的 4 个是 Blockly 原生块，不是漏采。
+    expect(index.stats.unlabeled.en).toEqual(['ctrl_assign', 'logic_compare', 'math_arithmetic', 'text']);
+    expect(index.stats.localizedZh).toBe(138);
+    expect(index.blocks.filter((block) => block.options.length > 0)).toHaveLength(123);
     expect(index.stats.creationErrors).toHaveLength(0);
+  });
+
+  it('契约键是索引块集合的子集（口径变更后仍守住契约面）', () => {
+    // 「索引覆盖更宽」不等于「契约被绕过」：契约登记的每一个原子块都必须在索引里，
+    // 且契约键数仍由 BLOCK-IO-CONTRACT.json 决定，不跟索引规模共用同一个字面量。
+    const contractKeys = Object.keys(JSON.parse(readFileSync(CONTRACT, 'utf8')) as Record<string, unknown>);
+    const indexed = new Set(index.blocks.map((block) => block.blockType));
+    expect(contractKeys).toHaveLength(288);
+    expect(contractKeys.filter((key) => !indexed.has(key))).toEqual([]);
   });
 });
 

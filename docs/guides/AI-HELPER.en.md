@@ -29,7 +29,7 @@ Type one sentence into **Doc search** (for example "which steps does one block c
 
 The **Include standard PDFs** checkbox on the query row controls the search scope:
 
-- unchecked: only Markdown body text under `docs/**/*.md`;
+- unchecked: only Markdown body text under `docs/**/*.md` (internal review material in `docs/audits/` stays out of the retrieval corpus but remains browsable in the doc centre);
 - checked: the standard PDF page index is searched as well, and hits carry a `PDF` marker and a page number;
 - PDF originals are third-party standards and are not bundled, so a PDF hit never opens a file; it only reports "path + page".
 
@@ -63,7 +63,15 @@ When there are hits, an answer card appears above the result list, titled **Answ
 
 When the corpus holds no section that directly supports an answer, the card does not pass off "the nearest section" as an answer:
 
-1. it states "no evidence was found that directly answers this";
+1. it **says what to try next, split by cause** (`AnswerRefusal`):
+
+   | Cause | Meaning | Suggested next step |
+   |---|---|---|
+   | `no-candidates` | the corpus has no material on this topic | rephrasing will not help; browse the docs index |
+   | `named-missed` | the named object appears in no candidate section | use a broader phrasing, or check whether it has a docs page |
+   | `pattern-missed` | a section covers the topic but not in the asked sentence form (e.g. "three steps", "flow") | ask differently |
+   | `low-coverage` | candidates exist, but too few question terms appear in them | look at the nearest sections below |
+
 2. it lists the missing question terms (up to six, `missing: …`);
 3. it points at the nearest related sections below for the user to check.
 
@@ -220,7 +228,7 @@ A failure never swallows the answer: the retrieval result and its evidence stay 
 
 | Command | Purpose |
 |---|---|
-| `npm run docs:index` | Rebuild the Markdown doc index (`docs/**/*.md`, dot-directories skipped) |
+| `npm run docs:index` | Rebuild the Markdown doc index (`docs/**/*.md`, dot-directories and `docs/audits/` skipped) |
 | `npm run docs:index:pdf` | Rebuild the standard PDF page index |
 | `npm run docs:index:check` | Verify the index matches the current corpus |
 

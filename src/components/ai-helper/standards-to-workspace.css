@@ -51,7 +51,7 @@
   flex-direction: column;
   gap: 10px;
   min-height: 0;
-  padding: 10px var(--panel-pad-x, 12px) 14px;
+  padding: 8px var(--panel-pad-x) 8px;
   overflow: auto;
 }
 

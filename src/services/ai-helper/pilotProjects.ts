@@ -34,6 +34,11 @@ export interface PilotProjectSummary {
   bytes: number;
   sha256: string;
   source: { path: string; sha256: string; bytes: number };
+  /**
+   * 这份工程跑官方向量的结论（构建期从读数制品登记）：`pass` 为真才算跑通。
+   * 缺失表示没有登记过读数——签核指纹据此区分「没测」与「测过且通过」，不把两者等同。
+   */
+  vectors?: { source: string; sha256: string; name: string; pass: boolean };
 }
 
 export type OpenPilotOutcome =

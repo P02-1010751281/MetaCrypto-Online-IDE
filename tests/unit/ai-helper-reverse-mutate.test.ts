@@ -2,7 +2,7 @@
 /**
  * 代码 → 工作区（B1b）字段变异回归：demo 里的字段取值只是「一种取值」，不是形态本身。
  *
- * 63 个 demo 往返全等（ai-helper-reverse-sweep）证明的是「demo 里那些字段值能还原」；
+ * 68 个 demo 往返全等（ai-helper-reverse-sweep）证明的是「demo 里那些字段值能还原」；
  * 用户真正会遇到的是同一批块、不同取值的工作区。这里把每个 demo 的字段按类型改掉，
  * 再走同一条链（生成 Python → 反解析 → 再生成），代码块必须逐块相等、诊断必须为 0。
  *
@@ -102,7 +102,10 @@ const MUTATIONS: Record<'dropdown' | 'text' | 'number', Mutation> = {
     for (const block of workspace.getAllBlocks(false)) {
       for (const input of block.inputList) {
         for (const field of input.fieldRow) {
-          if (!(field instanceof Blockly.FieldTextInput) || field.name === 'NAME') continue;
+          // NAME 是过程名、VAR 是循环变量名：两者都必须是合法标识符，TEXT_POOL 里的
+          // `7`/`1011` 会生成 `for 7 in range(...)` 这种非法 Python——那是无效输入，
+          // 不是「字段取值变了」的变异，闯不进来就不该算往返失败。
+          if (!(field instanceof Blockly.FieldTextInput) || field.name === 'NAME' || field.name === 'VAR') continue;
           const value = TEXT_POOL[(shift + changed) % TEXT_POOL.length];
           try {
             field.setValue(value);
@@ -176,15 +179,17 @@ function roundTrip(raw: unknown, mutate: Mutation, shift: number): { changed: nu
   return { changed, failures: [] };
 }
 
-describe('反解析字段变异回归（63 个 demo）', () => {
+describe('反解析字段变异回归（68 个 demo）', () => {
   it('下拉四轮 / 文本 / 数字变异后往返全等且零诊断', () => {
     const files = workspaceFiles();
+    // 63 → 68（2026-12-01）：新增 AES-Whole / SM4-Whole / BLAKE2b / Miller-Rabin / Ascon-Permute
+    // 五个演示工作区；分母口径不变（另 3 个未跟踪新演示此前已计入）。
     // 61 → 63（2026-11-30）：新增 `Falcon-1024-Verify.json`（标准参数验签）与
     // `Falcon-FullChain.json`（n=4 全链）；分母口径不变
     // 60 → 61（2026-11-26）：`demos/procedures/Falcon-SamplerZ.json`（SamplerZ，
     // Falcon v1.2 Algorithm 15）登记为第 61 个演示工作区；分母口径不变
-    // （demos/ 6 个 + demos/procedures/ 57 个，tests.json 与 evidence.json 按 `blocks` 键排除）。
-    expect(files).toHaveLength(63);
+    // （demos/ 6 个 + demos/procedures/ 62 个，tests.json 与 evidence.json 按 `blocks` 键排除）。
+    expect(files).toHaveLength(68);
     const failures: string[] = [];
     let dropdownRuns = 0;
     let textRuns = 0;
@@ -215,6 +220,10 @@ describe('反解析字段变异回归（63 个 demo）', () => {
     // 覆盖量钉子：demo 或块定义变动导致变异面缩水时直接红。
     // textRuns 35 → 36：Falcon SamplerZ 的 def 名被文本变异覆盖到（+1）；下拉与数字变异面不变。
     // 76/36 → 80/38（2026-11-30）：新增两个 Falcon Demo 带来的下拉面（`pq_xof` 的 ALGO 等）与文本面。
-    expect({ dropdownRuns, textRuns, numberRuns }).toEqual({ dropdownRuns: 80, textRuns: 38, numberRuns: 2 });
+    // 80/38/2 → 100/40/5（2026-12-01）：CCM/XTS 演示改用基元图（`ctrl_abort` 的 MESSAGE、
+    // `data_value` 等文本面增加），数字面来自新演示里的 `math_number`。
+    // 文本变异跳过 NAME（过程名）与 VAR（循环变量名）：两者必须是合法标识符，
+    // TEXT_POOL 里的 `7`/`1011` 会生成非法 Python，属无效输入而非字段变异。
+    expect({ dropdownRuns, textRuns, numberRuns }).toEqual({ dropdownRuns: 100, textRuns: 40, numberRuns: 5 });
   });
 });

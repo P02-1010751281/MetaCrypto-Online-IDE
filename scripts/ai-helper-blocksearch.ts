@@ -23,12 +23,20 @@ import { resolve } from 'node:path';
 import {
   compareCodePoint,
   search,
+  searchWithAbsence,
   type BlockIndex,
   type IndexEntry,
   type SearchHit,
   type SearchOptions,
 } from '@/services/ai-helper/block-search';
 
+import {
+  ExpectError,
+  judgeNoneASegment,
+  loadExpectContext,
+  normalizeExpect,
+  type ExpectSpec,
+} from './ai-helper-eval-expect';
 import { bootBlockly } from './ai-helper-workspace-boot';
 
 const ROOT = process.cwd();
@@ -52,7 +60,11 @@ interface RawSignature { type?: unknown; python?: { template?: unknown; definiti
 interface FieldLike { getText?: () => unknown; getValue?: () => unknown; getOptions?: (useCache?: boolean) => unknown }
 interface LiveLabelBlock { inputList: Array<{ fieldRow?: FieldLike[] }>; dispose: () => void; getTooltip?: () => unknown }
 interface LiveWorkspace { newBlock: (type: string) => LiveLabelBlock; dispose: () => void }
-interface Runtime { Workspace: new () => LiveWorkspace }
+interface Runtime {
+  Workspace: new () => LiveWorkspace;
+  /** 已注册块类型表：用来补齐契约里没有的模板块与原生块。 */
+  Blocks?: Record<string, unknown>;
+}
 // ---------------------------------------------------------------- 小工具
 
 function asStringArray(value: unknown): string[] | null {
@@ -167,8 +179,16 @@ async function runIndex(): Promise<void> {
   for (const signature of signatureFile.signatures ?? []) {
     if (typeof signature.type === 'string') signatures.set(signature.type, signature);
   }
-  const blockTypes = Object.keys(contract).sort(compareCodePoint);
   const runtime = (await bootBlockly()) as unknown as Runtime;
+  // 契约只登记「原子块」的端口；模板块（proc_*）与 Blockly 原生块不在其中，但它们同样是
+  // 用户能从界面上拖进工作区的积木。只按契约建索引会让检索与缺席判定同时漏掉它们：
+  // 实测 `ML-KEM 封装` 会答「库里没有」，而 `proc_mlkem_encaps` 正是从官方 Demo 提取的模板。
+  // 这里把「已注册但不在契约里」的块并进来；端口信息契约没有就留空（结构化筛选不认它们）。
+  const registered = Object.keys(runtime.Blocks ?? {});
+  const contractKeys = Object.keys(contract);
+  const contractSet = new Set(contractKeys);
+  const extraRegistered = registered.filter((type) => !contractSet.has(type)).sort(compareCodePoint);
+  const blockTypes = [...contractKeys, ...extraRegistered].sort(compareCodePoint);
   const labelsByType = new Map<string, { en: string[]; zh: string[] }>();
   const optionsByType = new Map<string, string[]>();
   const tooltipByType = new Map<string, { en: string; zh: string }>();
@@ -304,7 +324,7 @@ function runQuery(argv: string[]): void {
 
 // ---------------------------------------------------------------- eval 子命令
 
-interface EvalQuery { id: string; query?: string; in?: string[] | string; out?: string[] | string; text: string; expect: string[]; note?: string }
+interface EvalQuery { id: string; query?: string; in?: string[] | string; out?: string[] | string; text: string; expect: unknown; note?: string }
 interface EvalRow {
   id: string; query: string; in: string[]; out: string[]; expected: string[];
   top5: Array<{ blockType: string; score: number; matched: MatchedReason[] }>;
@@ -312,27 +332,57 @@ interface EvalRow {
 }
 
 const asTypes = (value: string[] | string | undefined): string[] => (value == null ? [] : Array.isArray(value) ? value : [value]);
+
+/**
+ * 三档规范化：`expect` 一定是 `string[]` 或三档对象。任何不自洽都抛 `ExpectError`，
+ * 逐条原因直接进 stderr——坏题必须在跑分之前红，而不是静默算成 0 分。
+ *
+ * 全部题目都是 `blocks` 档且没有 `source`/`signedBy` 时（五套旧集就是这种），报表仍走 v1 格式，
+ * 保证与已提交版本 `cmp` 逐字节相同。出现新档位才切 v2：不设 `target`/`pass`（规格 §5.3）。
+ */
+function normalizeQueries(queryPath: string, entries: EvalQuery[]): { id: string; text: string; spec: ExpectSpec }[] {
+  const context = loadExpectContext(ROOT);
+  const issues: string[] = [];
+  const out = entries.map((entry) => {
+    try {
+      return { id: entry.id, text: entry.text, spec: normalizeExpect(entry.expect, context, `${queryPath} ${entry.id}`) };
+    } catch (caught) {
+      if (!(caught instanceof ExpectError)) throw caught;
+      issues.push(...caught.issues);
+      return null;
+    }
+  });
+  if (issues.length) throw new Error(`expect 校验未通过（${issues.length} 处）：\n- ${issues.join('\n- ')}`);
+  return out as { id: string; text: string; spec: ExpectSpec }[];
+}
+
 async function runEval(queryPath = QUERIES_PATH, reportPath = REPORT_PATH): Promise<void> {
   const index = loadIndex();
   const queryFile = readJson(queryPath) as { queries?: EvalQuery[] };
   const queries = queryFile.queries ?? [];
   if (!queries.length) throw new Error(`没有可评测的查询：${queryPath}`);
-  const rows: EvalRow[] = queries.map((entry) => {
+  const specs = normalizeQueries(queryPath, queries);
+  const legacy = specs.every((item) => item.spec.kind === 'blocks' && !item.spec.source && !item.spec.signedBy);
+  const rows: EvalRow[] = queries.map((entry, position) => {
+    const spec = specs[position].spec;
+    // 只有 blocks 档有机器判据；demo 的自动段与 none 的 A/B 段另立读数，不混进 hit。
+    const expected = spec.kind === 'blocks' ? spec.blocks : spec.kind === 'demo' ? spec.requiredBlocks : spec.components;
     const options: SearchOptions = { inTypes: asTypes(entry.in), outTypes: asTypes(entry.out), text: entry.text, limit: 5 };
     const hits = search(index, options);
     const top5 = hits.map((hit) => ({ blockType: hit.blockType, score: hit.score, matched: hit.matched }));
     const topTypes = top5.map((hit) => hit.blockType);
-    const covered = entry.expect.filter((type) => topTypes.includes(type));
+    const covered = expected.filter((type) => topTypes.includes(type));
+    const judgeable = spec.kind === 'blocks';
     return {
       id: entry.id,
       query: entry.query ?? entry.text,
       in: options.inTypes,
       out: options.outTypes,
-      expected: entry.expect,
+      expected,
       top5,
-      hit: covered.length > 0,
+      hit: judgeable ? covered.length > 0 : false,
       covered,
-      missingExpected: entry.expect.filter((type) => !topTypes.includes(type)),
+      missingExpected: expected.filter((type) => !topTypes.includes(type)),
     };
   });
   const hits = rows.filter((row) => row.hit).length;
@@ -340,15 +390,91 @@ async function runEval(queryPath = QUERIES_PATH, reportPath = REPORT_PATH): Prom
   const meanExpectedRecall = rows.length
     ? rows.reduce((sum, row) => sum + row.covered.length / Math.max(row.expected.length, 1), 0) / rows.length
     : 0;
-  const report = {
-    schemaVersion: 1,
+  const meta = {
     index: { path: 'experiments/ai-helper-2026-11-14/out/block-index.json', blockTypes: index.stats.blockTypes, labelCoverage: index.stats.labelCoverage, localizedZh: index.stats.localizedZh },
-    target: TARGET_RECALL, pass: recallAt5 >= TARGET_RECALL, recallAt5, meanExpectedRecall, queries: rows,
-    misses: rows.filter((row) => !row.hit).map((row) => ({ id: row.id, query: row.query, expected: row.expected, top5: row.top5.map((hit) => hit.blockType) })),
   };
-  writeFileSync(reportPath, `${JSON.stringify(report, null, 2)}\n`);
-  console.log(`recall@5 = ${(recallAt5 * 100).toFixed(1)}% (${hits}/${rows.length})，期望集合平均召回 ${(meanExpectedRecall * 100).toFixed(1)}%`);
+  if (legacy) {
+    const report = {
+      schemaVersion: 1,
+      ...meta,
+      target: TARGET_RECALL, pass: recallAt5 >= TARGET_RECALL, recallAt5, meanExpectedRecall, queries: rows,
+      misses: rows.filter((row) => !row.hit).map((row) => ({ id: row.id, query: row.query, expected: row.expected, top5: row.top5.map((hit) => hit.blockType) })),
+    };
+    writeFileSync(reportPath, `${JSON.stringify(report, null, 2)}\n`);
+    console.log(`recall@5 = ${(recallAt5 * 100).toFixed(1)}% (${hits}/${rows.length})，期望集合平均召回 ${(meanExpectedRecall * 100).toFixed(1)}%`);
+  } else {
+    // v2：分档报数，不加权、不设通过线（规格 §5.1、§5.3）。
+    const byKind = { blocks: 0, demo: 0, none: 0 };
+    for (const item of specs) byKind[item.spec.kind] += 1;
+    const blocksRows = rows.filter((_, index2) => specs[index2].spec.kind === 'blocks');
+    const blocksHits = blocksRows.filter((row) => row.hit).length;
+    // none 档 A 段（2026-11-26 起可机器判）：拒答功能由 `searchWithAbsence` 提供，
+    // 「含『没有现成块』这层意思」落到 `absence != null`，`components` 落到
+    // `absence.existingBlocks`。但**仍不计入通过率**——规格 §2.3 的解除条件没变：
+    // 「这些块能否真拼出目标」要靠人工抽检（components 人工抽检并记录抽检人与题号）。
+    const noneReadings = rows
+      .map((row, index2) => ({ row, spec: specs[index2].spec }))
+      .filter(({ spec }) => spec.kind === 'none')
+      .map(({ row, spec }) => {
+        const absence = searchWithAbsence(index, {
+          inTypes: row.in,
+          outTypes: row.out,
+          text: String(row.query),
+          limit: 5,
+        }).absence;
+        // 判据抽在 `judgeNoneASegment` 里，这里只取数（那个函数有独立单测与阴性对照）。
+        const verdict = judgeNoneASegment(absence ?? null);
+        return {
+          id: row.id,
+          query: row.query,
+          declared: spec.kind === 'none' ? spec.components : [],
+          absence: absence ? { reason: absence.reason, missingFunctions: absence.missingFunctions } : null,
+          components: verdict.components,
+          satisfied: verdict.satisfied,
+          shortfall: verdict.shortfall,
+        };
+      });
+    const noneSatisfied = noneReadings.filter((item) => item.satisfied).length;
+    const report = {
+      schemaVersion: 2,
+      ...meta,
+      counts: byKind,
+      readings: {
+        blocksHitRate: blocksRows.length ? blocksHits / blocksRows.length : null,
+        demoAutoSegment: 'not-scored',
+        // A 段已可机器判，但**只登记读数**：解除条件仍是人工抽检 components（规格 §2.3）。
+        noneRegistration: 'not-scored',
+        noneASegment: noneReadings.length
+          ? {
+              judgeable: 'absence!=null && components>=2',
+              satisfied: noneSatisfied,
+              total: noneReadings.length,
+              note: '只登记读数，不计入通过率；解除条件见 R3-TASK-SET-SPEC.md §2.3',
+            }
+          : null,
+      },
+      noneReadings,
+      queries: rows.map((row, index2) => ({ ...row, spec: specs[index2].spec })),
+      misses: rows
+        .map((row, index2) => ({ row, spec: specs[index2].spec }))
+        .filter(({ row, spec }) => spec.kind === 'blocks' && !row.hit)
+        .map(({ row }) => ({ id: row.id, query: row.query, expected: row.expected, top5: row.top5.map((hit) => hit.blockType) })),
+    };
+    writeFileSync(reportPath, `${JSON.stringify(report, null, 2)}\n`);
+    console.log(
+      `分档题数 blocks=${byKind.blocks} demo=${byKind.demo} none=${byKind.none}；` +
+        `blocks 档命中 ${blocksHits}/${blocksRows.length}；demo 自动段与 none 仅登记，不计通过率`,
+    );
+    if (noneReadings.length) {
+      console.log(`none 档 A 段：满足 ${noneSatisfied}/${noneReadings.length}（只登记，不计通过率）`);
+      for (const item of noneReadings.filter((entry) => !entry.satisfied)) {
+        console.log(`  A 段未满足 ${item.id} 「${item.query}」${item.shortfall === 'components<2' ? `components 只有 ${item.components.length} 个` : '判据未报缺席'}`);
+      }
+    }
+  }
   for (const row of rows.filter((item) => !item.hit)) {
+    const kind = specs[rows.indexOf(row)]?.spec.kind;
+    if (kind !== 'blocks') continue;
     console.log(`未命中 ${row.id} 「${row.query}」期望 ${row.expected.join(', ')}；前5 ${row.top5.map((hit) => hit.blockType).join(', ')}`);
   }
   for (const row of rows.filter((item) => item.hit && item.missingExpected.length)) {
@@ -357,10 +483,22 @@ async function runEval(queryPath = QUERIES_PATH, reportPath = REPORT_PATH): Prom
   console.log(`已写 ${reportPath}`);
 }
 
+/** 只校验不跑分：给第 3 步出题时用，能在写进集子之前就拒掉坏题。 */
+function runCheckExpect(queryPath: string): void {
+  const queryFile = readJson(queryPath) as { queries?: EvalQuery[] };
+  const queries = queryFile.queries ?? [];
+  if (!queries.length) throw new Error(`没有可校验的查询：${queryPath}`);
+  const specs = normalizeQueries(queryPath, queries);
+  const byKind = { blocks: 0, demo: 0, none: 0 };
+  for (const item of specs) byKind[item.spec.kind] += 1;
+  console.log(`校验通过 ${queries.length} 题：blocks=${byKind.blocks} demo=${byKind.demo} none=${byKind.none}`);
+}
+
 // ---------------------------------------------------------------- 入口
 function usage(): void {
-  console.log('用法: ai-helper-blocksearch <index|query|eval|eval-hard> [选项]');
+  console.log('用法: ai-helper-blocksearch <index|query|eval|eval-hard|check-expect> [选项]');
   console.log('  query --in <Type> --out <Type> --text <词> --limit N [--json]');
+  console.log('  check-expect <查询文件>   只校验 expect 三档，不跑分（出题时用）');
 }
 
 async function main(): Promise<void> {
@@ -380,6 +518,10 @@ async function main(): Promise<void> {
   }
   if (command === 'eval-hard') {
     await runEval(HARD_QUERIES_PATH, HARD_REPORT_PATH);
+    return;
+  }
+  if (command === 'check-expect') {
+    runCheckExpect(rest[0] ? resolve(ROOT, rest[0]) : QUERIES_PATH);
     return;
   }
   usage();

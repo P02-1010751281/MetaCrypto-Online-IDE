@@ -18,8 +18,11 @@
  *     2026-11-24 第一轮修答案层三处判据错误（疑问字、接缝按 df 判、标题算覆盖）回到 16/15
  *     （RESULTS §169）；第二轮把硬闸门从六条问句类型收窄到只留序列类，24 答 / 23 对
  *     （RESULTS §170）。
- *   - 留出集（未参与调参）合计 78 题：作答 70 条、答对 47 条；第一轮后是 54 / 39。
- *     其中留出集 2（12 题）：top1 8/12，作答 8 条、答对 5 条。
+ *   - 留出集（未参与调参）合计 78 题：作答 71 条、答对 50 条、错答 21 条（2026-12-01
+ *     实测，逐套数值钉在「六套留出集的错答率」一条里）；第一轮后是 54 / 39。
+ *     其中留出集 2（12 题）：top1 8/12，作答 8 条、答对 5 条、错答 3 条。
+ *   - 拒答分四类原因（`AnswerRefusal`）：语料里没有、点名实体缺席、句式不符、覆盖度不够。
+ *     界面据此说清「换个问法有没有用」，不再一律「没找到依据」。
  * 留出集的数字仍然低于调参集，这是真实泛化差距，不许为了让调参集变绿去调它的阈值。
  * 语料或索引更新后数字会变，改这里必须同步改 RESULTS。
  */
@@ -33,6 +36,7 @@ import {
   answerHits,
   indexTermStats,
   splitSentences,
+  type AnswerRefusal,
 } from '@/services/ai-helper/doc-answer';
 import { parseDocIndex, searchDocs } from '@/services/ai-helper/doc-search';
 import { queryTerms, stripMarkdown } from '@/services/ai-helper/doc-tokenize';
@@ -209,6 +213,70 @@ describe('答案层（真实索引与文档树）', () => {
     // docs/build/rsa.md 仍不在期望集），作答 6→7、正确 5 不变；top1 不变。
     // 2026-11-24 第二轮：闸门收窄后作答 6→8、正确 5 不变（多答的两条出处不在期望集）。
     expect({ top1, answered, correct }).toEqual({ top1: 8, answered: 8, correct: 5 });
+  });
+
+  it('六套留出集的错答率：答对数不低于、错答数不高于钉定值', async () => {
+    // 为什么单列这一条：此前只有调参集与留出集 2 报过「作答/答对」，其余四套留出集的
+    // **错答**没人看。错答（答了，但出处不在期望里）才是产品风险——用户看到的是一句
+    // 带出处的答案，而那句不该被当成答案（RESULTS §209 记了 22 条错答的清单）。
+    // 判据所以是双向的：答对数不得下降；错答数不得上升。只钉答对数会放过「多答多错」。
+    const BOUNDS = [
+      { file: 'docsearch-holdout.json', correct: 14, wrong: 6 },
+      { file: 'docsearch-holdout2.json', correct: 5, wrong: 3 },
+      { file: 'docsearch-holdout3.json', correct: 7, wrong: 5 },
+      { file: 'docsearch-holdout4.json', correct: 8, wrong: 3 },
+      { file: 'docsearch-holdout5.json', correct: 9, wrong: 2 },
+      { file: 'docsearch-holdout6.json', correct: 7, wrong: 2 },
+    ] as const;
+    for (const bound of BOUNDS) {
+      const cases = JSON.parse(
+        readFileSync(resolve(ROOT, `experiments/ai-helper-2026-11-14/${bound.file}`), 'utf8'),
+      ) as Array<{ q: string; expect: string[] }>;
+      let answered = 0;
+      let correct = 0;
+      for (const testCase of cases) {
+        const hits = searchDocs(index, testCase.q, { limit: 6 });
+        const result = await answerHits(testCase.q, hits, loadText, { stats });
+        if (!result.best) continue;
+        answered += 1;
+        // 负例（没有期望出处）只要作答就算错答：那类问题本该拒答。
+        if (!testCase.expect.length) continue;
+        if (testCase.expect.some((prefix) => result.best!.evidence.path.startsWith(prefix))) correct += 1;
+      }
+      const wrong = answered - correct;
+      expect.soft(correct, `${bound.file} 答对 ${correct} 条，低于下限 ${bound.correct}`).toBeGreaterThanOrEqual(
+        bound.correct,
+      );
+      expect.soft(wrong, `${bound.file} 错答 ${wrong} 条，高于上限 ${bound.wrong}`).toBeLessThanOrEqual(
+        bound.wrong,
+      );
+    }
+  });
+
+  it('拒答原因可分辨：四种成因各落在一个真实问题上', async () => {
+    // 拒答原因不是文案，是判据：它决定界面能不能告诉用户「换个问法有用吗」。
+    // 四类分别取真实题（不是合成夹具），因此这条同时是「枚举真的接在产出点上」的证明。
+    const cases: Array<{ q: string; reason: AnswerRefusal; why: string }> = [
+      { q: 'React 的 useEffect 怎么用', reason: 'no-candidates', why: '语料里没有相关段落，检索候选为空' },
+      { q: 'RSA 的 OAEP 编码怎么做', reason: 'named-missed', why: '点名 rsa/oaep，但没有候选段落在讲它' },
+      { q: 'ML-KEM 密钥封装的三步', reason: 'pattern-missed', why: '序列类问句，选中句里凑不出「三步/流程」句式' },
+      { q: 'HMAC 与 CMAC 的区别', reason: 'low-coverage', why: '有候选，但问题词覆盖度没过闸门' },
+    ];
+    for (const item of cases) {
+      const hits = searchDocs(index, item.q, { limit: 6 });
+      const result = await answerHits(item.q, hits, loadText, { stats });
+      expect(result.best, `${item.q} 应当拒答（${item.why}）`).toBeNull();
+      expect(result.refusal, `${item.q} 的拒答原因（${item.why}）`).toBe(item.reason);
+    }
+    // 反向对照：答上的题不带原因，否则界面会把成功答案也标成「答不上来」。
+    const answered = await answerHits(
+      'SM4 的密钥扩展怎么算',
+      searchDocs(index, 'SM4 的密钥扩展怎么算', { limit: 6 }),
+      loadText,
+      { stats },
+    );
+    expect(answered.best).not.toBeNull();
+    expect(answered.refusal).toBeNull();
   });
 
   it('覆盖度阈值挡住「只有实体、没有问题」的答案', async () => {

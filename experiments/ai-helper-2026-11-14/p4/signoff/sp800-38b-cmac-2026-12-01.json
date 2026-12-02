@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "exportedAt": "2026-12-01T13:20:00.000Z",
+  "indexFingerprint": "experiments/ai-helper-2026-11-14/p4/verdicts-sp800-38b-cmac.json:aa5a8edbbfcc25b3222eefa66301ba86213059700138bae59348f0b9bf7c59ca,experiments/ai-helper-2026-11-14/p4/verdicts-sp800-38c-ccm.json:b9f36cb032a28fd2df5aa8c2c964af5695ee3034c85087271fd9cfbb774cc59e,experiments/ai-helper-2026-11-14/p4/verdicts.json:cbf6635bfee884c89037152174625134ac705f956c26fc7409d7720d019a6a7b",
+  "recordedIndexFingerprint": "experiments/ai-helper-2026-11-14/p4/verdicts-sp800-38b-cmac.json:aa5a8edbbfcc25b3222eefa66301ba86213059700138bae59348f0b9bf7c59ca,experiments/ai-helper-2026-11-14/p4/verdicts-sp800-38c-ccm.json:b9f36cb032a28fd2df5aa8c2c964af5695ee3034c85087271fd9cfbb774cc59e,experiments/ai-helper-2026-11-14/p4/verdicts.json:cbf6635bfee884c89037152174625134ac705f956c26fc7409d7720d019a6a7b",
+  "records": [
+    {
+      "standardId": "sp800-38b-cmac",
+      "clauseId": "01-CMAC",
+      "decision": "signed",
+      "operator": "DTY",
+      "at": "2026-12-01T13:20:00.000Z",
+      "note": "2026-12-01 复核：步骤已从已降格的 mode_ecb_encrypt/mode_cbc_encrypt 改指基元（aes_encrypt_block 等），指纹重算；CMAC-AES 演示沿用官方向量。",
+      "fingerprint": "01-CMAC|build|4|0|3|b5f864be",
+      "standardName": "NIST SP 800-38B",
+      "clauseTitle": "NIST SP 800-38B — CMAC 参考",
+      "currentFingerprint": "01-CMAC|build|4|0|3|b5f864be",
+      "fingerprintMatches": true
+    },
+    {
+      "standardId": "sp800-38b-cmac",
+      "clauseId": "02-Subkeys",
+      "decision": "signed",
+      "operator": "DTY",
+      "at": "2026-12-01T13:20:00.000Z",
+      "note": "2026-12-01 复核：L→K1→K2 的分解链改指 aes_encrypt_block；探针 subkey-l-convert/subkey-double 通过。",
+      "fingerprint": "02-Subkeys|build|4|0|1|6b1eaa59",
+      "standardName": "NIST SP 800-38B",
+      "clauseTitle": "CMAC — 子密钥生成原语",
+      "currentFingerprint": "02-Subkeys|build|4|0|1|6b1eaa59",
+      "fingerprintMatches": true
+    },
+    {
+      "standardId": "sp800-38b-cmac",
+      "clauseId": "03-MAC",
+      "decision": "signed",
+      "operator": "DTY",
+      "at": "2026-12-01T13:20:00.000Z",
+      "note": "2026-12-01 复核：逐块链按基元（data_bytes_slice/data_bytes_xor/aes_encrypt_block/ctrl_iterate）书写；CMAC-AES 演示逐字节比对官方值。",
+      "fingerprint": "03-MAC|build|8|0|1|e101b377",
+      "standardName": "NIST SP 800-38B",
+      "clauseTitle": "CMAC — CBC-MAC 与标签输出原语",
+      "currentFingerprint": "03-MAC|build|8|0|1|e101b377",
+      "fingerprintMatches": true
+    }
+  ]
+}

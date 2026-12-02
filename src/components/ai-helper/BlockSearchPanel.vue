@@ -3,10 +3,10 @@
     <div class="bsp">
       <!-- 头部只有「标题 + 图标动作」，样式取全局 panel-chrome.css 的一套。
            嵌进 检索助手（tab 容器）时头部由助手壳提供，这里让位。 -->
-      <div v-if="!embedded" class="section-head section-head--divided">
+      <div v-if="!embedded" class="section-head">
         <span class="section-title">{{ t('CRYPTO_BLOCK_SEARCH_TITLE', '查块') }}</span>
         <div class="section-actions">
-          <button class="ghost-btn" :title="t('CRYPTO_CLOSE', '关闭')" :aria-label="t('CRYPTO_CLOSE', '关闭')" @click="emit('close')">×</button>
+          <button class="ghost-btn" :title="ui('closePanel')" :aria-label="ui('closePanel')" @click="emit('close')">×</button>
         </div>
       </div>
 
@@ -45,6 +45,43 @@
       <p v-if="!query.trim() && !inType && !outType" class="bsp-hint">
         {{ t('CRYPTO_BLOCK_SEARCH_HINT', '写一句要做的事，或只选输入/输出类型做结构化筛选。') }}
       </p>
+      <!-- 缺席 ≠ 搜错：「库里确实没有这块」与「你的说法打不中」是两件事，界面不能都回
+           「换个说法」——那会让用户以为是自己问错了，去翻一个根本不存在的块。 -->
+      <div v-else-if="absence" class="bsp-absent">
+        <p class="bsp-hint bsp-absent-head">
+          {{ uiFormat('blockSearchAbsent', { names: absentAlgorithmNames }) }}
+        </p>
+        <p class="bsp-absent-missing">
+          {{ uiFormat('blockSearchAbsentMissing', { terms: absence.missingFunctions.join('、') }) }}
+        </p>
+        <template v-if="absence.existingBlocks.length">
+          <p class="bsp-absent-existing">{{ uiFormat('blockSearchAbsentExisting', { name: absentFirstAlgorithm }) }}</p>
+          <ul class="bsp-absent-list">
+            <li v-for="type in absence.existingBlocks" :key="type">
+              <code class="bsp-item-type">{{ type }}</code>
+            </li>
+          </ul>
+        </template>
+        <!-- 文案说「下面仍列出」就必须真列出来：只写提示不渲染结果，等于让用户去点一个
+             不存在的列表。这里直接复用同一套结果行。 -->
+        <template v-if="hits.length">
+          <p class="bsp-absent-near">{{ ui('blockSearchAbsentNearest') }}</p>
+          <ul class="bsp-results bsp-absent-results">
+            <li
+              v-for="(hit, index) in hits"
+              :key="`absent-${hit.blockType}`"
+              :class="['bsp-item', { 'bsp-item-active': index === active }]"
+              @mouseenter="active = index"
+              @click="insert(hit.blockType)"
+            >
+              <div class="bsp-item-head">
+                <span class="bsp-item-label">{{ labelOf(hit) }}</span>
+                <code class="bsp-item-type">{{ hit.blockType }}</code>
+              </div>
+            </li>
+          </ul>
+        </template>
+      </div>
       <p v-else-if="!hits.length" class="bsp-hint">
         {{ t('CRYPTO_BLOCK_SEARCH_EMPTY', '没有匹配的块。换个说法，或去掉输入/输出限制。') }}
       </p>
@@ -88,9 +125,9 @@ import { computed, nextTick, ref, watch } from 'vue';
 
 // `?raw` + 手工解析：索引是构建期产物（288 KB），走 JSON 模块会让 vue-tsc 推断一个巨大的字面量类型。
 import rawIndex from '@/services/ai-helper/block-index.json?raw';
-import { ui } from '@/composables/locale';
-import { search } from '@/services/ai-helper/block-search';
-import type { BlockIndex, SearchHit } from '@/services/ai-helper/block-search';
+import { ui, uiFormat } from '@/composables/locale';
+import { searchWithAbsence } from '@/services/ai-helper/block-search';
+import type { AbsenceReport, BlockIndex, SearchHit } from '@/services/ai-helper/block-search';
 import { blockToDocQuery } from '@/services/ai-helper/linkage';
 
 const props = defineProps<{
@@ -142,16 +179,23 @@ const filterSummary = computed(() => {
   return parts.join(' ');
 });
 
-const hits = computed<SearchHit[]>(() => {
+const result = computed(() => {
   const text = query.value.trim();
-  if (!text && !inType.value && !outType.value) return [];
-  return search(INDEX, {
+  if (!text && !inType.value && !outType.value) return { hits: [] as SearchHit[], absence: undefined as AbsenceReport | undefined };
+  return searchWithAbsence(INDEX, {
     inTypes: inType.value ? [inType.value] : [],
     outTypes: outType.value ? [outType.value] : [],
     text: text || null,
     limit: 12,
   });
 });
+
+const hits = computed<SearchHit[]>(() => result.value.hits);
+/** 只有检索内核判定「库里确实没有」时才有值；普通空结果是 `undefined`。 */
+const absence = computed<AbsenceReport | undefined>(() => result.value.absence);
+/** 算法规范名转界面写法：`ml-kem` → `ML-KEM`，`sha2` → `SHA2`。 */
+const absentAlgorithmNames = computed(() => (absence.value?.namedAlgorithms ?? []).map((name) => name.toUpperCase()).join(' / '));
+const absentFirstAlgorithm = computed(() => (absence.value?.namedAlgorithms[0] ?? '').toUpperCase());
 
 /** 结果行标题：中文标签优先，没有中文标签时退回英文标签。 */
 function labelOf(hit: SearchHit): string {
@@ -280,7 +324,7 @@ watch(hits, () => {
   font: inherit;
 }
 .bsp-filters {
-  padding: 0 var(--panel-pad-x) 6px;
+  padding: 8px var(--panel-pad-x) 8px;
   border-bottom: 1px solid var(--color-border, #d0d3d9);
 }
 .bsp-filters-summary {
@@ -315,6 +359,41 @@ watch(hits, () => {
   padding: 14px 12px;
   color: var(--color-text-secondary);
   line-height: 1.5;
+}
+/* 缺席提示：与「没有匹配」区分开，用信息色而不是灰字，避免读成检索失败。 */
+.bsp-absent {
+  flex: 1;
+  margin: 0;
+  padding: 12px;
+  overflow-y: auto;
+  border-left: 3px solid var(--color-info, #4a90d9);
+  background: var(--color-bg-subtle, transparent);
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+.bsp-absent-head {
+  margin: 0 0 6px;
+  padding: 0;
+  color: var(--color-text-primary, inherit);
+  font-weight: 600;
+}
+.bsp-absent-missing,
+.bsp-absent-existing,
+.bsp-absent-near {
+  margin: 6px 0 0;
+  padding: 0;
+}
+.bsp-absent-results {
+  max-height: 40%;
+  margin-top: 6px;
+}
+.bsp-absent-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
 }
 .bsp-results {
   flex: 1;

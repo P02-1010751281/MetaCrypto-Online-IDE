@@ -6,6 +6,7 @@
  * 本脚本逐条复核，不重新判定标准语义：
  *   1. 条款指纹（与 src/services/ai-helper/signoff.ts 的 clauseFingerprint 同算法）；
  *   2. 锚点：行区间在原文件内，且该切片的 sha256 等于产物记录的 slice_sha256；
+ *   3. 步骤点名的块：在活动契约、原生清单或已降格登记里；降格块的替代演示文件必须存在；
  *   3. 步骤：可见性取值合法、点名的块在 BLOCK-IO-CONTRACT.json 或原生核心块清单里；
  *      按脚本口径重算档位（全 canvas → build / 全 none → missing / 其余 partial）；
  *   4. 探针：connect-probe-*.json 全部 pass，并统计 blocked/allowed；
@@ -16,7 +17,7 @@
  * 输出 JSON 供人签核包引用：--out <path>；--verdicts <path> 可指向一份被改坏的副本做负向验证。
  */
 import { createHash } from 'node:crypto';
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -54,8 +55,13 @@ function fnv1a(text) {
   return hash.toString(16).padStart(8, '0');
 }
 
-/** 与 src/services/ai-helper/signoff.ts 的 clauseFingerprint 逐字同算法。 */
-function clauseFingerprint(clause) {
+/**
+ * 与 src/services/ai-helper/signoff.ts 的 clauseFingerprint 逐字同算法。
+ *
+ * 2026-12-01 起还绑两件东西：锚点的 `slice_sha256`（同一行区间里改写原文必须让指纹变），
+ * 以及试点工程的制品/源工程/向量读数（判据说「能搭」，工程说「搭出来跑通了」）。
+ */
+function clauseFingerprint(clause, pilot = null) {
   const canonical = [
     clause.clauseId,
     clause.tier,
@@ -64,8 +70,16 @@ function clauseFingerprint(clause) {
     (clause.gaps ?? []).join(';'),
     (clause.claimBoundaries ?? []).join(';'),
     clause.anchors
-      .map((anchor) => `${anchor.section}@${anchor.click.line_start}-${anchor.click.line_end ?? anchor.click.line_start}`)
+      .map(
+        (anchor) =>
+          `${anchor.section}@${anchor.click.line_start}-${anchor.click.line_end ?? anchor.click.line_start}#${anchor.slice_sha256 ?? ''}`,
+      )
       .join(';'),
+    pilot
+      ? `${pilot.sha256}|${pilot.source.sha256}|${
+          pilot.vectors ? `${pilot.vectors.sha256}:${pilot.vectors.pass}:${pilot.vectors.name}` : 'no-vectors'
+        }`
+      : 'no-pilot',
   ].join('|');
   return [
     clause.clauseId,
@@ -85,9 +99,28 @@ function clauseFingerprint(clause) {
  * 能直接 import `.ts`（类型剥离）；更老的 Node 上如实返回原因，由调用方报 skipped——
  * 校验不了就说校验不了，不把 skipped 记成通过。
  */
+/**
+ * 已降格为过程的块（`src/blocks/deprecated.ts` 是唯一事实源）。
+ *
+ * 判据不是「块还在契约里」：这些块被刻意移出活动块集合，但**仍注册**、旧工作区照旧打开。
+ * 它们在条款步骤里出现是合法的，条件是替代链不悬空——登记的演示工作区必须真的存在。
+ * 这一步同时给出「替代链零悬空」的可执行定义（此前这条只写在方案里，没有判据）。
+ */
+async function loadDeprecatedBlocks() {
+  try {
+    const url = pathToFileURL(join(ROOT, 'src/blocks/deprecated.ts')).href;
+    const mod = await import(url);
+    const entries = Object.entries(mod.DEPRECATED_BLOCKS ?? {});
+    const missingDemo = entries.filter(([, entry]) => !existsSync(join(ROOT, entry.demo)));
+    return { table: new Map(entries), reason: null, missingDemo };
+  } catch (error) {
+    return { table: new Map(), reason: error.message, missingDemo: [] };
+  }
+}
+
 async function loadProductFingerprint() {
   try {
-    const url = pathToFileURL(join(ROOT, 'src/services/ai-helper/signoff.ts')).href;
+    const url = pathToFileURL(join(ROOT, 'src/services/ai-helper/signoff-fingerprint.ts')).href;
     const module = await import(url);
     if (typeof module.clauseFingerprint !== 'function') {
       return { fn: null, reason: 'signoff.ts 未导出 clauseFingerprint' };
@@ -133,7 +166,7 @@ const tiers = (clause) => {
   return { expected: allCanvas ? 'build' : allNone ? 'missing' : 'partial', allCanvas, allNone };
 };
 
-function checkSteps(clause, contractTypes) {
+function checkSteps(clause, contractTypes, deprecated) {
   const problems = [];
   const notes = [];
   for (const step of clause.steps) {
@@ -146,7 +179,14 @@ function checkSteps(clause, contractTypes) {
       else problems.push(`${step.id}: none 步骤却点名了块 ${step.blocks.join(',')}`);
     }
     for (const block of step.blocks) {
-      if (!contractTypes.has(block) && !NATIVE_BLOCKS.has(block)) problems.push(`${step.id}: 块 ${block} 不在契约或原生清单`);
+      if (contractTypes.has(block) || NATIVE_BLOCKS.has(block)) continue;
+      const sunk = deprecated.get(block);
+      if (sunk) {
+        // 降格块仍注册、旧工作区仍能开：问题只在于「替代演示指向的文件必须存在」。
+        notes.push(`${step.id}: ${block} 已降格为过程，替代演示 ${sunk.demo}`);
+        continue;
+      }
+      problems.push(`${step.id}: 块 ${block} 不在契约、原生清单或已降格登记里`);
     }
   }
   const engine = tiers(clause);
@@ -206,6 +246,13 @@ async function main() {
   const probes = loadProbes();
   const probeIds = new Set(probes.flatMap((probe) => probe.ids));
   const product = await loadProductFingerprint();
+  const deprecated = await loadDeprecatedBlocks();
+  if (deprecated.reason) {
+    console.log(`DEPRECATED_TABLE skipped: ${deprecated.reason}`);
+  }
+  for (const [block, entry] of deprecated.missingDemo) {
+    console.log(`DEPRECATED_DEMO_MISSING ${block} -> ${entry.demo}`);
+  }
 
   const standards = index.standards.map((standard) => ({
     standardId: standard.standard.id,
@@ -214,7 +261,7 @@ async function main() {
     sourceCheckedAt: standard.standard.source_checked_at,
     clauses: standard.clauses.map((clause) => {
       const anchorChecks = checkAnchors(clause);
-      const stepChecks = checkSteps(clause, contractTypes);
+      const stepChecks = checkSteps(clause, contractTypes, deprecated.table);
       const probeMentions = checkProbeMentions(clause, probeIds);
       return {
         clauseId: clause.clauseId,
@@ -224,8 +271,8 @@ async function main() {
         tierReason: clause.tierReason ?? null,
         evidenceLayer: clause.evidenceLayer ?? null,
         steps: clause.steps.length,
-        fingerprint: clauseFingerprint(clause),
-        productFingerprint: product.fn ? product.fn(clause) : null,
+        fingerprint: clauseFingerprint(clause, standard.pilot ?? null),
+        productFingerprint: product.fn ? product.fn(clause, standard.pilot ?? null) : null,
         gaps: clause.gaps ?? [],
         claimBoundaries: clause.claimBoundaries ?? [],
         anchors: anchorChecks,
@@ -246,7 +293,7 @@ async function main() {
   // 包里的指纹 vs 面板里的指纹：只比「产品侧真函数也算出了同一串」。
   const parity = {
     node: process.version,
-    source: 'src/services/ai-helper/signoff.ts',
+    source: 'src/services/ai-helper/signoff-fingerprint.ts',
     checked: 0,
     mismatches: [],
     skippedReason: product.reason,
@@ -285,6 +332,7 @@ async function main() {
       ),
       ...parity.mismatches,
       ...probeProblems,
+      ...deprecated.missingDemo.map(([block, entry]) => `已降格块 ${block} 的替代演示不存在：${entry.demo}`),
     ],
   };
 

@@ -3,7 +3,7 @@
   "sources": {
     "contract": {
       "path": "docs/blocks/BLOCK-IO-CONTRACT.json",
-      "contentFnv1a64": "75ee3572b9b1ea5c"
+      "contentFnv1a64": "ed86e7504fa04f8c"
     },
     "signatures": {
       "path": "experiments/ai-helper-2026-11-14/out/code-signatures.json",
@@ -11,22 +11,32 @@
     }
   },
   "stats": {
-    "blockTypes": 284,
-    "localizedZh": 38,
+    "blockTypes": 400,
+    "localizedZh": 138,
     "creationErrors": [],
     "labelCoverage": {
       "en": {
-        "labeled": 284,
-        "total": 284
+        "labeled": 396,
+        "total": 400
       },
       "zh": {
-        "labeled": 284,
-        "total": 284
+        "labeled": 396,
+        "total": 400
       }
     },
     "unlabeled": {
-      "en": [],
-      "zh": []
+      "en": [
+        "ctrl_assign",
+        "logic_compare",
+        "math_arithmetic",
+        "text"
+      ],
+      "zh": [
+        "ctrl_assign",
+        "logic_compare",
+        "math_arithmetic",
+        "text"
+      ]
     }
   },
   "blocks": [
@@ -76,6 +86,135 @@
       "tooltips": {
         "en": "AES AddRoundKey: 状态 ⊕ 轮密钥   [IntList & IntList → IntList] (FIPS 197 §5.1.4)",
         "zh": "AES AddRoundKey: 状态 ⊕ 轮密钥   [IntList & IntList → IntList] (FIPS 197 §5.1.4)"
+      }
+    },
+    {
+      "blockType": "aes_decrypt_block",
+      "inputs": [
+        {
+          "name": "STATE",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "KEY",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "Bytes"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "AES DecryptBlock(",
+          ", key:"
+        ],
+        "zh": [
+          "AES DecryptBlock(",
+          ", key:"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "AES-128 单分组解密 (FIPS 197 §5.3 Algorithm 3, InvCipher)：16 字节密文 + 16 字节密钥 → 16 字节明文。  [Bytes & Bytes → Bytes]",
+        "zh": "AES-128 单分组解密 (FIPS 197 §5.3 Algorithm 3, InvCipher)：16 字节密文 + 16 字节密钥 → 16 字节明文。  [Bytes & Bytes → Bytes]"
+      }
+    },
+    {
+      "blockType": "aes_encrypt_block",
+      "inputs": [
+        {
+          "name": "STATE",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "KEY",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "Bytes"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "AES EncryptBlock(",
+          ", key:"
+        ],
+        "zh": [
+          "AES EncryptBlock(",
+          ", key:"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "AES-128 单分组加密 (FIPS 197 §5.1 Algorithm 1)：16 字节状态 + 16 字节密钥 → 16 字节密文，内部完成密钥扩展与 10 轮。不要与「原子轮块」混用：本块是整块基元。  [Bytes & Bytes → Bytes]",
+        "zh": "AES-128 单分组加密 (FIPS 197 §5.1 Algorithm 1)：16 字节状态 + 16 字节密钥 → 16 字节密文，内部完成密钥扩展与 10 轮。不要与「原子轮块」混用：本块是整块基元。  [Bytes & Bytes → Bytes]"
+      }
+    },
+    {
+      "blockType": "aes_key_expand",
+      "inputs": [
+        {
+          "name": "KEY",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "Bytes"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "AES KeyExpansion("
+        ],
+        "zh": [
+          "AES KeyExpansion("
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "AES-128 密钥扩展 (FIPS 197 §5.2 Algorithm 2)：key 16 字节 → 176 字节轮密钥 w[0..43]，按 rk[round] = w[16·round .. 16·round+15] 切片后交给 AES AddRoundKey。  [Bytes → Bytes]",
+        "zh": "AES-128 密钥扩展 (FIPS 197 §5.2 Algorithm 2)：key 16 字节 → 176 字节轮密钥 w[0..43]，按 rk[round] = w[16·round .. 16·round+15] 切片后交给 AES AddRoundKey。  [Bytes → Bytes]"
       }
     },
     {
@@ -756,6 +895,52 @@
       }
     },
     {
+      "blockType": "ascon_permute",
+      "inputs": [
+        {
+          "name": "STATE",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "ROUNDS",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "Bytes"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "Ascon-Permute(",
+          "rounds:"
+        ],
+        "zh": [
+          "Ascon-Permute(",
+          "rounds:"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Ascon-p 320 位置换（NIST SP 800-232）：40 字节状态按 lane i=0..4 取字节 8i..8i+7，以小端解释为 5 个 64 位字，执行 p^rounds（rounds 取 1..12 的整数，SP 800-232 用 12 与 8），再小端写回 40 字节。这是 Ascon-p 置换，不是完整 AEAD。",
+        "zh": "Ascon-p 320 位置换（NIST SP 800-232）：40 字节状态按 lane i=0..4 取字节 8i..8i+7，以小端解释为 5 个 64 位字，执行 p^rounds（rounds 取 1..12 的整数，SP 800-232 用 12 与 8），再小端写回 40 字节。这是 Ascon-p 置换，不是完整 AEAD。"
+      }
+    },
+    {
       "blockType": "ascon_xof128",
       "inputs": [
         {
@@ -1413,6 +1598,61 @@
       }
     },
     {
+      "blockType": "blake2b",
+      "inputs": [
+        {
+          "name": "MSG",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "OUTLEN",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
+          "name": "KEY",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "Bytes"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "BLAKE2b( msg:",
+          "outLen:",
+          "key:"
+        ],
+        "zh": [
+          "BLAKE2b( msg:",
+          "outLen:",
+          "key:"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "BLAKE2b 摘要（RFC 7693）：MSG 为字节串或 UTF-8 文本，OUTLEN 取 1..64 字节；KEY 为空字节串时按 unkeyed 计算，1..64 字节时按 keyed 计算（key 补齐到 128 字节作为首块）。不支持 salt 与 personalization。向量覆盖：RFC 7693 附录 A 的 \"abc\"、官方 blake2b-kat.txt 的 key=000102…3f 组、以及 outlen=32/20 的变长输出。",
+        "zh": "BLAKE2b 摘要（RFC 7693）：MSG 为字节串或 UTF-8 文本，OUTLEN 取 1..64 字节；KEY 为空字节串时按 unkeyed 计算，1..64 字节时按 keyed 计算（key 补齐到 128 字节作为首块）。不支持 salt 与 personalization。向量覆盖：RFC 7693 附录 A 的 \"abc\"、官方 blake2b-kat.txt 的 key=000102…3f 组、以及 outlen=32/20 的变长输出。"
+      }
+    },
+    {
       "blockType": "bn_add",
       "inputs": [
         {
@@ -1694,6 +1934,13 @@
           ]
         },
         {
+          "name": "TAGLEN",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
           "name": "",
           "type": 5,
           "check": null
@@ -1713,29 +1960,19 @@
           "CCM-B0 首个计数器块( nonce:",
           "msgLen:",
           "aadLen:",
-          "tagLen:",
-          "4"
+          "tagLen:"
         ],
         "zh": [
           "CCM-B0 首个计数器块( nonce:",
           "msgLen:",
           "aadLen:",
-          "tagLen:",
-          "4"
+          "tagLen:"
         ]
       },
-      "options": [
-        "10",
-        "12",
-        "14",
-        "16",
-        "4",
-        "6",
-        "8"
-      ],
+      "options": [],
       "tooltips": {
-        "en": "CCM 首块 B0（SP 800-38C §6.1 步骤 1，布局见 §A.2.1）：flags（Adata 位 + (M−2)/2 + L−1）‖ nonce ‖ 明文长度（L 字节大端）。输出 16 字节，是 CBC-MAC 的起始块。",
-        "zh": "CCM 首块 B0（SP 800-38C §6.1 步骤 1，布局见 §A.2.1）：flags（Adata 位 + (M−2)/2 + L−1）‖ nonce ‖ 明文长度（L 字节大端）。输出 16 字节，是 CBC-MAC 的起始块。"
+        "en": "CCM 首块 B0（SP 800-38C §6.1 步骤 1，布局见 §A.2.1）：flags（Adata 位 + (M−2)/2 + L−1）‖ nonce ‖ 明文长度（L 字节大端）。tagLen 是取值 4–16 的偶数（§5.1），来自值输入而不是下拉；输出 16 字节，是 CBC-MAC 的起始块。",
+        "zh": "CCM 首块 B0（SP 800-38C §6.1 步骤 1，布局见 §A.2.1）：flags（Adata 位 + (M−2)/2 + L−1）‖ nonce ‖ 明文长度（L 字节大端）。tagLen 是取值 4–16 的偶数（§5.1），来自值输入而不是下拉；输出 16 字节，是 CBC-MAC 的起始块。"
       }
     },
     {
@@ -1770,6 +2007,13 @@
           ]
         },
         {
+          "name": "TAGLEN",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
           "name": "",
           "type": 5,
           "check": null
@@ -1793,30 +2037,20 @@
           "nonce:",
           "aad:",
           "msg:",
-          "tagLen:",
-          "4"
+          "tagLen:"
         ],
         "zh": [
           "CCM-CBC-MAC( key:",
           "nonce:",
           "aad:",
           "msg:",
-          "tagLen:",
-          "4"
+          "tagLen:"
         ]
       },
-      "options": [
-        "10",
-        "12",
-        "14",
-        "16",
-        "4",
-        "6",
-        "8"
-      ],
+      "options": [],
       "tooltips": {
-        "en": "CCM CBC-MAC（SP 800-38C §6.1 步骤 2–4，格式化见 §A.2）：对 B0 ‖ 长度编码 AAD ‖ 明文（各段零填充到 16 字节）做整串 CBC-MAC，输出 16 字节 X。实际标签还需与 E_K(A_0) 异或后截断，本块不代替 ccm_encrypt。",
-        "zh": "CCM CBC-MAC（SP 800-38C §6.1 步骤 2–4，格式化见 §A.2）：对 B0 ‖ 长度编码 AAD ‖ 明文（各段零填充到 16 字节）做整串 CBC-MAC，输出 16 字节 X。实际标签还需与 E_K(A_0) 异或后截断，本块不代替 ccm_encrypt。"
+        "en": "CCM CBC-MAC（SP 800-38C §6.1 步骤 2–4，格式化见 §A.2）：对 B0 ‖ 长度编码 AAD ‖ 明文（各段零填充到 16 字节）做整串 CBC-MAC，输出 16 字节 X。tagLen 取值 4–16 的偶数，进入 B0 的 flags；实际标签还需与 E_K(A_0) 异或后截断，本块不代替 CCM_Encrypt 过程。",
+        "zh": "CCM CBC-MAC（SP 800-38C §6.1 步骤 2–4，格式化见 §A.2）：对 B0 ‖ 长度编码 AAD ‖ 明文（各段零填充到 16 字节）做整串 CBC-MAC，输出 16 字节 X。tagLen 取值 4–16 的偶数，进入 B0 的 flags；实际标签还需与 E_K(A_0) 异或后截断，本块不代替 CCM_Encrypt 过程。"
       }
     },
     {
@@ -1854,29 +2088,17 @@
       "labels": {
         "en": [
           "CCM 计数器块 A_i( nonce:",
-          "i:",
-          "tagLen:",
-          "4"
+          "i:"
         ],
         "zh": [
           "CCM 计数器块 A_i( nonce:",
-          "i:",
-          "tagLen:",
-          "4"
+          "i:"
         ]
       },
-      "options": [
-        "10",
-        "12",
-        "14",
-        "16",
-        "4",
-        "6",
-        "8"
-      ],
+      "options": [],
       "tooltips": {
-        "en": "CCM 计数器块 A_i（SP 800-38C §6.1 步骤 5，布局见 §A.3）：flags（仅 L−1，无 Adata/标签位）‖ nonce ‖ i（L 字节大端）。A_0 用于掩码标签，A_1… 用于 CTR 加密。",
-        "zh": "CCM 计数器块 A_i（SP 800-38C §6.1 步骤 5，布局见 §A.3）：flags（仅 L−1，无 Adata/标签位）‖ nonce ‖ i（L 字节大端）。A_0 用于掩码标签，A_1… 用于 CTR 加密。"
+        "en": "CCM 计数器块 A_i（SP 800-38C §6.1 步骤 5，布局见 §A.3）：flags（仅 L−1，无 Adata/标签位）‖ nonce ‖ i（L 字节大端）。A_0 用于掩码标签，A_1… 用于 CTR 加密；标签长度不进入本块（§A.3 的 flags 只有 L−1）。",
+        "zh": "CCM 计数器块 A_i（SP 800-38C §6.1 步骤 5，布局见 §A.3）：flags（仅 L−1，无 Adata/标签位）‖ nonce ‖ i（L 字节大端）。A_0 用于掩码标签，A_1… 用于 CTR 加密；标签长度不进入本块（§A.3 的 flags 只有 L−1）。"
       }
     },
     {
@@ -1922,72 +2144,24 @@
         "en": [
           "CCM-CTR( key:",
           "nonce:",
-          "msg:",
-          "tagLen:",
-          "4"
+          "msg:"
         ],
         "zh": [
           "CCM-CTR( key:",
           "nonce:",
-          "msg:",
-          "tagLen:",
-          "4"
+          "msg:"
         ]
       },
-      "options": [
-        "10",
-        "12",
-        "14",
-        "16",
-        "4",
-        "6",
-        "8"
-      ],
+      "options": [],
       "tooltips": {
-        "en": "CCM 计数器模式（SP 800-38C §6.1 步骤 6–8，计数器块见 §A.3）：用 A_1… 生成密钥流并与明文异或，只输出密文，不含认证标签。认证与标签由 ccm_cbc_mac / ccm_encrypt 负责。",
-        "zh": "CCM 计数器模式（SP 800-38C §6.1 步骤 6–8，计数器块见 §A.3）：用 A_1… 生成密钥流并与明文异或，只输出密文，不含认证标签。认证与标签由 ccm_cbc_mac / ccm_encrypt 负责。"
+        "en": "CCM 计数器模式（SP 800-38C §6.1 步骤 6–8，计数器块见 §A.3）：用 A_1… 生成密钥流并与明文异或，只输出密文，不含认证标签。标签长度不进入本块；认证与标签由 ccm_cbc_mac 与 CCM_Encrypt 过程负责。",
+        "zh": "CCM 计数器模式（SP 800-38C §6.1 步骤 6–8，计数器块见 §A.3）：用 A_1… 生成密钥流并与明文异或，只输出密文，不含认证标签。标签长度不进入本块；认证与标签由 ccm_cbc_mac 与 CCM_Encrypt 过程负责。"
       }
     },
     {
       "blockType": "ccm_decrypt",
-      "inputs": [
-        {
-          "name": "KEY",
-          "type": 1,
-          "check": [
-            "Bytes"
-          ]
-        },
-        {
-          "name": "NONCE",
-          "type": 1,
-          "check": [
-            "IntList"
-          ]
-        },
-        {
-          "name": "AAD",
-          "type": 1,
-          "check": [
-            "IntList"
-          ]
-        },
-        {
-          "name": "CT",
-          "type": 1,
-          "check": [
-            "Bytes"
-          ]
-        },
-        {
-          "name": "",
-          "type": 5,
-          "check": null
-        }
-      ],
-      "outputCheck": [
-        "Bytes"
-      ],
+      "inputs": [],
+      "outputCheck": null,
       "previousStatement": null,
       "nextStatement": null,
       "pythonTemplate": "bytes(ccm_decrypt(zzsigv_KEY, zzsigv_NONCE, zzsigv_AAD, zzsigv_CT, 16))",
@@ -2028,44 +2202,8 @@
     },
     {
       "blockType": "ccm_encrypt",
-      "inputs": [
-        {
-          "name": "KEY",
-          "type": 1,
-          "check": [
-            "Bytes"
-          ]
-        },
-        {
-          "name": "NONCE",
-          "type": 1,
-          "check": [
-            "IntList"
-          ]
-        },
-        {
-          "name": "AAD",
-          "type": 1,
-          "check": [
-            "IntList"
-          ]
-        },
-        {
-          "name": "MSG",
-          "type": 1,
-          "check": [
-            "Bytes"
-          ]
-        },
-        {
-          "name": "",
-          "type": 5,
-          "check": null
-        }
-      ],
-      "outputCheck": [
-        "Bytes"
-      ],
+      "inputs": [],
+      "outputCheck": null,
       "previousStatement": null,
       "nextStatement": null,
       "pythonTemplate": "bytes(ccm_encrypt(zzsigv_KEY, zzsigv_NONCE, zzsigv_AAD, zzsigv_MSG, 16))",
@@ -2229,30 +2367,8 @@
     },
     {
       "blockType": "cmac_mac",
-      "inputs": [
-        {
-          "name": "KEY",
-          "type": 1,
-          "check": [
-            "Bytes"
-          ]
-        },
-        {
-          "name": "MSG",
-          "type": 1,
-          "check": [
-            "Bytes"
-          ]
-        },
-        {
-          "name": "",
-          "type": 5,
-          "check": null
-        }
-      ],
-      "outputCheck": [
-        "Bytes"
-      ],
+      "inputs": [],
+      "outputCheck": null,
       "previousStatement": null,
       "nextStatement": null,
       "pythonTemplate": "bytes(cmac_cbc(zzsigv_MSG, zzsigv_KEY, aes_encrypt_block, cmac_double))",
@@ -2367,6 +2483,306 @@
       }
     },
     {
+      "blockType": "controls_flow_statements",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "break out",
+          "of loop"
+        ],
+        "zh": [
+          "跳出循环"
+        ]
+      },
+      "options": [
+        "break out",
+        "continue with next iteration",
+        "继续下一轮循环",
+        "跳出循环"
+      ],
+      "tooltips": {
+        "en": "Break out of the containing loop.",
+        "zh": "跳出包含它的循环。"
+      }
+    },
+    {
+      "blockType": "controls_for",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "count with",
+          "i",
+          "from",
+          "to",
+          "by",
+          "do"
+        ],
+        "zh": [
+          "变量",
+          "i",
+          "从",
+          "数到",
+          "每次增加",
+          "执行"
+        ]
+      },
+      "options": [
+        "Delete the 'i' variable",
+        "Rename the 'i' variable",
+        "i",
+        "删除变量“i”",
+        "重命名变量“i”..."
+      ],
+      "tooltips": {
+        "en": "Have the variable 'i' take on the values from the start number to the end number, counting by the specified interval, and do the specified blocks.",
+        "zh": "让变量“i”记录开始数到结束数之间指定间隔的值，并执行指定的块。"
+      }
+    },
+    {
+      "blockType": "controls_forEach",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "for each item",
+          "i",
+          "in list",
+          "do"
+        ],
+        "zh": [
+          "遍历列表",
+          "里的每一项",
+          "i",
+          "执行"
+        ]
+      },
+      "options": [
+        "Delete the 'i' variable",
+        "Rename the 'i' variable",
+        "i",
+        "删除变量“i”",
+        "重命名变量“i”..."
+      ],
+      "tooltips": {
+        "en": "For each item in a list, set the variable 'i' to the item, and then do some statements.",
+        "zh": "遍历列表中的每一项，将变量“i”设为所选项，并执行一些语句。"
+      }
+    },
+    {
+      "blockType": "controls_if",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "if",
+          "do"
+        ],
+        "zh": [
+          "如果",
+          "执行"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "If a value is true, then do some statements.",
+        "zh": "如果值为真，执行一些语句。"
+      }
+    },
+    {
+      "blockType": "controls_if_else",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "else"
+        ],
+        "zh": [
+          "否则"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Add a final, catch-all condition to the if block.",
+        "zh": "在这个if语句块中添加一个最终的，包括所有其余情况的条件。"
+      }
+    },
+    {
+      "blockType": "controls_if_elseif",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "else if"
+        ],
+        "zh": [
+          "否则如果"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Add a condition to the if block.",
+        "zh": "在这个if语句块中增加一个条件。"
+      }
+    },
+    {
+      "blockType": "controls_if_if",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "if"
+        ],
+        "zh": [
+          "如果"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Add, remove, or reorder sections to reconfigure this if block.",
+        "zh": "增加、删除或重新排列各节来重新配置这个if语句块。"
+      }
+    },
+    {
+      "blockType": "controls_ifelse",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "if",
+          "do",
+          "else"
+        ],
+        "zh": [
+          "如果",
+          "执行",
+          "否则"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "If a value is true, then do the first block of statements. Otherwise, do the second block of statements.",
+        "zh": "如果值为真，则执行第一块语句。否则，则执行第二块语句。"
+      }
+    },
+    {
+      "blockType": "controls_repeat",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "repeat",
+          "10",
+          "times",
+          "do"
+        ],
+        "zh": [
+          "重复",
+          "10",
+          "次",
+          "执行"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Do some statements several times.",
+        "zh": "多次执行一些语句。"
+      }
+    },
+    {
+      "blockType": "controls_repeat_ext",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "repeat",
+          "times",
+          "do"
+        ],
+        "zh": [
+          "重复",
+          "次",
+          "执行"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Do some statements several times.",
+        "zh": "多次执行一些语句。"
+      }
+    },
+    {
+      "blockType": "controls_whileUntil",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "repeat",
+          "while",
+          "do"
+        ],
+        "zh": [
+          "当条件满足时重复",
+          "执行"
+        ]
+      },
+      "options": [
+        "until",
+        "while",
+        "当条件满足时重复",
+        "重复直到条件满足"
+      ],
+      "tooltips": {
+        "en": "While a value is true, then do some statements.",
+        "zh": "只要值为真，就一直循环执行一些语句。"
+      }
+    },
+    {
       "blockType": "crypto_decrypt_func",
       "inputs": [
         {
@@ -2375,7 +2791,12 @@
           "check": null
         },
         {
-          "name": "PARAM_INPUT",
+          "name": "PARAM_INPUT_0",
+          "type": 5,
+          "check": null
+        },
+        {
+          "name": "PARAM_INPUT_1",
           "type": 5,
           "check": null
         },
@@ -2401,6 +2822,8 @@
           "crypto_decrypt_func",
           "message",
           "ciphertext",
+          "bytes",
+          "key",
           "Do",
           "return"
         ],
@@ -2409,7 +2832,8 @@
           "crypto_decrypt_func",
           "消息",
           "ciphertext",
-          "message",
+          "bytes",
+          "key",
           "执行",
           "返回"
         ]
@@ -2437,7 +2861,12 @@
           "check": null
         },
         {
-          "name": "PARAM_INPUT",
+          "name": "PARAM_INPUT_0",
+          "type": 5,
+          "check": null
+        },
+        {
+          "name": "PARAM_INPUT_1",
           "type": 5,
           "check": null
         },
@@ -2462,6 +2891,8 @@
           "🔐 encrypt",
           "crypto_encrypt_func",
           "message",
+          "bytes",
+          "key",
           "Do",
           "return"
         ],
@@ -2470,6 +2901,8 @@
           "crypto_encrypt_func",
           "消息",
           "message",
+          "bytes",
+          "key",
           "执行",
           "返回"
         ]
@@ -2574,6 +3007,54 @@
       "tooltips": {
         "en": "Return a value from a crypto function.",
         "zh": "Return a value from a crypto function."
+      }
+    },
+    {
+      "blockType": "ctrl_abort",
+      "inputs": [
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "Abort(",
+          "aborted"
+        ],
+        "zh": [
+          "中止(",
+          "aborted"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Aborts the current procedure with an error: JavaScript emits throw new Error(...), Python emits raise ValueError(...); used for reject-on-failure paths, so later statements never run",
+        "zh": "中止当前过程并抛错：JavaScript 生成 throw new Error(...)，Python 生成 raise ValueError(...)；用于「校验/认证不通过即拒绝」，后续语句不会执行"
+      }
+    },
+    {
+      "blockType": "ctrl_assign",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [],
+        "zh": []
+      },
+      "options": [],
+      "tooltips": {
+        "en": "已废弃：赋值模块，请使用各运算块自带的赋值语义替代",
+        "zh": "已废弃：赋值模块，请使用各运算块自带的赋值语义替代"
       }
     },
     {
@@ -2713,6 +3194,52 @@
       }
     },
     {
+      "blockType": "data_block_count",
+      "inputs": [
+        {
+          "name": "X",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "SIZE",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "Number"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "Block Count(",
+          "size:"
+        ],
+        "zh": [
+          "分组块数(",
+          "size:"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Number of blocks for a block size: ⌈byte length/SIZE⌉; SIZE must be a positive integer, an empty input yields 0; used as the loop bound for per-block processing",
+        "zh": "按分组长度计算块数 ⌈字节长度/SIZE⌉；SIZE 须为正整数，空输入得 0，用于逐块处理的循环次数"
+      }
+    },
+    {
       "blockType": "data_byte_length",
       "inputs": [
         {
@@ -2750,6 +3277,232 @@
       "tooltips": {
         "en": "Return the byte length of the input",
         "zh": "返回输入的字节长度"
+      }
+    },
+    {
+      "blockType": "data_bytes_concat",
+      "inputs": [
+        {
+          "name": "A",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "B",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "Bytes"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "Byte Concat("
+        ],
+        "zh": [
+          "字节串拼接("
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "A‖B: concatenates two byte strings in order; the result length is the sum of both; out-of-range elements raise instead of being dropped",
+        "zh": "A‖B：按顺序拼接两段字节，结果长度等于两段之和；元素越界报错，不静默丢弃"
+      }
+    },
+    {
+      "blockType": "data_bytes_equal",
+      "inputs": [
+        {
+          "name": "A",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "B",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "Boolean"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "Bytes equal("
+        ],
+        "zh": [
+          "字节串相等("
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Compares two byte strings byte by byte: true when both length and contents match; a length mismatch is false without raising; out-of-range elements or non-byte input raise",
+        "zh": "逐字节比较两段字节：长度相同且每个字节都相同为真；长度不等为假（不报错），元素越界或非字节序列报错"
+      }
+    },
+    {
+      "blockType": "data_bytes_increment",
+      "inputs": [
+        {
+          "name": "X",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "Bytes"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "Bytes Increment("
+        ],
+        "zh": [
+          "字节串加一("
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Increments the whole byte string as a big-endian unsigned integer, carrying through every byte and wrapping on top-byte overflow; the result keeps the length, an empty input raises",
+        "zh": "把整段字节当大端无符号整数加一，进位贯穿全串、最高字节溢出后回绕；结果等长，空输入报错"
+      }
+    },
+    {
+      "blockType": "data_bytes_pad",
+      "inputs": [
+        {
+          "name": "X",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "SIZE",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "Bytes"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "Pad Right(",
+          "size:"
+        ],
+        "zh": [
+          "右补零(",
+          "size:"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Pads with 0x00 on the right up to SIZE bytes; an input longer than SIZE raises instead of being truncated",
+        "zh": "在右侧补 0x00 到 SIZE 字节；输入已超过 SIZE 时报错，不截断"
+      }
+    },
+    {
+      "blockType": "data_bytes_slice",
+      "inputs": [
+        {
+          "name": "X",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "START",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
+          "name": "LENGTH",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "Bytes"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "Byte Slice(",
+          "start:",
+          "len:"
+        ],
+        "zh": [
+          "字节串切片(",
+          "start:",
+          "len:"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Takes LENGTH bytes starting at START, truncating at the end (a START past the length yields an empty string); START and LENGTH must be non-negative integers, no negative indexing",
+        "zh": "从 START 起取 LENGTH 个字节，越界按剩余长度截断（START 超过长度得空串）；START/LENGTH 须为非负整数，不做负索引"
       }
     },
     {
@@ -3088,9 +3841,11 @@
       "pythonDefinitions": [],
       "labels": {
         "en": [
+          "Value input (number/text/string/expression/constant)",
           "0"
         ],
         "zh": [
+          "值输入(数字/文本/字符串/表达式/常数)",
           "0"
         ]
       },
@@ -5448,44 +6203,8 @@
     },
     {
       "blockType": "gcm_encrypt",
-      "inputs": [
-        {
-          "name": "KEY",
-          "type": 1,
-          "check": [
-            "Bytes"
-          ]
-        },
-        {
-          "name": "IV",
-          "type": 1,
-          "check": [
-            "IntList"
-          ]
-        },
-        {
-          "name": "AAD",
-          "type": 1,
-          "check": [
-            "IntList"
-          ]
-        },
-        {
-          "name": "MSG",
-          "type": 1,
-          "check": [
-            "Bytes"
-          ]
-        },
-        {
-          "name": "",
-          "type": 5,
-          "check": null
-        }
-      ],
-      "outputCheck": [
-        "Bytes"
-      ],
+      "inputs": [],
+      "outputCheck": null,
       "previousStatement": null,
       "nextStatement": null,
       "pythonTemplate": "bytes(gcm_encrypt(zzsigv_KEY, zzsigv_IV, zzsigv_AAD, zzsigv_MSG))",
@@ -7623,44 +8342,8 @@
     },
     {
       "blockType": "hkdf",
-      "inputs": [
-        {
-          "name": "SALT",
-          "type": 1,
-          "check": [
-            "IntList"
-          ]
-        },
-        {
-          "name": "IKM",
-          "type": 1,
-          "check": [
-            "Bytes"
-          ]
-        },
-        {
-          "name": "INFO",
-          "type": 1,
-          "check": [
-            "IntList"
-          ]
-        },
-        {
-          "name": "LEN",
-          "type": 1,
-          "check": [
-            "Number"
-          ]
-        },
-        {
-          "name": "",
-          "type": 5,
-          "check": null
-        }
-      ],
-      "outputCheck": [
-        "Bytes"
-      ],
+      "inputs": [],
+      "outputCheck": null,
       "previousStatement": null,
       "nextStatement": null,
       "pythonTemplate": "bytes(hkdf(zzsigv_SALT, zzsigv_IKM, zzsigv_INFO, zzsigv_LEN))",
@@ -7685,8 +8368,8 @@
       },
       "options": [],
       "tooltips": {
-        "en": "HKDF 密钥派生 (RFC 5869, HMAC-SHA256)：Extract = HMAC(salt, IKM) → PRK，Expand = HMAC(PRK, T‖info‖i) 串联截断。salt 为空时按 32 字节零兜底。官方向量（RFC 5869 §A.1）验证通过。",
-        "zh": "HKDF 密钥派生 (RFC 5869, HMAC-SHA256)：Extract = HMAC(salt, IKM) → PRK，Expand = HMAC(PRK, T‖info‖i) 串联截断。salt 为空时按 32 字节零兜底。官方向量（RFC 5869 §A.1）验证通过。"
+        "en": "HKDF 密钥派生 (RFC 5869, HMAC-SHA256)：Extract = HMAC(salt, IKM) → PRK，Expand = HMAC(PRK, T‖info‖i) 串联截断。salt 为空时按 32 字节零兜底。官方向量（RFC 5869 §A.1）验证通过。此块已降格为过程，不再列在工具箱：同样的结果由 hkdf_extract → hkdf_expand 两步搭出（见演示 HKDF-SHA256），本块仅为旧工作区兼容保留。",
+        "zh": "HKDF 密钥派生 (RFC 5869, HMAC-SHA256)：Extract = HMAC(salt, IKM) → PRK，Expand = HMAC(PRK, T‖info‖i) 串联截断。salt 为空时按 32 字节零兜底。官方向量（RFC 5869 §A.1）验证通过。此块已降格为过程，不再列在工具箱：同样的结果由 hkdf_extract → hkdf_expand 两步搭出（见演示 HKDF-SHA256），本块仅为旧工作区兼容保留。"
       }
     },
     {
@@ -8314,6 +8997,398 @@
       }
     },
     {
+      "blockType": "lists_create_empty",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "create empty list"
+        ],
+        "zh": [
+          "创建空列表"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Returns a list, of length 0, containing no data records",
+        "zh": "返回一个列表，长度为 0，不包含任何数据记录"
+      }
+    },
+    {
+      "blockType": "lists_create_with",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "create list with"
+        ],
+        "zh": [
+          "创建列表，内容："
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Create a list with any number of items.",
+        "zh": "建立一个具有任意数量项目的列表。"
+      }
+    },
+    {
+      "blockType": "lists_create_with_container",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "list"
+        ],
+        "zh": [
+          "列表"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Add, remove, or reorder sections to reconfigure this list block.",
+        "zh": "增加、删除或重新排列各部分以此重新配置这个列表块。"
+      }
+    },
+    {
+      "blockType": "lists_create_with_item",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "item"
+        ],
+        "zh": [
+          "项目"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Add an item to the list.",
+        "zh": "将一个项添加到列表中。"
+      }
+    },
+    {
+      "blockType": "lists_getIndex",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "in list",
+          "get"
+        ],
+        "zh": [
+          "在列表中",
+          "取得"
+        ]
+      },
+      "options": [
+        "# from end",
+        "first",
+        "get",
+        "get and remove",
+        "last",
+        "random",
+        "remove",
+        "倒数第#项",
+        "取得",
+        "取得并移除",
+        "最后一项",
+        "移除",
+        "第一项",
+        "随机的一项"
+      ],
+      "tooltips": {
+        "en": "Returns the item at the specified position in a list.  #1 is the first item.",
+        "zh": "返回在列表中的指定位置的项。  #1是第一项。"
+      }
+    },
+    {
+      "blockType": "lists_getSublist",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "in list",
+          "get sub-list from",
+          "to"
+        ],
+        "zh": [
+          "在列表中",
+          "获取子列表，从第#项",
+          "到第#项"
+        ]
+      },
+      "options": [
+        "# from end",
+        "first",
+        "last",
+        "到倒数第#项",
+        "到最后一项",
+        "到第#项",
+        "获取子列表，从倒数第#项",
+        "获取子列表，从第#项",
+        "获取子列表，从第一项"
+      ],
+      "tooltips": {
+        "en": "Creates a copy of the specified portion of a list.",
+        "zh": "复制列表中指定的部分。"
+      }
+    },
+    {
+      "blockType": "lists_indexOf",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "in list",
+          "find",
+          "first",
+          "occurrence of item"
+        ],
+        "zh": [
+          "在列表中",
+          "寻找第一次出现的项"
+        ]
+      },
+      "options": [
+        "first",
+        "last",
+        "寻找最后一次出现的项",
+        "寻找第一次出现的项"
+      ],
+      "tooltips": {
+        "en": "Returns the index of the first/last occurrence of the item in the list. Returns 0 if item is not found.",
+        "zh": "返回在列表中的第一/最后一个匹配项的索引值。如果找不到项目则返回0。"
+      }
+    },
+    {
+      "blockType": "lists_isEmpty",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "is empty"
+        ],
+        "zh": [
+          "是空的"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Returns true if the list is empty.",
+        "zh": "如果改列表为空，则返回真。"
+      }
+    },
+    {
+      "blockType": "lists_length",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "length of"
+        ],
+        "zh": [
+          "的长度"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Returns the length of a list.",
+        "zh": "返回列表的长度。"
+      }
+    },
+    {
+      "blockType": "lists_repeat",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "create list with item",
+          "repeated",
+          "times"
+        ],
+        "zh": [
+          "建立列表使用项",
+          "重复",
+          "次"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Creates a list consisting of the given value repeated the specified number of times.",
+        "zh": "建立包含指定重复次数的值的列表。"
+      }
+    },
+    {
+      "blockType": "lists_reverse",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "reverse"
+        ],
+        "zh": [
+          "倒转"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Reverse a copy of a list.",
+        "zh": "倒转一个列表，返回副本。"
+      }
+    },
+    {
+      "blockType": "lists_setIndex",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "in list",
+          "set",
+          "as"
+        ],
+        "zh": [
+          "在列表中",
+          "设置",
+          "值为"
+        ]
+      },
+      "options": [
+        "# from end",
+        "first",
+        "insert at",
+        "last",
+        "random",
+        "set",
+        "倒数第#项",
+        "插入在",
+        "最后一项",
+        "第一项",
+        "设置",
+        "随机的一项"
+      ],
+      "tooltips": {
+        "en": "Sets the item at the specified position in a list.  #1 is the first item.",
+        "zh": "设置在列表中指定位置的项。  #1是第一项。"
+      }
+    },
+    {
+      "blockType": "lists_sort",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "sort",
+          "numeric",
+          "ascending"
+        ],
+        "zh": [
+          "排序",
+          "按数字",
+          "升序"
+        ]
+      },
+      "options": [
+        "alphabetic",
+        "alphabetic, ignore case",
+        "ascending",
+        "descending",
+        "numeric",
+        "升序",
+        "按字母",
+        "按字母（忽略大小写）",
+        "按数字",
+        "降序"
+      ],
+      "tooltips": {
+        "en": "Sort a copy of a list.",
+        "zh": "排序一个列表，返回副本。"
+      }
+    },
+    {
+      "blockType": "lists_split",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "make",
+          "list from text",
+          "delimiter"
+        ],
+        "zh": [
+          "从文本制作列表",
+          "delimiter"
+        ]
+      },
+      "options": [
+        "list from text",
+        "text from list",
+        "从文本制作列表",
+        "将列表合并为文本"
+      ],
+      "tooltips": {
+        "en": "Split text into a list of texts, breaking at each delimiter.",
+        "zh": "将文本按指定的分隔符拆分为文本组成的列表。"
+      }
+    },
+    {
       "blockType": "lll_reduce",
       "inputs": [
         {
@@ -8366,6 +9441,541 @@
       "tooltips": {
         "en": "LLL 格约减：输入格基矩阵（整数展平 r×c）→ 约减基（同一格，δ=0.75）。性质：行列式不变、基向量更短更正交。格困难性问题与格基密码研究核心",
         "zh": "LLL 格约减：输入格基矩阵（整数展平 r×c）→ 约减基（同一格，δ=0.75）。性质：行列式不变、基向量更短更正交。格困难性问题与格基密码研究核心"
+      }
+    },
+    {
+      "blockType": "logic_boolean",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "true"
+        ],
+        "zh": [
+          "true"
+        ]
+      },
+      "options": [
+        "false",
+        "true"
+      ],
+      "tooltips": {
+        "en": "Returns either true or false.",
+        "zh": "返回 true 或 false。"
+      }
+    },
+    {
+      "blockType": "logic_compare",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [],
+        "zh": []
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Return true if both inputs equal each other.",
+        "zh": "如果两个输入结果相等，则返回真。"
+      }
+    },
+    {
+      "blockType": "logic_negate",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "not"
+        ],
+        "zh": [
+          "非"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Returns true if the input is false. Returns false if the input is true.",
+        "zh": "如果输入结果为false，则返回true；如果输入结果为true，则返回false。"
+      }
+    },
+    {
+      "blockType": "logic_null",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "null"
+        ],
+        "zh": [
+          "空"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Returns null.",
+        "zh": "返回空值。"
+      }
+    },
+    {
+      "blockType": "logic_operation",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "and"
+        ],
+        "zh": [
+          "并且"
+        ]
+      },
+      "options": [
+        "and",
+        "or",
+        "并且",
+        "或"
+      ],
+      "tooltips": {
+        "en": "Return true if both inputs are true.",
+        "zh": "如果两个输入结果都为真，则返回真。"
+      }
+    },
+    {
+      "blockType": "logic_ternary",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "test",
+          "if true",
+          "if false"
+        ],
+        "zh": [
+          "断言",
+          "如果为 true",
+          "如果为 false"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Check the condition in 'test'. If the condition is true, returns the 'if true' value; otherwise returns the 'if false' value.",
+        "zh": "检查“断言”里的条件语句。如果条件为真，则返回“如果为真”的值，否则，则返回“如果为假”的值。"
+      }
+    },
+    {
+      "blockType": "math_arithmetic",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [],
+        "zh": []
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Return the sum of the two numbers.",
+        "zh": "返回两个数的和。"
+      }
+    },
+    {
+      "blockType": "math_atan2",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "atan2 of X:",
+          "Y:"
+        ],
+        "zh": [
+          "点(x:",
+          ",y:",
+          ")的方位角"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Return the arctangent of point (X, Y) in degrees from -180 to 180.",
+        "zh": "返回点（X，Y）的反正切值，范围为-180到180度。"
+      }
+    },
+    {
+      "blockType": "math_change",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "change",
+          "item",
+          "by"
+        ],
+        "zh": [
+          "给",
+          "项目",
+          "加"
+        ]
+      },
+      "options": [
+        "Delete the 'item' variable",
+        "Rename the 'item' variable",
+        "item",
+        "删除变量“项目”",
+        "重命名变量“项目”...",
+        "项目"
+      ],
+      "tooltips": {
+        "en": "Add a number to variable 'item'.",
+        "zh": "把数加到变量“项目”。"
+      }
+    },
+    {
+      "blockType": "math_constant",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "π"
+        ],
+        "zh": [
+          "π"
+        ]
+      },
+      "options": [
+        "e",
+        "sqrt(2)",
+        "sqrt(½)",
+        "π",
+        "φ"
+      ],
+      "tooltips": {
+        "en": "Return one of the common constants: π (3.141…), e (2.718…), φ (1.618…), sqrt(2) (1.414…), sqrt(½) (0.707…), or ∞ (infinity).",
+        "zh": "返回一个以下常见常数：π (3.141…)、e (2.718…)、φ (1.618…)、根号2 (1.414…)、根号½ (0.707…)或∞ (无穷)。"
+      }
+    },
+    {
+      "blockType": "math_constrain",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "constrain",
+          "low",
+          "high"
+        ],
+        "zh": [
+          "将",
+          "限制在 最低",
+          "到最高",
+          "之间"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Constrain a number to be between the specified limits (inclusive).",
+        "zh": "把一个数限制在指定的极限（含）之间。"
+      }
+    },
+    {
+      "blockType": "math_modulo",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "remainder of"
+        ],
+        "zh": [
+          "的余数"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Return the remainder from dividing the two numbers.",
+        "zh": "返回两个数相除的余数。"
+      }
+    },
+    {
+      "blockType": "math_number",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "0"
+        ],
+        "zh": [
+          "0"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "A number.",
+        "zh": "一个数。"
+      }
+    },
+    {
+      "blockType": "math_number_property",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "is",
+          "even"
+        ],
+        "zh": [
+          "是偶数"
+        ]
+      },
+      "options": [
+        "divisible by",
+        "even",
+        "negative",
+        "odd",
+        "positive",
+        "prime",
+        "whole",
+        "可整除被",
+        "是偶数",
+        "是奇数",
+        "是整数",
+        "是正数",
+        "是负数",
+        "是质数"
+      ],
+      "tooltips": {
+        "en": "Check if a number is an even, odd, prime, whole, positive, negative, or if it is divisible by certain number. Returns true or false.",
+        "zh": "检查一个数是否是偶数、奇数、质数、整数、正数、负数，或者是否能被某数整除。返回真或假。"
+      }
+    },
+    {
+      "blockType": "math_on_list",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "sum",
+          "of list"
+        ],
+        "zh": [
+          "列表的和"
+        ]
+      },
+      "options": [
+        "average",
+        "max",
+        "median",
+        "min",
+        "modes",
+        "random item",
+        "standard deviation",
+        "sum",
+        "列表的中位数",
+        "列表的众数",
+        "列表的和",
+        "列表的平均",
+        "列表的最大数",
+        "列表的最小数",
+        "列表的标准差",
+        "列表的随机项"
+      ],
+      "tooltips": {
+        "en": "Return the sum of all the numbers in the list.",
+        "zh": "返回列表内的所有数的和。"
+      }
+    },
+    {
+      "blockType": "math_random_float",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "random fraction"
+        ],
+        "zh": [
+          "随机小数"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Return a random fraction between 0.0 (inclusive) and 1.0 (exclusive).",
+        "zh": "返回一个从0.0（含）到1.0（不含）之间的随机数。"
+      }
+    },
+    {
+      "blockType": "math_random_int",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "random integer from",
+          "to"
+        ],
+        "zh": [
+          "从",
+          "到",
+          "范围内的随机整数"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Return a random integer between the two specified limits, inclusive.",
+        "zh": "返回两个指定的极限（含）之间的随机整数。"
+      }
+    },
+    {
+      "blockType": "math_round",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "round"
+        ],
+        "zh": [
+          "四舍五入"
+        ]
+      },
+      "options": [
+        "round",
+        "round down",
+        "round up",
+        "向上舍入",
+        "向下舍入",
+        "四舍五入"
+      ],
+      "tooltips": {
+        "en": "Round a number up or down.",
+        "zh": "数向上或向下取整。"
+      }
+    },
+    {
+      "blockType": "math_single",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "square root"
+        ],
+        "zh": [
+          "平方根"
+        ]
+      },
+      "options": [
+        "10^",
+        "absolute",
+        "e^",
+        "ln",
+        "log10",
+        "square root",
+        "平方根",
+        "绝对值"
+      ],
+      "tooltips": {
+        "en": "Return the square root of a number.",
+        "zh": "返回一个数的平方根。"
+      }
+    },
+    {
+      "blockType": "math_trig",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "sin"
+        ],
+        "zh": [
+          "正弦"
+        ]
+      },
+      "options": [
+        "acos",
+        "asin",
+        "atan",
+        "cos",
+        "sin",
+        "tan",
+        "余弦",
+        "反余弦",
+        "反正切",
+        "反正弦",
+        "正切",
+        "正弦"
+      ],
+      "tooltips": {
+        "en": "Return the sine of a degree (not radian).",
+        "zh": "返回角度（非弧度）的正弦。"
       }
     },
     {
@@ -8589,6 +10199,54 @@
       }
     },
     {
+      "blockType": "miller_rabin",
+      "inputs": [
+        {
+          "name": "N",
+          "type": 1,
+          "check": [
+            "IntList"
+          ]
+        },
+        {
+          "name": "ROUNDS",
+          "type": 1,
+          "check": [
+            "Number"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "Boolean"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "MillerRabin(n =",
+          ", rounds =",
+          ") → Boolean"
+        ],
+        "zh": [
+          "MillerRabin(n =",
+          ", rounds =",
+          ") → Boolean"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Miller–Rabin 素性测试（确定性固定基底）：第 i 轮用 bases[i]，bases = [2,3,5,7,11,13,17,19,23,29,31,37]，rounds 取 1..12 的前 rounds 个。这不是概率版 Miller–Rabin，也不是 FIPS 186-5 的完整素性判定流程。n 为低位在前的无符号 32 位 limb 数组（与 bn_* 一致，空列表表示 0）；n < 2 返回 false，越界 limb 或 rounds 超出 1..12 时报错。注意：对同一合数，rounds 越大最多只会更严格；已知 3215031751 通过基底 2/3/5/7，rounds = 4 返回 true、rounds = 5 加入基底 11 后返回 false。",
+        "zh": "Miller–Rabin 素性测试（确定性固定基底）：第 i 轮用 bases[i]，bases = [2,3,5,7,11,13,17,19,23,29,31,37]，rounds 取 1..12 的前 rounds 个。这不是概率版 Miller–Rabin，也不是 FIPS 186-5 的完整素性判定流程。n 为低位在前的无符号 32 位 limb 数组（与 bn_* 一致，空列表表示 0）；n < 2 返回 false，越界 limb 或 rounds 超出 1..12 时报错。注意：对同一合数，rounds 越大最多只会更严格；已知 3215031751 通过基底 2/3/5/7，rounds = 4 返回 true、rounds = 5 加入基底 11 后返回 false。"
+      }
+    },
+    {
       "blockType": "mldsa_sign",
       "inputs": [
         {
@@ -8699,37 +10357,8 @@
     },
     {
       "blockType": "mode_cbc_encrypt",
-      "inputs": [
-        {
-          "name": "DATA",
-          "type": 1,
-          "check": [
-            "Bytes"
-          ]
-        },
-        {
-          "name": "KEY",
-          "type": 1,
-          "check": [
-            "Bytes"
-          ]
-        },
-        {
-          "name": "IV",
-          "type": 1,
-          "check": [
-            "Bytes"
-          ]
-        },
-        {
-          "name": "",
-          "type": 5,
-          "check": null
-        }
-      ],
-      "outputCheck": [
-        "Bytes"
-      ],
+      "inputs": [],
+      "outputCheck": null,
       "previousStatement": null,
       "nextStatement": null,
       "pythonTemplate": "bytes(aes_cbc_encrypt(zzsigv_DATA, zzsigv_KEY, zzsigv_IV))",
@@ -8756,37 +10385,8 @@
     },
     {
       "blockType": "mode_ctr_encrypt",
-      "inputs": [
-        {
-          "name": "DATA",
-          "type": 1,
-          "check": [
-            "Bytes"
-          ]
-        },
-        {
-          "name": "KEY",
-          "type": 1,
-          "check": [
-            "Bytes"
-          ]
-        },
-        {
-          "name": "NONCE",
-          "type": 1,
-          "check": [
-            "Bytes"
-          ]
-        },
-        {
-          "name": "",
-          "type": 5,
-          "check": null
-        }
-      ],
-      "outputCheck": [
-        "Bytes"
-      ],
+      "inputs": [],
+      "outputCheck": null,
       "previousStatement": null,
       "nextStatement": null,
       "pythonTemplate": "bytes(aes_ctr_encrypt(zzsigv_DATA, zzsigv_KEY, zzsigv_NONCE))",
@@ -8813,30 +10413,8 @@
     },
     {
       "blockType": "mode_ecb_decrypt",
-      "inputs": [
-        {
-          "name": "DATA",
-          "type": 1,
-          "check": [
-            "Bytes"
-          ]
-        },
-        {
-          "name": "KEY",
-          "type": 1,
-          "check": [
-            "Bytes"
-          ]
-        },
-        {
-          "name": "",
-          "type": 5,
-          "check": null
-        }
-      ],
-      "outputCheck": [
-        "Bytes"
-      ],
+      "inputs": [],
+      "outputCheck": null,
       "previousStatement": null,
       "nextStatement": null,
       "pythonTemplate": "bytes(aes_ecb_decrypt(zzsigv_DATA, zzsigv_KEY))",
@@ -8862,30 +10440,8 @@
     },
     {
       "blockType": "mode_ecb_encrypt",
-      "inputs": [
-        {
-          "name": "DATA",
-          "type": 1,
-          "check": [
-            "Bytes"
-          ]
-        },
-        {
-          "name": "KEY",
-          "type": 1,
-          "check": [
-            "Bytes"
-          ]
-        },
-        {
-          "name": "",
-          "type": 5,
-          "check": null
-        }
-      ],
-      "outputCheck": [
-        "Bytes"
-      ],
+      "inputs": [],
+      "outputCheck": null,
       "previousStatement": null,
       "nextStatement": null,
       "pythonTemplate": "bytes(aes_ecb_encrypt(zzsigv_DATA, zzsigv_KEY))",
@@ -11011,6 +12567,1301 @@
       }
     },
     {
+      "blockType": "proc_aes_key_schedule",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "🔧 AES_KeySchedule",
+          "proc_aes_key_schedule",
+          "message",
+          "key",
+          "bytes",
+          "Do",
+          "return"
+        ],
+        "zh": [
+          "🔧 AES_KeySchedule",
+          "proc_aes_key_schedule",
+          "消息",
+          "key",
+          "bytes",
+          "执行",
+          "返回"
+        ]
+      },
+      "options": [
+        "bytes",
+        "int",
+        "int_list",
+        "key",
+        "message",
+        "poly",
+        "seed"
+      ],
+      "tooltips": {
+        "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
+        "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      }
+    },
+    {
+      "blockType": "proc_aes_last_round",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "🔧 AES_LastRound",
+          "proc_aes_last_round",
+          "message",
+          "state",
+          "int_list",
+          "Do",
+          "return"
+        ],
+        "zh": [
+          "🔧 AES_LastRound",
+          "proc_aes_last_round",
+          "消息",
+          "state",
+          "int_list",
+          "执行",
+          "返回"
+        ]
+      },
+      "options": [
+        "bytes",
+        "int",
+        "int_list",
+        "key",
+        "message",
+        "poly",
+        "seed"
+      ],
+      "tooltips": {
+        "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
+        "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      }
+    },
+    {
+      "blockType": "proc_aes_round",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "🔧 AES_Round",
+          "proc_aes_round",
+          "message",
+          "state",
+          "int_list",
+          "Do",
+          "return"
+        ],
+        "zh": [
+          "🔧 AES_Round",
+          "proc_aes_round",
+          "消息",
+          "state",
+          "int_list",
+          "执行",
+          "返回"
+        ]
+      },
+      "options": [
+        "bytes",
+        "int",
+        "int_list",
+        "key",
+        "message",
+        "poly",
+        "seed"
+      ],
+      "tooltips": {
+        "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
+        "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      }
+    },
+    {
+      "blockType": "proc_hkdf",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "🔧 HKDF",
+          "proc_hkdf",
+          "message",
+          "ikm",
+          "bytes",
+          "Do",
+          "return"
+        ],
+        "zh": [
+          "🔧 HKDF",
+          "proc_hkdf",
+          "消息",
+          "ikm",
+          "bytes",
+          "执行",
+          "返回"
+        ]
+      },
+      "options": [
+        "bytes",
+        "int",
+        "int_list",
+        "key",
+        "message",
+        "poly",
+        "seed"
+      ],
+      "tooltips": {
+        "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
+        "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      }
+    },
+    {
+      "blockType": "proc_hmac_sha256",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "🔧 HMAC_SHA256",
+          "proc_hmac_sha256",
+          "message",
+          "key",
+          "bytes",
+          "Do",
+          "return"
+        ],
+        "zh": [
+          "🔧 HMAC_SHA256",
+          "proc_hmac_sha256",
+          "消息",
+          "key",
+          "bytes",
+          "执行",
+          "返回"
+        ]
+      },
+      "options": [
+        "bytes",
+        "int",
+        "int_list",
+        "key",
+        "message",
+        "poly",
+        "seed"
+      ],
+      "tooltips": {
+        "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
+        "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      }
+    },
+    {
+      "blockType": "proc_md_iterate",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "🔧 MD_Iterate",
+          "proc_md_iterate",
+          "message",
+          "iv",
+          "int_list",
+          "Do",
+          "return"
+        ],
+        "zh": [
+          "🔧 MD_Iterate",
+          "proc_md_iterate",
+          "消息",
+          "iv",
+          "int_list",
+          "执行",
+          "返回"
+        ]
+      },
+      "options": [
+        "bytes",
+        "int",
+        "int_list",
+        "key",
+        "message",
+        "poly",
+        "seed"
+      ],
+      "tooltips": {
+        "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
+        "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      }
+    },
+    {
+      "blockType": "proc_mlkem_encaps",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "🔧 ML_KEM_Encaps",
+          "proc_mlkem_encaps",
+          "message",
+          "ek",
+          "bytes",
+          "m",
+          "Do",
+          "return"
+        ],
+        "zh": [
+          "🔧 ML_KEM_Encaps",
+          "proc_mlkem_encaps",
+          "消息",
+          "ek",
+          "bytes",
+          "m",
+          "执行",
+          "返回"
+        ]
+      },
+      "options": [
+        "bytes",
+        "int",
+        "int_list",
+        "key",
+        "message",
+        "poly",
+        "seed"
+      ],
+      "tooltips": {
+        "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
+        "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      }
+    },
+    {
+      "blockType": "proc_mlkem_keygen",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "🔧 ML_KEM_KeyGen",
+          "proc_mlkem_keygen",
+          "message",
+          "seed",
+          "Do",
+          "return"
+        ],
+        "zh": [
+          "🔧 ML_KEM_KeyGen",
+          "proc_mlkem_keygen",
+          "消息",
+          "seed",
+          "执行",
+          "返回"
+        ]
+      },
+      "options": [
+        "bytes",
+        "int",
+        "int_list",
+        "key",
+        "message",
+        "poly",
+        "seed"
+      ],
+      "tooltips": {
+        "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
+        "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      }
+    },
+    {
+      "blockType": "proc_mode_cbc",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "🔧 CBC",
+          "proc_mode_cbc",
+          "message",
+          "data",
+          "bytes",
+          "key",
+          "iv",
+          "Do",
+          "return"
+        ],
+        "zh": [
+          "🔧 CBC",
+          "proc_mode_cbc",
+          "消息",
+          "data",
+          "bytes",
+          "key",
+          "iv",
+          "执行",
+          "返回"
+        ]
+      },
+      "options": [
+        "bytes",
+        "int",
+        "int_list",
+        "key",
+        "message",
+        "poly",
+        "seed"
+      ],
+      "tooltips": {
+        "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
+        "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      }
+    },
+    {
+      "blockType": "proc_mode_ctr",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "🔧 CTR",
+          "proc_mode_ctr",
+          "message",
+          "data",
+          "bytes",
+          "key",
+          "nonce",
+          "Do",
+          "return"
+        ],
+        "zh": [
+          "🔧 CTR",
+          "proc_mode_ctr",
+          "消息",
+          "data",
+          "bytes",
+          "key",
+          "nonce",
+          "执行",
+          "返回"
+        ]
+      },
+      "options": [
+        "bytes",
+        "int",
+        "int_list",
+        "key",
+        "message",
+        "poly",
+        "seed"
+      ],
+      "tooltips": {
+        "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
+        "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      }
+    },
+    {
+      "blockType": "proc_mode_ecb",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "🔧 ECB",
+          "proc_mode_ecb",
+          "message",
+          "data",
+          "bytes",
+          "key",
+          "Do",
+          "return"
+        ],
+        "zh": [
+          "🔧 ECB",
+          "proc_mode_ecb",
+          "消息",
+          "data",
+          "bytes",
+          "key",
+          "执行",
+          "返回"
+        ]
+      },
+      "options": [
+        "bytes",
+        "int",
+        "int_list",
+        "key",
+        "message",
+        "poly",
+        "seed"
+      ],
+      "tooltips": {
+        "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
+        "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      }
+    },
+    {
+      "blockType": "proc_mode_gcm",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "🔧 GCM",
+          "proc_mode_gcm",
+          "message",
+          "key",
+          "bytes",
+          "iv",
+          "int_list",
+          "aad",
+          "msg",
+          "Do",
+          "return"
+        ],
+        "zh": [
+          "🔧 GCM",
+          "proc_mode_gcm",
+          "消息",
+          "key",
+          "bytes",
+          "iv",
+          "int_list",
+          "aad",
+          "msg",
+          "执行",
+          "返回"
+        ]
+      },
+      "options": [
+        "bytes",
+        "int",
+        "int_list",
+        "key",
+        "message",
+        "poly",
+        "seed"
+      ],
+      "tooltips": {
+        "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
+        "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      }
+    },
+    {
+      "blockType": "proc_ntt_vec",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "🔧 NTT_Vec",
+          "proc_ntt_vec",
+          "message",
+          "vec",
+          "int_list",
+          "Do",
+          "return"
+        ],
+        "zh": [
+          "🔧 NTT_Vec",
+          "proc_ntt_vec",
+          "消息",
+          "vec",
+          "int_list",
+          "执行",
+          "返回"
+        ]
+      },
+      "options": [
+        "bytes",
+        "int",
+        "int_list",
+        "key",
+        "message",
+        "poly",
+        "seed"
+      ],
+      "tooltips": {
+        "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
+        "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      }
+    },
+    {
+      "blockType": "proc_pbkdf2",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "🔧 PBKDF2",
+          "proc_pbkdf2",
+          "message",
+          "password",
+          "bytes",
+          "Do",
+          "return"
+        ],
+        "zh": [
+          "🔧 PBKDF2",
+          "proc_pbkdf2",
+          "消息",
+          "password",
+          "bytes",
+          "执行",
+          "返回"
+        ]
+      },
+      "options": [
+        "bytes",
+        "int",
+        "int_list",
+        "key",
+        "message",
+        "poly",
+        "seed"
+      ],
+      "tooltips": {
+        "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
+        "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      }
+    },
+    {
+      "blockType": "proc_pq_cbd",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "🔧 CBD_NTT_Vec",
+          "proc_pq_cbd",
+          "message",
+          "seed",
+          "Do",
+          "return"
+        ],
+        "zh": [
+          "🔧 CBD_NTT_Vec",
+          "proc_pq_cbd",
+          "消息",
+          "seed",
+          "执行",
+          "返回"
+        ]
+      },
+      "options": [
+        "bytes",
+        "int",
+        "int_list",
+        "key",
+        "message",
+        "poly",
+        "seed"
+      ],
+      "tooltips": {
+        "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
+        "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      }
+    },
+    {
+      "blockType": "proc_pq_mat_mul",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "🔧 Scalar_Mat×Vec",
+          "proc_pq_mat_mul",
+          "message",
+          "mat",
+          "int_list",
+          "Do",
+          "return"
+        ],
+        "zh": [
+          "🔧 Scalar_Mat×Vec",
+          "proc_pq_mat_mul",
+          "消息",
+          "mat",
+          "int_list",
+          "执行",
+          "返回"
+        ]
+      },
+      "options": [
+        "bytes",
+        "int",
+        "int_list",
+        "key",
+        "message",
+        "poly",
+        "seed"
+      ],
+      "tooltips": {
+        "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
+        "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      }
+    },
+    {
+      "blockType": "proc_pq_sample",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "🔧 SampleNTT_Mat",
+          "proc_pq_sample",
+          "message",
+          "seed",
+          "Do",
+          "return"
+        ],
+        "zh": [
+          "🔧 SampleNTT_Mat",
+          "proc_pq_sample",
+          "消息",
+          "seed",
+          "执行",
+          "返回"
+        ]
+      },
+      "options": [
+        "bytes",
+        "int",
+        "int_list",
+        "key",
+        "message",
+        "poly",
+        "seed"
+      ],
+      "tooltips": {
+        "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
+        "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      }
+    },
+    {
+      "blockType": "proc_pq_vec_add",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "🔧 Vec_Add",
+          "proc_pq_vec_add",
+          "message",
+          "a",
+          "int_list",
+          "Do",
+          "return"
+        ],
+        "zh": [
+          "🔧 Vec_Add",
+          "proc_pq_vec_add",
+          "消息",
+          "a",
+          "int_list",
+          "执行",
+          "返回"
+        ]
+      },
+      "options": [
+        "bytes",
+        "int",
+        "int_list",
+        "key",
+        "message",
+        "poly",
+        "seed"
+      ],
+      "tooltips": {
+        "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
+        "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      }
+    },
+    {
+      "blockType": "proc_pq_vec_sub",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "🔧 Vec_Sub",
+          "proc_pq_vec_sub",
+          "message",
+          "a",
+          "int_list",
+          "Do",
+          "return"
+        ],
+        "zh": [
+          "🔧 Vec_Sub",
+          "proc_pq_vec_sub",
+          "消息",
+          "a",
+          "int_list",
+          "执行",
+          "返回"
+        ]
+      },
+      "options": [
+        "bytes",
+        "int",
+        "int_list",
+        "key",
+        "message",
+        "poly",
+        "seed"
+      ],
+      "tooltips": {
+        "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
+        "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      }
+    },
+    {
+      "blockType": "proc_sha256_hash",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "🔧 SHA256_Hash",
+          "proc_sha256_hash",
+          "message",
+          "msg",
+          "Do",
+          "return"
+        ],
+        "zh": [
+          "🔧 SHA256_Hash",
+          "proc_sha256_hash",
+          "消息",
+          "msg",
+          "message",
+          "执行",
+          "返回"
+        ]
+      },
+      "options": [
+        "bytes",
+        "int",
+        "int_list",
+        "key",
+        "message",
+        "poly",
+        "seed"
+      ],
+      "tooltips": {
+        "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
+        "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      }
+    },
+    {
+      "blockType": "proc_sm3_hash",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "🔧 SM3_Hash",
+          "proc_sm3_hash",
+          "message",
+          "msg",
+          "Do",
+          "return"
+        ],
+        "zh": [
+          "🔧 SM3_Hash",
+          "proc_sm3_hash",
+          "消息",
+          "msg",
+          "message",
+          "执行",
+          "返回"
+        ]
+      },
+      "options": [
+        "bytes",
+        "int",
+        "int_list",
+        "key",
+        "message",
+        "poly",
+        "seed"
+      ],
+      "tooltips": {
+        "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
+        "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      }
+    },
+    {
+      "blockType": "proc_sm3_hmac",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "🔧 HMAC_SM3",
+          "proc_sm3_hmac",
+          "message",
+          "key",
+          "bytes",
+          "Do",
+          "return"
+        ],
+        "zh": [
+          "🔧 HMAC_SM3",
+          "proc_sm3_hmac",
+          "消息",
+          "key",
+          "bytes",
+          "执行",
+          "返回"
+        ]
+      },
+      "options": [
+        "bytes",
+        "int",
+        "int_list",
+        "key",
+        "message",
+        "poly",
+        "seed"
+      ],
+      "tooltips": {
+        "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
+        "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      }
+    },
+    {
+      "blockType": "proc_sm4_key_schedule",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "🔧 SM4_KeySchedule",
+          "proc_sm4_key_schedule",
+          "message",
+          "key",
+          "bytes",
+          "Do",
+          "return"
+        ],
+        "zh": [
+          "🔧 SM4_KeySchedule",
+          "proc_sm4_key_schedule",
+          "消息",
+          "key",
+          "bytes",
+          "执行",
+          "返回"
+        ]
+      },
+      "options": [
+        "bytes",
+        "int",
+        "int_list",
+        "key",
+        "message",
+        "poly",
+        "seed"
+      ],
+      "tooltips": {
+        "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
+        "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      }
+    },
+    {
+      "blockType": "proc_sm4_round",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "🔧 SM4_Round",
+          "proc_sm4_round",
+          "message",
+          "state",
+          "int_list",
+          "Do",
+          "return"
+        ],
+        "zh": [
+          "🔧 SM4_Round",
+          "proc_sm4_round",
+          "消息",
+          "state",
+          "int_list",
+          "执行",
+          "返回"
+        ]
+      },
+      "options": [
+        "bytes",
+        "int",
+        "int_list",
+        "key",
+        "message",
+        "poly",
+        "seed"
+      ],
+      "tooltips": {
+        "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
+        "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      }
+    },
+    {
+      "blockType": "proc_sponge_duplex",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "🔧 Sponge_Duplex",
+          "proc_sponge_duplex",
+          "message",
+          "state",
+          "int_list",
+          "Do",
+          "return"
+        ],
+        "zh": [
+          "🔧 Sponge_Duplex",
+          "proc_sponge_duplex",
+          "消息",
+          "state",
+          "int_list",
+          "执行",
+          "返回"
+        ]
+      },
+      "options": [
+        "bytes",
+        "int",
+        "int_list",
+        "key",
+        "message",
+        "poly",
+        "seed"
+      ],
+      "tooltips": {
+        "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
+        "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      }
+    },
+    {
+      "blockType": "proc_zuc_keystream",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "🔧 ZUC_Keystream",
+          "proc_zuc_keystream",
+          "message",
+          "key",
+          "bytes",
+          "Do",
+          "return"
+        ],
+        "zh": [
+          "🔧 ZUC_Keystream",
+          "proc_zuc_keystream",
+          "消息",
+          "key",
+          "bytes",
+          "执行",
+          "返回"
+        ]
+      },
+      "options": [
+        "bytes",
+        "int",
+        "int_list",
+        "key",
+        "message",
+        "poly",
+        "seed"
+      ],
+      "tooltips": {
+        "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
+        "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      }
+    },
+    {
+      "blockType": "procedures_callnoreturn",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "call",
+          "unnamed"
+        ],
+        "zh": [
+          "call",
+          "unnamed"
+        ]
+      },
+      "options": [
+        "unnamed"
+      ],
+      "tooltips": {
+        "en": "Call a typed crypto function.",
+        "zh": "Call a typed crypto function."
+      }
+    },
+    {
+      "blockType": "procedures_callreturn",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "call",
+          "unnamed"
+        ],
+        "zh": [
+          "call",
+          "unnamed"
+        ]
+      },
+      "options": [
+        "unnamed"
+      ],
+      "tooltips": {
+        "en": "Call a typed crypto function.",
+        "zh": "Call a typed crypto function."
+      }
+    },
+    {
+      "blockType": "procedures_defnoreturn",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "to",
+          "unnamed",
+          "do"
+        ],
+        "zh": [
+          "至",
+          "未命名",
+          "do"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
+        "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      }
+    },
+    {
+      "blockType": "procedures_defreturn",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "to",
+          "unnamed",
+          "do",
+          "return"
+        ],
+        "zh": [
+          "至",
+          "未命名",
+          "do",
+          "返回"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
+        "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      }
+    },
+    {
+      "blockType": "procedures_ifreturn",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "if",
+          "return"
+        ],
+        "zh": [
+          "如果",
+          "返回"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "If a value is true, then return a second value.",
+        "zh": "如果值为真，则返回第二个值。"
+      }
+    },
+    {
+      "blockType": "procedures_mutatorarg",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "input name:",
+          "i",
+          "bytes"
+        ],
+        "zh": [
+          "输入名称：",
+          "i",
+          "bytes"
+        ]
+      },
+      "options": [
+        "Delete the 'i' variable",
+        "Rename the 'i' variable",
+        "bytes",
+        "i",
+        "int",
+        "int_list",
+        "key",
+        "message",
+        "poly",
+        "seed",
+        "删除变量“i”",
+        "重命名变量“i”..."
+      ],
+      "tooltips": {
+        "en": "A crypto procedure parameter with a type annotation.",
+        "zh": "A crypto procedure parameter with a type annotation."
+      }
+    },
+    {
+      "blockType": "procedures_mutatorcontainer",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "inputs"
+        ],
+        "zh": [
+          "输入"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Add, remove, or reorder inputs to this function.",
+        "zh": "添加、移除或重新排此函数的输入。"
+      }
+    },
+    {
       "blockType": "rsa_decrypt",
       "inputs": [
         {
@@ -11596,28 +14447,8 @@
     },
     {
       "blockType": "sha3_hash",
-      "inputs": [
-        {
-          "name": "MSG",
-          "type": 1,
-          "check": [
-            "Bytes"
-          ]
-        },
-        {
-          "name": "",
-          "type": 5,
-          "check": null
-        },
-        {
-          "name": "",
-          "type": 5,
-          "check": null
-        }
-      ],
-      "outputCheck": [
-        "Bytes"
-      ],
+      "inputs": [],
+      "outputCheck": null,
       "previousStatement": null,
       "nextStatement": null,
       "pythonTemplate": "sha3_hash(zzsigv_MSG, 224, 144)",
@@ -11647,8 +14478,8 @@
         "512"
       ],
       "tooltips": {
-        "en": "SHA3-224/256/384/512 one-shot hash (FIPS 202): sponge with 0x06 padding, output size/8 bytes",
-        "zh": "SHA3-224/256/384/512 one-shot hash (FIPS 202): sponge with 0x06 padding, output size/8 bytes"
+        "en": "SHA3-224/256/384/512 one-shot hash (FIPS 202): sponge with 0x06 padding, output size/8 bytes. 此块已降格为过程，不再列在工具箱：同样的结果由 keccak_state_init → sponge_pad → sponge_absorb → sponge_squeeze 搭出（见演示 SHA3-Hash），本块仅为旧工作区兼容保留。",
+        "zh": "SHA3-224/256/384/512 one-shot hash (FIPS 202): sponge with 0x06 padding, output size/8 bytes. 此块已降格为过程，不再列在工具箱：同样的结果由 keccak_state_init → sponge_pad → sponge_absorb → sponge_squeeze 搭出（见演示 SHA3-Hash），本块仅为旧工作区兼容保留。"
       }
     },
     {
@@ -12440,6 +15271,89 @@
       }
     },
     {
+      "blockType": "sm4_encrypt_block",
+      "inputs": [
+        {
+          "name": "STATE",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "KEY",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "Bytes"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "SM4 Encrypt(",
+          ", key:"
+        ],
+        "zh": [
+          "SM4 Encrypt(",
+          ", key:"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "SM4 单分组加密: 16 字节明文分组 + 16 字节主密钥 → 16 字节密文分组（内部做密钥扩展与 32 轮）   [Bytes & Bytes → Bytes] (GB/T 32907-2016 §6.2)",
+        "zh": "SM4 单分组加密: 16 字节明文分组 + 16 字节主密钥 → 16 字节密文分组（内部做密钥扩展与 32 轮）   [Bytes & Bytes → Bytes] (GB/T 32907-2016 §6.2)"
+      }
+    },
+    {
+      "blockType": "sm4_key_expand",
+      "inputs": [
+        {
+          "name": "KEY",
+          "type": 1,
+          "check": [
+            "Bytes"
+          ]
+        },
+        {
+          "name": "",
+          "type": 5,
+          "check": null
+        }
+      ],
+      "outputCheck": [
+        "Bytes"
+      ],
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "SM4 KeyExpand("
+        ],
+        "zh": [
+          "SM4 KeyExpand("
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "SM4 密钥扩展: 16 字节主密钥 → 32 个轮密钥 rk[0..31] 依次拼接的 128 字节   [Bytes → Bytes] (GB/T 32907-2016 §6.3)",
+        "zh": "SM4 密钥扩展: 16 字节主密钥 → 32 个轮密钥 rk[0..31] 依次拼接的 128 字节   [Bytes → Bytes] (GB/T 32907-2016 §6.3)"
+      }
+    },
+    {
       "blockType": "sm4_linear_transform",
       "inputs": [
         {
@@ -13087,6 +16001,488 @@
       }
     },
     {
+      "blockType": "text",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [],
+        "zh": []
+      },
+      "options": [],
+      "tooltips": {
+        "en": "A letter, word, or line of text.",
+        "zh": "一个字、词或一行文本。"
+      }
+    },
+    {
+      "blockType": "text_append",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "to",
+          "item",
+          "append text"
+        ],
+        "zh": [
+          "在",
+          "项目",
+          "之后加上文本"
+        ]
+      },
+      "options": [
+        "Delete the 'item' variable",
+        "Rename the 'item' variable",
+        "item",
+        "删除变量“项目”",
+        "重命名变量“项目”...",
+        "项目"
+      ],
+      "tooltips": {
+        "en": "Append some text to variable 'item'.",
+        "zh": "将一些文本追加到变量“项目”里。"
+      }
+    },
+    {
+      "blockType": "text_changeCase",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "to",
+          "UPPER CASE"
+        ],
+        "zh": [
+          "转为大写"
+        ]
+      },
+      "options": [
+        "Title Case",
+        "UPPER CASE",
+        "lower case",
+        "转为大写",
+        "转为小写",
+        "转为首字母大写"
+      ],
+      "tooltips": {
+        "en": "Return a copy of the text in a different case.",
+        "zh": "用不同的大小写模式复制并返回这段文字。"
+      }
+    },
+    {
+      "blockType": "text_charAt",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "in text",
+          "get",
+          "letter #"
+        ],
+        "zh": [
+          "在文本",
+          "里",
+          "获取第#个字符"
+        ]
+      },
+      "options": [
+        "first letter",
+        "last letter",
+        "letter #",
+        "letter # from end",
+        "random letter",
+        "获取倒数第#个字符",
+        "获取最后一个字符",
+        "获取第#个字符",
+        "获取第一个字符",
+        "获取随机一个字符"
+      ],
+      "tooltips": {
+        "en": "Returns the letter at the specified position.  #1 is the first item.",
+        "zh": "返回位于指定位置的字符。  #1是第一项。"
+      }
+    },
+    {
+      "blockType": "text_count",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "count",
+          "in"
+        ],
+        "zh": [
+          "计算",
+          "在",
+          "里出现的次数"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Count how many times some text occurs within some other text.",
+        "zh": "计算在一段文本中，某个部分文本重复出现了多少次。"
+      }
+    },
+    {
+      "blockType": "text_create_join_container",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "join"
+        ],
+        "zh": [
+          "拼接"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Add, remove, or reorder sections to reconfigure this text block.",
+        "zh": "添加、移除或重新排列各节来重新配置这个文本块。"
+      }
+    },
+    {
+      "blockType": "text_create_join_item",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "item"
+        ],
+        "zh": [
+          "项目"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Add an item to the text.",
+        "zh": "将一个项添加到文本中。"
+      }
+    },
+    {
+      "blockType": "text_getSubstring",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "in text",
+          "get substring from",
+          "letter #",
+          "to"
+        ],
+        "zh": [
+          "从文本",
+          "获取子串，从第#个字符",
+          "到第#个字符"
+        ]
+      },
+      "options": [
+        "first letter",
+        "last letter",
+        "letter #",
+        "letter # from end",
+        "到倒数第#个字符",
+        "到最后一个字符",
+        "到第#个字符",
+        "获取子串，从倒数第#个字符",
+        "获取子串，从第#个字符",
+        "获取子串，从第一个字符"
+      ],
+      "tooltips": {
+        "en": "Returns a specified portion of the text.",
+        "zh": "返回文本中指定的一部分。"
+      }
+    },
+    {
+      "blockType": "text_indexOf",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "in text",
+          "find",
+          "first",
+          "occurrence of text"
+        ],
+        "zh": [
+          "在文本",
+          "里",
+          "寻找第一次出现的文本"
+        ]
+      },
+      "options": [
+        "first",
+        "last",
+        "寻找最后一次出现的文本",
+        "寻找第一次出现的文本"
+      ],
+      "tooltips": {
+        "en": "Returns the index of the first/last occurrence of the first text in the second text. Returns 0 if text is not found.",
+        "zh": "返回第一个文本段在第二个文本段中的第一/最后一个匹配项的起始位置。如果未找到，则返回0。"
+      }
+    },
+    {
+      "blockType": "text_isEmpty",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "is empty"
+        ],
+        "zh": [
+          "是空的"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Returns true if the provided text is empty.",
+        "zh": "如果给定的文本为空，则返回真。"
+      }
+    },
+    {
+      "blockType": "text_join",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "create text with"
+        ],
+        "zh": [
+          "创建文本，内容："
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Create a piece of text by joining together any number of items.",
+        "zh": "通过串起任意数量的项以建立一段文本。"
+      }
+    },
+    {
+      "blockType": "text_length",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "length of"
+        ],
+        "zh": [
+          "的长度"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Returns the number of letters (including spaces) in the provided text.",
+        "zh": "返回给定文本的字母数（包括空格）。"
+      }
+    },
+    {
+      "blockType": "text_print",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "print"
+        ],
+        "zh": [
+          "输出"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Print the specified text, number or other value.",
+        "zh": "打印指定的文字、数或其他值。"
+      }
+    },
+    {
+      "blockType": "text_prompt",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "prompt for",
+          "text",
+          "with message"
+        ],
+        "zh": [
+          "要求输入文本，并显示提示消息"
+        ]
+      },
+      "options": [
+        "number",
+        "text",
+        "提示输入数并显示消息",
+        "要求输入文本，并显示提示消息"
+      ],
+      "tooltips": {
+        "en": "Prompt for user for some text.",
+        "zh": "要求用户输入一些文本。"
+      }
+    },
+    {
+      "blockType": "text_prompt_ext",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "prompt for",
+          "text",
+          "with message"
+        ],
+        "zh": [
+          "要求输入文本，并显示提示消息"
+        ]
+      },
+      "options": [
+        "number",
+        "text",
+        "提示输入数并显示消息",
+        "要求输入文本，并显示提示消息"
+      ],
+      "tooltips": {
+        "en": "Prompt for user for some text.",
+        "zh": "要求用户输入一些文本。"
+      }
+    },
+    {
+      "blockType": "text_replace",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "replace",
+          "with",
+          "in"
+        ],
+        "zh": [
+          "把",
+          "中的",
+          "替换为"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Replace all occurances of some text within some other text.",
+        "zh": "在一段文本中，将出现过的某部分文本都替换掉。"
+      }
+    },
+    {
+      "blockType": "text_reverse",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "reverse"
+        ],
+        "zh": [
+          "倒转文本"
+        ]
+      },
+      "options": [],
+      "tooltips": {
+        "en": "Reverses the order of the characters in the text.",
+        "zh": "将文本中各个字符的顺序倒转。"
+      }
+    },
+    {
+      "blockType": "text_trim",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "trim spaces from",
+          "both sides",
+          "of"
+        ],
+        "zh": [
+          "消除其两侧的空格"
+        ]
+      },
+      "options": [
+        "both sides",
+        "left side",
+        "right side",
+        "消除其两侧的空格",
+        "消除其右侧的空格",
+        "消除其左侧的空格"
+      ],
+      "tooltips": {
+        "en": "Return a copy of the text with spaces removed from one or both ends.",
+        "zh": "从某一端或同时从两端删除多余的空白，并返回这段文字的一个副本。"
+      }
+    },
+    {
       "blockType": "u16_load",
       "inputs": [
         {
@@ -13726,6 +17122,130 @@
       }
     },
     {
+      "blockType": "variables_get",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "item"
+        ],
+        "zh": [
+          "项目"
+        ]
+      },
+      "options": [
+        "Delete the 'item' variable",
+        "Rename the 'item' variable",
+        "item",
+        "删除变量“项目”",
+        "重命名变量“项目”...",
+        "项目"
+      ],
+      "tooltips": {
+        "en": "Returns the value of this variable.",
+        "zh": "返回此变量的值。"
+      }
+    },
+    {
+      "blockType": "variables_get_dynamic",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "item"
+        ],
+        "zh": [
+          "项目"
+        ]
+      },
+      "options": [
+        "Delete the 'item' variable",
+        "Rename the 'item' variable",
+        "item",
+        "删除变量“项目”",
+        "重命名变量“项目”...",
+        "项目"
+      ],
+      "tooltips": {
+        "en": "Returns the value of this variable.",
+        "zh": "返回此变量的值。"
+      }
+    },
+    {
+      "blockType": "variables_set",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "set",
+          "item",
+          "to"
+        ],
+        "zh": [
+          "赋值",
+          "项目",
+          "为"
+        ]
+      },
+      "options": [
+        "Delete the 'item' variable",
+        "Rename the 'item' variable",
+        "item",
+        "删除变量“项目”",
+        "重命名变量“项目”...",
+        "项目"
+      ],
+      "tooltips": {
+        "en": "Sets this variable to be equal to the input.",
+        "zh": "设置此变量，以使它和输入值相等。"
+      }
+    },
+    {
+      "blockType": "variables_set_dynamic",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "set",
+          "item",
+          "to"
+        ],
+        "zh": [
+          "赋值",
+          "项目",
+          "为"
+        ]
+      },
+      "options": [
+        "Delete the 'item' variable",
+        "Rename the 'item' variable",
+        "item",
+        "删除变量“项目”",
+        "重命名变量“项目”...",
+        "项目"
+      ],
+      "tooltips": {
+        "en": "Sets this variable to be equal to the input.",
+        "zh": "设置此变量，以使它和输入值相等。"
+      }
+    },
+    {
       "blockType": "vec_dot",
       "inputs": [
         {
@@ -13858,37 +17378,8 @@
     },
     {
       "blockType": "xts_encrypt",
-      "inputs": [
-        {
-          "name": "KEY",
-          "type": 1,
-          "check": [
-            "Bytes"
-          ]
-        },
-        {
-          "name": "TWEAK",
-          "type": 1,
-          "check": [
-            "IntList"
-          ]
-        },
-        {
-          "name": "MSG",
-          "type": 1,
-          "check": [
-            "Bytes"
-          ]
-        },
-        {
-          "name": "",
-          "type": 5,
-          "check": null
-        }
-      ],
-      "outputCheck": [
-        "Bytes"
-      ],
+      "inputs": [],
+      "outputCheck": null,
       "previousStatement": null,
       "nextStatement": null,
       "pythonTemplate": "bytes(xts_encrypt(zzsigv_KEY, zzsigv_TWEAK, zzsigv_MSG))",

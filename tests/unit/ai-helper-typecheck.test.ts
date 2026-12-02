@@ -3,7 +3,7 @@
  * 浏览器端工作区类型检查器的回归基线（用户侧 AI Helper · 类型检查器）。
  *
  * 数字来自 Node 脚本 scripts/ai-helper-typecheck.ts 的实测基线（加载模式 check-loaded）：
- * 63 个 demo、pairs=1287、ok=1284、mismatch=0、unknown=3、unknown_rate=0.2%。
+ * 68 个 demo、pairs=1543、ok=1466、mismatch=0、unknown=77、unknown_rate=5.0%。
  * 这些数字是回归基线，不是可调参数——对不上说明移植有偏差，要查模块而不是改期望值。
  *
  * 1285 → 1287（2026-11-27）：`hash_sha256_compress` 的 `V` 由 `setCheck(null)` 收紧为
@@ -11,8 +11,10 @@
  * 续跑），收紧前这两处根本不进分母。两个 demo 各一个 `V`，故 +2 对、+2 ok，
  * mismatch 仍 0、unknown 仍 3。这是统计口径随类型收紧而扩大，不是放宽判定。
  *
- * 剩下的 3 条 unknown 全部是 `vocab_unmapped`（形参类型词表里没有 poly/seed 这类名字），
- * 不是字面量：字面量已按「形状 → 可表示它的类型」定型（见 literal-shape.ts）。
+ * 3 → 77 条 unknown（2026-12-01）：演示从复合块改成基元图之后，画布里出现了原生
+ * `math_arithmetic`（契约里没有该内置块的输出类型）与循环计数器 `ctrl_iterate`/`ctrl_range`
+ * 的 VAR（文本字段，按 id 查不到赋值）。unknown 只表示「判定不了」，不计入 mismatch；
+ * 判定口径没有放宽。要压低这个数字得给内置块补契约或把循环变量纳入作用域，属独立改动。
  *
  * 形参绑定按「变量 id ↔ 过程形参 id」并限定在所属过程内；只按变量名匹配会掉回 unknown。
  */
@@ -65,10 +67,10 @@ function findDef(workspace: WorkspaceJson): BlockJson {
   return def;
 }
 
-describe('checkWorkspace：63 个 demo 的回归基线', () => {
+describe('checkWorkspace：68 个 demo 的回归基线', () => {
   it('五个数字与 Node 基线逐字一致', () => {
     const files = listDemos();
-    expect(files).toHaveLength(63);
+    expect(files).toHaveLength(68);
 
     const totals = { pairs: 0, ok: 0, mismatch: 0, unknown: 0, varByParamId: 0 };
     for (const file of files) {
@@ -81,15 +83,18 @@ describe('checkWorkspace：63 个 demo 的回归基线', () => {
       expect(report.issues, `${relative(DEMOS_ROOT, file)} 不应有 mismatch`).toHaveLength(0);
     }
 
-    expect(totals.pairs).toBe(1322);
-    expect(totals.ok).toBe(1319);
+    // 1543/1466/77/320 → 1563/1480/83/324（2026-12-02）：`271a7f1` 块层下沉把 CCM/XTS 等演示
+    // 由复合块换成了基元图，块数与配对随之增加；unknown 77 → 83 仍是原生 `math_arithmetic`
+    // 与循环计数器无法定型（不是新增的漏判）。数字来自提交树实跑，不是估的。
+    expect(totals.pairs).toBe(1563);
+    expect(totals.ok).toBe(1480);
     expect(totals.mismatch).toBe(0);
-    expect(totals.unknown).toBe(3);
+    expect(totals.unknown).toBe(83);
     // 252 个 variables_get 没有赋值来源，靠「变量 id ↔ 过程形参 id」拿到声明类型；
     // 若退回按变量名匹配，这一批会掉进 unknown。
-    expect(totals.varByParamId).toBe(261);
+    expect(totals.varByParamId).toBe(324);
     const rate = Number(((totals.unknown / totals.pairs) * 100).toFixed(1));
-    expect(rate).toBe(0.2);
+    expect(rate).toBe(5.3);
   });
 
   it('未知全部单列：ok + unknown 等于 pairs，unknown 不并进通过', () => {

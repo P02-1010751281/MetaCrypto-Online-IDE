@@ -78,8 +78,8 @@
           "tierReason": "non-executable",
           "evidenceLayer": "L1",
           "steps": 1,
-          "fingerprint": "01-SHA2|missing|1|1|7|e0bb036b",
-          "productFingerprint": "01-SHA2|missing|1|1|7|e0bb036b",
+          "fingerprint": "01-SHA2|missing|1|1|7|cd865c7a",
+          "productFingerprint": "01-SHA2|missing|1|1|7|cd865c7a",
           "gaps": [
             "本页是 SHA-2 算法族导航（参数表 + 算法清单），条目页自己写明「没有独立归属的公式或伪代码规范单元」；没有可执行单元，不能判「能搭」"
           ],
@@ -157,8 +157,8 @@
           "tierReason": "all-steps-canvas",
           "evidenceLayer": "L1",
           "steps": 4,
-          "fingerprint": "02-Padding|build|4|0|2|40ef54a3",
-          "productFingerprint": "02-Padding|build|4|0|2|40ef54a3",
+          "fingerprint": "02-Padding|build|4|0|2|68d96ba8",
+          "productFingerprint": "02-Padding|build|4|0|2|68d96ba8",
           "gaps": [],
           "claimBoundaries": [
             "标准要求 0 ≤ λ < 2^64；填充块不强制该上限（块模型没有长度域约束）"
@@ -194,8 +194,8 @@
           "tierReason": "all-steps-canvas",
           "evidenceLayer": "L1",
           "steps": 2,
-          "fingerprint": "03-MessageExpansion|build|2|0|2|b073bf41",
-          "productFingerprint": "03-MessageExpansion|build|2|0|2|b073bf41",
+          "fingerprint": "03-MessageExpansion|build|2|0|2|2d5d3fda",
+          "productFingerprint": "03-MessageExpansion|build|2|0|2|2d5d3fda",
           "gaps": [],
           "claimBoundaries": [],
           "anchors": [
@@ -229,8 +229,8 @@
           "tierReason": "all-steps-canvas",
           "evidenceLayer": "L1",
           "steps": 4,
-          "fingerprint": "04-Compression|build|4|0|2|ff19147c",
-          "productFingerprint": "04-Compression|build|4|0|2|ff19147c",
+          "fingerprint": "04-Compression|build|4|0|2|f2226f43",
+          "productFingerprint": "04-Compression|build|4|0|2|f2226f43",
           "gaps": [],
           "claimBoundaries": [],
           "anchors": [
@@ -264,8 +264,8 @@
           "tierReason": "all-steps-canvas",
           "evidenceLayer": "L1",
           "steps": 3,
-          "fingerprint": "05-Digest|build|3|0|1|866d7a9e",
-          "productFingerprint": "05-Digest|build|3|0|1|866d7a9e",
+          "fingerprint": "05-Digest|build|3|0|1|6c3ec8a3",
+          "productFingerprint": "05-Digest|build|3|0|1|6c3ec8a3",
           "gaps": [],
           "claimBoundaries": [],
           "anchors": [
@@ -299,8 +299,8 @@
           "tierReason": "all-steps-canvas",
           "evidenceLayer": "L1",
           "steps": 4,
-          "fingerprint": "01-CMAC|build|4|0|3|49228f38",
-          "productFingerprint": "01-CMAC|build|4|0|3|49228f38",
+          "fingerprint": "01-CMAC|build|4|0|3|296c4202",
+          "productFingerprint": "01-CMAC|build|4|0|3|296c4202",
           "gaps": [],
           "claimBoundaries": [
             "标准允许 1 ≤ Tlen ≤ b 的任意 bit 长度；块模型按字节切片，bit 级截断不表达"
@@ -331,7 +331,9 @@
               "problems": []
             }
           ],
-          "notes": [],
+          "notes": [
+            "s3: mode_cbc_encrypt 已降格为过程，替代演示 demos/procedures/Mode-CBC.json"
+          ],
           "problems": [],
           "probeMentions": 1,
           "expectedTier": "build"
@@ -344,8 +346,8 @@
           "tierReason": "all-steps-canvas",
           "evidenceLayer": "L1",
           "steps": 4,
-          "fingerprint": "02-Subkeys|build|4|0|1|f2356192",
-          "productFingerprint": "02-Subkeys|build|4|0|1|f2356192",
+          "fingerprint": "02-Subkeys|build|4|0|1|a76175fc",
+          "productFingerprint": "02-Subkeys|build|4|0|1|a76175fc",
           "gaps": [],
           "claimBoundaries": [
             "Rb 的取值依赖分组长度（128 位为 0x87）；块固定 128 位路径，SM4 同构但 b=128 相同"
@@ -360,7 +362,9 @@
               "problems": []
             }
           ],
-          "notes": [],
+          "notes": [
+            "s1: mode_ecb_encrypt 已降格为过程，替代演示 demos/procedures/Mode-ECB.json"
+          ],
           "problems": [],
           "probeMentions": 2,
           "expectedTier": "build"
@@ -373,8 +377,8 @@
           "tierReason": "all-steps-canvas",
           "evidenceLayer": "L1",
           "steps": 8,
-          "fingerprint": "03-MAC|build|8|0|1|42b4af9f",
-          "productFingerprint": "03-MAC|build|8|0|1|42b4af9f",
+          "fingerprint": "03-MAC|build|8|0|1|ee22780b",
+          "productFingerprint": "03-MAC|build|8|0|1|ee22780b",
           "gaps": [],
           "claimBoundaries": [
             "块模型不表达 bit 级截断（Tlen 非 8 的倍数）",
@@ -390,7 +394,9 @@
               "problems": []
             }
           ],
-          "notes": [],
+          "notes": [
+            "s6: mode_cbc_encrypt 已降格为过程，替代演示 demos/procedures/Mode-CBC.json"
+          ],
           "problems": [],
           "probeMentions": 0,
           "expectedTier": "build"
@@ -411,8 +417,8 @@
           "tierReason": "non-executable",
           "evidenceLayer": "L1",
           "steps": 2,
-          "fingerprint": "01-CCM|missing|2|1|2|2890eee2",
-          "productFingerprint": "01-CCM|missing|2|1|2|2890eee2",
+          "fingerprint": "01-CCM|missing|2|1|2|29504b8e",
+          "productFingerprint": "01-CCM|missing|2|1|2|29504b8e",
           "gaps": [
             "本页是 CCM 组合导航页，条目页自己写明「没有独立归属的公式或伪代码规范单元」；§6.1/§6.2 的过程在 02–04 三页拆开判，本页不能重复记「能搭」"
           ],
@@ -439,7 +445,9 @@
           ],
           "notes": [
             "s1: none 但点名 ccm_encrypt（按「整段被端点吸收」记录）",
-            "s2: none 但点名 ccm_decrypt（按「整段被端点吸收」记录）"
+            "s1: ccm_encrypt 已降格为过程，替代演示 demos/procedures/CCM-Encrypt.json",
+            "s2: none 但点名 ccm_decrypt（按「整段被端点吸收」记录）",
+            "s2: ccm_decrypt 已降格为过程，替代演示 demos/procedures/CCM-Encrypt.json"
           ],
           "problems": [],
           "probeMentions": 0,
@@ -453,8 +461,8 @@
           "tierReason": "all-steps-canvas",
           "evidenceLayer": "L1",
           "steps": 6,
-          "fingerprint": "02-Formatting|build|6|0|2|b65e7140",
-          "productFingerprint": "02-Formatting|build|6|0|2|b65e7140",
+          "fingerprint": "02-Formatting|build|6|0|2|7759cd78",
+          "productFingerprint": "02-Formatting|build|6|0|2|7759cd78",
           "gaps": [],
           "claimBoundaries": [
             "标准允许 7–13 字节 nonce 与 4–16 偶数 tagLen 的取值域；块模型已固定 AES-128 路径，非 128-bit 分组不表达",
@@ -478,7 +486,9 @@
               "problems": []
             }
           ],
-          "notes": [],
+          "notes": [
+            "s5: mode_ecb_encrypt 已降格为过程，替代演示 demos/procedures/Mode-ECB.json"
+          ],
           "problems": [],
           "probeMentions": 3,
           "expectedTier": "build"
@@ -491,8 +501,8 @@
           "tierReason": "all-steps-canvas",
           "evidenceLayer": "L1",
           "steps": 3,
-          "fingerprint": "03-CBC-MAC|build|3|0|1|077c9908",
-          "productFingerprint": "03-CBC-MAC|build|3|0|1|077c9908",
+          "fingerprint": "03-CBC-MAC|build|3|0|1|e5b911c0",
+          "productFingerprint": "03-CBC-MAC|build|3|0|1|e5b911c0",
           "gaps": [],
           "claimBoundaries": [
             "CBC-MAC 的输入编码是 CCM 专用（B0 / AAD 长度编码 / 各自零填充），不能替换成裸 CBC-MAC"
@@ -507,7 +517,9 @@
               "problems": []
             }
           ],
-          "notes": [],
+          "notes": [
+            "s3: mode_ecb_encrypt 已降格为过程，替代演示 demos/procedures/Mode-ECB.json"
+          ],
           "problems": [],
           "probeMentions": 1,
           "expectedTier": "build"
@@ -520,8 +532,8 @@
           "tierReason": "all-steps-canvas",
           "evidenceLayer": "L1",
           "steps": 4,
-          "fingerprint": "04-CTR|build|4|0|1|1616fd19",
-          "productFingerprint": "04-CTR|build|4|0|1|1616fd19",
+          "fingerprint": "04-CTR|build|4|0|1|b717625d",
+          "productFingerprint": "04-CTR|build|4|0|1|b717625d",
           "gaps": [],
           "claimBoundaries": [
             "同一 key 下 nonce 重用会破坏 CCM 安全性；块模型没有 nonce 唯一性检查"
@@ -536,7 +548,10 @@
               "problems": []
             }
           ],
-          "notes": [],
+          "notes": [
+            "s2: mode_ecb_encrypt 已降格为过程，替代演示 demos/procedures/Mode-ECB.json",
+            "s4: mode_ecb_encrypt 已降格为过程，替代演示 demos/procedures/Mode-ECB.json"
+          ],
           "problems": [],
           "probeMentions": 2,
           "expectedTier": "build"
@@ -614,14 +629,23 @@
   "probeMentionsChecked": 9,
   "fingerprintParity": {
     "node": "v26.13.1",
-    "source": "src/services/ai-helper/signoff.ts",
+    "source": "src/services/ai-helper/signoff-fingerprint.ts",
     "checked": 12,
     "mismatches": [],
     "skippedReason": null
   },
   "notes": [
+    "sp800-38b-cmac/01-CMAC: s3: mode_cbc_encrypt 已降格为过程，替代演示 demos/procedures/Mode-CBC.json",
+    "sp800-38b-cmac/02-Subkeys: s1: mode_ecb_encrypt 已降格为过程，替代演示 demos/procedures/Mode-ECB.json",
+    "sp800-38b-cmac/03-MAC: s6: mode_cbc_encrypt 已降格为过程，替代演示 demos/procedures/Mode-CBC.json",
     "sp800-38c-ccm/01-CCM: s1: none 但点名 ccm_encrypt（按「整段被端点吸收」记录）",
-    "sp800-38c-ccm/01-CCM: s2: none 但点名 ccm_decrypt（按「整段被端点吸收」记录）"
+    "sp800-38c-ccm/01-CCM: s1: ccm_encrypt 已降格为过程，替代演示 demos/procedures/CCM-Encrypt.json",
+    "sp800-38c-ccm/01-CCM: s2: none 但点名 ccm_decrypt（按「整段被端点吸收」记录）",
+    "sp800-38c-ccm/01-CCM: s2: ccm_decrypt 已降格为过程，替代演示 demos/procedures/CCM-Encrypt.json",
+    "sp800-38c-ccm/02-Formatting: s5: mode_ecb_encrypt 已降格为过程，替代演示 demos/procedures/Mode-ECB.json",
+    "sp800-38c-ccm/03-CBC-MAC: s3: mode_ecb_encrypt 已降格为过程，替代演示 demos/procedures/Mode-ECB.json",
+    "sp800-38c-ccm/04-CTR: s2: mode_ecb_encrypt 已降格为过程，替代演示 demos/procedures/Mode-ECB.json",
+    "sp800-38c-ccm/04-CTR: s4: mode_ecb_encrypt 已降格为过程，替代演示 demos/procedures/Mode-ECB.json"
   ],
   "problems": []
 }

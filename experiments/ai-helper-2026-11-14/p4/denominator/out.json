@@ -1,0 +1,367 @@
+{
+  "summary": {
+    "generatedBy": "scripts/ai-helper-c-denominator.ts",
+    "manifest": "experiments/ai-helper-2026-11-14/p4/denominator/manifest.json",
+    "pipeline": "cSourceToWorkspace（产品侧，不是 p3/lib/c-parse.mjs）",
+    "samples": 8,
+    "converted": 0,
+    "partial": 8,
+    "rejected": 0,
+    "blocks": 124,
+    "lines": 3518,
+    "parsedFunctions": 92,
+    "functions": 92,
+    "unsupported": 795,
+    "parseUnsupported": 538,
+    "shaMismatch": []
+  },
+  "codes": [
+    {
+      "code": "drift:implicit-narrowing",
+      "files": 7,
+      "occurrences": 141,
+      "samples": [
+        "kokke-aes",
+        "bconte-aes",
+        "bconte-sha256",
+        "bconte-sha1",
+        "bconte-md5",
+        "bconte-des",
+        "tweetnacl"
+      ]
+    },
+    {
+      "code": "preprocessor/system-header",
+      "files": 7,
+      "occurrences": 22,
+      "samples": [
+        "kokke-aes",
+        "bconte-aes",
+        "bconte-sha256",
+        "bconte-sha1",
+        "bconte-md5",
+        "bconte-des",
+        "bconte-blowfish"
+      ]
+    },
+    {
+      "code": "pointer",
+      "files": 6,
+      "occurrences": 183,
+      "samples": [
+        "kokke-aes",
+        "bconte-aes",
+        "bconte-sha256",
+        "bconte-sha1",
+        "bconte-md5",
+        "tweetnacl"
+      ]
+    },
+    {
+      "code": "unsized-array",
+      "files": 6,
+      "occurrences": 99,
+      "samples": [
+        "bconte-aes",
+        "bconte-sha256",
+        "bconte-sha1",
+        "bconte-md5",
+        "bconte-des",
+        "bconte-blowfish"
+      ]
+    },
+    {
+      "code": "parse-error/statement-break",
+      "files": 4,
+      "occurrences": 5,
+      "samples": [
+        "bconte-aes",
+        "bconte-sha256",
+        "bconte-sha1",
+        "bconte-md5"
+      ]
+    },
+    {
+      "code": "macro-expand",
+      "files": 3,
+      "occurrences": 100,
+      "samples": [
+        "kokke-aes",
+        "bconte-md5",
+        "bconte-blowfish"
+      ]
+    },
+    {
+      "code": "parse-error/signature-break",
+      "files": 3,
+      "occurrences": 50,
+      "samples": [
+        "kokke-aes",
+        "bconte-blowfish",
+        "tweetnacl"
+      ]
+    },
+    {
+      "code": "parse-error/unknown-decl-type",
+      "files": 3,
+      "occurrences": 28,
+      "samples": [
+        "bconte-des",
+        "bconte-blowfish",
+        "tweetnacl"
+      ]
+    },
+    {
+      "code": "aggregate-type",
+      "files": 3,
+      "occurrences": 19,
+      "samples": [
+        "kokke-aes",
+        "bconte-des",
+        "bconte-blowfish"
+      ]
+    },
+    {
+      "code": "member-pointer-arith",
+      "files": 3,
+      "occurrences": 12,
+      "samples": [
+        "bconte-sha256",
+        "bconte-sha1",
+        "bconte-md5"
+      ]
+    },
+    {
+      "code": "multi-dim-array",
+      "files": 2,
+      "occurrences": 15,
+      "samples": [
+        "bconte-aes",
+        "bconte-des"
+      ]
+    },
+    {
+      "code": "drift:narrow-cast",
+      "files": 2,
+      "occurrences": 7,
+      "samples": [
+        "bconte-aes",
+        "tweetnacl"
+      ]
+    },
+    {
+      "code": "initializer-size-mismatch",
+      "files": 1,
+      "occurrences": 3,
+      "samples": [
+        "tweetnacl"
+      ]
+    },
+    {
+      "code": "switch",
+      "files": 1,
+      "occurrences": 1,
+      "samples": [
+        "bconte-aes"
+      ]
+    },
+    {
+      "code": "string-literal",
+      "files": 1,
+      "occurrences": 1,
+      "samples": [
+        "tweetnacl"
+      ]
+    }
+  ],
+  "results": [
+    {
+      "id": "kokke-aes",
+      "file": "samples/kokke-aes.c",
+      "lines": 573,
+      "sha256": "f7f78b44654efd3542b6886923dd05194286807ebcfeb078ea05d21fe901ee9e",
+      "hashedOk": true,
+      "blocks": 15,
+      "functions": 12,
+      "parsedFunctions": 12,
+      "topLevel": 3,
+      "unsupported": 44,
+      "parseUnsupported": 51,
+      "drift": 22,
+      "codes": {
+        "macro-expand": 4,
+        "preprocessor/system-header": 3,
+        "aggregate-type": 17,
+        "parse-error/signature-break": 16,
+        "pointer": 11,
+        "drift:implicit-narrowing": 22
+      },
+      "verdict": "partial"
+    },
+    {
+      "id": "bconte-aes",
+      "file": "samples/bconte-aes.c",
+      "lines": 1096,
+      "sha256": "f59be01f535478a16264a82f304802a627362ca27328c35efd9af816ea0e0d45",
+      "hashedOk": true,
+      "blocks": 27,
+      "functions": 24,
+      "parsedFunctions": 24,
+      "topLevel": 3,
+      "unsupported": 335,
+      "parseUnsupported": 171,
+      "drift": 24,
+      "codes": {
+        "preprocessor/system-header": 4,
+        "unsized-array": 67,
+        "pointer": 90,
+        "drift:implicit-narrowing": 20,
+        "parse-error/statement-break": 2,
+        "drift:narrow-cast": 4,
+        "switch": 1,
+        "multi-dim-array": 7
+      },
+      "verdict": "partial"
+    },
+    {
+      "id": "bconte-sha256",
+      "file": "samples/bconte-sha256.c",
+      "lines": 159,
+      "sha256": "4cbc93d30c28cee2a056d6f52cbce6e66ff9450f1d712ee4f59761b9b4486fad",
+      "hashedOk": true,
+      "blocks": 5,
+      "functions": 4,
+      "parsedFunctions": 4,
+      "topLevel": 1,
+      "unsupported": 22,
+      "parseUnsupported": 20,
+      "drift": 25,
+      "codes": {
+        "preprocessor/system-header": 3,
+        "pointer": 7,
+        "unsized-array": 5,
+        "parse-error/statement-break": 1,
+        "drift:implicit-narrowing": 25,
+        "member-pointer-arith": 4
+      },
+      "verdict": "partial"
+    },
+    {
+      "id": "bconte-sha1",
+      "file": "samples/bconte-sha1.c",
+      "lines": 150,
+      "sha256": "7e5965e83bcafc361e31aff99136ba5ebae338448d4d33496e11e071ec437029",
+      "hashedOk": true,
+      "blocks": 4,
+      "functions": 4,
+      "parsedFunctions": 4,
+      "topLevel": 0,
+      "unsupported": 22,
+      "parseUnsupported": 20,
+      "drift": 19,
+      "codes": {
+        "preprocessor/system-header": 3,
+        "pointer": 7,
+        "unsized-array": 5,
+        "parse-error/statement-break": 1,
+        "drift:implicit-narrowing": 19,
+        "member-pointer-arith": 4
+      },
+      "verdict": "partial"
+    },
+    {
+      "id": "bconte-md5",
+      "file": "samples/bconte-md5.c",
+      "lines": 190,
+      "sha256": "c97df0fa155b7b421a9ea8815f0e6ff9c64b2a2096a3cfd445b7e288a126aa84",
+      "hashedOk": true,
+      "blocks": 4,
+      "functions": 4,
+      "parsedFunctions": 4,
+      "topLevel": 0,
+      "unsupported": 150,
+      "parseUnsupported": 84,
+      "drift": 17,
+      "codes": {
+        "macro-expand": 64,
+        "preprocessor/system-header": 3,
+        "pointer": 7,
+        "unsized-array": 5,
+        "parse-error/statement-break": 1,
+        "drift:implicit-narrowing": 17,
+        "member-pointer-arith": 4
+      },
+      "verdict": "partial"
+    },
+    {
+      "id": "bconte-des",
+      "file": "samples/bconte-des.c",
+      "lines": 270,
+      "sha256": "a19af365968d4b5f4f99958b05ab50c8127e11b05e1d804a356be5a39dd1a29f",
+      "hashedOk": true,
+      "blocks": 13,
+      "functions": 5,
+      "parsedFunctions": 5,
+      "topLevel": 8,
+      "unsupported": 27,
+      "parseUnsupported": 27,
+      "drift": 20,
+      "codes": {
+        "preprocessor/system-header": 3,
+        "aggregate-type": 1,
+        "unsized-array": 11,
+        "multi-dim-array": 8,
+        "parse-error/unknown-decl-type": 4,
+        "drift:implicit-narrowing": 20
+      },
+      "verdict": "partial"
+    },
+    {
+      "id": "bconte-blowfish",
+      "file": "samples/bconte-blowfish.c",
+      "lines": 270,
+      "sha256": "a096d3338a43b390f801516e1461bcbcdce434188176a3c138136826989c6de6",
+      "hashedOk": true,
+      "blocks": 2,
+      "functions": 0,
+      "parsedFunctions": 0,
+      "topLevel": 2,
+      "unsupported": 48,
+      "parseUnsupported": 48,
+      "drift": 0,
+      "codes": {
+        "macro-expand": 32,
+        "preprocessor/system-header": 3,
+        "aggregate-type": 1,
+        "unsized-array": 6,
+        "parse-error/unknown-decl-type": 2,
+        "parse-error/signature-break": 4
+      },
+      "verdict": "partial"
+    },
+    {
+      "id": "tweetnacl",
+      "file": "samples/tweetnacl.c",
+      "lines": 810,
+      "sha256": "02e65bc3013ff2168983365e55906bc783c4c7e0a60d8100f17bb303a17175c4",
+      "hashedOk": true,
+      "blocks": 54,
+      "functions": 39,
+      "parsedFunctions": 39,
+      "topLevel": 15,
+      "unsupported": 147,
+      "parseUnsupported": 117,
+      "drift": 21,
+      "codes": {
+        "pointer": 61,
+        "parse-error/signature-break": 30,
+        "initializer-size-mismatch": 3,
+        "parse-error/unknown-decl-type": 22,
+        "string-literal": 1,
+        "drift:implicit-narrowing": 18,
+        "drift:narrow-cast": 3
+      },
+      "verdict": "partial"
+    }
+  ]
+}

@@ -51,3 +51,9 @@ export { detectInputLanguage } from './language';
 export type { ReverseInputLanguage } from './language';
 
 export { loadFieldPayload, parseClosureNames, parseFieldPayload } from './payload';
+
+// B 线的模型接入（只解释、不产出块）。从桶导出是为了让面板与脚本取到同一份类型：
+// 漂移与缺口是两类可解释对象，`DriftCase` 必须能从 `@/services/ai-helper/reverse`
+// 直接取到，否则派生视图要绕过桶去 deep import。
+export { buildDriftMessages, buildExplainMessages, explainCallCount, explainDrifts, explainGaps, MAX_EXPLAIN_SIGNALS, parseAdvice, parseDriftAdvice, resetExplainCallCount } from './gap-advice';
+export type { DriftAdvice, DriftCase, DriftExplanation, ExplainFailure, ExplainFailureCode, ExplainOutcome, ExplainRequest, GapAdvice, SignalExplanation } from './gap-advice';

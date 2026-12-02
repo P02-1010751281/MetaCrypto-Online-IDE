@@ -4,7 +4,7 @@
  * 这里守的是四件容易被「看起来对」骗过去的事：
  *   1. 制品里的计数必须能由 clauses 重算出来（不是抄源文件的 counts）；
  *   2. 三条档位数字与 p4 的实测结论一致（4/0/1、1/2/0、0/3/1），换数据时会红；
- *   3. 每一步点名的块必须真的在块索引里（拼错块名 → 界面显示不存在的块）；
+ *   3. 每一步点名的块必须能落到真实块身份上（拼错块名 → 界面显示不存在的块）；
  *   4. 锚点指向的文档必须存在、行号在文件范围内，否则「点回原文」落到越界行；
  *   5. 源文件 sha256 与制品记录一致（源改了没重生成 = 制品过期）。
  */
@@ -13,6 +13,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
+import { DEPRECATED_BLOCKS } from '@/blocks/deprecated';
 import { planDocLine } from '@/services/ai-helper/doc-hit-target';
 import {
   anchorLineLabel,
@@ -24,15 +25,16 @@ import {
 
 const ROOT = process.cwd();
 const ARTIFACT = join(ROOT, 'src/services/ai-helper/verdicts-index.json');
-const BLOCK_INDEX = join(ROOT, 'src/services/ai-helper/block-index.json');
+const CONTRACT = join(ROOT, 'docs/blocks/BLOCK-IO-CONTRACT.json');
 
 const readJson = (path: string): unknown => JSON.parse(readFileSync(path, 'utf8'));
 const sha256 = (text: string): string => createHash('sha256').update(text, 'utf8').digest('hex');
 
 const index: VerdictsIndex = parseVerdictsIndex(readFileSync(ARTIFACT, 'utf8'));
-const blockTypes = new Set(
-  ((readJson(BLOCK_INDEX) as { blocks: Array<{ blockType: string }> }).blocks).map((block) => block.blockType),
-);
+// 「还是不是活动块」以契约为准，不看搜索索引：2026-12-02 起索引口径是「契约键 ∪ 已注册块」，
+// 降格块（`ccm_encrypt` / `mode_cbc_encrypt` 等）仍在索引里可被检索，但它们已不在工具箱。
+// 用索引判断会把降格块当成活动块，下面那条 `sunk` 覆核就恒空，判据形同失效。
+const blockTypes = new Set(Object.keys(readJson(CONTRACT) as Record<string, unknown>));
 
 /**
  * 原生核心块不在 block-index / BLOCK-IO-CONTRACT.json 里（端口与代码生成由 Blockly 核心负责），
@@ -133,21 +135,67 @@ describe('裁决索引：结构与新鲜度', () => {
   });
 });
 
+/**
+ * 一个块名能否落到真实块身份上：活动块（block-index）、原生核心块、已降格的复合块。
+ *
+ * 第三档的存在理由：`src/blocks/deprecated.ts` 写明了被下沉的块**没有删除**——ID 仍注册、
+ * 已保存的工作区照旧加载、生成器都还在，只是不出现在工具箱、也不再计入活动块清单
+ * （`ALL_BLOCK_TYPES` 剔除 `DEPRECATED_BLOCK_TYPES`）。所以它们本来就不该出现在
+ * block-index 里，而「不在索引里」并不等于「界面显示不存在的块」。
+ *
+ * 2026-12-01：分层（`mode_ecb_encrypt` / `mode_cbc_encrypt`）与整段吸收
+ * （`ccm_encrypt` / `ccm_decrypt` / `cmac_mac`）下沉成 `demos/procedures/*.json` 的过程之后，
+ * p4 的 9 条步骤仍点名它们。**不重写裁决夹具**：那是 2026-11-23 的签核包
+ * （`experiments/ai-helper-2026-11-14/p4/SIGNOFF-REVIEW-2026-11-23.md`），
+ * `clauseFingerprint` 已经把 `steps[].blocks` 算进指纹，改一个块名就让第 4 节留档的指纹
+ * 与面板对不上，而「这段现在由哪些基元搭出」是新结论、没有人复核过。
+ *
+ * 代价说清楚：这一档只证明「块身份真的存在、且登记表能给出替代链与等效演示」，
+ * 不证明它还在工具箱里。面板目前仍只显示块 ID（组件已到 R-FILE-01 的 499 行，
+ * 加注记要先拆文件），所以读者看不出它已降格——这一条记为待办，不在本门禁里假装解决。
+ */
+function unresolvedBlocks(blocks: string[]): string[] {
+  return blocks.filter((block) => {
+    if (blockTypes.has(block) || NATIVE_CORE_BLOCKS.has(block)) return false;
+    const entry = DEPRECATED_BLOCKS[block];
+    return !entry || !entry.replacement.trim() || !entry.demo.trim();
+  });
+}
+
 describe('裁决索引：块与锚点都能落地', () => {
-  it('每一步点名的块都在块索引或原生核心块清单里', () => {
+  it('每一步点名的块都能落到块索引、原生核心块或已降格的登记身份上', () => {
     const missing: string[] = [];
+    const sunk = new Set<string>();
     for (const standard of index.standards) {
       for (const clause of standard.clauses) {
         for (const step of clause.steps) {
+          for (const block of unresolvedBlocks(step.blocks)) {
+            missing.push(`${standard.standard.id}/${clause.clauseId}/${step.id}: ${block}`);
+          }
           for (const block of step.blocks) {
-            if (!blockTypes.has(block) && !NATIVE_CORE_BLOCKS.has(block)) {
-              missing.push(`${standard.standard.id}/${clause.clauseId}/${step.id}: ${block}`);
-            }
+            if (!blockTypes.has(block) && !NATIVE_CORE_BLOCKS.has(block)) sunk.add(block);
           }
         }
       }
     }
     expect(missing).toEqual([]);
+    // 覆盖量钉子：降格面缩水（夹具被改成基元）或新增夹具点名别的降格块时直接红。
+    // 4 → 2（2026-12-02）：CMAC 的两处 CBC 链与 `L = E_K(0^b)` 已按 `deprecated.ts` 的替代链
+    // 改写成基元（`data_bytes_slice` → `data_bytes_xor` → `aes_encrypt_block`），因为
+    // `mode_cbc_encrypt` / `mode_ecb_encrypt` 在工具箱里已经取不到，继续拿它们当证据等于
+    // 拿一个用户拼不出来的块自证。剩下两条是 CCM 的整段吸收身份（§6.1/§6.2），它们本来就不在
+    // 工具箱，作为「这块降格为过程」的标记保留。
+    expect([...sunk].sort()).toEqual(['ccm_decrypt', 'ccm_encrypt']);
+    // 登记表里的替代链与等效演示必须真的能查到，否则「已降格」只是把名字换个地方藏起来。
+    for (const block of sunk) expect(existsSync(join(ROOT, DEPRECATED_BLOCKS[block].demo)), block).toBe(true);
+  });
+
+  it('阴性对照：拼错的块名不会被登记表放过', () => {
+    // 这一条守的是本门禁自己的判据——放宽到「已降格」档之后，错字仍必须红。
+    expect(unresolvedBlocks(['mode_cbc_encrypt'])).toEqual([]);
+    expect(unresolvedBlocks(['mode_cbc_encryp'])).toEqual(['mode_cbc_encryp']);
+    expect(unresolvedBlocks(['ccm_encryptt'])).toEqual(['ccm_encryptt']);
+    expect(unresolvedBlocks(['cmac_mach'])).toEqual(['cmac_mach']);
   });
 
   it('锚点指向的文档存在，行号在文件范围内', () => {

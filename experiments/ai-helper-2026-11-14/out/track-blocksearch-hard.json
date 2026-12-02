@@ -2,23 +2,23 @@
   "schemaVersion": 1,
   "index": {
     "path": "experiments/ai-helper-2026-11-14/out/block-index.json",
-    "blockTypes": 257,
+    "blockTypes": 400,
     "labelCoverage": {
       "en": {
-        "labeled": 257,
-        "total": 257
+        "labeled": 396,
+        "total": 400
       },
       "zh": {
-        "labeled": 257,
-        "total": 257
+        "labeled": 396,
+        "total": 400
       }
     },
-    "localizedZh": 37
+    "localizedZh": 138
   },
   "target": 0.8,
   "pass": true,
   "recallAt5": 0.9666666666666667,
-  "meanExpectedRecall": 0.9666666666666667,
+  "meanExpectedRecall": 0.95,
   "queries": [
     {
       "id": "h01",
@@ -282,7 +282,7 @@
       "top5": [
         {
           "blockType": "ccm_cbc_mac",
-          "score": 58.220000000000006,
+          "score": 61.74000000000001,
           "matched": [
             {
               "source": "label.zh",
@@ -322,13 +322,13 @@
             {
               "source": "input",
               "term": "msg",
-              "evidence": "输入 KEY/NONCE/AAD/MSG 含 msg（术语「消息」⇒ msg）"
+              "evidence": "输入 KEY/NONCE/AAD/MSG/TAGLEN 含 msg（术语「消息」⇒ msg）"
             }
           ]
         },
         {
           "blockType": "cmac_mac",
-          "score": 39.82,
+          "score": 38.5,
           "matched": [
             {
               "source": "label.zh",
@@ -356,11 +356,6 @@
               "evidence": "blockType 含 \"mac\"（术语「认证标签」⇒ mac）"
             },
             {
-              "source": "input",
-              "term": "msg",
-              "evidence": "输入 KEY/MSG 含 msg（术语「消息」⇒ msg）"
-            },
-            {
               "source": "definition",
               "term": "mac",
               "evidence": "definition 含 \"mac\"（术语「认证标签」⇒ mac）"
@@ -369,6 +364,11 @@
               "source": "python",
               "term": "mac",
               "evidence": "python 含 \"mac\"（术语「认证标签」⇒ mac）"
+            },
+            {
+              "source": "python",
+              "term": "msg",
+              "evidence": "python 含 \"msg\"（术语「消息」⇒ msg）"
             }
           ]
         },
@@ -419,38 +419,48 @@
           ]
         },
         {
-          "blockType": "cmac_last_mask",
-          "score": 28.480000000000004,
+          "blockType": "ccm_b0",
+          "score": 30.86,
           "matched": [
             {
               "source": "label.zh",
-              "term": "mac",
-              "evidence": "label.zh 含 \"mac\"（术语「认证标签」⇒ mac）"
+              "term": "msg",
+              "evidence": "label.zh 含 \"msg\"（术语「消息」⇒ msg）"
+            },
+            {
+              "source": "label.zh",
+              "term": "tag",
+              "evidence": "label.zh 含 \"tag\"（术语「认证标签」⇒ tag）"
             },
             {
               "source": "label.en",
-              "term": "mac",
-              "evidence": "label.en 含 \"mac\"（术语「认证标签」⇒ mac）"
+              "term": "msg",
+              "evidence": "label.en 含 \"msg\"（术语「消息」⇒ msg）"
             },
             {
-              "source": "blockType",
-              "term": "mac",
-              "evidence": "blockType 含 \"mac\"（术语「认证标签」⇒ mac）"
+              "source": "label.en",
+              "term": "tag",
+              "evidence": "label.en 含 \"tag\"（术语「认证标签」⇒ tag）"
             },
             {
-              "source": "definition",
-              "term": "mac",
-              "evidence": "definition 含 \"mac\"（术语「认证标签」⇒ mac）"
+              "source": "input",
+              "term": "msg",
+              "evidence": "输入 NONCE/MSGLEN/AADLEN/TAGLEN 含 msg（术语「消息」⇒ msg）"
+            },
+            {
+              "source": "input",
+              "term": "tag",
+              "evidence": "输入 NONCE/MSGLEN/AADLEN/TAGLEN 含 tag（术语「认证标签」⇒ tag）"
             },
             {
               "source": "python",
-              "term": "mac",
-              "evidence": "python 含 \"mac\"（术语「认证标签」⇒ mac）"
+              "term": "msg",
+              "evidence": "python 含 \"msg\"（术语「消息」⇒ msg）"
             }
           ]
         },
         {
-          "blockType": "cmac_subkeys",
+          "blockType": "cmac_last_mask",
           "score": 28.480000000000004,
           "matched": [
             {
@@ -636,6 +646,47 @@
           ]
         },
         {
+          "blockType": "sm4_key_expand",
+          "score": 29.15,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "expand",
+              "evidence": "label.zh 含 \"expand\"（术语「派生」⇒ expand）"
+            },
+            {
+              "source": "label.zh",
+              "term": "key",
+              "evidence": "label.zh 含 \"key\"（术语「密钥」⇒ key）"
+            },
+            {
+              "source": "label.en",
+              "term": "expand",
+              "evidence": "label.en 含 \"expand\"（术语「派生」⇒ expand）"
+            },
+            {
+              "source": "label.en",
+              "term": "key",
+              "evidence": "label.en 含 \"key\"（术语「密钥」⇒ key）"
+            },
+            {
+              "source": "blockType",
+              "term": "expand",
+              "evidence": "blockType 含 \"expand\"（术语「派生」⇒ expand）"
+            },
+            {
+              "source": "blockType",
+              "term": "key",
+              "evidence": "blockType 含 \"key\"（术语「密钥」⇒ key）"
+            },
+            {
+              "source": "input",
+              "term": "key",
+              "evidence": "输入 KEY 含 key（术语「密钥」⇒ key）"
+            }
+          ]
+        },
+        {
           "blockType": "hkdf_expand",
           "score": 26.99,
           "matched": [
@@ -668,42 +719,6 @@
               "source": "python",
               "term": "expand",
               "evidence": "python 含 \"expand\"（术语「派生」⇒ expand）"
-            }
-          ]
-        },
-        {
-          "blockType": "argon2_hash",
-          "score": 21.96,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "salt",
-              "evidence": "label.zh 含 \"salt\"（术语「盐」⇒ salt）"
-            },
-            {
-              "source": "label.en",
-              "term": "salt",
-              "evidence": "label.en 含 \"salt\"（术语「盐」⇒ salt）"
-            },
-            {
-              "source": "input",
-              "term": "password",
-              "evidence": "输入 PASSWORD/SALT/SECRET/AD/M_COST/T_COST/LANES/TAGLEN 含 password（术语「口令」⇒ password）"
-            },
-            {
-              "source": "input",
-              "term": "salt",
-              "evidence": "输入 PASSWORD/SALT/SECRET/AD/M_COST/T_COST/LANES/TAGLEN 含 salt（术语「盐」⇒ salt）"
-            },
-            {
-              "source": "python",
-              "term": "password",
-              "evidence": "python 含 \"password\"（术语「口令」⇒ password）"
-            },
-            {
-              "source": "python",
-              "term": "salt",
-              "evidence": "python 含 \"salt\"（术语「盐」⇒ salt）"
             }
           ]
         }
@@ -770,6 +785,88 @@
           ]
         },
         {
+          "blockType": "proc_zuc_keystream",
+          "score": 35.900000000000006,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "key",
+              "evidence": "label.zh 含 \"key\"（术语「密钥」⇒ key）"
+            },
+            {
+              "source": "label.zh",
+              "term": "keystream",
+              "evidence": "label.zh 含 \"keystream\"（术语「密钥流」⇒ keystream）"
+            },
+            {
+              "source": "label.en",
+              "term": "key",
+              "evidence": "label.en 含 \"key\"（术语「密钥」⇒ key）"
+            },
+            {
+              "source": "label.en",
+              "term": "keystream",
+              "evidence": "label.en 含 \"keystream\"（术语「密钥流」⇒ keystream）"
+            },
+            {
+              "source": "option",
+              "term": "key",
+              "evidence": "option 含 \"key\"（术语「密钥」⇒ key）"
+            },
+            {
+              "source": "blockType",
+              "term": "key",
+              "evidence": "blockType 含 \"key\"（术语「密钥」⇒ key）"
+            },
+            {
+              "source": "blockType",
+              "term": "keystream",
+              "evidence": "blockType 含 \"keystream\"（术语「密钥流」⇒ keystream）"
+            }
+          ]
+        },
+        {
+          "blockType": "sm4_key_expand",
+          "score": 29.15,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "expand",
+              "evidence": "label.zh 含 \"expand\"（术语「扩展」⇒ expand）"
+            },
+            {
+              "source": "label.zh",
+              "term": "key",
+              "evidence": "label.zh 含 \"key\"（术语「密钥」⇒ key）"
+            },
+            {
+              "source": "label.en",
+              "term": "expand",
+              "evidence": "label.en 含 \"expand\"（术语「扩展」⇒ expand）"
+            },
+            {
+              "source": "label.en",
+              "term": "key",
+              "evidence": "label.en 含 \"key\"（术语「密钥」⇒ key）"
+            },
+            {
+              "source": "blockType",
+              "term": "expand",
+              "evidence": "blockType 含 \"expand\"（术语「扩展」⇒ expand）"
+            },
+            {
+              "source": "blockType",
+              "term": "key",
+              "evidence": "blockType 含 \"key\"（术语「密钥」⇒ key）"
+            },
+            {
+              "source": "input",
+              "term": "key",
+              "evidence": "输入 KEY 含 key（术语「密钥」⇒ key）"
+            }
+          ]
+        },
+        {
           "blockType": "hkdf_expand",
           "score": 26.99,
           "matched": [
@@ -828,88 +925,6 @@
               "source": "python",
               "term": "extract",
               "evidence": "python 含 \"extract\"（术语「扩展」⇒ extract）"
-            }
-          ]
-        },
-        {
-          "blockType": "cmac_subkeys",
-          "score": 14.600000000000001,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "key",
-              "evidence": "label.zh 含 \"key\"（术语「密钥」⇒ key）"
-            },
-            {
-              "source": "label.zh",
-              "term": "密钥",
-              "evidence": "label.zh 含 \"密钥\""
-            },
-            {
-              "source": "label.en",
-              "term": "key",
-              "evidence": "label.en 含 \"key\"（术语「密钥」⇒ key）"
-            },
-            {
-              "source": "label.en",
-              "term": "密钥",
-              "evidence": "label.en 含 \"密钥\""
-            },
-            {
-              "source": "blockType",
-              "term": "key",
-              "evidence": "blockType 含 \"key\"（术语「密钥」⇒ key）"
-            },
-            {
-              "source": "input",
-              "term": "key",
-              "evidence": "输入 KEY 含 key（术语「密钥」⇒ key）"
-            },
-            {
-              "source": "definition",
-              "term": "key",
-              "evidence": "definition 含 \"key\"（术语「密钥」⇒ key）"
-            },
-            {
-              "source": "python",
-              "term": "key",
-              "evidence": "python 含 \"key\"（术语「密钥」⇒ key）"
-            }
-          ]
-        },
-        {
-          "blockType": "aes_add_round_key",
-          "score": 10.75,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "key",
-              "evidence": "label.zh 含 \"key\"（术语「密钥」⇒ key）"
-            },
-            {
-              "source": "label.en",
-              "term": "key",
-              "evidence": "label.en 含 \"key\"（术语「密钥」⇒ key）"
-            },
-            {
-              "source": "blockType",
-              "term": "key",
-              "evidence": "blockType 含 \"key\"（术语「密钥」⇒ key）"
-            },
-            {
-              "source": "input",
-              "term": "key",
-              "evidence": "输入 STATE/ROUND_KEY 含 key（术语「密钥」⇒ key）"
-            },
-            {
-              "source": "definition",
-              "term": "key",
-              "evidence": "definition 含 \"key\"（术语「密钥」⇒ key）"
-            },
-            {
-              "source": "python",
-              "term": "key",
-              "evidence": "python 含 \"key\"（术语「密钥」⇒ key）"
             }
           ]
         }
@@ -1265,18 +1280,23 @@
           ]
         },
         {
-          "blockType": "data_byte_length",
-          "score": 25.686,
+          "blockType": "falcon_base_sampler",
+          "score": 32.606,
           "matched": [
             {
               "source": "label.zh",
-              "term": "字节",
-              "evidence": "label.zh 含 \"字节\""
+              "term": "byte",
+              "evidence": "label.zh 含 \"byte\"（术语「字节」⇒ byte）"
             },
             {
               "source": "label.zh",
-              "term": "长度",
-              "evidence": "label.zh 含 \"长度\""
+              "term": "bytes",
+              "evidence": "label.zh 含 \"bytes\""
+            },
+            {
+              "source": "label.zh",
+              "term": "random",
+              "evidence": "label.zh 含 \"random\"（术语「伪随机」⇒ random）"
             },
             {
               "source": "label.en",
@@ -1285,105 +1305,115 @@
             },
             {
               "source": "label.en",
-              "term": "length",
-              "evidence": "label.en 含 \"length\"（术语「长度」⇒ length）"
-            },
-            {
-              "source": "blockType",
-              "term": "byte",
-              "evidence": "blockType 含 \"byte\"（术语「字节」⇒ byte）"
-            },
-            {
-              "source": "blockType",
-              "term": "length",
-              "evidence": "blockType 含 \"length\"（术语「长度」⇒ length）"
-            },
-            {
-              "source": "python",
-              "term": "byte",
-              "evidence": "python 含 \"byte\"（术语「字节」⇒ byte）"
-            },
-            {
-              "source": "python",
               "term": "bytes",
-              "evidence": "python 含 \"bytes\""
-            }
-          ]
-        },
-        {
-          "blockType": "slh_msg_randomness",
-          "score": 20.552,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "随机",
-              "evidence": "label.zh 含 \"随机\""
-            },
-            {
-              "source": "label.zh",
-              "term": "随机数",
-              "evidence": "label.zh 含 \"随机数\""
+              "evidence": "label.en 含 \"bytes\""
             },
             {
               "source": "label.en",
-              "term": "随机",
-              "evidence": "label.en 含 \"随机\""
-            },
-            {
-              "source": "label.en",
-              "term": "随机数",
-              "evidence": "label.en 含 \"随机数\""
-            },
-            {
-              "source": "blockType",
               "term": "random",
-              "evidence": "blockType 含 \"random\"（术语「伪随机」⇒ random）"
+              "evidence": "label.en 含 \"random\"（术语「伪随机」⇒ random）"
             },
             {
               "source": "input",
               "term": "byte",
-              "evidence": "输入 SK_PRF/OPT_RAND/MESSAGE/CONTEXT 含 byte（术语「字节」⇒ byte）"
+              "evidence": "输入 RANDOMBYTES 含 byte（术语「字节」⇒ byte）"
             },
             {
               "source": "input",
               "term": "bytes",
-              "evidence": "输入 SK_PRF/OPT_RAND/MESSAGE/CONTEXT 含 bytes"
-            },
-            {
-              "source": "definition",
-              "term": "random",
-              "evidence": "definition 含 \"random\"（术语「伪随机」⇒ random）"
+              "evidence": "输入 RANDOMBYTES 含 bytes"
             }
           ]
         },
         {
-          "blockType": "data_bit_length",
-          "score": 18.035999999999998,
+          "blockType": "falcon_ber_exp",
+          "score": 32.606,
           "matched": [
             {
               "source": "label.zh",
-              "term": "长度",
-              "evidence": "label.zh 含 \"长度\""
+              "term": "byte",
+              "evidence": "label.zh 含 \"byte\"（术语「字节」⇒ byte）"
+            },
+            {
+              "source": "label.zh",
+              "term": "bytes",
+              "evidence": "label.zh 含 \"bytes\""
+            },
+            {
+              "source": "label.zh",
+              "term": "random",
+              "evidence": "label.zh 含 \"random\"（术语「伪随机」⇒ random）"
             },
             {
               "source": "label.en",
-              "term": "length",
-              "evidence": "label.en 含 \"length\"（术语「长度」⇒ length）"
-            },
-            {
-              "source": "blockType",
-              "term": "length",
-              "evidence": "blockType 含 \"length\"（术语「长度」⇒ length）"
-            },
-            {
-              "source": "python",
               "term": "byte",
-              "evidence": "python 含 \"byte\"（术语「字节」⇒ byte）"
+              "evidence": "label.en 含 \"byte\"（术语「字节」⇒ byte）"
             },
             {
-              "source": "python",
+              "source": "label.en",
               "term": "bytes",
-              "evidence": "python 含 \"bytes\""
+              "evidence": "label.en 含 \"bytes\""
+            },
+            {
+              "source": "label.en",
+              "term": "random",
+              "evidence": "label.en 含 \"random\"（术语「伪随机」⇒ random）"
+            },
+            {
+              "source": "input",
+              "term": "byte",
+              "evidence": "输入 X/CCS/RANDOMBYTES 含 byte（术语「字节」⇒ byte）"
+            },
+            {
+              "source": "input",
+              "term": "bytes",
+              "evidence": "输入 X/CCS/RANDOMBYTES 含 bytes"
+            }
+          ]
+        },
+        {
+          "blockType": "falcon_samplerz",
+          "score": 32.606,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "byte",
+              "evidence": "label.zh 含 \"byte\"（术语「字节」⇒ byte）"
+            },
+            {
+              "source": "label.zh",
+              "term": "bytes",
+              "evidence": "label.zh 含 \"bytes\""
+            },
+            {
+              "source": "label.zh",
+              "term": "random",
+              "evidence": "label.zh 含 \"random\"（术语「伪随机」⇒ random）"
+            },
+            {
+              "source": "label.en",
+              "term": "byte",
+              "evidence": "label.en 含 \"byte\"（术语「字节」⇒ byte）"
+            },
+            {
+              "source": "label.en",
+              "term": "bytes",
+              "evidence": "label.en 含 \"bytes\""
+            },
+            {
+              "source": "label.en",
+              "term": "random",
+              "evidence": "label.en 含 \"random\"（术语「伪随机」⇒ random）"
+            },
+            {
+              "source": "input",
+              "term": "byte",
+              "evidence": "输入 MU/SIGMA/RANDOMBYTES 含 byte（术语「字节」⇒ byte）"
+            },
+            {
+              "source": "input",
+              "term": "bytes",
+              "evidence": "输入 MU/SIGMA/RANDOMBYTES 含 bytes"
             }
           ]
         }
@@ -1617,60 +1647,50 @@
           ]
         },
         {
-          "blockType": "hash_sha1_schedule",
-          "score": 11.920000000000002,
+          "blockType": "lists_length",
+          "score": 17.099999999999998,
           "matched": [
             {
               "source": "label.zh",
-              "term": "block",
-              "evidence": "label.zh 含 \"block\"（术语「块长度」⇒ block）"
+              "term": "长度",
+              "evidence": "label.zh 含 \"长度\""
             },
             {
               "source": "label.en",
-              "term": "block",
-              "evidence": "label.en 含 \"block\"（术语「块长度」⇒ block）"
+              "term": "length",
+              "evidence": "label.en 含 \"length\"（术语「长度」⇒ length）"
             },
             {
-              "source": "input",
-              "term": "block",
-              "evidence": "输入 BLOCK 含 block（术语「块长度」⇒ block）"
-            },
-            {
-              "source": "python",
-              "term": "block",
-              "evidence": "python 含 \"block\"（术语「块长度」⇒ block）"
+              "source": "blockType",
+              "term": "length",
+              "evidence": "blockType 含 \"length\"（术语「长度」⇒ length）"
             }
           ]
         },
         {
-          "blockType": "hash_sha256_schedule",
-          "score": 11.920000000000002,
+          "blockType": "text_length",
+          "score": 17.099999999999998,
           "matched": [
             {
               "source": "label.zh",
-              "term": "block",
-              "evidence": "label.zh 含 \"block\"（术语「块长度」⇒ block）"
+              "term": "长度",
+              "evidence": "label.zh 含 \"长度\""
             },
             {
               "source": "label.en",
-              "term": "block",
-              "evidence": "label.en 含 \"block\"（术语「块长度」⇒ block）"
+              "term": "length",
+              "evidence": "label.en 含 \"length\"（术语「长度」⇒ length）"
             },
             {
-              "source": "input",
-              "term": "block",
-              "evidence": "输入 BLOCK 含 block（术语「块长度」⇒ block）"
-            },
-            {
-              "source": "python",
-              "term": "block",
-              "evidence": "python 含 \"block\"（术语「块长度」⇒ block）"
+              "source": "blockType",
+              "term": "length",
+              "evidence": "blockType 含 \"length\"（术语「长度」⇒ length）"
             }
           ]
         },
         {
-          "blockType": "hash_sha512_schedule",
-          "score": 11.920000000000002,
+          "blockType": "aes_decrypt_block",
+          "score": 13.200000000000001,
           "matched": [
             {
               "source": "label.zh",
@@ -1683,14 +1703,9 @@
               "evidence": "label.en 含 \"block\"（术语「块长度」⇒ block）"
             },
             {
-              "source": "input",
+              "source": "blockType",
               "term": "block",
-              "evidence": "输入 BLOCK 含 block（术语「块长度」⇒ block）"
-            },
-            {
-              "source": "python",
-              "term": "block",
-              "evidence": "python 含 \"block\"（术语「块长度」⇒ block）"
+              "evidence": "blockType 含 \"block\"（术语「块长度」⇒ block）"
             }
           ]
         }
@@ -2426,6 +2441,32 @@
           ]
         },
         {
+          "blockType": "proc_mode_ctr",
+          "score": 28.800000000000004,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "ctr",
+              "evidence": "label.zh 含 \"ctr\"（术语「计数器」⇒ ctr）"
+            },
+            {
+              "source": "label.zh",
+              "term": "消息",
+              "evidence": "label.zh 含 \"消息\""
+            },
+            {
+              "source": "label.en",
+              "term": "ctr",
+              "evidence": "label.en 含 \"ctr\"（术语「计数器」⇒ ctr）"
+            },
+            {
+              "source": "blockType",
+              "term": "ctr",
+              "evidence": "blockType 含 \"ctr\"（术语「计数器」⇒ ctr）"
+            }
+          ]
+        },
+        {
           "blockType": "gcm_gctr",
           "score": 25.92,
           "matched": [
@@ -2453,7 +2494,7 @@
         },
         {
           "blockType": "gcm_encrypt",
-          "score": 21.150000000000002,
+          "score": 19.830000000000002,
           "matched": [
             {
               "source": "label.zh",
@@ -2479,57 +2520,11 @@
               "source": "blockType",
               "term": "encrypt",
               "evidence": "blockType 含 \"encrypt\"（术语「加密」⇒ encrypt）"
-            },
-            {
-              "source": "input",
-              "term": "msg",
-              "evidence": "输入 KEY/IV/AAD/MSG 含 msg（术语「消息」⇒ msg）"
             },
             {
               "source": "definition",
               "term": "ctr",
               "evidence": "definition 含 \"ctr\"（术语「计数器」⇒ ctr）"
-            },
-            {
-              "source": "definition",
-              "term": "encrypt",
-              "evidence": "definition 含 \"encrypt\"（术语「加密」⇒ encrypt）"
-            }
-          ]
-        },
-        {
-          "blockType": "ascon_encrypt",
-          "score": 18.59,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "encrypt",
-              "evidence": "label.zh 含 \"encrypt\"（术语「加密」⇒ encrypt）"
-            },
-            {
-              "source": "label.zh",
-              "term": "msg",
-              "evidence": "label.zh 含 \"msg\"（术语「消息」⇒ msg）"
-            },
-            {
-              "source": "label.en",
-              "term": "encrypt",
-              "evidence": "label.en 含 \"encrypt\"（术语「加密」⇒ encrypt）"
-            },
-            {
-              "source": "label.en",
-              "term": "msg",
-              "evidence": "label.en 含 \"msg\"（术语「消息」⇒ msg）"
-            },
-            {
-              "source": "blockType",
-              "term": "encrypt",
-              "evidence": "blockType 含 \"encrypt\"（术语「加密」⇒ encrypt）"
-            },
-            {
-              "source": "input",
-              "term": "msg",
-              "evidence": "输入 KEY/NONCE/AD/MSG 含 msg（术语「消息」⇒ msg）"
             },
             {
               "source": "definition",
@@ -2602,6 +2597,42 @@
               "source": "python",
               "term": "mul",
               "evidence": "python 含 \"mul\"（术语「乘积」⇒ mul）"
+            }
+          ]
+        },
+        {
+          "blockType": "proc_pq_mat_mul",
+          "score": 42.9,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "mat",
+              "evidence": "label.zh 含 \"mat\"（术语「矩阵」⇒ mat）"
+            },
+            {
+              "source": "label.zh",
+              "term": "mul",
+              "evidence": "label.zh 含 \"mul\"（术语「乘积」⇒ mul）"
+            },
+            {
+              "source": "label.en",
+              "term": "mat",
+              "evidence": "label.en 含 \"mat\"（术语「矩阵」⇒ mat）"
+            },
+            {
+              "source": "label.en",
+              "term": "mul",
+              "evidence": "label.en 含 \"mul\"（术语「乘积」⇒ mul）"
+            },
+            {
+              "source": "blockType",
+              "term": "mat",
+              "evidence": "blockType 含 \"mat\"（术语「矩阵」⇒ mat）"
+            },
+            {
+              "source": "blockType",
+              "term": "mul",
+              "evidence": "blockType 含 \"mul\"（术语「乘积」⇒ mul）"
             }
           ]
         },
@@ -2705,32 +2736,6 @@
               "source": "python",
               "term": "mat",
               "evidence": "python 含 \"mat\"（术语「矩阵」⇒ mat）"
-            }
-          ]
-        },
-        {
-          "blockType": "gf2_poly_mul",
-          "score": 23.01,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "mul",
-              "evidence": "label.zh 含 \"mul\"（术语「乘积」⇒ mul）"
-            },
-            {
-              "source": "label.en",
-              "term": "mul",
-              "evidence": "label.en 含 \"mul\"（术语「乘积」⇒ mul）"
-            },
-            {
-              "source": "blockType",
-              "term": "mul",
-              "evidence": "blockType 含 \"mul\"（术语「乘积」⇒ mul）"
-            },
-            {
-              "source": "python",
-              "term": "mul",
-              "evidence": "python 含 \"mul\"（术语「乘积」⇒ mul）"
             }
           ]
         }
@@ -3164,6 +3169,48 @@
           ]
         },
         {
+          "blockType": "falcon_keygen",
+          "score": 23.099999999999998,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "keygen",
+              "evidence": "label.zh 含 \"keygen\"（术语「公私钥」⇒ keygen）"
+            },
+            {
+              "source": "label.en",
+              "term": "keygen",
+              "evidence": "label.en 含 \"keygen\"（术语「公私钥」⇒ keygen）"
+            },
+            {
+              "source": "blockType",
+              "term": "keygen",
+              "evidence": "blockType 含 \"keygen\"（术语「公私钥」⇒ keygen）"
+            }
+          ]
+        },
+        {
+          "blockType": "proc_mlkem_keygen",
+          "score": 23.099999999999998,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "keygen",
+              "evidence": "label.zh 含 \"keygen\"（术语「公私钥」⇒ keygen）"
+            },
+            {
+              "source": "label.en",
+              "term": "keygen",
+              "evidence": "label.en 含 \"keygen\"（术语「公私钥」⇒ keygen）"
+            },
+            {
+              "source": "blockType",
+              "term": "keygen",
+              "evidence": "blockType 含 \"keygen\"（术语「公私钥」⇒ keygen）"
+            }
+          ]
+        },
+        {
           "blockType": "drbg_generate",
           "score": 9.65,
           "matched": [
@@ -3451,6 +3498,27 @@
           ]
         },
         {
+          "blockType": "sm4_key_expand",
+          "score": 24.000000000000004,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "and",
+              "evidence": "label.zh 含 \"and\"（术语「按位与」⇒ and）"
+            },
+            {
+              "source": "label.en",
+              "term": "and",
+              "evidence": "label.en 含 \"and\"（术语「按位与」⇒ and）"
+            },
+            {
+              "source": "blockType",
+              "term": "and",
+              "evidence": "blockType 含 \"and\"（术语「按位与」⇒ and）"
+            }
+          ]
+        },
+        {
           "blockType": "bit_operation",
           "score": 23.200000000000003,
           "matched": [
@@ -3487,24 +3555,23 @@
           ]
         },
         {
-          "blockType": "bit_expr_infix",
-          "score": 6.4,
+          "blockType": "falcon_base_sampler",
+          "score": 21.92,
           "matched": [
             {
-              "source": "option",
+              "source": "label.zh",
               "term": "and",
-              "evidence": "option 含 \"and\"（术语「按位与」⇒ and）"
-            }
-          ]
-        },
-        {
-          "blockType": "bit_rotate_left_op",
-          "score": 6.4,
-          "matched": [
+              "evidence": "label.zh 含 \"and\"（术语「按位与」⇒ and）"
+            },
             {
-              "source": "option",
+              "source": "label.en",
               "term": "and",
-              "evidence": "option 含 \"and\"（术语「按位与」⇒ and）"
+              "evidence": "label.en 含 \"and\"（术语「按位与」⇒ and）"
+            },
+            {
+              "source": "input",
+              "term": "and",
+              "evidence": "输入 RANDOMBYTES 含 and（术语「按位与」⇒ and）"
             }
           ]
         }
@@ -4069,69 +4136,69 @@
           ]
         },
         {
+          "blockType": "text_prompt",
+          "score": 11.25,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "文本",
+              "evidence": "label.zh 含 \"文本\""
+            },
+            {
+              "source": "label.en",
+              "term": "text",
+              "evidence": "label.en 含 \"text\"（术语「文本」⇒ text）"
+            },
+            {
+              "source": "option",
+              "term": "text",
+              "evidence": "option 含 \"text\"（术语「文本」⇒ text）"
+            },
+            {
+              "source": "option",
+              "term": "文本",
+              "evidence": "option 含 \"文本\""
+            },
+            {
+              "source": "blockType",
+              "term": "text",
+              "evidence": "blockType 含 \"text\"（术语「文本」⇒ text）"
+            }
+          ]
+        },
+        {
+          "blockType": "text_prompt_ext",
+          "score": 11.25,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "文本",
+              "evidence": "label.zh 含 \"文本\""
+            },
+            {
+              "source": "label.en",
+              "term": "text",
+              "evidence": "label.en 含 \"text\"（术语「文本」⇒ text）"
+            },
+            {
+              "source": "option",
+              "term": "text",
+              "evidence": "option 含 \"text\"（术语「文本」⇒ text）"
+            },
+            {
+              "source": "option",
+              "term": "文本",
+              "evidence": "option 含 \"文本\""
+            },
+            {
+              "source": "blockType",
+              "term": "text",
+              "evidence": "blockType 含 \"text\"（术语「文本」⇒ text）"
+            }
+          ]
+        },
+        {
           "blockType": "hash_sha256_pad_text",
-          "score": 9.65,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "text",
-              "evidence": "label.zh 含 \"text\"（术语「文本」⇒ text）"
-            },
-            {
-              "source": "label.en",
-              "term": "text",
-              "evidence": "label.en 含 \"text\"（术语「文本」⇒ text）"
-            },
-            {
-              "source": "blockType",
-              "term": "text",
-              "evidence": "blockType 含 \"text\"（术语「文本」⇒ text）"
-            },
-            {
-              "source": "definition",
-              "term": "text",
-              "evidence": "definition 含 \"text\"（术语「文本」⇒ text）"
-            },
-            {
-              "source": "python",
-              "term": "text",
-              "evidence": "python 含 \"text\"（术语「文本」⇒ text）"
-            }
-          ]
-        },
-        {
-          "blockType": "hash_sha3_pad_text",
-          "score": 9.65,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "text",
-              "evidence": "label.zh 含 \"text\"（术语「文本」⇒ text）"
-            },
-            {
-              "source": "label.en",
-              "term": "text",
-              "evidence": "label.en 含 \"text\"（术语「文本」⇒ text）"
-            },
-            {
-              "source": "blockType",
-              "term": "text",
-              "evidence": "blockType 含 \"text\"（术语「文本」⇒ text）"
-            },
-            {
-              "source": "definition",
-              "term": "text",
-              "evidence": "definition 含 \"text\"（术语「文本」⇒ text）"
-            },
-            {
-              "source": "python",
-              "term": "text",
-              "evidence": "python 含 \"text\"（术语「文本」⇒ text）"
-            }
-          ]
-        },
-        {
-          "blockType": "hash_sm3_pad_text",
           "score": 9.65,
           "matched": [
             {
@@ -4879,6 +4946,32 @@
           ]
         },
         {
+          "blockType": "proc_sponge_duplex",
+          "score": 28.800000000000004,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "sponge",
+              "evidence": "label.zh 含 \"sponge\"（术语「海绵」⇒ sponge）"
+            },
+            {
+              "source": "label.zh",
+              "term": "消息",
+              "evidence": "label.zh 含 \"消息\""
+            },
+            {
+              "source": "label.en",
+              "term": "sponge",
+              "evidence": "label.en 含 \"sponge\"（术语「海绵」⇒ sponge）"
+            },
+            {
+              "source": "blockType",
+              "term": "sponge",
+              "evidence": "blockType 含 \"sponge\"（术语「海绵」⇒ sponge）"
+            }
+          ]
+        },
+        {
           "blockType": "hash_sha256_pad_text",
           "score": 27.019999999999996,
           "matched": [
@@ -4939,45 +5032,15 @@
               "evidence": "python 含 \"pad\"（术语「填充」⇒ pad）"
             }
           ]
-        },
-        {
-          "blockType": "hash_sha3_pad_text",
-          "score": 27.019999999999996,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "pad",
-              "evidence": "label.zh 含 \"pad\"（术语「填充」⇒ pad）"
-            },
-            {
-              "source": "label.en",
-              "term": "pad",
-              "evidence": "label.en 含 \"pad\"（术语「填充」⇒ pad）"
-            },
-            {
-              "source": "blockType",
-              "term": "pad",
-              "evidence": "blockType 含 \"pad\"（术语「填充」⇒ pad）"
-            },
-            {
-              "source": "definition",
-              "term": "pad",
-              "evidence": "definition 含 \"pad\"（术语「填充」⇒ pad）"
-            },
-            {
-              "source": "python",
-              "term": "pad",
-              "evidence": "python 含 \"pad\"（术语「填充」⇒ pad）"
-            }
-          ]
         }
       ],
       "hit": true,
       "covered": [
-        "sponge_pad",
-        "hash_sha3_pad_text"
+        "sponge_pad"
       ],
-      "missingExpected": []
+      "missingExpected": [
+        "hash_sha3_pad_text"
+      ]
     },
     {
       "id": "h26",
@@ -5307,6 +5370,27 @@
           ]
         },
         {
+          "blockType": "falcon_invfft",
+          "score": 24.000000000000004,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "inv",
+              "evidence": "label.zh 含 \"inv\"（术语「逆元」⇒ inv）"
+            },
+            {
+              "source": "label.en",
+              "term": "inv",
+              "evidence": "label.en 含 \"inv\"（术语「逆元」⇒ inv）"
+            },
+            {
+              "source": "blockType",
+              "term": "inv",
+              "evidence": "blockType 含 \"inv\"（术语「逆元」⇒ inv）"
+            }
+          ]
+        },
+        {
           "blockType": "nt_mod",
           "score": 23.16,
           "matched": [
@@ -5360,32 +5444,6 @@
               "source": "definition",
               "term": "mod",
               "evidence": "definition 含 \"mod\"（术语「模数」⇒ mod）"
-            },
-            {
-              "source": "python",
-              "term": "mod",
-              "evidence": "python 含 \"mod\"（术语「模数」⇒ mod）"
-            }
-          ]
-        },
-        {
-          "blockType": "gf2_poly_mod",
-          "score": 21.24,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "mod",
-              "evidence": "label.zh 含 \"mod\"（术语「模数」⇒ mod）"
-            },
-            {
-              "source": "label.en",
-              "term": "mod",
-              "evidence": "label.en 含 \"mod\"（术语「模数」⇒ mod）"
-            },
-            {
-              "source": "blockType",
-              "term": "mod",
-              "evidence": "blockType 含 \"mod\"（术语「模数」⇒ mod）"
             },
             {
               "source": "python",
@@ -6082,9 +6140,9 @@
       "top5": [
         "data_bit_length",
         "data_byte_length",
-        "hash_sha1_schedule",
-        "hash_sha256_schedule",
-        "hash_sha512_schedule"
+        "lists_length",
+        "text_length",
+        "aes_decrypt_block"
       ]
     }
   ]

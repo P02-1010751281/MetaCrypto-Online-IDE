@@ -1,0 +1,166 @@
+{
+  "generatedBy": "tests/unit/doc-search.test.ts：AI_RANK_REPORT=write npx vitest run tests/unit/doc-search.test.ts",
+  "corpus": {
+    "files": 451
+  },
+  "note": "逐题名次快照，rank -1 表示 60 名外。只在有意接受变化时重出；门禁只钉下限。",
+  "sets": {
+    "docsearch-eval.json": {
+      "top1": 29,
+      "recall5": 30,
+      "withExpect": 30,
+      "ranks": {
+        "SM4 的密钥扩展怎么算": 1,
+        "AES 密钥扩展里 Rcon 轮常量怎么生成": 1,
+        "HKDF 的 extract 与 expand 两步各做什么": 1,
+        "GCM 如何用 GHASH 做认证": 1,
+        "CCM 的首块 B0 里放什么": 1,
+        "XTS 模式怎么处理不满一个分组的尾块": 1,
+        "PBKDF2 的迭代次数要求": 1,
+        "Argon2 的三种变体有什么区别": 1,
+        "Ed25519 的签名与验签流程": 1,
+        "X25519 的密钥协商怎么算共享密钥": 1,
+        "确定性 ECDSA 的随机数 k 怎么来": 1,
+        "SM2 数字签名算法": 1,
+        "ZUC 的 LFSR 初始化模式": 1,
+        "SM3 的压缩函数结构": 1,
+        "SHA-256 消息填充怎么补位": 1,
+        "SHA-3 的海绵结构吸收与挤压": 1,
+        "ML-KEM 密钥封装的三步": 1,
+        "ML-DSA 签名里怎么用拒绝采样": 1,
+        "SLH-DSA 有哪些参数集": 1,
+        "Classic McEliece 的 Goppa 码参数": 1,
+        "Base64 的填充字符和换行规则": 1,
+        "PKCS#7 填充长度怎么计算": 1,
+        "CMAC 的子密钥 K1 K2 如何派生": 1,
+        "ASCON 的置换函数怎么做": 1,
+        "DRBG 需要多少熵输入": 1,
+        "分组密码怎么做带认证的加密": 1,
+        "环境搭建与验收怎么做": 1,
+        "积木之间的类型检查与转换规则": 2,
+        "怎么把工作区导出成生成的代码": 1,
+        "How is the SM4 round function defined": 1
+      }
+    },
+    "docsearch-holdout.json": {
+      "top1": 12,
+      "recall5": 19,
+      "withExpect": 20,
+      "ranks": {
+        "项目整体架构分几层": 2,
+        "能力地图里对称密码有哪些": 1,
+        "规格卡怎么把标准变成断言": 1,
+        "新手教程从哪里开始": 1,
+        "开发命令有哪些": 1,
+        "位运算块支持哪些算子": 1,
+        "Base64 编码块在哪": 2,
+        "数论块里的模幂怎么用": 2,
+        "ZUC 积木块参考": 5,
+        "后量子积木块有哪些": 4,
+        "RSA 的密钥生成怎么搭": 2,
+        "随机数生成怎么配置": 1,
+        "密钥派生与口令处理": 1,
+        "纠错码与多变量构件": 1,
+        "格基后量子构件": 1,
+        "哈希基后量子构件": 2,
+        "AES 演示步骤": 1,
+        "SM2 演示怎么做": 1,
+        "后量子演示": 1,
+        "端点矩阵是什么": -1
+      }
+    },
+    "docsearch-holdout2.json": {
+      "top1": 8,
+      "recall5": 10,
+      "withExpect": 12,
+      "ranks": {
+        "HMAC 的密钥处理规则": 1,
+        "GB/T 15852 的 MAC 怎么计算": 1,
+        "SM9 的私钥提取流程": 1,
+        "RSA 的 OAEP 编码怎么做": -1,
+        "ECDH 的静态密钥与临时密钥有什么区别": 1,
+        "分组密码 ECB 与 CBC 模式有什么区别": 4,
+        "GB/T 17964 的分组链接模式": 1,
+        "GM/T 0103 的随机数发生器结构": 1,
+        "ECDSA 的密钥对怎么生成": 2,
+        "RSA 的 PSS 签名填充怎么算": 7,
+        "SM9 的数字签名算法": 1,
+        "HMAC 与 CMAC 的区别": 1
+      }
+    },
+    "docsearch-holdout3.json": {
+      "top1": 8,
+      "recall5": 10,
+      "withExpect": 12,
+      "ranks": {
+        "SHA-3 的 θ 步怎么算": 1,
+        "AES 的 MixColumns 和轮密钥加怎么实现": 1,
+        "XTS 的 tweak 怎么计算": 1,
+        "PBKDF2 的参数边界有哪些": 1,
+        "ML-DSA 的 MakeHint 怎么算": 1,
+        "SLH-DSA 的 FORS 怎么生成签名": 11,
+        "McEliece 的 Goppa 码怎么构造": 3,
+        "ZUC 的 S 盒怎么构造": 1,
+        "GM/T 0005 有哪些随机性检测项目": 1,
+        "SM2 的密钥交换怎么算共享密钥": 1,
+        "CCM 的认证标签长度怎么选": 5,
+        "ML-KEM 的解封装怎么处理失败": 20
+      }
+    },
+    "docsearch-holdout4.json": {
+      "top1": 8,
+      "recall5": 9,
+      "withExpect": 12,
+      "ranks": {
+        "SHA-2 的 σ 函数在消息扩展里怎么用": 1,
+        "AES 的 SubBytes 怎么做": 1,
+        "GCM 的 J0 怎么算": 1,
+        "ML-KEM 的 NTT 怎么算": 14,
+        "SLH-DSA 的 WOTS+ 怎么工作": 12,
+        "SM9 的密钥封装机制": 1,
+        "DRBG 的 reseed 怎么执行": 2,
+        "XTS 的数据单元怎么处理": 1,
+        "PBKDF2 的 PRF 怎么用": 1,
+        "CCM 的 CBC-MAC 怎么算": 1,
+        "SHA-3 的 ρ 步怎么算": 13,
+        "ECDSA 的验签怎么算": 1
+      }
+    },
+    "docsearch-holdout5.json": {
+      "top1": 9,
+      "recall5": 11,
+      "withExpect": 12,
+      "ranks": {
+        "SHA-3 的 π 步怎么算": 1,
+        "SHA-3 的 ι 步是什么": 1,
+        "ML-KEM 的 SampleNTT 怎么采样": 19,
+        "AES 的 ShiftRows 怎么做": 1,
+        "CCM 的 CTR 部分怎么生成密钥流": 1,
+        "SHA-2 的摘要输出怎么截断": 1,
+        "GM/T 0091 的口令派生流程": 1,
+        "GB/T 32915 的适用范围是什么": 1,
+        "AES 的密钥扩展里 RotWord 怎么用": 2,
+        "GCM 的 GCTR 怎么迭代": 2,
+        "ML-DSA 的 UseHint 怎么用": 1,
+        "CCM 的 AAD 长度怎么编码": 1
+      }
+    },
+    "docsearch-holdout6.json": {
+      "top1": 7,
+      "recall5": 9,
+      "withExpect": 10,
+      "ranks": {
+        "SHA-3 的 χ 步怎么做": 1,
+        "GCM 的 inc32 怎么递增计数器": 1,
+        "ML-DSA 的 w1Encode 怎么编码": 1,
+        "ML-DSA 的 SampleInBall 怎么采样": 9,
+        "ML-KEM 的 K-PKE.Encrypt 有哪些输入": 1,
+        "SHA-3 的 pad10*1 怎么填充": 3,
+        "ML-DSA 的 BitPack 怎么打包": 1,
+        "McEliece 的 Patterson 译码怎么纠错": 1,
+        "数论块里的模逆怎么用": 3,
+        "AES 单轮变换的演示怎么走": 1
+      }
+    }
+  }
+}

@@ -158,6 +158,7 @@ export const workspaceEntry: Record<string, string> = {
   stwTierMissing: '不能',
   stwGaps: '缺口',
   stwStepCount: '{count} 步',
+  stwBlockSunk: '{block} 已降格为过程；替代演示：{demo}',
   stwEvidence: '证据 {layer}',
   stwReasonAllCanvas: '全部步骤有画布块，条目点名了块',
   stwReasonMixed: '部分步骤只在生成器闭包里',
@@ -180,4 +181,20 @@ export const workspaceEntry: Record<string, string> = {
   stwPilotReplace: '覆盖并打开',
   stwPilotOpenExisting: '打开现有',
   stwPilotCancel: '取消',
+
+  // B 线缺口解释（模型只解释、不产出块；见 services/ai-helper/reverse/gap-advice.ts）
+  gapAdviceTitle: '这些为什么没变成块',
+  gapAdviceNote:
+    '让模型解释上面没转换的代码在做什么、缺的是哪类原语。建议只作参考：它不产出块，也不会改变解析结果——能否变成块仍由确定性解析判定。',
+  gapAdviceAction: '让模型解释',
+  gapAdviceRunning: '解释中…',
+  gapAdviceNeedConfig: '先填模型设置',
+  gapAdviceFailure: '解释失败：',
+  gapAdviceNoSignals: '这次解析没有留下缺口',
+  gapAdviceWhich: '第 {n} 处',
+  gapAdvicePrimitive: '缺的原语：',
+  driftAdviceTitle: '这些块算出来可能不一样',
+  driftAdviceNote:
+    '块已经搭出来了，但块模型的语义与原文可能不同（下面逐条给了确定的差异）。让模型说明这处差异在什么情况下会算出不同结果。它只解释：不改块，也不改诊断。',
+  driftAdviceAction: '解释差异后果',
 };

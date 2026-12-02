@@ -11,6 +11,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { candidatesFromAnswer, useModelAnswer } from '@/composables/useModelAnswer';
+import { resetModelConfigStateForTests, useModelConfig } from '@/composables/useModelConfig';
 import type { AnswerDraft, AnswerResult } from '@/services/ai-helper/doc-answer';
 
 const BEST: AnswerDraft = {
@@ -34,7 +35,7 @@ const OTHER: AnswerDraft = {
   excerptOnly: false,
 };
 
-const result: AnswerResult = { best: BEST, others: [OTHER], terms: ['t'], missing: [] };
+const result: AnswerResult = { best: BEST, others: [OTHER], terms: ['t'], missing: [], refusal: null };
 
 describe('候选句投影', () => {
   it('只取最佳段落，按行去重，id 顺序分配', () => {
@@ -65,6 +66,7 @@ describe('保存配置与调用触发（§3.4 一次操作一次调用）', () =
   const draft = { baseUrl: 'https://api.example.com/v1', modelId: 'cheap-fast', apiKey: '{{SECRET_testkey}}' };
 
   it('保存同一份配置保留对象引用：只改「记住」不该触发新一次调用', () => {
+    resetModelConfigStateForTests();
     const model = useModelAnswer();
     expect(model.save(draft, false).ok).toBe(true);
     const first = model.config.value;
@@ -78,5 +80,44 @@ describe('保存配置与调用触发（§3.4 一次操作一次调用）', () =
     // 内容真的变了就必须换引用，否则换了 provider 却继续用旧配置。
     expect(model.save({ ...draft, modelId: 'other-model' }, false).ok).toBe(true);
     expect(model.config.value).not.toBe(first);
+  });
+});
+
+describe('A 线与 D 线共用同一份模型配置', () => {
+  it('一处保存，另一处立刻可见，且对象引用不变', () => {
+    // 单例跨用例残留：每条用例都从干净状态开始
+    resetModelConfigStateForTests();
+    const a = useModelConfig();
+    const d = useModelConfig();
+    const draft = { baseUrl: 'https://api.example.com/v1', modelId: 'shared', apiKey: '{{SECRET_testkey}}' };
+
+    expect(a.configured.value).toBe(false);
+    expect(d.configured.value).toBe(false);
+
+    expect(a.save(draft, false).ok).toBe(true);
+    // D 线（useModelAnswer 背后的同一个 port）必须立刻看到这份配置
+    expect(d.configured.value).toBe(true);
+    expect(d.config.value).toBe(a.config.value);
+    expect(d.remembered.value).toBe(false);
+
+    // 只改「记住」：引用不能变，否则 D 线的 watch 会白烧一次额度
+    const first = a.config.value;
+    expect(d.save(draft, true).ok).toBe(true);
+    expect(a.config.value).toBe(first);
+    expect(a.remembered.value).toBe(true);
+
+    // 清除：两边同时落到「未配置」
+    a.clear();
+    expect(d.configured.value).toBe(false);
+    expect(d.config.value).toBeNull();
+  });
+
+  it('校验不通过时不落存储、不改状态', () => {
+    resetModelConfigStateForTests();
+    const port = useModelConfig();
+    const result = port.save({ baseUrl: 'http://evil.example.com/v1', modelId: 'm', apiKey: 'k' }, false);
+    expect(result.ok).toBe(false);
+    expect(result.issues).toContain('base-url');
+    expect(port.config.value).toBeNull();
   });
 });

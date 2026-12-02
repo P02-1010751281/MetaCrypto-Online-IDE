@@ -6,7 +6,7 @@
     @keydown.esc="onEscape"
   >
     <div class="pp" role="dialog" :aria-modal="!docked" :aria-label="ui('proposalPanel')" data-testid="proposal-panel">
-      <div class="section-head section-head--divided">
+      <div class="section-head">
         <span class="section-title">{{ ui('proposalPanel') }}</span>
         <div class="section-actions">
           <button class="ghost-btn" type="button" :title="ui('closePanel')" :aria-label="ui('closePanel')" @click="cancelConfirm(); emit('close')">×</button>

@@ -158,6 +158,7 @@ export const workspaceEntry: Record<string, string> = {
   stwTierMissing: 'Not buildable',
   stwGaps: 'Gaps',
   stwStepCount: '{count} steps',
+  stwBlockSunk: '{block} is now a procedure; replacement demo: {demo}',
   stwEvidence: 'evidence {layer}',
   stwReasonAllCanvas: 'All steps have canvas blocks',
   stwReasonMixed: 'Some steps live only in generator closures',
@@ -181,4 +182,20 @@ export const workspaceEntry: Record<string, string> = {
   stwPilotReplace: 'Replace and open',
   stwPilotOpenExisting: 'Open existing',
   stwPilotCancel: 'Cancel',
+
+  // B-line gap advice (the model only explains; it never produces blocks — see gap-advice.ts)
+  gapAdviceTitle: 'Why these did not become blocks',
+  gapAdviceNote:
+    'Ask the model to explain what the unconverted code above does and which primitives are missing. The advice is a reference only: it produces no blocks and does not change the parse result — whether code can become blocks is still decided by the deterministic parser.',
+  gapAdviceAction: 'Explain with model',
+  gapAdviceRunning: 'Explaining…',
+  gapAdviceNeedConfig: 'Configure the model first',
+  gapAdviceFailure: 'Explanation failed: ',
+  gapAdviceNoSignals: 'This parse left no gaps',
+  gapAdviceWhich: 'Item {n}',
+  gapAdvicePrimitive: 'Missing primitive: ',
+  driftAdviceTitle: 'These blocks may compute differently',
+  driftAdviceNote:
+    'The blocks were built, but their semantics may differ from the source (the exact difference is listed per item below). Let the model explain when that difference changes the result. It only explains: no block or diagnostic is changed.',
+  driftAdviceAction: 'Explain consequences',
 };

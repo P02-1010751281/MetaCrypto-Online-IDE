@@ -7,13 +7,13 @@
  *
  * 两份标准的用例（`--standard` 选择，默认 sp800-38b-cmac 以保持既有产物逐字节不变）：
  *   - sp800-38b-cmac：
- *     subkey-l:   mode_ecb_encrypt.Bytes  → cmac_double.X(IntList)    预期被拒（直连仍不可行）
- *     subkey-l-convert: mode_ecb_encrypt.Bytes → data_bytes_to_int_list.BYTES 预期通过（§78 转换块）
+ *     subkey-l:   aes_encrypt_block.Bytes → cmac_double.X(IntList)    预期被拒（直连仍不可行）
+ *     subkey-l-convert: aes_encrypt_block.Bytes → data_bytes_to_int_list.BYTES 预期通过（§78 转换块）
  *     subkey-double: data_bytes_to_int_list.IntList → cmac_double.X  预期通过（两条边合成 L→K1→K2）
  *     subkey-K:   cmac_double.IntList     → cmac_subkeys.KEY(Bytes)   预期被拒（缺 IntList→Bytes）
- *     mac-key:    mode_ecb_encrypt.Bytes  → cmac_mac.KEY(Bytes)       预期通过（正对照）
+ *     mac-key:    aes_encrypt_block.Bytes → cmac_mac.KEY(Bytes)       预期通过（正对照）
  *     subkey-back: data_int_list_to_bytes.IntList → cmac_subkeys.KEY  预期通过（§164 的新反向转换）
- *     mask-xor:   mode_ecb_encrypt.Bytes  → data_bytes_xor.A(Bytes)    预期通过（§164 的字节异或）
+ *     mask-xor:   aes_encrypt_block.Bytes → data_bytes_xor.A(Bytes)    预期通过（§164 的字节异或）
  *     last-mask-k1: pq_bytes_slice.Bytes  → cmac_last_mask.K1(Bytes)   预期通过（§165 的最后块掩码块）
  *     last-mask-last: data_bytes_xor.Bytes → cmac_last_mask.LAST(Bytes) 预期通过
  *   - sp800-38c-ccm（分解链：格式化 → CBC-MAC / CTR）：
@@ -21,18 +21,18 @@
  *     b0-aad:       ccm_b0.IntList        → ccm_cbc_mac.AAD(IntList)  预期通过（同类型门正对照）
  *     b0-msg:       ccm_b0.IntList        → ccm_cbc_mac.MSG(Bytes)    预期被拒
  *     aadprefix-msg: ccm_aad_len_prefix.IntList → ccm_cbc_mac.MSG     预期被拒
- *     counter-ecb:  ccm_counter_block.IntList → mode_ecb_encrypt.DATA 预期被拒
+ *     counter-ecb:  ccm_counter_block.IntList → aes_encrypt_block.STATE 预期被拒
  *     counter-convert: ccm_counter_block.IntList → data_bytes_to_int_list.BYTES 预期被拒（§78 块是 Bytes→IntList，方向相反）
  *     concat-intlist: ccm_counter_block.IntList → pq_byte_concat.A(Bytes) 预期被拒（拼接块在，但不收 IntList）
- *     concat-bytes: mode_ecb_encrypt.Bytes → pq_byte_concat.A(Bytes)  预期通过（拼接块的 Bytes×Bytes 正对照）
+ *     concat-bytes: aes_encrypt_block.Bytes → pq_byte_concat.A(Bytes) 预期通过（拼接块的 Bytes×Bytes 正对照）
  *     encode-trap:  ccm_counter_block.IntList → pq_byte_encode.INPUT(IntList) 预期通过但语义不成立
  *                   （ByteEncode_d 固定 256 个系数、按 d 位打包；d 下拉只有 1/4/5/10/11/12）
  *     state-trap:   ccm_counter_block.IntList → hash_state_to_bytes.STATE(IntList) 预期通过但语义不成立
  *                   （按 32/64 位状态字大端串接，逐元素 4/8 字节）
  *     concat-carry: pq_byte_encode.Bytes → pq_byte_concat.A(Bytes)     预期通过（错值可以继续往后流）
- *     key-cbc:      mode_ecb_encrypt.Bytes → ccm_cbc_mac.KEY(Bytes)   预期通过（正对照）
+ *     key-cbc:      aes_encrypt_block.Bytes → ccm_cbc_mac.KEY(Bytes) 预期通过（正对照）
  *     counter-bytes: ccm_counter_block.IntList → data_int_list_to_bytes.INT_LIST 预期通过
- *     bytes-ecb:    data_int_list_to_bytes.Bytes → mode_ecb_encrypt.DATA        预期通过（两步合成 S_i）
+ *     bytes-ecb:    data_int_list_to_bytes.Bytes → aes_encrypt_block.STATE      预期通过（两步合成 S_i）
  *     mask-xor:     ccm_cbc_mac.Bytes → data_bytes_xor.A(Bytes)       预期通过（标签掩码的异或）
  *     xor-slice:    data_bytes_xor.Bytes → pq_bytes_slice.INPUT(Bytes) 预期通过（T = MSB_t(...)）
  *     pad-zero-concat: pq_byte_concat.Bytes → pad_zero.DATA(Bytes)     预期通过（§165 修好对齐语义后）
@@ -101,7 +101,7 @@ const PROBES: Record<string, ProbeConfig> = {
       {
         id: 'subkey-l',
         note: '§6.1 第一步 L = CIPH_K(0^b) 的产物接到加倍：Bytes → IntList',
-        source: 'mode_ecb_encrypt',
+        source: 'aes_encrypt_block',
         target: 'cmac_double',
         targetInput: 'X',
         expect: 'blocked',
@@ -109,7 +109,7 @@ const PROBES: Record<string, ProbeConfig> = {
       {
         id: 'subkey-l-convert',
         note: '§6.1 第一步落到转换块：L（Bytes）接 §78 的 data_bytes_to_int_list.BYTES，预期通过',
-        source: 'mode_ecb_encrypt',
+        source: 'aes_encrypt_block',
         target: 'data_bytes_to_int_list',
         targetInput: 'BYTES',
         expect: 'allowed',
@@ -141,7 +141,7 @@ const PROBES: Record<string, ProbeConfig> = {
       {
         id: 'mask-xor',
         note: '§164 新块：最后块掩码要用的字节异或块在画布上（Bytes×Bytes→Bytes）',
-        source: 'mode_ecb_encrypt',
+        source: 'aes_encrypt_block',
         target: 'data_bytes_xor',
         targetInput: 'A',
         expect: 'allowed',
@@ -165,7 +165,7 @@ const PROBES: Record<string, ProbeConfig> = {
       {
         id: 'mac-key',
         note: '正对照：同一份 Bytes 接 cmac_mac 的 KEY（Bytes→Bytes）必须连得上',
-        source: 'mode_ecb_encrypt',
+        source: 'aes_encrypt_block',
         target: 'cmac_mac',
         targetInput: 'KEY',
         expect: 'allowed',
@@ -212,8 +212,8 @@ const PROBES: Record<string, ProbeConfig> = {
         id: 'counter-ecb',
         note: 'S_i = AES_K(Ctr_i)：计数器块（IntList）接 AES 块 DATA（Bytes），预期被拒——画布不能单独算计数器密钥流',
         source: 'ccm_counter_block',
-        target: 'mode_ecb_encrypt',
-        targetInput: 'DATA',
+        target: 'aes_encrypt_block',
+        targetInput: 'STATE',
         expect: 'blocked',
       },
       {
@@ -235,7 +235,7 @@ const PROBES: Record<string, ProbeConfig> = {
       {
         id: 'concat-bytes',
         note: '正对照：两段 Bytes 用 pq_byte_concat 拼接必须连得上——C‖T 这类字节串组装本身有块',
-        source: 'mode_ecb_encrypt',
+        source: 'aes_encrypt_block',
         target: 'pq_byte_concat',
         targetInput: 'A',
         expect: 'allowed',
@@ -276,8 +276,8 @@ const PROBES: Record<string, ProbeConfig> = {
         id: 'bytes-ecb',
         note: '§164：转换后的字节串接 AES 块 DATA——与上一条两步合成 S_i = AES_K(Ctr_i)',
         source: 'data_int_list_to_bytes',
-        target: 'mode_ecb_encrypt',
-        targetInput: 'DATA',
+        target: 'aes_encrypt_block',
+        targetInput: 'STATE',
         expect: 'allowed',
       },
       {
@@ -315,7 +315,7 @@ const PROBES: Record<string, ProbeConfig> = {
       {
         id: 'key-cbc',
         note: '正对照：AES 块的 Bytes 输出接 ccm_cbc_mac.KEY（Bytes→Bytes）必须连得上',
-        source: 'mode_ecb_encrypt',
+        source: 'aes_encrypt_block',
         target: 'ccm_cbc_mac',
         targetInput: 'KEY',
         expect: 'allowed',

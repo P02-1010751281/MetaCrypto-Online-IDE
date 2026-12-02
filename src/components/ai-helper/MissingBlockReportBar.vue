@@ -43,6 +43,7 @@ import {
 } from '@/services/ai-helper/missing-block-signals';
 
 import { missingBlockSignalCount, missingBlockSignals } from './useMissingBlockSignals';
+import { modelAdviceNotes } from './useModelAdviceNotes';
 
 const count = missingBlockSignalCount;
 const exporting = ref(false);
@@ -55,7 +56,11 @@ async function exportReport(): Promise<void> {
   notice.value = '';
   failed.value = false;
   try {
-    const report = await buildMissingBlockReport(missingBlockSignals.value, { digest: sha256Hex });
+    const report = await buildMissingBlockReport(missingBlockSignals.value, {
+      digest: sha256Hex,
+      // 用户点过「让模型解释」才有内容；不带则报告与原来逐字节相同（仍不是 ticket）。
+      modelNotes: modelAdviceNotes.value,
+    });
     const blob = new Blob([serializeMissingBlockReport(report)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');

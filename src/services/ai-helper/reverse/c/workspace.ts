@@ -73,6 +73,16 @@ export interface CWorkspaceResult {
   includes: string[];
   /** 语法错误等「连 AST 都没拿到」的原因；有值时 state 一定没有块。 */
   error?: string;
+  /**
+   * 解析层诊断（带构造码）。
+   *
+   * 为什么单列：序列化后的 `state.diagnostics` 只留 `reason` 与文案，构造码（`struct-array`
+   * / `multi-dim-array` / `pointer` …）被丢掉；面板按一句文案展示没问题，但「哪个构造挡住
+   * 多少文件」这种分母统计必须是机器可读的。这里原样回吐，不改序列化口径。
+   */
+  diagnosticCodes?: ReadonlyArray<{ line: number; kind: string; code: string; message: string }>;
+  /** 源文件里解析到的函数个数（分母用：落成多少 / 解析到多少）。 */
+  parsedFunctions?: number;
 }
 
 function emptyState(diagnostics: SerializeDiagnostic[] = []): SerializedWorkspace {
@@ -245,6 +255,13 @@ function renderWorkspace(prepared: PreparedSource, externals: readonly ExternalC
     functions: mapping.ir.procedures.length,
     topLevel: mapping.ir.topLevel.length,
     includes: spliced?.files ?? [],
+    parsedFunctions: parsed.constructCounts?.functions ?? 0,
+    diagnosticCodes: parsed.diagnostics.map((diag) => ({
+      line: diag.line,
+      kind: diag.kind,
+      code: diag.code,
+      message: diag.message,
+    })),
   };
 }
 

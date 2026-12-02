@@ -47,14 +47,17 @@ const PILOT_PROJECTS = [
   {
     standardId: 'fips180-4-SHA2',
     source: 'experiments/ai-helper-2026-11-14/p4/project/sha256-multiblock.project.json',
+    readings: 'experiments/ai-helper-2026-11-14/p4/verify-project-readings.json',
   },
   {
     standardId: 'sp800-38b-cmac',
     source: 'experiments/ai-helper-2026-11-14/p4/project-cmac/cmac-rfc4493.project.json',
+    readings: 'experiments/ai-helper-2026-11-14/p4/verify-project-readings-cmac.json',
   },
   {
     standardId: 'sp800-38c-ccm',
     source: 'experiments/ai-helper-2026-11-14/p4/project-ccm/ccm-appendix-c.project.json',
+    readings: 'experiments/ai-helper-2026-11-14/p4/verify-project-readings-ccm.json',
   },
 ];
 
@@ -145,6 +148,35 @@ function countBlockTree(node) {
  * 读一份试点工程：结构必须是 ProjectRecord，覆盖报告必须与裁决逐条对得上。
  * 对不上的原因通常只有一个——工程是旧稿（裁决改过而工程没重生成），此时宁可不发布。
  */
+/**
+ * 试点工程的向量判定：从同一份工程的读数制品里取「跑没跑通官方向量」。
+ *
+ * 为什么要进指纹：三档判据说的是「能用这些块搭出来」，试点工程说的是「搭出来跑通了」，
+ * 两件事在 `verdicts.ts` 里已明确不能互相顶替。签核若只绑判据文本，原文与工程都换了
+ * 也照样显示「有效」——这一条把「哪份原文、哪个能跑的工程、向量过没过」一起绑进去。
+ *
+ * 读数里 `pass` 是顶层判定，`vector.python.pass` 是向量本身的判定；两个都要为真才算过，
+ * 任一缺失按未过处理（fail closed，不把「没测」写成「通过」）。
+ */
+function loadVectors(pilot) {
+  // 老登记或导出包里可能没有读数文件：按「没有登记」处理，不阻断生成。
+  if (!pilot.readings) return undefined;
+  const text = readFileSync(pilot.readings, 'utf8');
+  const readings = JSON.parse(text);
+  if (readings.project !== pilot.source) {
+    fail(`${pilot.readings}: 读数里的 project=${String(readings.project)} 与登记的 ${pilot.source} 不一致`);
+  }
+  const name = readings.vector?.name;
+  if (typeof name !== 'string' || !name) fail(`${pilot.readings}: 缺少 vector.name，读不出测的是哪条向量`);
+  const pass = readings.pass === true && readings.vector?.python?.pass === true;
+  return {
+    source: pilot.readings,
+    sha256: sha256(text),
+    name: typeof name === 'string' ? name : 'unknown',
+    pass,
+  };
+}
+
 function loadPilot(pilot, verdict, counts) {
   assertTracked(pilot.source);
   const text = readFileSync(pilot.source, 'utf8');
@@ -255,6 +287,7 @@ function loadPilot(pilot, verdict, counts) {
         sha256: sha256(text),
         bytes: Buffer.byteLength(text, 'utf8'),
       },
+      vectors: loadVectors(pilot),
     },
   };
 }

@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "description": "none 档 A 段接线探针集：**不是**正式冻结题集，不得当基线引用。用途只有一个——验证 runEval 的 A 段读数真的在算、且对反例会判否。正式题集按 R3-TASK-SET-SPEC.md §8 第 3 步由非制作者出题并冻结。witness 为 2026-11-26 实测值（索引 358 块、HEAD bc66249），索引一变即须重出。source/signedBy 如实写「探针」：这两项在规格里是「谁出题面 / 谁签核档位」，本集两者都没有人工签核，不得冒充。",
+  "queries": [
+    {
+      "id": "n01",
+      "query": "ML-KEM 解封装用哪个块",
+      "text": "ML-KEM 解封装用哪个块",
+      "expect": {
+        "kind": "none",
+        "components": ["pq_compress", "pq_decompress", "pq_ntt", "pq_intt"],
+        "witness": {
+          "indexBlockTypes": 358,
+          "commit": "bc66249",
+          "evidence": "索引内 ML-KEM 名下 22 块，无任何 decaps 承载块（FUNCTION_TERMS 里解封装 expectInIndex=false）；existingBlocks 取相关性前 6，够 2 项"
+        },
+        "source": "接线探针（非人工出题，2026-11-26）",
+        "signedBy": "未签核（探针，仅供接线验证）"
+      }
+    },
+    {
+      "id": "n03",
+      "query": "Falcon 采样用什么块",
+      "text": "Falcon 采样用什么块",
+      "expect": {
+        "kind": "blocks",
+        "blocks": ["gauss_pmf"],
+        "source": "接线探针（非人工出题，2026-11-26）",
+        "signedBy": "未签核（探针，仅供接线验证）"
+      }
+    }
+  ]
+}

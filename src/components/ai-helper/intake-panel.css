@@ -33,7 +33,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 10px var(--panel-pad-x, 12px) 12px;
+  padding: 8px var(--panel-pad-x) 8px;
   min-height: 0;
 }
 .ip-intro {

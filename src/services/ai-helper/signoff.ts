@@ -12,6 +12,7 @@
  *      别人拿到导出件能核对它绑的是哪一版数据。
  */
 
+import type { PilotProjectSummary } from './pilotProjects';
 import type { ClauseVerdict, StandardVerdict, VerdictsIndex } from './verdicts';
 import { SIGNOFF_BOOK, SIGNOFF_OPERATOR, readKey, writeKey } from '@/constants/storage-keys';
 
@@ -45,50 +46,8 @@ export {
 
 const EMPTY_BOOK: SignoffBook = { schemaVersion: 1, indexFingerprint: '', records: [] };
 
-/**
- * 条款指纹：把「这条判据看起来是什么」压成可比较的串。
- *
- * 只比条数不够——把一句缺口改写、把一步的块换掉，条数不变但判据已经不同了。所以正文
- * 全部参与：步骤（id/可见性/文本/块）、缺口文本、口径边界、锚点行区间。
- * 用 FNV-1a 而不是加密散列：用途是发现漂移、便于排查，不是防篡改。
- */
-export function clauseFingerprint(clause: ClauseVerdict): string {
-  const canonical = [
-    clause.clauseId,
-    clause.tier,
-    clause.tierReason ?? '',
-    clause.steps.map((step) => `${step.id}:${step.visibility}:${step.text}:${step.blocks.join(',')}`).join(';'),
-    (clause.gaps ?? []).join(';'),
-    (clause.claimBoundaries ?? []).join(';'),
-    clause.anchors.map((anchor) => `${anchor.section}@${anchor.click.line_start}-${anchor.click.line_end ?? anchor.click.line_start}`).join(';'),
-  ].join('|');
-  return [
-    clause.clauseId,
-    clause.tier,
-    String(clause.steps.length),
-    String(clause.gaps?.length ?? 0),
-    String(clause.anchors.length),
-    fnv1a(canonical),
-  ].join('|');
-}
-
-/** FNV-1a 32 位：同步、确定、跨环境一致；不用于安全用途。 */
-function fnv1a(text: string): string {
-  let hash = 0x811c9dc5;
-  for (let i = 0; i < text.length; i += 1) {
-    hash ^= text.charCodeAt(i);
-    hash = Math.imul(hash, 0x01000193) >>> 0;
-  }
-  return hash.toString(16).padStart(8, '0');
-}
-
-/** 索引指纹：各源文件 sha256 的有序集合。重生成后源文件变了，这里就变。 */
-export function indexFingerprint(index: VerdictsIndex): string {
-  return index.generatedFrom
-    .map((source) => `${source.path}:${source.sha256}`)
-    .sort()
-    .join(',');
-}
+export { clauseFingerprint, indexFingerprint } from './signoff-fingerprint';
+import { clauseFingerprint, indexFingerprint } from './signoff-fingerprint';
 
 export interface StorageLike {
   getItem(key: string): string | null;
@@ -163,10 +122,15 @@ export interface ClauseSignoffState {
   record?: SignoffRecord;
 }
 
-export function clauseSignoffState(book: SignoffBook, standardId: string, clause: ClauseVerdict): ClauseSignoffState {
+export function clauseSignoffState(
+  book: SignoffBook,
+  standardId: string,
+  clause: ClauseVerdict,
+  pilot: PilotProjectSummary | null = null,
+): ClauseSignoffState {
   const record = book.records.find((item) => item.standardId === standardId && item.clauseId === clause.clauseId);
   if (!record) return { status: 'none' };
-  if (record.fingerprint !== clauseFingerprint(clause)) return { status: 'stale', record };
+  if (record.fingerprint !== clauseFingerprint(clause, pilot)) return { status: 'stale', record };
   return { status: record.decision, record };
 }
 
@@ -179,6 +143,8 @@ export interface DecideInput {
   /** 注入时间便于测试；默认取当前时刻。 */
   at?: string;
   indexFingerprint: string;
+  /** 该标准登记的试点工程：进了指纹，签核才算绑住「哪个能跑的工程」。 */
+  pilot?: PilotProjectSummary | null;
 }
 
 /** 记录一次签核/拒签：同一条款只保留最新一条（签核是对当前状态的决定，不是流水账）。 */
@@ -192,7 +158,7 @@ export function recordDecision(book: SignoffBook, input: DecideInput): SignoffBo
     operator,
     at: input.at ?? new Date().toISOString(),
     note: input.note?.trim() || undefined,
-    fingerprint: clauseFingerprint(input.clause),
+    fingerprint: clauseFingerprint(input.clause, input.pilot ?? null),
   };
   const rest = book.records.filter(
     (item) => !(item.standardId === input.standardId && item.clauseId === input.clause.clauseId),
@@ -218,7 +184,7 @@ export interface SignoffSummary {
 export function summarizeSignoff(book: SignoffBook, standard: StandardVerdict): SignoffSummary {
   const summary: SignoffSummary = { signed: 0, rejected: 0, stale: 0, pending: 0 };
   for (const clause of standard.clauses) {
-    const state = clauseSignoffState(book, standard.standard.id, clause);
+    const state = clauseSignoffState(book, standard.standard.id, clause, standard.pilot ?? null);
     if (state.status === 'signed') summary.signed += 1;
     else if (state.status === 'rejected') summary.rejected += 1;
     else if (state.status === 'stale') summary.stale += 1;
@@ -255,7 +221,7 @@ export function buildSignoffExport(book: SignoffBook, index: VerdictsIndex, expo
   for (const record of book.records) {
     const found = lookup.get(`${record.standardId}/${record.clauseId}`);
     if (!found) continue;
-    const currentFingerprint = clauseFingerprint(found.clause);
+    const currentFingerprint = clauseFingerprint(found.clause, found.standard.pilot ?? null);
     records.push({
       ...record,
       standardName: found.standard.standard.name,

@@ -65,24 +65,39 @@ describe('派生规则', () => {
     // BE / LE 都已在词表里）。
     // 468 → 473（2026-11-23，§161）：摘要装配与 SHA-1 五块带入 `state`/`truncate`/`sha1` 等 token。
     // 473 → 477（2026-11-23，§165）：cmac_last_mask 带入 last / mask / k1 / k2 四个新 token。
-    // 477 → 484（2026-11-28）：索引补上此前未纳入的 `falcon_samplerz`（samplerz / mu / sigma）
-    // 与 `data_int_list_to_words32`（words 一个 token），再加 `falcon_compress`（compress /
-    // slen）与 `falcon_decompress`（decompress / str），合计 +7。词表是「索引里所有块的显示词」
-    // 这一派生物，块进索引或显示词改变就必然改这一行，不是放宽断言。
-    // 484 → 485（2026-11-28）：`falcon_hash_to_point` 的标签「HashToPoint(str =」带入 point
-    // （hash / to / str 已在词表里）。块进索引就必然改这一行，是派生量不是判据。
-    // 485 → 494（2026-11-28）：`falcon_hash_to_point`（point）、`falcon_base_sampler`
-    // （base / sampler）、`falcon_approx_exp`（exp / ccs）、`falcon_ber_exp`（berexp / ccs）
-    // 四块进索引带入的新 token。派生量，不是放宽断言。
-    // 494 → 504（2026-11-28）：FFT 四块带入 splitfft / mergefft / ldl / ffldl /
-    // negacyclic / conjugate 等新 token。派生量，不是放宽断言。
-    // 504 → 517（2026-11-29）：Falcon 八块（reduce / fft / invfft / 三块随机流 /
-    // 两块 BigPoly 转换）的显示词带入 reduce、fft、invfft、stream、position、bigpoly、
-    // intlist 等新 token。同样是索引派生物，不是放宽断言。
-    // 517 → 518（2026-11-29）：`falcon_ntrusolve` 的显示词带入 ntru。派生量，不是放宽断言。
-    // 518 → 522（2026-11-29）：`falcon_ntrugen`（Algorithm 5）与 `falcon_ffsampling`（Algorithm 11）
-    // 的块名与标识符进词表，派生量 +4。
-    expect(blockVocabulary(blockIndex).size).toBe(523);
+    // 477 → 478（2026-11-25，§177）：`data_value` 显示文本由字面量 `'0'` 改为
+    // 「数字/表达式 输入」/「Number/expression input」，带入 expression 一个 token。
+    // 478 → 479（2026-11-25，§178）：同一块再补口语说法，改为
+    // 「值输入(数字/文本/字符串/表达式/常数)」，带入 constant 一个 token
+    // （number / text / string / expression 都已在词表里）。
+    // 479 → 584（2026-11-26）：索引收进契约外的 26 个 proc_* 模板与 75 个 Blockly 原生块。
+    // 模板标签带出执行/返回/消息/key/seed/ek 等 token，原生块带出 list/text/math 系列
+    // （of/item/index/letter/spaces/repeat/while/boolean/compare 等），合计 +105。
+    // 这是「词表 = 索引里所有块的显示词」这一派生物的必然结果，不是放宽断言。
+    // 584 → 587（2026-11-26）：`falcon_samplerz` 带入 samplerz / mu / sigma 三个新 token
+    // （randombytes / bytes 已在词表里）。块的显示词改变就必然改这一行，这是派生量不是判据。
+    // 587 → 589（2026-11-27）：`data_int_list_to_words32` 的显示词「Int List → State Words(」
+    // 带入 state / words 两个新 token（list / int / 整数列表 已在词表里）。
+    // 589 → 591（2026-11-28）：`falcon_compress` 的标签「, slen =」带入 slen，
+    // `falcon_decompress` 的标签「Decompress(str =」带入 str；blocks / compress /
+    // decompress / falcon / polynomial 等已在词表里。同样是派生量，不是放宽断言。
+    // 589 → 591（2026-11-28）：`falcon_compress` 的标签「, slen =」带入 slen，
+    // `falcon_decompress` 的标签「Decompress(str =」带入 str。
+    // 591 → 592（2026-11-28）：`falcon_hash_to_point` 的标签「HashToPoint(str =」带入 point
+    // （hash / to / str 已在词表里）。同样是派生量，不是放宽断言。
+    // 592 → 601（2026-11-28）：`falcon_base_sampler` / `falcon_approx_exp` / `falcon_ber_exp`
+    // 三块进索引，带入 base / sampler / exp / ccs / berexp 等 token。派生量，不是放宽断言。
+    // 601 → 611（2026-11-28）：FFT 四块（splitfft / mergefft / ldl / ffldl）带入
+    // splitfft / mergefft / ldl / ffldl / negacyclic / conjugate 等新 token。派生量。
+    // 620 → 624（2026-11-29）：`falcon_reduce` 的 `MODE` 选项文本
+    // 「exact (slow, cross-language bit-exact)」「fast (spec §4.4 float k, RNS/NTT)」
+    // 与字段名进入词表，多出 exact / slow / bit / fast / spec / float 等 token。
+    // 624 → 625（2026-11-29）：`falcon_ntrusolve` 的显示词带入 ntru 一个 token。
+    // 派生量，不是放宽断言。
+    // 625 → 644（2026-12-02）：索引口径回到「契约键 ∪ 已注册块」（400 块），补回的 26 个
+    // `proc_*` 模板与 86 个 Blockly 原生块带入 19 个新 token（模板的执行/返回/消息措辞、
+    // 原生块的 list/text/math 系列等）。此前工作区里的 625 是 358 块旧口径的读数。
+    expect(blockVocabulary(blockIndex).size).toBe(644);
     expect(vocabulary.has('sm4')).toBe(true);
     expect(vocabulary.has('addroundkey')).toBe(true);
 
@@ -119,17 +134,23 @@ describe('派生规则', () => {
 });
 
 describe('文档 → 积木（真实索引）', () => {
-  it('词表派生的文档不留空点：386 篇每一篇都查到 ≥1 个块', () => {
+  it('词表派生的文档不留空点：405 篇每一篇都查到 ≥1 个块', () => {
     const linked = docIndex.docs.filter(([path, title]) => docToBlockLink({ path, title }, vocabulary).linked);
     // 383 → 385（2026-11-18）：语料新增《AI 助手》中英两页，两页都能派生出块词。
     // 385 → 386（2026-11-20，C3.20）：新增 64 位整数块参考页，中文页可派生出块词。
     // 386 → 388（2026-11-21，C3.30）：新增 32 位整数块参考页（中英两页）。
     // 388 → 390（2026-11-21，C3.33）：新增 16 位整数块参考页（中英两页）。
     // 390 → 392（2026-11-22）：新增两仓工作区审查报告（中英两页）。
-    // 392 → 412（2026-11-28）：词表 477 → 484 后，`docs/standards/falcon-v1.2/` 的 20 页
-    // 才第一次能派生出块词（compress / decompress / slen / str 等新 token 才与它们相交）。
-    // 文档总数未变，变的是可链接页数；这与「词表 = 索引里所有块的显示词」是同一派生关系。
-    expect(linked.length).toBe(412);
+    // 392 → 394（2026-11-26）：词表扩充到 584 后，又有 2 篇文档派生出块词（此前它们的
+    // 文内术语一个都撞不上块词表）。文档总数未变，变的是可链接页数。
+    // 394 → 414（2026-11-26）：词表 584 → 587 后又有 20 篇文档派生出块词。本轮新增的
+    // `docs/standards/falcon-v1.2/` 20 页正是这批——它们写的是 SamplerZ 的 µ/σ′/randombytes，
+    // 与「词表里出现 samplerz 等三个词」同一原因，不是判据放宽。
+    // 414 → 405（2026-12-02）：两项派生量同时变了，判据（`docToBlockLink` 的交集规则）未动。
+    // 一是语料：docs 归位后当前索引 451 篇，11-26 的 414 是当时语料上的读数；
+    // 二是词表：块层下沉退役了 11 个降格身份、又新增了原子块，词表 587 → 644。
+    // 可链接页数因此不能按「词表变大就该变多」推算，只能按当前语料与索引重测。
+    expect(linked.length).toBe(405);
     const empty = linked.filter(([path, title]) => blockHitOf(docToBlockQuery({ path, title }, vocabulary)).length === 0);
     expect(empty.map(([path]) => path)).toEqual([]);
   });
@@ -160,13 +181,21 @@ describe('文档 → 积木（真实索引）', () => {
 });
 
 describe('积木 → 文档（真实索引）', () => {
-  it('257 个块里 236 个能查到 ≥1 篇文档；没命中的 21 个是共享数学原语或缺页面的块', () => {
+  it('358 个块里 331 个能查到 ≥1 篇文档；没命中的 27 个是共享数学原语、原生块或缺页面的块', () => {
+    // 21 → 20（2026-11-25，§177）：`data_value` 的派生查询词由 `"0"` 变为
+    // `"数字/表达式 输入 0"`，经 expression 命中 docs/demos/hash.md 等 3 篇，故移出漏配集合。
+    // 20 → 27（2026-11-26）：索引收进契约外的块（26 个 proc_* 模板 + 75 个 Blockly 原生块）。
+    // 新增的 7 条漏配全部是原生块（controls_if_if / lists_isEmpty / logic_negate / logic_null /
+    // math_number / math_trig / text_isEmpty）——它们在 docs/ 里本就没有对应页面，属预期。
+    // 26 个 proc_* 模板零漏配：它们的标签带着算法名，都能落到自己的标准页。
     const missing: string[] = [];
     for (const block of blockIndex.blocks) {
       const query = blockToDocQuery(block);
       if (!searchDocs(docIndex, query, { limit: 3 }).length) missing.push(block.blockType);
     }
-    expect(missing.length).toBe(21);
+    expect(missing.length).toBe(27);
+    // 模板块必须全部查得到文档：它们是从官方向量 Demo 提取的，落不到文档才是问题。
+    expect(missing.filter((type) => type.startsWith('proc_'))).toEqual([]);
     // 共享数学原语在 docs/ 里本来就没有单独页面（它们在标准页的公式段里出现）。
     expect(missing).toContain('berlekamp_massey');
     expect(missing).toContain('gauss_elim');

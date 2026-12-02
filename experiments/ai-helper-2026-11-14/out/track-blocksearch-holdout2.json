@@ -2,18 +2,18 @@
   "schemaVersion": 1,
   "index": {
     "path": "experiments/ai-helper-2026-11-14/out/block-index.json",
-    "blockTypes": 257,
+    "blockTypes": 400,
     "labelCoverage": {
       "en": {
-        "labeled": 257,
-        "total": 257
+        "labeled": 396,
+        "total": 400
       },
       "zh": {
-        "labeled": 257,
-        "total": 257
+        "labeled": 396,
+        "total": 400
       }
     },
-    "localizedZh": 37
+    "localizedZh": 138
   },
   "target": 0.8,
   "pass": true,
@@ -739,6 +739,27 @@
           ]
         },
         {
+          "blockType": "proc_sponge_duplex",
+          "score": 26.400000000000002,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "sponge",
+              "evidence": "label.zh 含 \"sponge\"（术语「海绵」⇒ sponge）"
+            },
+            {
+              "source": "label.en",
+              "term": "sponge",
+              "evidence": "label.en 含 \"sponge\"（术语「海绵」⇒ sponge）"
+            },
+            {
+              "source": "blockType",
+              "term": "sponge",
+              "evidence": "blockType 含 \"sponge\"（术语「海绵」⇒ sponge）"
+            }
+          ]
+        },
+        {
           "blockType": "sponge_absorb",
           "score": 8,
           "matched": [
@@ -761,19 +782,8 @@
           ]
         },
         {
-          "blockType": "bit_byte_substitute",
-          "score": 2.4000000000000004,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "输出",
-              "evidence": "label.zh 含 \"输出\""
-            }
-          ]
-        },
-        {
-          "blockType": "bit_rotate_left",
-          "score": 2.4000000000000004,
+          "blockType": "text_print",
+          "score": 3.2,
           "matched": [
             {
               "source": "label.zh",
@@ -830,6 +840,32 @@
           ]
         },
         {
+          "blockType": "proc_sponge_duplex",
+          "score": 28.800000000000004,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "sponge",
+              "evidence": "label.zh 含 \"sponge\"（术语「海绵」⇒ sponge）"
+            },
+            {
+              "source": "label.zh",
+              "term": "消息",
+              "evidence": "label.zh 含 \"消息\""
+            },
+            {
+              "source": "label.en",
+              "term": "sponge",
+              "evidence": "label.en 含 \"sponge\"（术语「海绵」⇒ sponge）"
+            },
+            {
+              "source": "blockType",
+              "term": "sponge",
+              "evidence": "blockType 含 \"sponge\"（术语「海绵」⇒ sponge）"
+            }
+          ]
+        },
+        {
           "blockType": "slh_msg_randomness",
           "score": 16.18,
           "matched": [
@@ -872,7 +908,7 @@
         },
         {
           "blockType": "sha3_hash",
-          "score": 11.18,
+          "score": 9.86,
           "matched": [
             {
               "source": "label.zh",
@@ -883,11 +919,6 @@
               "source": "label.en",
               "term": "msg",
               "evidence": "label.en 含 \"msg\"（术语「消息」⇒ msg）"
-            },
-            {
-              "source": "input",
-              "term": "msg",
-              "evidence": "输入 MSG 含 msg（术语「消息」⇒ msg）"
             },
             {
               "source": "definition",
@@ -902,8 +933,8 @@
           ]
         },
         {
-          "blockType": "ascon_encrypt",
-          "score": 8.94,
+          "blockType": "proc_mode_gcm",
+          "score": 9.3,
           "matched": [
             {
               "source": "label.zh",
@@ -911,45 +942,14 @@
               "evidence": "label.zh 含 \"msg\"（术语「消息」⇒ msg）"
             },
             {
-              "source": "label.en",
-              "term": "msg",
-              "evidence": "label.en 含 \"msg\"（术语「消息」⇒ msg）"
-            },
-            {
-              "source": "input",
-              "term": "msg",
-              "evidence": "输入 KEY/NONCE/AD/MSG 含 msg（术语「消息」⇒ msg）"
-            },
-            {
-              "source": "python",
-              "term": "msg",
-              "evidence": "python 含 \"msg\"（术语「消息」⇒ msg）"
-            }
-          ]
-        },
-        {
-          "blockType": "ascon_hash256",
-          "score": 8.94,
-          "matched": [
-            {
               "source": "label.zh",
-              "term": "msg",
-              "evidence": "label.zh 含 \"msg\"（术语「消息」⇒ msg）"
+              "term": "消息",
+              "evidence": "label.zh 含 \"消息\""
             },
             {
               "source": "label.en",
               "term": "msg",
               "evidence": "label.en 含 \"msg\"（术语「消息」⇒ msg）"
-            },
-            {
-              "source": "input",
-              "term": "msg",
-              "evidence": "输入 MSG 含 msg（术语「消息」⇒ msg）"
-            },
-            {
-              "source": "python",
-              "term": "msg",
-              "evidence": "python 含 \"msg\"（术语「消息」⇒ msg）"
             }
           ]
         }
@@ -1259,6 +1259,27 @@
           ]
         },
         {
+          "blockType": "data_bytes_slice",
+          "score": 13.950000000000003,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "切片",
+              "evidence": "label.zh 含 \"切片\""
+            },
+            {
+              "source": "label.en",
+              "term": "slice",
+              "evidence": "label.en 含 \"slice\"（术语「切片」⇒ slice）"
+            },
+            {
+              "source": "blockType",
+              "term": "slice",
+              "evidence": "blockType 含 \"slice\"（术语「切片」⇒ slice）"
+            }
+          ]
+        },
+        {
           "blockType": "data_int_list",
           "score": 4.6000000000000005,
           "matched": [
@@ -1271,22 +1292,6 @@
               "source": "label.en",
               "term": "整数",
               "evidence": "label.en 含 \"整数\""
-            }
-          ]
-        },
-        {
-          "blockType": "sbox",
-          "score": 4,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "数组",
-              "evidence": "label.zh 含 \"数组\""
-            },
-            {
-              "source": "option",
-              "term": "数组",
-              "evidence": "option 含 \"数组\""
             }
           ]
         }
@@ -2566,8 +2571,8 @@
           ]
         },
         {
-          "blockType": "gcm_gctr",
-          "score": 25.92,
+          "blockType": "proc_mode_ctr",
+          "score": 26.400000000000002,
           "matched": [
             {
               "source": "label.zh",
@@ -2583,11 +2588,6 @@
               "source": "blockType",
               "term": "ctr",
               "evidence": "blockType 含 \"ctr\"（术语「计数器」⇒ ctr）"
-            },
-            {
-              "source": "python",
-              "term": "ctr",
-              "evidence": "python 含 \"ctr\"（术语「计数器」⇒ ctr）"
             }
           ]
         }
@@ -2640,6 +2640,32 @@
               "source": "python",
               "term": "ntt",
               "evidence": "python 含 \"ntt\"（术语「数论变换」⇒ ntt）"
+            }
+          ]
+        },
+        {
+          "blockType": "proc_ntt_vec",
+          "score": 32.800000000000004,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "ntt",
+              "evidence": "label.zh 含 \"ntt\"（术语「数论变换」⇒ ntt）"
+            },
+            {
+              "source": "label.en",
+              "term": "ntt",
+              "evidence": "label.en 含 \"ntt\"（术语「数论变换」⇒ ntt）"
+            },
+            {
+              "source": "option",
+              "term": "poly",
+              "evidence": "option 含 \"poly\"（术语「多项式」⇒ poly）"
+            },
+            {
+              "source": "blockType",
+              "term": "ntt",
+              "evidence": "blockType 含 \"ntt\"（术语「数论变换」⇒ ntt）"
             }
           ]
         },
@@ -2733,37 +2759,6 @@
               "source": "python",
               "term": "ntt",
               "evidence": "python 含 \"ntt\"（术语「数论变换」⇒ ntt）"
-            }
-          ]
-        },
-        {
-          "blockType": "pq_poly_add",
-          "score": 30.880000000000003,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "poly",
-              "evidence": "label.zh 含 \"poly\"（术语「多项式」⇒ poly）"
-            },
-            {
-              "source": "label.en",
-              "term": "poly",
-              "evidence": "label.en 含 \"poly\"（术语「多项式」⇒ poly）"
-            },
-            {
-              "source": "blockType",
-              "term": "poly",
-              "evidence": "blockType 含 \"poly\"（术语「多项式」⇒ poly）"
-            },
-            {
-              "source": "definition",
-              "term": "poly",
-              "evidence": "definition 含 \"poly\"（术语「多项式」⇒ poly）"
-            },
-            {
-              "source": "python",
-              "term": "poly",
-              "evidence": "python 含 \"poly\"（术语「多项式」⇒ poly）"
             }
           ]
         }
@@ -2990,10 +2985,10 @@
       ],
       "top5": [
         "pq_ntt_butterfly",
+        "proc_ntt_vec",
         "gf2m_poly_add",
         "pq_ntt",
-        "pq_ntt_mul",
-        "pq_poly_add"
+        "pq_ntt_mul"
       ]
     }
   ]

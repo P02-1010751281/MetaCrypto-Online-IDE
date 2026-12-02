@@ -2,18 +2,18 @@
   "schemaVersion": 1,
   "index": {
     "path": "experiments/ai-helper-2026-11-14/out/block-index.json",
-    "blockTypes": 257,
+    "blockTypes": 400,
     "labelCoverage": {
       "en": {
-        "labeled": 257,
-        "total": 257
+        "labeled": 396,
+        "total": 400
       },
       "zh": {
-        "labeled": 257,
-        "total": 257
+        "labeled": 396,
+        "total": 400
       }
     },
-    "localizedZh": 37
+    "localizedZh": 138
   },
   "target": 0.8,
   "pass": true,
@@ -450,13 +450,39 @@
           ]
         },
         {
-          "blockType": "ccm_cbc_mac",
-          "score": 2.08,
+          "blockType": "proc_pq_mat_mul",
+          "score": 21.450000000000003,
           "matched": [
             {
-              "source": "definition",
+              "source": "label.zh",
               "term": "mat",
-              "evidence": "definition 含 \"mat\"（术语「矩阵」⇒ mat）"
+              "evidence": "label.zh 含 \"mat\"（术语「矩阵」⇒ mat）"
+            },
+            {
+              "source": "label.en",
+              "term": "mat",
+              "evidence": "label.en 含 \"mat\"（术语「矩阵」⇒ mat）"
+            },
+            {
+              "source": "blockType",
+              "term": "mat",
+              "evidence": "blockType 含 \"mat\"（术语「矩阵」⇒ mat）"
+            }
+          ]
+        },
+        {
+          "blockType": "proc_pq_sample",
+          "score": 14.950000000000001,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "mat",
+              "evidence": "label.zh 含 \"mat\"（术语「矩阵」⇒ mat）"
+            },
+            {
+              "source": "label.en",
+              "term": "mat",
+              "evidence": "label.en 含 \"mat\"（术语「矩阵」⇒ mat）"
             }
           ]
         }
@@ -959,6 +985,17 @@
               "evidence": "blockType 含 \"keccak\""
             }
           ]
+        },
+        {
+          "blockType": "data_int_list_to_words32",
+          "score": 2.4000000000000004,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "状态",
+              "evidence": "label.zh 含 \"状态\""
+            }
+          ]
         }
       ],
       "hit": true,
@@ -1149,7 +1186,7 @@
       "top5": [
         {
           "blockType": "ccm_cbc_mac",
-          "score": 77.52,
+          "score": 81.03999999999999,
           "matched": [
             {
               "source": "label.zh",
@@ -1195,7 +1232,7 @@
         },
         {
           "blockType": "cmac_mac",
-          "score": 42.620000000000005,
+          "score": 41.300000000000004,
           "matched": [
             {
               "source": "label.zh",
@@ -1223,11 +1260,6 @@
               "evidence": "blockType 含 \"mac\"（术语「消息认证码」⇒ mac）"
             },
             {
-              "source": "input",
-              "term": "msg",
-              "evidence": "输入 KEY/MSG 含 msg（术语「消息」⇒ msg）"
-            },
-            {
               "source": "definition",
               "term": "cbc",
               "evidence": "definition 含 \"cbc\""
@@ -1236,6 +1268,11 @@
               "source": "definition",
               "term": "mac",
               "evidence": "definition 含 \"mac\"（术语「消息认证码」⇒ mac）"
+            },
+            {
+              "source": "python",
+              "term": "cbc",
+              "evidence": "python 含 \"cbc\""
             }
           ]
         },
@@ -1286,38 +1323,48 @@
           ]
         },
         {
-          "blockType": "cmac_last_mask",
-          "score": 28.480000000000004,
+          "blockType": "ccm_b0",
+          "score": 30.86,
           "matched": [
             {
               "source": "label.zh",
-              "term": "mac",
-              "evidence": "label.zh 含 \"mac\"（术语「消息认证码」⇒ mac）"
+              "term": "msg",
+              "evidence": "label.zh 含 \"msg\"（术语「消息」⇒ msg）"
+            },
+            {
+              "source": "label.zh",
+              "term": "tag",
+              "evidence": "label.zh 含 \"tag\"（术语「消息认证码」⇒ tag）"
             },
             {
               "source": "label.en",
-              "term": "mac",
-              "evidence": "label.en 含 \"mac\"（术语「消息认证码」⇒ mac）"
+              "term": "msg",
+              "evidence": "label.en 含 \"msg\"（术语「消息」⇒ msg）"
             },
             {
-              "source": "blockType",
-              "term": "mac",
-              "evidence": "blockType 含 \"mac\"（术语「消息认证码」⇒ mac）"
+              "source": "label.en",
+              "term": "tag",
+              "evidence": "label.en 含 \"tag\"（术语「消息认证码」⇒ tag）"
             },
             {
-              "source": "definition",
-              "term": "mac",
-              "evidence": "definition 含 \"mac\"（术语「消息认证码」⇒ mac）"
+              "source": "input",
+              "term": "msg",
+              "evidence": "输入 NONCE/MSGLEN/AADLEN/TAGLEN 含 msg（术语「消息」⇒ msg）"
+            },
+            {
+              "source": "input",
+              "term": "tag",
+              "evidence": "输入 NONCE/MSGLEN/AADLEN/TAGLEN 含 tag（术语「消息认证码」⇒ tag）"
             },
             {
               "source": "python",
-              "term": "mac",
-              "evidence": "python 含 \"mac\"（术语「消息认证码」⇒ mac）"
+              "term": "msg",
+              "evidence": "python 含 \"msg\"（术语「消息」⇒ msg）"
             }
           ]
         },
         {
-          "blockType": "cmac_subkeys",
+          "blockType": "cmac_last_mask",
           "score": 28.480000000000004,
           "matched": [
             {
@@ -1677,6 +1724,32 @@
           ]
         },
         {
+          "blockType": "proc_sponge_duplex",
+          "score": 28.800000000000004,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "sponge",
+              "evidence": "label.zh 含 \"sponge\"（术语「海绵」⇒ sponge）"
+            },
+            {
+              "source": "label.zh",
+              "term": "消息",
+              "evidence": "label.zh 含 \"消息\""
+            },
+            {
+              "source": "label.en",
+              "term": "sponge",
+              "evidence": "label.en 含 \"sponge\"（术语「海绵」⇒ sponge）"
+            },
+            {
+              "source": "blockType",
+              "term": "sponge",
+              "evidence": "blockType 含 \"sponge\"（术语「海绵」⇒ sponge）"
+            }
+          ]
+        },
+        {
           "blockType": "hash_sha256_pad_text",
           "score": 27.019999999999996,
           "matched": [
@@ -1709,37 +1782,6 @@
         },
         {
           "blockType": "hash_sha3_pad_hex",
-          "score": 27.019999999999996,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "pad",
-              "evidence": "label.zh 含 \"pad\"（术语「填充」⇒ pad）"
-            },
-            {
-              "source": "label.en",
-              "term": "pad",
-              "evidence": "label.en 含 \"pad\"（术语「填充」⇒ pad）"
-            },
-            {
-              "source": "blockType",
-              "term": "pad",
-              "evidence": "blockType 含 \"pad\"（术语「填充」⇒ pad）"
-            },
-            {
-              "source": "definition",
-              "term": "pad",
-              "evidence": "definition 含 \"pad\"（术语「填充」⇒ pad）"
-            },
-            {
-              "source": "python",
-              "term": "pad",
-              "evidence": "python 含 \"pad\"（术语「填充」⇒ pad）"
-            }
-          ]
-        },
-        {
-          "blockType": "hash_sha3_pad_text",
           "score": 27.019999999999996,
           "matched": [
             {

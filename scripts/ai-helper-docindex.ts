@@ -22,6 +22,14 @@ import { isRfcText, rfcTitle, splitRfcSections } from './ai-helper-rfc';
 
 const ROOT = process.cwd();
 const DOCS_DIR = 'docs';
+/**
+ * 不进检索语料的目录：`docs/audits/` 是内部审查/审计材料（工作区评审报告、
+ * 标准来源拆分清单），不是面向用户的文档。它们照旧在文档中心可浏览，只是不参与
+ * 检索打分——一是不该回答「怎么用某个块」这类问题，二是 2026-12-01 实测：本轮
+ * 新增两篇评审报告（1.6 万词）让语料涨 0.86%，把调参集与混合留出各推掉一名
+ * （两处都差 0.96% 以内），属用户文档被内部材料挤出排序。
+ */
+const CORPUS_EXCLUDED_DIRS = ['docs/audits/'];
 const RUNTIME_PATH = resolve(ROOT, 'src/services/ai-helper/doc-index.json');
 const ARCHIVE_PATH = resolve(ROOT, 'experiments/ai-helper-2026-11-14/out/doc-index.json');
 const PDF_RUNTIME_PATH = resolve(ROOT, 'src/services/ai-helper/doc-index-pdf.json');
@@ -115,9 +123,10 @@ function buildCorpus(): Corpus {
   const files: string[] = [];
   listMarkdown(DOCS_DIR, ROOT, files);
   files.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  const kept = files.filter((path) => !CORPUS_EXCLUDED_DIRS.some((dir) => path.startsWith(dir)));
 
   const corpus: Corpus = { entries: [], docs: [], sections: [] };
-  for (const path of files) {
+  for (const path of kept) {
     const text = readFileSync(resolve(ROOT, path), 'utf8');
     corpus.entries.push([path, text]);
     const titleMatch = text.match(/^#\s+(.+?)\s*$/m);

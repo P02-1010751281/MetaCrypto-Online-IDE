@@ -25,6 +25,7 @@ import {
   type StorageLike,
 } from '@/services/ai-helper/signoff';
 import { SIGNOFF_BOOK } from '@/constants/storage-keys';
+import type { PilotProjectSummary } from '@/services/ai-helper/pilotProjects';
 import type { ClauseVerdict, VerdictsIndex } from '@/services/ai-helper/verdicts';
 
 const clause = (overrides: Partial<ClauseVerdict> = {}): ClauseVerdict => ({
@@ -76,6 +77,120 @@ const memoryStorage = (): StorageLike & { data: Map<string, string> } => {
     removeItem: (key) => void data.delete(key),
   };
 };
+
+/**
+ * 试点工程夹具：与 `verdicts-index.json` 里登记的形状一致（sha256 用的是可辨识的假值）。
+ * 三条真实工程都在索引里，这里只造一份最小可比的，用于证明「工程变了指纹就变」。
+ */
+const pilot = (overrides: Partial<PilotProjectSummary> = {}): PilotProjectSummary => ({
+  artifact: 'sp800-38c-ccm.json',
+  standardId: 'sp800-38c-ccm',
+  name: 'NIST SP 800-38C CCM（src fa850e54）',
+  language: 'python',
+  entryFileId: 'file-main',
+  files: [{ fileId: 'file-main', name: 'main.block.json', roots: 1, blocks: 5, entry: true }],
+  blocks: 5,
+  clauseIds: ['02-Formatting'],
+  bytes: 1024,
+  sha256: 'artifact-sha',
+  source: { path: 'experiments/ai-helper-2026-11-14/p4/project-ccm/ccm-appendix-c.project.json', sha256: 'source-sha', bytes: 2048 },
+  vectors: {
+    source: 'experiments/ai-helper-2026-11-14/p4/verify-project-readings-ccm.json',
+    sha256: 'readings-sha',
+    name: 'NIST SP 800-38C Appendix C Example 1/2/3 (AES-128)',
+    pass: true,
+  },
+  ...overrides,
+});
+
+describe('指纹绑定原文与试点工程', () => {
+  // 2026-12-01：原来只绑锚点的**行区间**，同一行区间里改写原文，指纹不变 → 签核继续显示
+  // 「有效」。索引里每个锚点都有 slice_sha256，这里必须用上。
+  it('只改原文、行号不变：指纹必须变', () => {
+    const before = clause({
+      anchors: [
+        { section: '6.1', click: { doc: 'docs/x.md', line_start: 592, line_end: 644 }, slice_sha256: 'aaa' },
+      ],
+    });
+    const after = clause({
+      anchors: [
+        // 行区间一字不差，只有切片正文的摘要变了——这就是「原文改写」在制品里的样子。
+        { section: '6.1', click: { doc: 'docs/x.md', line_start: 592, line_end: 644 }, slice_sha256: 'bbb' },
+      ],
+    });
+    expect(clauseFingerprint(before)).not.toBe(clauseFingerprint(after));
+    // 阴性对照：摘要不变时必须相等，否则这条判据只是「什么都变」。
+    expect(clauseFingerprint(before)).toBe(clauseFingerprint(clause({ ...before, anchors: before.anchors })));
+  });
+
+  it('锚点缺 slice_sha256 时按空值参与，不与「有摘要」混同', () => {
+    const without = clause({ anchors: [{ section: '6.1', click: { doc: 'docs/x.md', line_start: 592, line_end: 644 } }] });
+    const withHash = clause({
+      anchors: [{ section: '6.1', click: { doc: 'docs/x.md', line_start: 592, line_end: 644 }, slice_sha256: 'aaa' }],
+    });
+    expect(clauseFingerprint(without)).not.toBe(clauseFingerprint(withHash));
+  });
+
+  it('试点工程的制品/源工程/向量读数任何一项变了，指纹都要变', () => {
+    const base = clauseFingerprint(clause(), pilot());
+    expect(clauseFingerprint(clause(), pilot({ sha256: 'other-artifact' }))).not.toBe(base);
+    expect(clauseFingerprint(clause(), pilot({ source: { path: 'p', sha256: 'other-source', bytes: 1 } }))).not.toBe(base);
+    expect(
+      clauseFingerprint(clause(), pilot({ vectors: { source: 'r', sha256: 'other-readings', name: 'v', pass: true } })),
+    ).not.toBe(base);
+    // 向量没过 ≠ 通过了：必须算出不同的指纹，否则「没测/没过」会被当成「已通过」。
+    expect(
+      clauseFingerprint(clause(), pilot({ vectors: { source: 'r', sha256: 'readings-sha', name: 'v', pass: false } })),
+    ).not.toBe(base);
+    // 没有登记读数（no-vectors）也要与「登记过」区分开。
+    expect(clauseFingerprint(clause(), pilot({ vectors: undefined }))).not.toBe(base);
+    // 没有试点工程（no-pilot）同理。
+    expect(clauseFingerprint(clause(), null)).not.toBe(base);
+  });
+
+  it('带试点签核后原文改写即 stale；试点向量的结论翻转也 stale', () => {
+    const recorded = recordDecision(emptyBook(), {
+      standardId: 'sp800-38c-ccm',
+      clause: clause(),
+      decision: 'signed',
+      operator: '张三',
+      indexFingerprint: 'idx',
+      pilot: pilot(),
+    });
+    expect(clauseSignoffState(recorded, 'sp800-38c-ccm', clause(), pilot()).status).toBe('signed');
+    // 原文改写（行区间不变、切片摘要变）→ 必须变 stale。
+    const rewritten = clause({
+      anchors: [
+        { section: '6.1', click: { doc: 'docs/standards/sp800-38c-ccm/00-Standard-Source.md', line_start: 592, line_end: 644 }, slice_sha256: 'changed' },
+      ],
+    });
+    expect(clauseSignoffState(recorded, 'sp800-38c-ccm', rewritten, pilot()).status).toBe('stale');
+    // 向量结论翻转 → 同样 stale（判据说能搭，但试点跑不通了）。
+    expect(
+      clauseSignoffState(
+        recorded,
+        'sp800-38c-ccm',
+        clause(),
+        pilot({ vectors: { source: 'r', sha256: 'readings-sha', name: 'v', pass: false } }),
+      ).status,
+    ).toBe('stale');
+  });
+
+  it('导出件按当前原文与试点重算，指纹不符时 fingerprintMatches=false', () => {
+    const recorded = recordDecision(emptyBook(), {
+      standardId: 'sp800-38c-ccm',
+      clause: clause(),
+      decision: 'signed',
+      operator: '张三',
+      indexFingerprint: 'idx',
+      pilot: pilot(),
+    });
+    const same = buildSignoffExport(recorded, INDEX, '2026-12-01T00:00:00.000Z');
+    // INDEX 里的标准没有登记试点 → 导出侧算出的是 no-pilot，与记录时的指纹不同。
+    expect(same.records[0]?.fingerprintMatches).toBe(false);
+    expect(same.records[0]?.currentFingerprint).not.toBe(same.records[0]?.fingerprint);
+  });
+});
 
 describe('签核记录', () => {
   it('记录一条签核，绑定当时的数据指纹与签核人', () => {

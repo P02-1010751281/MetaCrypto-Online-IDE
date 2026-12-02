@@ -10,7 +10,7 @@
     @keydown.esc="emit('close')"
   >
     <div class="stw" role="dialog" :aria-modal="!docked" :aria-label="ui('standardsToWorkspace')">
-      <div class="section-head section-head--divided">
+      <div class="section-head">
         <span class="section-title">{{ ui('standardsToWorkspace') }}</span>
         <div class="section-actions">
           <button class="ghost-btn" :title="ui('closePanel')" :aria-label="ui('closePanel')" @click="emit('close')">×</button>
@@ -110,19 +110,7 @@
                 <p class="stw-reason">{{ reasonLabel(clause.tierReason) }}</p>
                 <p v-if="clause.evidenceLayer && clause.evidenceLayer !== 'none'" class="stw-evidence">{{ uiFormat('stwEvidence', { layer: clause.evidenceLayer }) }}</p>
 
-                <ol class="stw-steps">
-                  <li v-for="step in clause.steps" :key="step.id" class="stw-step">
-                    <span class="stw-step-head">
-                      <span v-if="step.section" class="stw-step-sec">{{ step.section }}</span>
-                      <span class="stw-step-vis" :class="`stw-vis--${step.visibility}`">{{ visibilityLabel(step.visibility) }}</span>
-                    </span>
-                    <span class="stw-step-text">{{ step.text }}</span>
-                    <span v-if="step.blocks.length" class="stw-blocks">
-                      <code v-for="block in step.blocks" :key="block" class="stw-block">{{ block }}</code>
-                    </span>
-                    <span v-if="step.note" class="stw-step-note">{{ step.note }}</span>
-                  </li>
-                </ol>
+                <StandardsStepList :steps="clause.steps" />
 
                 <section v-if="clause.gaps?.length" class="stw-section">
                   <h4 class="stw-h4">{{ ui('stwGaps') }}</h4>
@@ -217,6 +205,7 @@ import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import StandardsEntryBar from '@/components/ai-helper/StandardsEntryBar.vue';
+import StandardsStepList from '@/components/ai-helper/StandardsStepList.vue';
 import { useStandardsIntake } from '@/components/ai-helper/useStandardsIntake';
 import { ui, uiFormat } from '@/composables/locale';
 import { openPilotProject } from '@/services/ai-helper/pilotProjects';
@@ -243,7 +232,6 @@ import {
   type ClauseVerdict,
   type CoverageTier,
   type StandardVerdict,
-  type StepVisibility,
   type VerdictAnchor,
   type VerdictsIndex,
 } from '@/services/ai-helper/verdicts';
@@ -396,7 +384,7 @@ const SIGNOFF_STATUS_KEYS: Record<ClauseSignoffState['status'], string> = {
 
 function signoffOf(clause: ClauseVerdict): ClauseSignoffState {
   return standard.value
-    ? readClauseSignoff(signoff.value, standard.value.standard.id, clause)
+    ? readClauseSignoff(signoff.value, standard.value.standard.id, clause, standard.value.pilot ?? null)
     : { status: 'none' };
 }
 
@@ -426,6 +414,8 @@ function decide(clause: ClauseVerdict, decision: SignoffDecision): void {
       operator: operatorDraft.value,
       note: noteDraft.value,
       indexFingerprint: indexFingerprintOf(loaded),
+      // 试点工程进指纹：没有登记就是 null（与「登记了但读数缺失」算出不同指纹）。
+      pilot: current.pilot ?? null,
     });
     signoff.value = next;
     saveSignoffBook(next);
@@ -475,12 +465,6 @@ const REASON_LABEL_KEYS: Record<string, string> = {
   'non-executable': 'stwReasonNonExecutable',
 };
 
-const VISIBILITY_LABEL_KEYS: Record<StepVisibility, string> = {
-  canvas: 'stwVisibilityCanvas',
-  internal: 'stwVisibilityInternal',
-  none: 'stwVisibilityNone',
-};
-
 function tierLabel(tier: CoverageTier): string {
   return ui(TIER_LABEL_KEYS[tier]);
 }
@@ -491,9 +475,6 @@ function reasonLabel(reason?: string): string {
   return REASON_LABEL_KEYS[reason] ? ui(REASON_LABEL_KEYS[reason]) : reason;
 }
 
-function visibilityLabel(visibility: StepVisibility): string {
-  return ui(VISIBILITY_LABEL_KEYS[visibility]);
-}
 </script>
 
 <style scoped src="./standards-to-workspace.css"></style>

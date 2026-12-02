@@ -4,10 +4,10 @@
       <!-- 头部只有「标题 + 图标动作」：样式取全局 panel-chrome.css 的 section-head
            一套（同侧栏其余面板），不再自带 dsp-header 副本。
            嵌进 检索助手（tab 容器）时头部由助手壳提供，这里让位。 -->
-      <div v-if="!embedded" class="section-head section-head--divided">
+      <div v-if="!embedded" class="section-head">
         <span class="section-title">{{ ui('docSearch') }}</span>
         <div class="section-actions">
-          <button class="ghost-btn" :title="ui('docSearchClose')" :aria-label="ui('docSearchClose')" @click="emit('close')">×</button>
+          <button class="ghost-btn" :title="ui('closePanel')" :aria-label="ui('closePanel')" @click="emit('close')">×</button>
         </div>
       </div>
 

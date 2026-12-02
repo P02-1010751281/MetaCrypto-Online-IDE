@@ -1,7 +1,10 @@
 import { defineConfig } from 'vitest/config';
 import { fileURLToPath, URL } from 'node:url';
+import vue from '@vitejs/plugin-vue';
 
 export default defineConfig({
+  // 组件级断言要 import `.vue`：与 `vite.config.ts` 用同一个插件，模板按构建期同一条链编译。
+  plugins: [vue()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

@@ -4,14 +4,14 @@
 **范围：** 能否、以及怎样做一个「AI helper」，把标准（NIST FIPS/SP、GB/T、GM/T、RFC）、文献（论文/技术报告）与参考实现代码，转成 MetaCrypto Online IDE / metacrypt_server 的 Blockly 资产（积木定义、双语言生成器、Demo、文档条目）；MCL 文本不在范围（见下行任务边界）。本文是可行性调研与设计建议，**不是**已实现能力的声明，也**不是**对任何工具或模型的背书。
 **证据等级：** [A] 论文自述的实测结果（只到检索摘要级）；[B] 官方文档/标准声明；[C] 二手转述或汇总页；[D] 本报告分析或本项目实测。
 **环境限制：** 本机 `web_fetch` 对所有外部域名被 SSRF 策略拦截（域名解析到 `198.18.0.0/15` 的代理假 IP），外部来源只能读到检索摘要；凡涉及页码、表号、完整实验设置的结论，写论文前必须联网复核原文。
-**任务边界（owner 2026-11-13 裁定）：** 本任务的交付物只到 **Blockly 侧资产**——块定义、JS/Python 双生成器、注册链、工具箱条目、Demo/KAT、标准文档条目。**MCL 相关全部出范围**：MCL 文本视图、Blockly→MCL 适配器、平台 MCL 生成器缺口（约 82/216 块无生成器）、MCL-Core 与 MCLProver 都不在本次范围内，「另说」。下文保留 MCL 现状描述只为解释为什么不能把它当验证目标，不代表要做它。
+**任务边界（owner 2026-11-13 裁定）：** 本任务的交付物只到 **Blockly 侧资产**——块定义、JS/Python 双生成器、注册链、工具箱条目、Demo/KAT、标准文档条目。**MCL 相关全部出范围**：MCL 文本视图、Blockly→MCL 适配器、平台 MCL 生成器缺口（2026-11-27 实测 236 个块中 102 个无生成器）、MCL-Core 与 MCLProver 都不在本次范围内，「另说」。下文保留 MCL 现状描述只为解释为什么不能把它当验证目标，不代表要做它。
 
 ## 0. 一页结论
 
 1. **能做，但正确的产品定义不是「一键转换」，而是「候选生成 + 确定性门禁裁决 + 人工签核」。** 现有仓库已经具备裁决所需的机器可读资产（220 个块的 I/O 契约、60 个可执行 Demo、229 个结构化标准条目、66 个标准制品哈希、`verify:all` 与 `ai-draft-gate.sh`），缺的是把它们串起来的中间表示与生成脚手架。
 2. **三种「转换」的难度差一个量级，应分先后：** 「提取」（PDF → 结构化条目）最容易；「转写」（参考代码/已知算法 → 积木与生成器）有差分 oracle，次难；「综合」（只有规范文本 → 从零生成实现）最难，公开证据也最弱。先做前两种，第三种只在有官方向量的算法上做。
 3. **最高杠杆的投入不是模型，而是 SpecCard（机器可读规格卡）与独立 oracle。** LLM 会写 AES，但不会自动知道「这个字节序是标准的还是它编的」；公开证据显示 LLM 生成的密码代码在「能编译」的样本里仍有 57.1% 存在密码误用[A]，而积木式程序生成里 F1/解析成功率 >0.93 的模型，语义完全正确的样本不足 18.9%[A]。表示层应让模型输出**扁平 IR**（块类型 + 字段 + 子槽），再由确定性代码组装成 workspace JSON，而不是直接生成整份 JSON。
-4. **MCL 现在不是可执行的验证目标，也不在本任务范围内。** MCL-Core 是独立语言（36 册规格、`check`/`gen --target c`，窄子集）；平台的 MCL 生成器是「薄封装 + 伪代码」，216 个块里按类型名匹配有 82 个没有对应生成器、落到 `UNSUPPORTED_OP` 占位（该数字是名称匹配的下界估计），且没有覆盖率门禁。因此**不能**用「生成了 MCL 文本」代替 Blockly 资产的验收；MCL 文本视图、适配器与生成器缺口均不在本任务范围内。
+4. **MCL 现在不是可执行的验证目标，也不在本任务范围内。** MCL-Core 是独立语言（36 册规格、`check`/`gen --target c`，窄子集）；平台的 MCL 生成器是「薄封装 + 伪代码」，2026-11-27 按同一口径实测 236 个块里有 102 个没有对应生成器、落到 `UNSUPPORTED_OP` 占位（当时原文记的 82/216 已随块数增长过期；两种口径交叉核对结果见附录 A），且没有覆盖率门禁。因此**不能**用「生成了 MCL 文本」代替 Blockly 资产的验收；MCL 文本视图、适配器与生成器缺口均不在本任务范围内。
 5. **形态建议：离线开发期 CLI 先行**（`npm run spec:*`），不默认做应用内 LLM 功能；应用内形态需要单独的数据出境、提示注入与审计评审。`src/` 的语言层在本任务内，应用层属独立工作包（范围切分见 §4.9）。
 6. **分期建议：** P0 做 SpecCard + 3 个已实现算法的回放（不生成代码）；P1 做脚手架与 Demo/测试生成；P2 做生成器体合成与有界修复环；P3 的 MCL 文本与论文输入**另立项目，不在本任务范围**。全部产出止于 Blockly 侧资产。
 7. **公开系统里没有完全对标的对象（§3.5 增量检索）。** 按「离本项目哪一段最近」可分五族：标准→已验证实现（NSA Foundation + AdaCore SPARK、SymCrypt、CryptoProver）、论文→代码仓库（Paper2Code、DeepCode、DeepRepro）、积木/DSL + LLM（TutoriaLLM、blockly-ai-playground）、积木式密码教学（CryptoScratch、发表版 MetaCrypto Online）、规格驱动开发（Kiro Specs、Spec Kit）。**没有系统同时做「标准原文锚点 + 积木资产 + 双语言生成器 + KAT 门禁」**；最近邻是前两族。
@@ -25,7 +25,7 @@
 | 对象 | 位置 | 现状（本次实测） | 能否执行/验证 |
 |---|---|---|---|
 | MetaCrypto Online IDE Blockly | `src/blocks/`、`src/generators/{javascript,python}/` | 220 个活动块；JS/Python 双生成器；`BLOCK-IO-CONTRACT.json` 机器可读；60 个 Demo 可用官方/性质向量执行 | **能**，是今天唯一可端到端验证的产物 |
-| 平台 MCL 生成器 | `metacrypt_server/frontend/src/features/blockly/core/generators/mcl/` | 薄封装：每个块只发出 `SHA256_PAD(INPUT)` 一类 MCL 调用；216 个块中按名称匹配有 82 个无生成器，兜底 `UNSUPPORTED_OP(...)`；MCL→CUDA 编译器是实验模块，明确不在测评路径 | **不能**，MCL 输出既无端到端测试也无执行门禁 |
+| 平台 MCL 生成器 | `metacrypt_server/frontend/src/features/blockly/core/generators/mcl/` | 薄封装：每个块只发出 `SHA256_PAD(INPUT)` 一类 MCL 调用；2026-11-27 实测 236 个块中 102 个无生成器，兜底 `UNSUPPORTED_OP(...)`；MCL→CUDA 编译器是实验模块，明确不在测评路径 | **不能**，MCL 输出既无端到端测试也无执行门禁 |
 | MCL-Core | `../MetaCrypto-Language/` | 独立类型化 DSL；36 册规格 16815 行；`mcl check` / `mcl gen --target c`；`corpus/mlkem.mcl` 238 行，`check` 报 25 个函数 proved、181 条义务、13 条未证 + 14 个 TCB 成员 | **部分能**：只覆盖确定性纯函数、定长 Bytes/Bits、模整数、有界循环的窄子集；无 Blockly 适配器 |
 
 **推论（owner 已裁定，2026-11-13）：** 交付物落在 **Blockly 块 + JS/Python 生成器 + Demo/KAT**，这一点已定；MCL 侧（文本视图、Blockly→MCL 适配器、`mcl check` 裁决路径）**整条出范围**，归入「另一个项目」。因此本报告后续凡出现 MCL 的内容，只作为「为什么不能用 MCL 代替 Blockly 验收」的反面依据，不作为交付项或验收口径。
@@ -645,7 +645,7 @@ KPI 只作为**待实测的假设**，不写进论文除非有数据：
 2. 不能声称「AI 生成的代码通过了标准认证/CAVP/ACVP」——只有授权实验室的正式测试才可这样写。
 2b. 不能声称「自动判定实现符合规范」——公开的自动不一致检测器精度约 27%（56 处报警仅 15 处为真），密码方案形式化规格生成的最高分也只有 48.7/100[A]。
 3. 不能声称「门禁通过 = 实现正确/安全」——门禁只覆盖它实际检查的向量与性质。
-4. 不能声称「MCL 已集成」或「AI 生成的 MCL 可执行」——MCL-Core 只有 `check`/`gen`，平台 MCL 生成器有 82 个块没有生成器。**且 MCL 已划出本任务范围**，所以这条同时是范围说明：本任务不会产出或声称任何 MCL 能力。
+4. 不能声称「MCL 已集成」或「AI 生成的 MCL 可执行」——MCL-Core 只有 `check`/`gen`，平台 MCL 生成器 236 个块里有 102 个没有生成器。**且 MCL 已划出本任务范围**，所以这条同时是范围说明：本任务不会产出或声称任何 MCL 能力。
 5. 不能声称「形式化验证了生成代码与标准等价」——现有工具链证的是模型/规格，不是 emit 出的 JS/Python。
 6. 不能把本报告的 KPI 当成已达成指标；写论文前必须有实测数据。
 
@@ -759,8 +759,18 @@ cd ../metacrypt_server/frontend/src/features/blockly/core
 grep -rhoE "Blockly\.Blocks\['[a-zA-Z0-9_]+'\]" blocks | sed "s/Blockly.Blocks\['//;s/'\]//" | sort -u > tmp/research/meta.txt
 { grep -rhoE "^export function [a-zA-Z0-9_]+" generators/mcl | sed 's/export function //'; \
   grep -rhoE "forBlock\['[a-zA-Z0-9_]+'\]" generators/mcl | sed "s/forBlock\['//;s/'\]//"; } | sort -u > tmp/research/mcl.txt
-# 本次结果：meta 216 / mcl 185 / 无生成器 82（落到 UNSUPPORTED_OP）
+# 2026-11-13 首次结果：meta 216 / mcl 185 / 无生成器 82（落到 UNSUPPORTED_OP）
+# 2026-11-27 复跑同一口径：meta 236 / mcl 185 / 无生成器 102（块数增长，旧读数已过期）
 ```
+
+两种口径的交叉核对（2026-11-27）：
+
+| 口径 | 取块集合的方式 | 块数 | 无生成器 | 覆盖率 |
+|---|---|---:|---:|---:|
+| 附录 A 原口径 | `grep "Blockly.Blocks['NAME']"` | 236 | 102 | 56.8% |
+| `ALL_BLOCK_TYPES` 展开 | 递归展开 `index.ts` 的 spread 与 import 别名（含 `PQ_BASIC_BLOCK_TYPES as BASIC` 这类别名） | 215 | 105 | 51.2% |
+
+两口径的块数差来自「定义了但未进 `ALL_BLOCK_TYPES`」的块；缺生成器数差 3 个。**两种口径都得出覆盖率约五成，结论不受口径影响**，但它们都不是覆盖率门禁：仓库仍没有能拦住「新增块未配生成器」的检查。
 
 ## 附录 B：与既有 AI 草稿门禁的关系
 

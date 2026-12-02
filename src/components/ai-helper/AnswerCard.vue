@@ -29,7 +29,7 @@
 
     <!-- 拒答：明说缺什么，并指向下面的最近段落；不把「最近的一段」包装成答案。 -->
     <template v-else-if="!loading">
-      <p class="ac-miss-text">{{ ui('answerInsufficient') }}</p>
+      <p class="ac-miss-text">{{ refusalText }}</p>
       <p v-if="result?.missing.length" class="ac-miss-terms">
         {{ ui('answerMissingPrefix') }} {{ result.missing.slice(0, 6).join(' · ') }}
       </p>
@@ -52,7 +52,18 @@
 import { computed } from 'vue';
 
 import { ui } from '@/composables/locale';
-import type { AnswerResult } from '@/services/ai-helper/doc-answer';
+import type { AnswerRefusal, AnswerResult } from '@/services/ai-helper/doc-answer';
+
+/**
+ * 拒答原因 → 文案键。四类原因给四种不同的下一步，而不是一律「没找到依据」：
+ * 语料里没有就换目录找，点名对象缺席就换说法，句式不符就换问法，覆盖度不够就先看最近段落。
+ */
+const REFUSAL_KEYS: Record<AnswerRefusal, string> = {
+  'no-candidates': 'answerRefusalNoCandidates',
+  'named-missed': 'answerRefusalNamedMissed',
+  'pattern-missed': 'answerRefusalPatternMissed',
+  'low-coverage': 'answerRefusalLowCoverage',
+};
 
 const props = defineProps<{
   result: AnswerResult | null;
@@ -64,6 +75,12 @@ const emit = defineEmits<{
 }>();
 
 const answered = computed(() => Boolean(props.result?.best));
+
+/** 拒答文案：有原因就按原因说下一步，没给原因（旧调用方/加载中）退回通用句。 */
+const refusalText = computed(() => {
+  const reason = props.result?.refusal;
+  return ui(reason ? REFUSAL_KEYS[reason] : 'answerInsufficient');
+});
 
 /** 每句使用自己的来源行。 */
 function evidenceTarget(line: number) {

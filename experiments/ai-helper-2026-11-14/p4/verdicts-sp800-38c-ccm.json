@@ -15,17 +15,16 @@
       "sha256": "fa850e54502d229a95266435fee3d6722a2ac5a327e5e89d687ca8ba370c1360"
     },
     "blockIndex": "src/services/ai-helper/block-index.json",
-    "blockTypes": 256,
+    "blockTypes": 288,
     "tooltipStandardPool": {
-      "size": 7,
+      "size": 6,
       "blocks": [
         "ccm_aad_len_prefix",
         "ccm_b0",
         "ccm_cbc_mac",
         "ccm_counter_block",
         "ccm_ctr",
-        "ccm_decrypt",
-        "ccm_encrypt"
+        "pad_zero"
       ]
     }
   },
@@ -90,14 +89,6 @@
           "hit": true,
           "blocks": [
             {
-              "blockType": "ccm_encrypt",
-              "quote": "`ccm_encrypt(key, nonce, aad, msg, tagLen)` 实现 §6.1 的 AES-128 生成-加密路径，`ccm_decrypt("
-            },
-            {
-              "blockType": "ccm_decrypt",
-              "quote": "msg, tagLen)` 实现 §6.1 的 AES-128 生成-加密路径，`ccm_decrypt(key, nonce, aad, ctTag, tagLen)` 实现 §6.2 的解密-验证路径：先 CTR 解出明文，再对 (N, A, P"
-            },
-            {
               "blockType": "ccm_aad_len_prefix",
               "quote": "- 抛出错误只保证调用方拿不到未认证明文，**不**构成常量时间或认证安全证明；`ccm_aad_len_prefix` 只实现 2 字节与 6 字节两档（a < 2³²）。"
             }
@@ -114,7 +105,7 @@
           "blocks": [
             {
               "blockType": "ccm_cbc_mac",
-              "tooltip": "CCM CBC-MAC（SP 800-38C §6.1 步骤 2–4，格式化见 §A.2）：对 B0 ‖ 长度编码 AAD ‖ 明文（各段零填充到 16 字节）做整串 CBC-MAC，输出 16 字节 X。实际标签还需与 E_K(A_0) 异或后截断，本块不代替 ccm_encrypt。 CCM CBC-MAC（SP ",
+              "tooltip": "CCM CBC-MAC（SP 800-38C §6.1 步骤 2–4，格式化见 §A.2）：对 B0 ‖ 长度编码 AAD ‖ 明文（各段零填充到 16 字节）做整串 CBC-MAC，输出 16 字节 X。tagLen 取值 4–16 的偶数，进入 B0 的 flags；实际标签还需与 E_K(A_0) 异或后截断，本",
               "sameVariant": true,
               "clause": {
                 "blockClauses": [
@@ -134,7 +125,7 @@
             },
             {
               "blockType": "ccm_ctr",
-              "tooltip": "CCM 计数器模式（SP 800-38C §6.1 步骤 6–8，计数器块见 §A.3）：用 A_1… 生成密钥流并与明文异或，只输出密文，不含认证标签。认证与标签由 ccm_cbc_mac / ccm_encrypt 负责。 CCM 计数器模式（SP 800-38C §6.1 步骤 6–8，计数器块见 §A.3）：用",
+              "tooltip": "CCM 计数器模式（SP 800-38C §6.1 步骤 6–8，计数器块见 §A.3）：用 A_1… 生成密钥流并与明文异或，只输出密文，不含认证标签。标签长度不进入本块；认证与标签由 ccm_cbc_mac 与 CCM_Encrypt 过程负责。 CCM 计数器模式（SP 800-38C §6.1 步骤 6–8，计",
               "sameVariant": true,
               "clause": {
                 "blockClauses": [
@@ -153,12 +144,13 @@
               }
             },
             {
-              "blockType": "ccm_decrypt",
-              "tooltip": "CCM 解密并验证 (NIST SP 800-38C §6.2)：输入 密文‖标签，先 CTR 解出明文，再重算 CBC-MAC 标签逐字节比对；标签不符直接抛错，不返回未认证明文。返回的明文只代表标签比对通过，不代表常量时间。 CCM 解密并验证 (NIST SP 800-38C §6.2)：输入 密文‖标签，先 C",
+              "blockType": "ccm_b0",
+              "tooltip": "CCM 首块 B0（SP 800-38C §6.1 步骤 1，布局见 §A.2.1）：flags（Adata 位 + (M−2)/2 + L−1）‖ nonce ‖ 明文长度（L 字节大端）。tagLen 是取值 4–16 的偶数（§5.1），来自值输入而不是下拉；输出 16 字节，是 CBC-MAC 的起始块。 CC",
               "sameVariant": true,
               "clause": {
                 "blockClauses": [
-                  "6.2"
+                  "6.1",
+                  "5.1"
                 ],
                 "positionClauses": [
                   "6.1",
@@ -166,8 +158,8 @@
                 ],
                 "intersection": [
                   {
-                    "block": "6.2",
-                    "position": "6.2"
+                    "block": "6.1",
+                    "position": "6.1"
                   }
                 ]
               }
@@ -187,6 +179,12 @@
               "appendixClauses": [
                 "A.3"
               ]
+            },
+            {
+              "blockType": "ccm_b0",
+              "appendixClauses": [
+                "A.2.1"
+              ]
             }
           ],
           "clauseStatus": "已启用条款号闸门（clauseMatch=true）：块 tooltip 先写正文步骤号（§6.1 步骤 N）参与比较；实现细节在附录 A，附录号单列在 appendix 里，两套编号不跨轴比较",
@@ -196,10 +194,6 @@
           "hit": true,
           "query": "NIST SP 800-38C NIST SP 800-38C — CCM 参考 - AES 分组长度固定为 128 bit；nonce 长度为 7–13 字节，`L = 15 − nonceLen`",
           "top5": [
-            {
-              "blockType": "cmac_mac",
-              "score": 65.5
-            },
             {
               "blockType": "ccm_cbc_mac",
               "score": 52.66
@@ -213,8 +207,12 @@
               "score": 49.78
             },
             {
-              "blockType": "ccm_decrypt",
-              "score": 49.78
+              "blockType": "ccm_b0",
+              "score": 45.7
+            },
+            {
+              "blockType": "drbg_generate",
+              "score": 45.38
             }
           ],
           "note": "L3 只作候选，不单独升级档位"
@@ -295,20 +293,16 @@
           "hit": true,
           "blocks": [
             {
-              "blockType": "ccm_encrypt",
-              "quote": "编码不再是 `ccm_encrypt` 的独占内部步骤：`ccm_b0` 输出首块、`ccm_aad_len_pref"
-            },
-            {
               "blockType": "ccm_b0",
-              "quote": "编码不再是 `ccm_encrypt` 的独占内部步骤：`ccm_b0` 输出首块、`ccm_aad_len_prefix` 输出 AAD 长度前缀、`"
+              "quote": "编码不再是某个端点块的独占内部步骤：`ccm_b0` 输出首块、`ccm_aad_len_prefix` 输出 AAD 长度前缀、`"
             },
             {
               "blockType": "ccm_aad_len_prefix",
-              "quote": "不再是 `ccm_encrypt` 的独占内部步骤：`ccm_b0` 输出首块、`ccm_aad_len_prefix` 输出 AAD 长度前缀、`ccm_counter_block` 输出计数器块 "
+              "quote": "编码不再是某个端点块的独占内部步骤：`ccm_b0` 输出首块、`ccm_aad_len_prefix` 输出 AAD 长度前缀、`ccm_counter_block` 输出计数器块 "
             },
             {
               "blockType": "ccm_counter_block",
-              "quote": "` 输出首块、`ccm_aad_len_prefix` 输出 AAD 长度前缀、`ccm_counter_block` 输出计数器块 `A_i`，`ccm_encrypt` 消费同一组积木。CBC-"
+              "quote": "` 输出首块、`ccm_aad_len_prefix` 输出 AAD 长度前缀、`ccm_counter_block` 输出计数器块 `A_i`，`CCM_Encrypt` 过程消费同一组积木。CB"
             }
           ],
           "source": {
@@ -323,11 +317,12 @@
           "blocks": [
             {
               "blockType": "ccm_b0",
-              "tooltip": "CCM 首块 B0（SP 800-38C §6.1 步骤 1，布局见 §A.2.1）：flags（Adata 位 + (M−2)/2 + L−1）‖ nonce ‖ 明文长度（L 字节大端）。输出 16 字节，是 CBC-MAC 的起始块。 CCM 首块 B0（SP 800-38C §6.1 步骤 1，布局见 §A.2",
+              "tooltip": "CCM 首块 B0（SP 800-38C §6.1 步骤 1，布局见 §A.2.1）：flags（Adata 位 + (M−2)/2 + L−1）‖ nonce ‖ 明文长度（L 字节大端）。tagLen 是取值 4–16 的偶数（§5.1），来自值输入而不是下拉；输出 16 字节，是 CBC-MAC 的起始块。 CC",
               "sameVariant": true,
               "clause": {
                 "blockClauses": [
-                  "6.1"
+                  "6.1",
+                  "5.1"
                 ],
                 "positionClauses": [
                   "6.1",
@@ -343,7 +338,7 @@
             },
             {
               "blockType": "ccm_ctr",
-              "tooltip": "CCM 计数器模式（SP 800-38C §6.1 步骤 6–8，计数器块见 §A.3）：用 A_1… 生成密钥流并与明文异或，只输出密文，不含认证标签。认证与标签由 ccm_cbc_mac / ccm_encrypt 负责。 CCM 计数器模式（SP 800-38C §6.1 步骤 6–8，计数器块见 §A.3）：用",
+              "tooltip": "CCM 计数器模式（SP 800-38C §6.1 步骤 6–8，计数器块见 §A.3）：用 A_1… 生成密钥流并与明文异或，只输出密文，不含认证标签。标签长度不进入本块；认证与标签由 ccm_cbc_mac 与 CCM_Encrypt 过程负责。 CCM 计数器模式（SP 800-38C §6.1 步骤 6–8，计",
               "sameVariant": true,
               "clause": {
                 "blockClauses": [
@@ -380,6 +375,46 @@
                   }
                 ]
               }
+            },
+            {
+              "blockType": "ccm_cbc_mac",
+              "tooltip": "CCM CBC-MAC（SP 800-38C §6.1 步骤 2–4，格式化见 §A.2）：对 B0 ‖ 长度编码 AAD ‖ 明文（各段零填充到 16 字节）做整串 CBC-MAC，输出 16 字节 X。tagLen 取值 4–16 的偶数，进入 B0 的 flags；实际标签还需与 E_K(A_0) 异或后截断，本",
+              "sameVariant": true,
+              "clause": {
+                "blockClauses": [
+                  "6.1"
+                ],
+                "positionClauses": [
+                  "6.1",
+                  "6.2"
+                ],
+                "intersection": [
+                  {
+                    "block": "6.1",
+                    "position": "6.1"
+                  }
+                ]
+              }
+            },
+            {
+              "blockType": "ccm_counter_block",
+              "tooltip": "CCM 计数器块 A_i（SP 800-38C §6.1 步骤 5，布局见 §A.3）：flags（仅 L−1，无 Adata/标签位）‖ nonce ‖ i（L 字节大端）。A_0 用于掩码标签，A_1… 用于 CTR 加密；标签长度不进入本块（§A.3 的 flags 只有 L−1）。 CCM 计数器块 A_i（S",
+              "sameVariant": true,
+              "clause": {
+                "blockClauses": [
+                  "6.1"
+                ],
+                "positionClauses": [
+                  "6.1",
+                  "6.2"
+                ],
+                "intersection": [
+                  {
+                    "block": "6.1",
+                    "position": "6.1"
+                  }
+                ]
+              }
             }
           ],
           "incomparable": [],
@@ -388,8 +423,7 @@
             {
               "blockType": "ccm_b0",
               "appendixClauses": [
-                "A.2.1",
-                "A.2"
+                "A.2.1"
               ]
             },
             {
@@ -402,6 +436,18 @@
               "blockType": "ccm_aad_len_prefix",
               "appendixClauses": [
                 "A.2.2"
+              ]
+            },
+            {
+              "blockType": "ccm_cbc_mac",
+              "appendixClauses": [
+                "A.2"
+              ]
+            },
+            {
+              "blockType": "ccm_counter_block",
+              "appendixClauses": [
+                "A.3"
               ]
             }
           ],
@@ -421,16 +467,16 @@
               "score": 50.18
             },
             {
-              "blockType": "mode_ctr_encrypt",
-              "score": 45.18
-            },
-            {
-              "blockType": "cmac_mac",
-              "score": 43.08
-            },
-            {
               "blockType": "ccm_aad_len_prefix",
               "score": 40.8
+            },
+            {
+              "blockType": "ccm_cbc_mac",
+              "score": 37.08
+            },
+            {
+              "blockType": "ccm_counter_block",
+              "score": 34.74
             }
           ],
           "note": "L3 只作候选，不单独升级档位"
@@ -465,7 +511,7 @@
             "pad_zero"
           ],
           "visibility": "canvas",
-          "note": "§165 把 pad_zero 修成「补到整数倍、已对齐不补」（与 §A.2 Pad 同口径）后，拼接（pq_byte_concat）+ 补零（pad_zero）两步在画布上等价；探针 pad-zero-concat 通过"
+          "note": "§165 把 pad_zero 修成「补到整数倍、已对齐不补」（与 §A.2 Pad 同口径）后，拼接（pq_byte_concat）+ 补零（pad_zero）两步在画布上等价；探针 pad-zero-concat 通过；演示 CCM_Format 已用这两个块拼出三个 Example 的 B 串并在 verify:demos 中逐字节比对"
         },
         {
           "id": "s4",
@@ -483,10 +529,10 @@
           "blocks": [
             "ccm_counter_block",
             "data_int_list_to_bytes",
-            "mode_ecb_encrypt"
+            "aes_encrypt_block"
           ],
           "visibility": "canvas",
-          "note": "两步合成：计数器块 IntList → data_int_list_to_bytes → mode_ecb_encrypt.DATA（探针 counter-bytes / bytes-ecb）；与 ccm_ctr 闭包内的同一步等价"
+          "note": "两步合成：计数器块 IntList → data_int_list_to_bytes → aes_encrypt_block.STATE（探针 counter-bytes / bytes-ecb）；与 ccm_ctr 闭包内的同一步等价"
         },
         {
           "id": "s6",
@@ -498,7 +544,7 @@
             "ccm_b0"
           ],
           "visibility": "canvas",
-          "note": "同 s3：三段都已是 Bytes，pq_byte_concat 拼接、pad_zero 补到边界；探针 pad-zero-concat / pad-zero-msg 通过"
+          "note": "同 s3：三段都已是 Bytes，pq_byte_concat 拼接、pad_zero 补到边界；探针 pad-zero-concat / pad-zero-msg 通过；演示 CCM_Format 已执行整串组装并逐字节比对三个 Example 的 B"
         }
       ],
       "stepCounts": {
@@ -546,27 +592,31 @@
             },
             {
               "blockType": "ccm_counter_block",
-              "quote": "T = MSB_t(X_last ⊕ S0)` 不再是闭包独占：`S0` 可由 `ccm_counter_block` → `data_int_list_to_bytes` → `mode_ecb_"
+              "quote": "T = MSB_t(X_last ⊕ S0)` 不再是闭包独占：`S0` 可由 `ccm_counter_block` → `data_int_list_to_bytes` → `aes_encry"
             },
             {
               "blockType": "data_int_list_to_bytes",
-              "quote": "` 不再是闭包独占：`S0` 可由 `ccm_counter_block` → `data_int_list_to_bytes` → `mode_ecb_encrypt` 算出，异或用 `data_bytes"
+              "quote": "` 不再是闭包独占：`S0` 可由 `ccm_counter_block` → `data_int_list_to_bytes` → `aes_encrypt_block` 算出，异或用 `data_byte"
             },
             {
-              "blockType": "mode_ecb_encrypt",
-              "quote": "ter_block` → `data_int_list_to_bytes` → `mode_ecb_encrypt` 算出，异或用 `data_bytes_xor`，`MSB_t` 用 `pq_b"
+              "blockType": "aes_encrypt_block",
+              "quote": "ter_block` → `data_int_list_to_bytes` → `aes_encrypt_block` 算出，异或用 `data_bytes_xor`，`MSB_t` 用 `pq_b"
             },
             {
               "blockType": "data_bytes_xor",
-              "quote": "t_to_bytes` → `mode_ecb_encrypt` 算出，异或用 `data_bytes_xor`，`MSB_t` 用 `pq_bytes_slice` 取 `[0, t)`（t"
+              "quote": "_to_bytes` → `aes_encrypt_block` 算出，异或用 `data_bytes_xor`，`MSB_t` 用 `pq_bytes_slice` 取 `[0, t)`（t"
             },
             {
               "blockType": "pq_bytes_slice",
-              "quote": "rypt` 算出，异或用 `data_bytes_xor`，`MSB_t` 用 `pq_bytes_slice` 取 `[0, t)`（t 以 字节计）；连接结果由 `p4-connect-p"
+              "quote": "lock` 算出，异或用 `data_bytes_xor`，`MSB_t` 用 `pq_bytes_slice` 取 `[0, t)`（t 以 字节计）；连接结果由 `p4-connect-p"
             },
             {
-              "blockType": "ccm_encrypt",
-              "quote": "k-xor` / `xor-slice` 实测。B0/AAD/明文块的拼接仍由 `ccm_encrypt` 组装（对齐零填充没有等价块），也没有解密后先验标签再释放明文的路径。完整流程见"
+              "blockType": "pq_byte_concat",
+              "quote": " 实测。B0/AAD/明文块的整串组装 也不再依赖闭包：三段都已是 Bytes，`pq_byte_concat` 拼接、`pad_zero` 补到 16 字节整数倍（已对齐 不补，与 §A.2"
+            },
+            {
+              "blockType": "pad_zero",
+              "quote": "也不再依赖闭包：三段都已是 Bytes，`pq_byte_concat` 拼接、`pad_zero` 补到 16 字节整数倍（已对齐 不补，与 §A.2 Pad 同口径），连接由 "
             }
           ],
           "source": {
@@ -581,7 +631,7 @@
           "blocks": [
             {
               "blockType": "ccm_cbc_mac",
-              "tooltip": "CCM CBC-MAC（SP 800-38C §6.1 步骤 2–4，格式化见 §A.2）：对 B0 ‖ 长度编码 AAD ‖ 明文（各段零填充到 16 字节）做整串 CBC-MAC，输出 16 字节 X。实际标签还需与 E_K(A_0) 异或后截断，本块不代替 ccm_encrypt。 CCM CBC-MAC（SP ",
+              "tooltip": "CCM CBC-MAC（SP 800-38C §6.1 步骤 2–4，格式化见 §A.2）：对 B0 ‖ 长度编码 AAD ‖ 明文（各段零填充到 16 字节）做整串 CBC-MAC，输出 16 字节 X。tagLen 取值 4–16 的偶数，进入 B0 的 flags；实际标签还需与 E_K(A_0) 异或后截断，本",
               "sameVariant": true,
               "clause": {
                 "blockClauses": [
@@ -600,11 +650,12 @@
             },
             {
               "blockType": "ccm_b0",
-              "tooltip": "CCM 首块 B0（SP 800-38C §6.1 步骤 1，布局见 §A.2.1）：flags（Adata 位 + (M−2)/2 + L−1）‖ nonce ‖ 明文长度（L 字节大端）。输出 16 字节，是 CBC-MAC 的起始块。 CCM 首块 B0（SP 800-38C §6.1 步骤 1，布局见 §A.2",
+              "tooltip": "CCM 首块 B0（SP 800-38C §6.1 步骤 1，布局见 §A.2.1）：flags（Adata 位 + (M−2)/2 + L−1）‖ nonce ‖ 明文长度（L 字节大端）。tagLen 是取值 4–16 的偶数（§5.1），来自值输入而不是下拉；输出 16 字节，是 CBC-MAC 的起始块。 CC",
               "sameVariant": true,
               "clause": {
                 "blockClauses": [
-                  "6.1"
+                  "6.1",
+                  "5.1"
                 ],
                 "positionClauses": [
                   "6.1"
@@ -638,19 +689,7 @@
             }
           ],
           "incomparable": [],
-          "rejected": [
-            {
-              "blockType": "ccm_decrypt",
-              "tooltip": "CCM 解密并验证 (NIST SP 800-38C §6.2)：输入 密文‖标签，先 CTR 解出明文，再重算 CBC-MAC 标签逐字节比对；标签不符直接抛错，不返回未认证明文。返回的明文只代表标签比对通过，不代表常量时间。 CCM 解密并验证 (NIST SP 800-38C §6.2)：输入 密文‖标签，先 C",
-              "tooltipClauses": [
-                "6.2"
-              ],
-              "positionClauses": [
-                "6.1"
-              ],
-              "reason": "tooltip 条款号与条款标准定位没有交集"
-            }
-          ],
+          "rejected": [],
           "appendix": [
             {
               "blockType": "ccm_cbc_mac",
@@ -661,8 +700,7 @@
             {
               "blockType": "ccm_b0",
               "appendixClauses": [
-                "A.2.1",
-                "A.2"
+                "A.2.1"
               ]
             },
             {
@@ -688,16 +726,16 @@
               "score": 53.5
             },
             {
-              "blockType": "cmac_mac",
-              "score": 48.95
-            },
-            {
               "blockType": "ccm_aad_len_prefix",
               "score": 40.8
             },
             {
-              "blockType": "ccm_decrypt",
-              "score": 34.2
+              "blockType": "cmac_last_mask",
+              "score": 29.65
+            },
+            {
+              "blockType": "cmac_subkeys",
+              "score": 25.05
             }
           ],
           "note": "L3 只作候选，不单独升级档位"
@@ -722,7 +760,7 @@
             "ccm_cbc_mac"
           ],
           "visibility": "canvas",
-          "note": "ccm_cbc_mac 的契约就是这条链（含 CCM 专用格式化输入），与裸 CBC-MAC 不同"
+          "note": "ccm_cbc_mac 的契约就是这条链（含 CCM 专用格式化输入），与裸 CBC-MAC 不同；块吸收整链，逐块循环在生成器闭包内，画布上按端点块计 canvas（与 01 的差异是那里整页不可执行）"
         },
         {
           "id": "s3",
@@ -732,12 +770,12 @@
             "ccm_cbc_mac",
             "ccm_counter_block",
             "data_int_list_to_bytes",
-            "mode_ecb_encrypt",
+            "aes_encrypt_block",
             "data_bytes_xor",
             "pq_bytes_slice"
           ],
           "visibility": "canvas",
-          "note": "S0 = AES_K(Ctr(0)) 走计数器块→转换→ECB；X ⊕ S0 用 data_bytes_xor，MSB_t 用 pq_bytes_slice 取 [0,t)（t 以字节计，探针 mask-xor / xor-slice）"
+          "note": "S0 = AES_K(Ctr(0)) 走计数器块→转换→aes_encrypt_block；X ⊕ S0 用 data_bytes_xor，MSB_t 用 pq_bytes_slice 取 [0,t)（t 以字节计，探针 mask-xor / xor-slice）"
         }
       ],
       "stepCounts": {
@@ -784,23 +822,19 @@
             },
             {
               "blockType": "data_int_list_to_bytes",
-              "quote": "码 `T = MSB_t(X ⊕ S0)` 都能在画布上逐步拼出：计数器块 → `data_int_list_to_bytes` → `mode_ecb_encrypt` 得 `S_j`，`data_byte"
+              "quote": "码 `T = MSB_t(X ⊕ S0)` 都能在画布上逐步拼出：计数器块 → `data_int_list_to_bytes` → `aes_encrypt_block` 得 `S_j`，`data_byt"
             },
             {
-              "blockType": "mode_ecb_encrypt",
-              "quote": "上逐步拼出：计数器块 → `data_int_list_to_bytes` → `mode_ecb_encrypt` 得 `S_j`，`data_bytes_xor` 异或、`pq_bytes_s"
+              "blockType": "aes_encrypt_block",
+              "quote": "上逐步拼出：计数器块 → `data_int_list_to_bytes` → `aes_encrypt_block` 得 `S_j`，`data_bytes_xor` 异或、`pq_bytes_s"
             },
             {
               "blockType": "data_bytes_xor",
-              "quote": "_to_bytes` → `mode_ecb_encrypt` 得 `S_j`，`data_bytes_xor` 异或、`pq_bytes_slice` 取 `MSB_t`（探针 `count"
+              "quote": "to_bytes` → `aes_encrypt_block` 得 `S_j`，`data_bytes_xor` 异或、`pq_bytes_slice` 取 `MSB_t`（探针 `count"
             },
             {
               "blockType": "pq_bytes_slice",
-              "quote": "cb_encrypt` 得 `S_j`，`data_bytes_xor` 异或、`pq_bytes_slice` 取 `MSB_t`（探针 `counter-bytes` / `bytes-e"
-            },
-            {
-              "blockType": "ccm_encrypt",
-              "quote": "ask-xor` / `xor-slice`）。`C ‖ T` 的拼装仍封装在 `ccm_encrypt` 内。解密后先验标签再释放明文的 完整路径仍未开放。"
+              "quote": "rypt_block` 得 `S_j`，`data_bytes_xor` 异或、`pq_bytes_slice` 取 `MSB_t`（探针 `counter-bytes` / `bytes-e"
             }
           ],
           "source": {
@@ -815,7 +849,7 @@
           "blocks": [
             {
               "blockType": "ccm_ctr",
-              "tooltip": "CCM 计数器模式（SP 800-38C §6.1 步骤 6–8，计数器块见 §A.3）：用 A_1… 生成密钥流并与明文异或，只输出密文，不含认证标签。认证与标签由 ccm_cbc_mac / ccm_encrypt 负责。 CCM 计数器模式（SP 800-38C §6.1 步骤 6–8，计数器块见 §A.3）：用",
+              "tooltip": "CCM 计数器模式（SP 800-38C §6.1 步骤 6–8，计数器块见 §A.3）：用 A_1… 生成密钥流并与明文异或，只输出密文，不含认证标签。标签长度不进入本块；认证与标签由 ccm_cbc_mac 与 CCM_Encrypt 过程负责。 CCM 计数器模式（SP 800-38C §6.1 步骤 6–8，计",
               "sameVariant": true,
               "clause": {
                 "blockClauses": [
@@ -833,13 +867,12 @@
               }
             },
             {
-              "blockType": "ccm_encrypt",
-              "tooltip": "CCM 认证加密（NIST SP 800-38C §6.1 步骤 1–8）：CBC-MAC 认证标签（B0 标志位含 nonce 长度/明文长度/标签长度）+ CTR 加密，输出 密文‖标签。AES-128 官方向量（附录 C Example 1-3）验证通过。 CCM 认证加密（NIST SP 800-38C §6.",
+              "blockType": "ccm_counter_block",
+              "tooltip": "CCM 计数器块 A_i（SP 800-38C §6.1 步骤 5，布局见 §A.3）：flags（仅 L−1，无 Adata/标签位）‖ nonce ‖ i（L 字节大端）。A_0 用于掩码标签，A_1… 用于 CTR 加密；标签长度不进入本块（§A.3 的 flags 只有 L−1）。 CCM 计数器块 A_i（S",
               "sameVariant": true,
               "clause": {
                 "blockClauses": [
-                  "6.1",
-                  "6"
+                  "6.1"
                 ],
                 "positionClauses": [
                   "6.1"
@@ -847,10 +880,6 @@
                 "intersection": [
                   {
                     "block": "6.1",
-                    "position": "6.1"
-                  },
-                  {
-                    "block": "6",
                     "position": "6.1"
                   }
                 ]
@@ -861,7 +890,7 @@
           "rejected": [
             {
               "blockType": "ccm_cbc_mac",
-              "tooltip": "CCM CBC-MAC（SP 800-38C §6.1 步骤 2–4，格式化见 §A.2）：对 B0 ‖ 长度编码 AAD ‖ 明文（各段零填充到 16 字节）做整串 CBC-MAC，输出 16 字节 X。实际标签还需与 E_K(A_0) 异或后截断，本块不代替 ccm_encrypt。 CCM CBC-MAC（SP ",
+              "tooltip": "CCM CBC-MAC（SP 800-38C §6.1 步骤 2–4，格式化见 §A.2）：对 B0 ‖ 长度编码 AAD ‖ 明文（各段零填充到 16 字节）做整串 CBC-MAC，输出 16 字节 X。tagLen 取值 4–16 的偶数，进入 B0 的 flags；实际标签还需与 E_K(A_0) 异或后截断，本",
               "tooltipClauses": [
                 "6.1"
               ],
@@ -886,6 +915,68 @@
                 }
               ],
               "reason": "条款号相交但步骤区间不相交：块自述 §6.1 步骤 2–4，条款标准定位 §6.1 步骤 5–8"
+            },
+            {
+              "blockType": "ccm_aad_len_prefix",
+              "tooltip": "CCM AAD 长度编码（SP 800-38C §6.1 步骤 1，编码见 §A.2.2）：aadLen < 0xFF00 时用 2 字节大端；否则输出 0xFFFE ‖ 4 字节大端（aadLen 必须 < 2³²）。 CCM AAD 长度编码（SP 800-38C §6.1 步骤 1，编码见 §A.2.2）：aad",
+              "tooltipClauses": [
+                "6.1"
+              ],
+              "positionClauses": [
+                "6.1"
+              ],
+              "appendixClauses": [
+                "A.2.2"
+              ],
+              "tooltipSteps": [
+                {
+                  "clause": "6.1",
+                  "start": 1,
+                  "end": 1
+                },
+                {
+                  "clause": "6.1",
+                  "start": 1,
+                  "end": 1
+                }
+              ],
+              "positionSteps": [
+                {
+                  "clause": "6.1",
+                  "start": 5,
+                  "end": 8
+                }
+              ],
+              "reason": "条款号相交但步骤区间不相交：块自述 §6.1 步骤 1–1、§6.1 步骤 1–1，条款标准定位 §6.1 步骤 5–8"
+            },
+            {
+              "blockType": "ccm_b0",
+              "tooltip": "CCM 首块 B0（SP 800-38C §6.1 步骤 1，布局见 §A.2.1）：flags（Adata 位 + (M−2)/2 + L−1）‖ nonce ‖ 明文长度（L 字节大端）。tagLen 是取值 4–16 的偶数（§5.1），来自值输入而不是下拉；输出 16 字节，是 CBC-MAC 的起始块。 CC",
+              "tooltipClauses": [
+                "6.1",
+                "5.1"
+              ],
+              "positionClauses": [
+                "6.1"
+              ],
+              "appendixClauses": [
+                "A.2.1"
+              ],
+              "tooltipSteps": [
+                {
+                  "clause": "6.1",
+                  "start": 1,
+                  "end": 1
+                }
+              ],
+              "positionSteps": [
+                {
+                  "clause": "6.1",
+                  "start": 5,
+                  "end": 8
+                }
+              ],
+              "reason": "条款号相交但步骤区间不相交：块自述 §6.1 步骤 1–1，条款标准定位 §6.1 步骤 5–8"
             }
           ],
           "appendix": [
@@ -896,15 +987,27 @@
               ]
             },
             {
-              "blockType": "ccm_encrypt",
+              "blockType": "ccm_counter_block",
               "appendixClauses": [
-                "C"
+                "A.3"
               ]
             },
             {
               "blockType": "ccm_cbc_mac",
               "appendixClauses": [
                 "A.2"
+              ]
+            },
+            {
+              "blockType": "ccm_aad_len_prefix",
+              "appendixClauses": [
+                "A.2.2"
+              ]
+            },
+            {
+              "blockType": "ccm_b0",
+              "appendixClauses": [
+                "A.2.1"
               ]
             }
           ],
@@ -920,20 +1023,20 @@
               "score": 38.6
             },
             {
-              "blockType": "ccm_encrypt",
-              "score": 28.95
-            },
-            {
-              "blockType": "mode_ctr_encrypt",
-              "score": 28.95
-            },
-            {
-              "blockType": "cmac_mac",
-              "score": 21.06
-            },
-            {
               "blockType": "ccm_cbc_mac",
               "score": 20.1
+            },
+            {
+              "blockType": "ccm_aad_len_prefix",
+              "score": 19.3
+            },
+            {
+              "blockType": "ccm_b0",
+              "score": 19.3
+            },
+            {
+              "blockType": "ccm_counter_block",
+              "score": 19.3
             }
           ],
           "note": "L3 只作候选，不单独升级档位"
@@ -958,10 +1061,10 @@
           "blocks": [
             "ccm_counter_block",
             "data_int_list_to_bytes",
-            "mode_ecb_encrypt"
+            "aes_encrypt_block"
           ],
           "visibility": "canvas",
-          "note": "同 02：计数器块 IntList → 逐字节转换 → AES ECB（探针 counter-bytes / bytes-ecb）"
+          "note": "同 02：计数器块 IntList → 逐字节转换 → aes_encrypt_block（探针 counter-bytes / bytes-ecb）"
         },
         {
           "id": "s3",
@@ -980,7 +1083,7 @@
             "ccm_cbc_mac",
             "ccm_counter_block",
             "data_int_list_to_bytes",
-            "mode_ecb_encrypt",
+            "aes_encrypt_block",
             "data_bytes_xor",
             "pq_bytes_slice"
           ],

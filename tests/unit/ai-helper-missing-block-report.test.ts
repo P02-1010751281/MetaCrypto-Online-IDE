@@ -19,6 +19,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildMissingBlockReport,
   collectMissingBlockSignals,
+  missingBlockSignalKey,
   parseMissingBlockReport,
   reportFileName,
   serializeMissingBlockReport,
@@ -142,5 +143,102 @@ describe('证据报告', () => {
 describe('规范化', () => {
   it('normalizeEvidence 折叠空白，哈希输入不因排版差异漂移', () => {
     expect(normalizeEvidence('  a  &  b\n')).toBe('a & b');
+  });
+});
+
+/**
+ * 模型说法（`modelNote`）：B 线「让模型解释」的结果可以附进报告，但**它不是证据**。
+ *
+ * 三条钉点，对应三处一旦放松就会出事的边界：
+ *   1. 不改变 `expectedBlock`（仍为 null）——模型给不出可验证的端口签名，
+ *      签名的正确性没有任何离线判据；
+ *   2. 不进哈希、不进去重键——同一条证据无论有没有模型说法，id 都一样；
+ *   3. 没带上就与原来逐字节相同——用户没点解释时，报告一个字都不该变。
+ */
+describe('模型说法：可附进报告，但不是证据', () => {
+  const SIG = collectMissingBlockSignals('ref.c', [
+    { text: 'for (i = 0; i < n; i++)', reason: 'unresolved', line: 12, detail: '不支持的语句：For' },
+  ]);
+
+  it('带上 modelNote 时 expectedBlock 仍为 null，且 self-report 为 model', async () => {
+    const note = {
+      source: 'model' as const,
+      intent: '按字节做列混合',
+      missingPrimitive: 'GF(2^8) 乘常数',
+      whyUnsupported: '没有对应原语',
+    };
+    const report = await buildMissingBlockReport(SIG, {
+      digest: sha256Hex,
+      modelNotes: { [missingBlockSignalKey(SIG[0])]: note },
+    });
+    const [item] = report.items;
+    expect(item.modelNote).toEqual(note);
+    // 关键：模型说法不能顶替期望块签名
+    expect(item.expectedBlock).toBeNull();
+  });
+
+  it('模型说法不进哈希、不进去重键：id 与不带说法时相同', async () => {
+    const without = await buildMissingBlockReport(SIG, { digest: sha256Hex });
+    const withNote = await buildMissingBlockReport(SIG, {
+      digest: sha256Hex,
+      modelNotes: {
+        [missingBlockSignalKey(SIG[0])]: {
+          source: 'model',
+          intent: 'a',
+          missingPrimitive: 'b',
+          whyUnsupported: 'c',
+        },
+      },
+    });
+    expect(withNote.items[0].source.hash).toBe(without.items[0].source.hash);
+    expect(ticketId(withNote.items[0].semanticTag, withNote.items[0].source.hash)).toBe(
+      ticketId(without.items[0].semanticTag, without.items[0].source.hash),
+    );
+  });
+
+  it('不带说法时序列化与原来逐字节相同（没点解释就一个字都不变）', async () => {
+    const now = new Date('2026-11-19T12:00:00Z');
+    const plain = serializeMissingBlockReport(await buildMissingBlockReport(SIG, { digest: sha256Hex, now }));
+    const empty = serializeMissingBlockReport(
+      await buildMissingBlockReport(SIG, { digest: sha256Hex, now, modelNotes: {} }),
+    );
+    expect(empty).toBe(plain);
+    expect(plain).not.toContain('modelNote');
+  });
+
+  it('结构校验：带了说法仍可过；source 不是 model 会被指名拒收', async () => {
+    const report = await buildMissingBlockReport(SIG, {
+      digest: sha256Hex,
+      modelNotes: {
+        [missingBlockSignalKey(SIG[0])]: {
+          source: 'model',
+          intent: 'a',
+          missingPrimitive: 'b',
+          whyUnsupported: '',
+        },
+      },
+    });
+    expect(parseMissingBlockReport(report).ok).toBe(true);
+
+    const forged = structuredClone(report) as unknown as { items: Array<{ modelNote: { source: string } }> };
+    forged.items[0].modelNote.source = 'human';
+    const rejected = parseMissingBlockReport(forged);
+    expect(rejected.ok).toBe(false);
+    if (!rejected.ok) expect(rejected.problems.map((problem) => problem.field)).toContain('items[0].modelNote.source');
+  });
+
+  it('说法对不上任何信号时静默丢弃（不给上一份代码的缺口安话）', async () => {
+    const report = await buildMissingBlockReport(SIG, {
+      digest: sha256Hex,
+      modelNotes: {
+        'unresolved|ref.c|12|别的代码': {
+          source: 'model',
+          intent: 'a',
+          missingPrimitive: 'b',
+          whyUnsupported: 'c',
+        },
+      },
+    });
+    expect(report.items[0].modelNote).toBeUndefined();
   });
 });

@@ -14,6 +14,7 @@
  *   - 纯数字词元在 `search-terms.buildTerms` 里已降权（`32`/`64` 这类只是限定词）。
  */
 
+import { ALGO_MARKERS, FUNCTION_TERMS } from './absence-terms';
 import { buildTerms } from './search-terms';
 
 export interface IndexInput {
@@ -166,4 +167,180 @@ export function search(index: BlockIndex, options: SearchOptions): SearchHit[] {
   const filtered = options.text && !options.allowTextless ? hits.filter((hit) => hit.score > 0) : hits;
   filtered.sort((a, b) => (b.score !== a.score ? b.score - a.score : compareCodePoint(a.blockType, b.blockType)));
   return filtered.slice(0, options.limit);
+}
+
+// ---------------------------------------------------------------- 缺席判定（absence）
+//
+// 目的：`search()` 只能回答「哪几个块最像」，答不了「库里有没有」。R3 规格 §2.3 的
+// `none` 档判据 A 段（「含『没有现成块』这层意思」）因此一直不可用。
+//
+// **为什么不改 `search()`**：它已有 6 个消费方（产品 UI、五套题集 eval、R3 探针、
+// P4 判定、两组单测），全部按 `SearchHit[]` 使用。缺席是增量能力，必须并列新增。
+//
+// 判据的取舍见 `experiments/ai-helper-2026-11-14/proposals/R3-ABSENCE-CONTRACT.md` §2/§5：
+// 两条更直觉的判据（分数下限、零命中词计数）都做了实测并被否决——它们是查询侧统计量，
+// 会被高频词污染（`S 盒` 14.77 分 < `SM4 密钥扩展` 26.99 分，方向是反的）。
+//
+// 现役判据（`function-missing`）是索引侧事实：点名了某算法，而该算法名下的块
+// 没有一个接住查询里的功能维度。
+//
+// 走到这条判据之前，有过两版被判据实测推翻的写法，别再退回去：
+//   1. blockType 前缀当算法族（`sm4_round_func` → `sm4`）。67 个前缀里 `mode`/`data`/
+//      `bit`/`pad`/`primitive` 都不是算法名：`AES-CTR 计数器模式加密` 的 top 是
+//      `mode_ctr_encrypt`，前缀族 `mode` ≠ `aes`，会被误判成缺席。
+//   2. 「功能被接住，但 top 不属于点名算法」也算缺席。`Falcon 采样用什么块` 的正确答案
+//      `gauss_pmf` 在库里（tooltip 写着「Falcon 采样分布」），只是 top 被 ML-KEM 的
+//      `pq_sample_ntt` 抢走——那是排序不理想，不是库里没有。
+// 现在算法归属一律以索引文本为准（`ALGO_MARKERS` 在块全文中匹配，含 tooltip 里的
+// `FIPS 203`/`Kyber` 等写法），因此不依赖块名前缀。
+
+/**
+ * 块的**全文语料**（算法归属与功能满足都判它）。
+ *
+ * 为什么必须含 tooltip：算法归属只写在 tooltip 里（`pq_compress` 的 tooltip 写着 FIPS 203，
+ * 块名里没有 ml-kem）。实测过「归属看全文、满足只看标签层」的拆分，在 20 条样本上 FP=12
+ * ——功能语义同样大量只写在 tooltip（`sm4_round_func` 的「轮函数」只在 tooltip 里），
+ * 标签层根本接不住。所以两层都用全文。
+ */
+/**
+ * 缺席判定用的块语料（块名 + 双语标签 + 双语 tooltip + Python 定义 + options，归一化分隔符）。
+ *
+ * 导出理由：`scripts/ai-helper-none-scan.ts` 要按**同一口径**数「每个算法名下有几块」。
+ * 复制一份到脚本里会重演 §183.4 的口径错——测试侧 `corpusOf()` 曾漏掉 `_`→`-` 归一，
+ * 导致 ML-KEM 少数两块（`proc_mlkem_encaps` / `proc_mlkem_keygen`），而实现侧认得。
+ * 口径只许有一个来源。
+ */
+export function absenceCorpus(block: IndexEntry): string {
+  return [
+    block.blockType,
+    ...block.labels.zh,
+    ...block.labels.en,
+    block.tooltips.zh,
+    block.tooltips.en,
+    ...block.pythonDefinitions,
+    ...block.options,
+  ]
+    .join(' ')
+    .toLowerCase()
+    // 分隔符归一：块名与标签把多词算法写死成下划线（`proc_mlkem_encaps` / `ML_KEM_Encaps`），
+    // 而 `ALGO_MARKERS` 按规范写法带连字符（`ml-kem`）。不归一的话这两个封装模板会认不出归属，
+    // 缺席判定于是答「库里没有 ML-KEM 封装」——实测正是这条误报。
+    .replace(/_/g, '-')
+    // 同形异义先剥掉，再交给功能词匹配。`sign` 既是「签名」也是「符号位」：
+    // `falcon_samplerz` 的 tooltip 写「1 byte for the sign bit」，于是「Falcon 签名用哪个块」
+    // 被它担保成「已有签名能力」——而 Falcon 的 Keygen/Sign/Verify 全是未实现条目，
+    // 采样块只实现 §3.9.3 的 SamplerZ。收紧「签名」的同义词表解决不了：真实签名块的
+    // 块名里也都带 `sign`（mldsa_sign / ecdsa_sign / sm2_sign）。只能把这些确定的
+    // 非签名短语在语料侧抹掉，`签名` 这一维才不会被符号位沾到。
+    .replace(/\bsign(?:ed)?\s+(?:bit|of|extension|magnitude)\b/g, ' ')
+    .replace(/符号位/g, ' ');
+}
+
+/** 拒答时最多列出几个「同算法已有的块」：界面一行放得下，也不至于把面板撑爆。 */
+export const EXISTING_BLOCKS_LIMIT = 6;
+
+export interface AbsenceReport {
+  /**
+   * `function-missing`：点名某算法，但该名下没有块接住查询的功能维度。
+   * `no-hit`：点名了算法，但一条都没命中。
+   */
+  reason: 'function-missing' | 'no-hit';
+  /** 查询里点名、且索引里真有块的算法（规范名如 `ml-kem`/`falcon`）。 */
+  namedAlgorithms: string[];
+  /** 没被接住的功能维度词（如 `密钥扩展`/`封装`）；`no-hit` 时为空。 */
+  missingFunctions: string[];
+  /**
+   * 点名的算法名下**已有的**块，按与本查询的相关性降序，最多 `EXISTING_BLOCKS_LIMIT` 个。
+   *
+   * 给的是「组合提示」的原材料：R3 规格 §2.3 的 A 段要求输出至少列出 2 个可组合的
+   * `components`，拒答时得让用户知道同类里已经有什么，否则只说了「没有」等于没帮上忙。
+   *
+   * 排序口径：字典序会让「仅 tooltip 沾边的共享原语」排在前面（`ML-KEM 解封装`
+   * 曾先列出 `nt_mod_pow`/`pq_byte_decode`），对组合没有启发。改为复用 `scoreBlock`
+   * ——命中算法名与查询词越多的块越靠前，零分块沉底；同分按码点兜底保证确定性。
+   */
+  existingBlocks: string[];
+  /** 判定依据的索引状态：块数一变，这个结论就要重核（同 R3 规格 witness 的思路）。 */
+  witness: { indexBlockTypes: number };
+}
+
+export interface SearchWithAbsence {
+  hits: SearchHit[];
+  /** 没有缺席时该字段不存在；调用方 `if (result.absence)` 即可。 */
+  absence?: AbsenceReport;
+}
+
+/**
+ * 在 `search()` 结果之上判定「这条查询要的算法与功能，库里有没有接住」。
+ *
+ * 返回的 `hits` 与 `search(index, options)` **逐位相同**（同一实现），
+ * 所以从 `search` 切过来不会看到排序变化。
+ *
+ * 判定顺序：
+ *   1. `function-missing`：点名算法 A、且查询里有功能词 F，但 A 名下没有块接住 F。
+ *   2. `no-hit`：点名了算法但一条都没命中。
+ *   3. 其余一律返回原样 hits——**排序不理想不等于库里没有**，这个区分不能丢。
+ *
+ * **算法归属一律以索引文本为准**（`ALGO_MARKERS` 在块的全文中匹配），不看 blockType
+ * 前缀，理由见文件上半部分的注释。
+ */
+export function searchWithAbsence(index: BlockIndex, options: SearchOptions): SearchWithAbsence {
+  const hits = search(index, options);
+  const text = (options.text ?? '').toLowerCase();
+  if (!text) return { hits };
+
+  const witness = { indexBlockTypes: index.stats.blockTypes };
+  const corpora = new Map(index.blocks.map((block) => [block.blockType, absenceCorpus(block)] as const));
+  const byType = new Map(index.blocks.map((block) => [block.blockType, block] as const));
+  const terms = options.text ? buildTerms(options.text) : [];
+
+  // ---- 点名算法：只认索引里真有块的 ----
+  const namedAlgorithms: string[] = [];
+  const ownedBlocks = new Map<string, string[]>();
+  for (const [algo, markers] of ALGO_MARKERS) {
+    if (!markers.some((marker) => text.includes(marker))) continue;
+    const family = [...corpora].filter(([, corpus]) => markers.some((marker) => corpus.includes(marker))).map(([type]) => type);
+    // 索引里一块都没有的算法不做判定：那是「这个词不认识」，不是「库里没有」。
+    if (!family.length) continue;
+    // 一个族写在 `ALGO_MARKERS` 里的多个写法未必是同一对象：`sha2` 收了 sha-256/512/224/384
+    // 四个**不同算法**（长度与分组宽度都不同），`eddsa` 的 ed25519 才是同一对象。
+    // 查询点的是哪个写法，就只让认这个写法的块来担保——否则「SHA-256 填充」会被
+    // `hash_sha512_pad` 担保住（1024 位分组，接不住 512 位分组的填充）。
+    // 查询写法自己在索引里零块时才退回整族（`Kyber 的 NTT` 就是这种：pq_ntt 只写 ML-KEM）。
+    const queryMarkers = markers.filter((marker) => text.includes(marker));
+    const precise = family.filter((type) => queryMarkers.some((marker) => (corpora.get(type) ?? '').includes(marker)));
+    namedAlgorithms.push(algo);
+    ownedBlocks.set(algo, precise.length ? precise : family);
+  }
+  if (!namedAlgorithms.length) return { hits };
+
+  const existingBlocks = [...new Set(namedAlgorithms.flatMap((algo) => ownedBlocks.get(algo) ?? []))]
+    // 按与本查询的相关性排，不按字典序：字典序会把 `nt_mod_pow`（只是 tooltip 里带 Kyber）
+    // 排在 `pq_decompress` 前面，用户看到的是「一堆通用原语」，对「自己怎么搭」没有帮助。
+    // 复用同一套打分：命中算法名/功能词的块自然靠前，零分块（仅 tooltip 沾边的共享原语）
+    // 自然沉底；同分仍按码点兜底，保证输出确定。
+    .map((type) => ({ type, score: scoreBlock(byType.get(type)!, terms).score }))
+    .sort((a, b) => (b.score !== a.score ? b.score - a.score : compareCodePoint(a.type, b.type)))
+    .map(({ type }) => type)
+    .slice(0, EXISTING_BLOCKS_LIMIT);
+  const base = { namedAlgorithms, missingFunctions: [] as string[], existingBlocks, witness };
+
+  // ---- D2：算法归属 × 功能维度 ----
+  const wanted = FUNCTION_TERMS.filter(({ syn }) => syn.some((term) => text.includes(term)));
+  const missingFunctions = wanted
+    .filter(
+      ({ syn }) =>
+        !namedAlgorithms.some((algo) =>
+          (ownedBlocks.get(algo) ?? []).some((type) => syn.some((term) => (corpora.get(type) ?? '').includes(term))),
+        ),
+    )
+    .map(({ zh }) => zh);
+  if (missingFunctions.length) {
+    return { hits, absence: { ...base, reason: 'function-missing', missingFunctions } };
+  }
+
+  // ---- 无命中 ----
+  if (!hits.length) return { hits, absence: { ...base, reason: 'no-hit' } };
+
+  return { hits };
 }

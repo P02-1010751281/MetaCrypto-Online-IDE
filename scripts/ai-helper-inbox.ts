@@ -202,7 +202,10 @@ function ingestReport(
       continue;
     }
     if (!item.expectedBlock) {
-      pending.push(`${id}  ${item.summary}`);
+      // 报告可能带模型说法（`modelNote`）：它写着 source:"model"，是为了帮维护者少读一遍代码，
+      // 不是证据、不进哈希、也不改变「expectedBlock 缺失」这个事实——补齐仍要人来做。
+      const note = item.modelNote?.missingPrimitive?.trim();
+      pending.push(`${id}  ${item.summary}${note ? `（模型说法：缺「${note}」，待核）` : ''}`);
       continue;
     }
     drafts.push({

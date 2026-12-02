@@ -15,6 +15,7 @@
 import { expandQuery } from './doc-glossary';
 import { queryPlan, queryTerms } from './doc-tokenize';
 import { applyPhraseCooccurrenceBonus } from './doc-phrase';
+import { dfTiers } from './doc-df-tiers';
 
 export interface DocIndex {
   v: 1;
@@ -80,12 +81,7 @@ const EXPANSION_SCALE = 0.55;
 const PDF_WEIGHT = 0.6;
 /** RFC 原文（`.txt`）与 PDF 同级：同为未拆分的第三方原文，属补充证据，不压过拆分好的章节页。 */
 const TXT_WEIGHT = 0.6;
-/** 稀有词（提问的主语）的 df 上限：命中段必须包含它，否则不算这一段在讲这件事。 */
-const ANCHOR_DF = 20;
-/** 认定「用户已点名具体对象」的拉丁词 df 上限。 */
-const NAMED_DF = 150;
-/** 扩展词允许的最大 df：再常见就没有区分度。 */
-const EXPANSION_DF_MAX = 400;
+/** 判定「拉丁标识符」用：只认含拉丁字母的词，中文词不做点名实体闸门。 */
 const LATIN = /[a-z]/;
 /**
  * 「主题归属」加成：查询点名的稀有拉丁标识符（`ml-kem` / `sm3` / `x25519`）出现在**文档路径**里时，
@@ -104,12 +100,9 @@ const TOPIC_BOOST = 1.5;
 const TOPIC_FILE_BOOST = 1.25;
 /** 文档标题里写着查询词的加成。 */
 const TITLE_BOOST = 1.2;
+/** 文档标题与问句逐字相同的加成：这一页就是这个问题的答案（问「后量子演示」→ 同名页）。 */
+const TITLE_EXACT_BOOST = 1.5;
 /** 文档标题命中的加成：标题里写着查询词，说明这一页就是讲这件事，而不是顺带提到。 */
-/**
- * 主题归属只认「只写进少数文档路径」的拉丁标识符：`sm3` 在正文里出现上千次，
- * 但它只落在十来个文档的路径上——路径命中才是「这篇讲的就是它」，正文词频不是。
- */
-const TOPIC_DOC_SPAN = 40;
 /**
  * 标准号 ↔ 算法名：标准目录用**标准号 / 算法族名**命名，用户按**算法名或成员名**提问。
  * `rfc8032-eddsa` 的目录里没有 `ed25519`，但 RFC 8032 就是 Ed25519/Ed448 的 EdDSA；
@@ -260,6 +253,7 @@ export function searchDocs(index: DocIndex, query: string, options: DocSearchOpt
   if (!text) return [];
   const limit = options.limit ?? 10;
   const dfOf = (term: string): number => (index.post[term]?.length ?? 0) / 2;
+  const tier = dfTiers(index.docs.length);
   const termWeights = new Map<string, number>();
   for (const item of queryPlan(text)) {
     // 交叉二元组（密钥协商 的 钥协）比两侧真实词更稀有 ⇒ 是切词噪音，不作为查询词。
@@ -273,14 +267,14 @@ export function searchDocs(index: DocIndex, query: string, options: DocSearchOpt
   // 同义扩展只会把兄弟标准页拉进来稀释信号，干脆不扩。
   /** 用户原话里的词：主题归属只认这些，扩展词（压缩函数 → compression）不算点名。 */
   const originalTerms = [...termWeights.keys()];
-  const namedIdentifier = originalTerms.some((term) => LATIN.test(term) && dfOf(term) > 0 && dfOf(term) <= NAMED_DF);
+  const namedIdentifier = originalTerms.some((term) => LATIN.test(term) && dfOf(term) > 0 && dfOf(term) <= tier.named);
   if (!namedIdentifier) {
     // 同义词/中英术语扩展：只扩查询，不改索引（「带认证的加密」→ aead/ccm/gcm，round function → 轮函数）。
     // 权重再乘 0.55：扩展词是补充信号，不与用户原话平权。
     for (const [term, weight] of expandQuery(text)) {
       const df = dfOf(term);
       // 只收索引里存在、且不算太常见的词：别名拆出来的「随/机/输/入」这类单字是噪音。
-      if (df === 0 || df > EXPANSION_DF_MAX) continue;
+      if (df === 0 || df > tier.expansion) continue;
       const scaled = weight * EXPANSION_SCALE;
       if ((termWeights.get(term) ?? 0) < scaled) termWeights.set(term, scaled);
     }
@@ -319,7 +313,7 @@ export function searchDocs(index: DocIndex, query: string, options: DocSearchOpt
     // 稀有词（整词只出现在少数段落，如 ed25519 / x25519）通常是提问的主语：加权后
     // 不再被「签名 / 密钥 / 填充」这类共用词的高词频盖过。
     const df = postings.length / 2;
-    const anchor = df <= 20 ? 2.2 : df <= 60 ? 1.35 : 1;
+    const anchor = df <= tier.anchor ? 2.2 : df <= tier.strong ? 1.35 : 1;
     const weight = (idf.get(term) ?? 0) * anchor * (termWeights.get(term) ?? 1);
     for (let cursor = 0; cursor < postings.length; cursor += 2) {
       const section = postings[cursor];
@@ -354,7 +348,7 @@ export function searchDocs(index: DocIndex, query: string, options: DocSearchOpt
   // 稀有二元组大多是切词噪音（`什`/`么`），当闸门会把整库筛空。
   const mustHave = originalTerms.filter((term) => {
     const df = dfOf(term);
-    if (df === 0 || df > ANCHOR_DF) return false;
+    if (df === 0 || df > tier.anchor) return false;
     // 拉丁词至少 4 个字符：`rk` 这类两三个字母的片段常是块的输入槽名/表列名（
     // `AES AddRoundKey(, rk:)` 派生出的查询），不是用户在点名的算法实体。
     if (/^[\u0370-\u03ff]$/.test(term)) return true;
@@ -449,7 +443,7 @@ export function searchDocs(index: DocIndex, query: string, options: DocSearchOpt
         });
         if (dirHits.length + fileHits.length === 0) continue;
         // 只写进太多文档路径的标识符不再「点名」某个实体（`sha` 这类短词）。
-        if (dirHits.length + fileHits.length > TOPIC_DOC_SPAN) continue;
+        if (dirHits.length + fileHits.length > tier.topicSpan) continue;
         for (const position of dirHits) bump(position, TOPIC_BOOST);
         // 这条标识符已经是某个标准目录的名字时，标准目录内部的同名章节让位：
         // SM3 标准里的一节「HMAC」不是 HMAC 的家——HMAC 的家是 `fips198-1-hmac/`；
@@ -472,8 +466,10 @@ export function searchDocs(index: DocIndex, query: string, options: DocSearchOpt
   // 「最稀有词」二次加成：实测它把 WOTS+ 从第 12 拉到第 2，但同时把留出集的
   // SHA-3 θ / 项目架构等题顶掉（RESULTS §27.3），净收益为 0。
   const titleTermCache = new Map<number, Set<string>>();
+  const normalizedQuery = plain(text).trim();
   const titleFactorOf = (doc: number): number => {
     if (doc < 0) return 1;
+    if (normalizedQuery && plain(index.docs[doc][1]).trim() === normalizedQuery) return TITLE_EXACT_BOOST;
     let set = titleTermCache.get(doc);
     if (!set) {
       set = new Set(queryTerms(index.docs[doc][1]));

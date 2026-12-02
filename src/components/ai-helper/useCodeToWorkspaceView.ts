@@ -15,7 +15,10 @@ import { computed } from 'vue';
 import type { Ref } from 'vue';
 
 import { ui } from '@/composables/locale';
+import { collectMissingBlockSignals } from '@/services/ai-helper/missing-block-signals';
+import type { MissingBlockSignal } from '@/services/ai-helper/missing-block-signals';
 import { countStateBlocks } from '@/services/ai-helper/reverse';
+import type { DriftCase } from '@/services/ai-helper/reverse';
 import type { ReverseCodeResult, ReverseInputLanguage } from '@/services/ai-helper/reverse';
 
 /** 一次最多列多少条诊断：再多也不适合在浮层里读，总数在标题里给。 */
@@ -97,8 +100,39 @@ export function useCodeToWorkspaceView(
     return ext && C_EXTENSIONS.has(ext) ? 'c' : undefined;
   }
 
+  /**
+   * 本次解析留下的缺口，只喂给「让模型解释」。
+   *
+   * 不用会话级 `missingBlockSignals`：那是跨文件累加的徽标数据源，用它会把别的文件的
+   * 缺口也送去解释（并按条计费）。判据仍是同一个 `collectMissingBlockSignals`。
+   */
+  const gapSignals = computed<MissingBlockSignal[]>(() =>
+    result.value
+      ? collectMissingBlockSignals(fileName.value.trim() || ui('missingBlockSourcePasted'), result.value.state.diagnostics)
+      : [],
+  );
+
+  /**
+   * 本次解析留下的**语义漂移**（块已生成、但块模型的语义与原文不同）。
+   *
+   * 与 `gapSignals` 分开取出、分开送解释，理由与 `MISSING_BLOCK_SIGNAL_REASONS` 排除
+   * `semantic-drift` 同一条：漂移不是缺块——把它算进缺块计数会让徽标与导出报告都说错话。
+   * 但它恰恰是用户最容易上当的一类（块搭出来了、看着对、结果不同），所以单独解释。
+   */
+  const driftCases = computed<DriftCase[]>(() =>
+    (result.value?.state.diagnostics ?? [])
+      .filter((diagnostic) => diagnostic.reason === 'semantic-drift')
+      .map((diagnostic) => ({
+        text: diagnostic.text,
+        detail: diagnostic.detail?.trim() || diagnostic.text,
+        ...(diagnostic.line !== undefined ? { line: diagnostic.line } : {}),
+      })),
+  );
+
   return {
     blockTotal,
+    gapSignals,
+    driftCases,
     shownDiagnostics,
     unsupportedLanguage,
     foreignDefs,

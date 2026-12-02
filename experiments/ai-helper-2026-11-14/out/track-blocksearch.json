@@ -2,23 +2,23 @@
   "schemaVersion": 1,
   "index": {
     "path": "experiments/ai-helper-2026-11-14/out/block-index.json",
-    "blockTypes": 257,
+    "blockTypes": 400,
     "labelCoverage": {
       "en": {
-        "labeled": 257,
-        "total": 257
+        "labeled": 396,
+        "total": 400
       },
       "zh": {
-        "labeled": 257,
-        "total": 257
+        "labeled": 396,
+        "total": 400
       }
     },
-    "localizedZh": 37
+    "localizedZh": 138
   },
   "target": 0.8,
   "pass": true,
-  "recallAt5": 1,
-  "meanExpectedRecall": 1,
+  "recallAt5": 0.9,
+  "meanExpectedRecall": 0.8833333333333333,
   "queries": [
     {
       "id": "q01",
@@ -82,62 +82,6 @@
               "source": "input",
               "term": "Bytes",
               "evidence": "输入 KEY 的 check 含 Bytes"
-            },
-            {
-              "source": "output",
-              "term": "Bytes",
-              "evidence": "outputCheck 含 Bytes"
-            }
-          ]
-        },
-        {
-          "blockType": "cmac_mac",
-          "score": 37.96200000000001,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "cmac",
-              "evidence": "label.zh 含 \"cmac\""
-            },
-            {
-              "source": "label.zh",
-              "term": "mac",
-              "evidence": "label.zh 含 \"mac\""
-            },
-            {
-              "source": "label.en",
-              "term": "cmac",
-              "evidence": "label.en 含 \"cmac\""
-            },
-            {
-              "source": "label.en",
-              "term": "mac",
-              "evidence": "label.en 含 \"mac\""
-            },
-            {
-              "source": "blockType",
-              "term": "cmac",
-              "evidence": "blockType 含 \"cmac\""
-            },
-            {
-              "source": "blockType",
-              "term": "mac",
-              "evidence": "blockType 含 \"mac\""
-            },
-            {
-              "source": "input",
-              "term": "byte",
-              "evidence": "输入 KEY/MSG 含 byte（术语「字节」⇒ byte）"
-            },
-            {
-              "source": "input",
-              "term": "bytes",
-              "evidence": "输入 KEY/MSG 含 bytes"
-            },
-            {
-              "source": "input",
-              "term": "Bytes",
-              "evidence": "输入 KEY/MSG 的 check 含 Bytes"
             },
             {
               "source": "output",
@@ -260,7 +204,7 @@
         },
         {
           "blockType": "ccm_cbc_mac",
-          "score": 31.002000000000006,
+          "score": 29.402000000000005,
           "matched": [
             {
               "source": "label.zh",
@@ -283,11 +227,6 @@
               "evidence": "label.en 含 \"mac\""
             },
             {
-              "source": "option",
-              "term": "16",
-              "evidence": "option 含 \"16\""
-            },
-            {
               "source": "blockType",
               "term": "mac",
               "evidence": "blockType 含 \"mac\""
@@ -295,12 +234,17 @@
             {
               "source": "input",
               "term": "byte",
-              "evidence": "输入 KEY/NONCE/AAD/MSG 含 byte（术语「字节」⇒ byte）"
+              "evidence": "输入 KEY/NONCE/AAD/MSG/TAGLEN 含 byte（术语「字节」⇒ byte）"
             },
             {
               "source": "input",
               "term": "bytes",
-              "evidence": "输入 KEY/NONCE/AAD/MSG 含 bytes"
+              "evidence": "输入 KEY/NONCE/AAD/MSG/TAGLEN 含 bytes"
+            },
+            {
+              "source": "input",
+              "term": "key",
+              "evidence": "输入 KEY/NONCE/AAD/MSG/TAGLEN 含 key（术语「密钥」⇒ key）"
             },
             {
               "source": "input",
@@ -313,14 +257,71 @@
               "evidence": "outputCheck 含 Bytes"
             }
           ]
+        },
+        {
+          "blockType": "drbg_update",
+          "score": 22.201999999999998,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "hmac",
+              "evidence": "label.zh 含 \"hmac\""
+            },
+            {
+              "source": "label.zh",
+              "term": "mac",
+              "evidence": "label.zh 含 \"mac\""
+            },
+            {
+              "source": "label.en",
+              "term": "hmac",
+              "evidence": "label.en 含 \"hmac\""
+            },
+            {
+              "source": "label.en",
+              "term": "mac",
+              "evidence": "label.en 含 \"mac\""
+            },
+            {
+              "source": "input",
+              "term": "byte",
+              "evidence": "输入 STATE/PROVIDED 含 byte（术语「字节」⇒ byte）"
+            },
+            {
+              "source": "input",
+              "term": "bytes",
+              "evidence": "输入 STATE/PROVIDED 含 bytes"
+            },
+            {
+              "source": "python",
+              "term": "byte",
+              "evidence": "python 含 \"byte\"（术语「字节」⇒ byte）"
+            },
+            {
+              "source": "python",
+              "term": "bytes",
+              "evidence": "python 含 \"bytes\""
+            },
+            {
+              "source": "input",
+              "term": "Bytes",
+              "evidence": "输入 STATE/PROVIDED 的 check 含 Bytes"
+            },
+            {
+              "source": "output",
+              "term": "Bytes",
+              "evidence": "outputCheck 含 Bytes"
+            }
+          ]
         }
       ],
       "hit": true,
       "covered": [
-        "hash_hmac",
-        "cmac_mac"
+        "hash_hmac"
       ],
-      "missingExpected": []
+      "missingExpected": [
+        "cmac_mac"
+      ]
     },
     {
       "id": "q02",
@@ -816,18 +817,23 @@
       ],
       "top5": [
         {
-          "blockType": "gcm_encrypt",
-          "score": 28.950000000000003,
+          "blockType": "aes_encrypt_block",
+          "score": 24.75,
           "matched": [
+            {
+              "source": "label.zh",
+              "term": "aes",
+              "evidence": "label.zh 含 \"aes\""
+            },
             {
               "source": "label.zh",
               "term": "encrypt",
               "evidence": "label.zh 含 \"encrypt\""
             },
             {
-              "source": "label.zh",
-              "term": "gcm",
-              "evidence": "label.zh 含 \"gcm\""
+              "source": "label.en",
+              "term": "aes",
+              "evidence": "label.en 含 \"aes\""
             },
             {
               "source": "label.en",
@@ -835,9 +841,9 @@
               "evidence": "label.en 含 \"encrypt\""
             },
             {
-              "source": "label.en",
-              "term": "gcm",
-              "evidence": "label.en 含 \"gcm\""
+              "source": "blockType",
+              "term": "aes",
+              "evidence": "blockType 含 \"aes\""
             },
             {
               "source": "blockType",
@@ -845,218 +851,40 @@
               "evidence": "blockType 含 \"encrypt\""
             },
             {
+              "source": "input",
+              "term": "Bytes",
+              "evidence": "输入 STATE/KEY 的 check 含 Bytes"
+            },
+            {
+              "source": "output",
+              "term": "Bytes",
+              "evidence": "outputCheck 含 Bytes"
+            }
+          ]
+        },
+        {
+          "blockType": "ascon_encrypt",
+          "score": 13.509999999999998,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "encrypt",
+              "evidence": "label.zh 含 \"encrypt\""
+            },
+            {
+              "source": "label.en",
+              "term": "encrypt",
+              "evidence": "label.en 含 \"encrypt\""
+            },
+            {
               "source": "blockType",
-              "term": "gcm",
-              "evidence": "blockType 含 \"gcm\""
+              "term": "encrypt",
+              "evidence": "blockType 含 \"encrypt\""
             },
             {
               "source": "definition",
               "term": "encrypt",
               "evidence": "definition 含 \"encrypt\""
-            },
-            {
-              "source": "definition",
-              "term": "gcm",
-              "evidence": "definition 含 \"gcm\""
-            },
-            {
-              "source": "input",
-              "term": "Bytes",
-              "evidence": "输入 KEY/MSG 的 check 含 Bytes"
-            },
-            {
-              "source": "output",
-              "term": "Bytes",
-              "evidence": "outputCheck 含 Bytes"
-            }
-          ]
-        },
-        {
-          "blockType": "mode_cbc_encrypt",
-          "score": 24.950000000000003,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "aes",
-              "evidence": "label.zh 含 \"aes\""
-            },
-            {
-              "source": "label.zh",
-              "term": "encrypt",
-              "evidence": "label.zh 含 \"encrypt\""
-            },
-            {
-              "source": "label.en",
-              "term": "aes",
-              "evidence": "label.en 含 \"aes\""
-            },
-            {
-              "source": "label.en",
-              "term": "encrypt",
-              "evidence": "label.en 含 \"encrypt\""
-            },
-            {
-              "source": "blockType",
-              "term": "encrypt",
-              "evidence": "blockType 含 \"encrypt\""
-            },
-            {
-              "source": "definition",
-              "term": "aes",
-              "evidence": "definition 含 \"aes\""
-            },
-            {
-              "source": "definition",
-              "term": "encrypt",
-              "evidence": "definition 含 \"encrypt\""
-            },
-            {
-              "source": "python",
-              "term": "aes",
-              "evidence": "python 含 \"aes\""
-            },
-            {
-              "source": "input",
-              "term": "Bytes",
-              "evidence": "输入 DATA/KEY/IV 的 check 含 Bytes"
-            },
-            {
-              "source": "output",
-              "term": "Bytes",
-              "evidence": "outputCheck 含 Bytes"
-            }
-          ]
-        },
-        {
-          "blockType": "mode_ctr_encrypt",
-          "score": 24.950000000000003,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "aes",
-              "evidence": "label.zh 含 \"aes\""
-            },
-            {
-              "source": "label.zh",
-              "term": "encrypt",
-              "evidence": "label.zh 含 \"encrypt\""
-            },
-            {
-              "source": "label.en",
-              "term": "aes",
-              "evidence": "label.en 含 \"aes\""
-            },
-            {
-              "source": "label.en",
-              "term": "encrypt",
-              "evidence": "label.en 含 \"encrypt\""
-            },
-            {
-              "source": "blockType",
-              "term": "encrypt",
-              "evidence": "blockType 含 \"encrypt\""
-            },
-            {
-              "source": "definition",
-              "term": "aes",
-              "evidence": "definition 含 \"aes\""
-            },
-            {
-              "source": "definition",
-              "term": "encrypt",
-              "evidence": "definition 含 \"encrypt\""
-            },
-            {
-              "source": "python",
-              "term": "aes",
-              "evidence": "python 含 \"aes\""
-            },
-            {
-              "source": "input",
-              "term": "Bytes",
-              "evidence": "输入 DATA/KEY/NONCE 的 check 含 Bytes"
-            },
-            {
-              "source": "output",
-              "term": "Bytes",
-              "evidence": "outputCheck 含 Bytes"
-            }
-          ]
-        },
-        {
-          "blockType": "mode_ecb_encrypt",
-          "score": 22.55,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "aes",
-              "evidence": "label.zh 含 \"aes\""
-            },
-            {
-              "source": "label.zh",
-              "term": "encrypt",
-              "evidence": "label.zh 含 \"encrypt\""
-            },
-            {
-              "source": "label.en",
-              "term": "aes",
-              "evidence": "label.en 含 \"aes\""
-            },
-            {
-              "source": "label.en",
-              "term": "encrypt",
-              "evidence": "label.en 含 \"encrypt\""
-            },
-            {
-              "source": "blockType",
-              "term": "encrypt",
-              "evidence": "blockType 含 \"encrypt\""
-            },
-            {
-              "source": "python",
-              "term": "aes",
-              "evidence": "python 含 \"aes\""
-            },
-            {
-              "source": "python",
-              "term": "encrypt",
-              "evidence": "python 含 \"encrypt\""
-            },
-            {
-              "source": "input",
-              "term": "Bytes",
-              "evidence": "输入 DATA/KEY 的 check 含 Bytes"
-            },
-            {
-              "source": "output",
-              "term": "Bytes",
-              "evidence": "outputCheck 含 Bytes"
-            }
-          ]
-        },
-        {
-          "blockType": "cmac_mac",
-          "score": 14.200000000000003,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "aes",
-              "evidence": "label.zh 含 \"aes\""
-            },
-            {
-              "source": "label.en",
-              "term": "aes",
-              "evidence": "label.en 含 \"aes\""
-            },
-            {
-              "source": "option",
-              "term": "aes",
-              "evidence": "option 含 \"aes\""
-            },
-            {
-              "source": "python",
-              "term": "aes",
-              "evidence": "python 含 \"aes\""
             },
             {
               "source": "python",
@@ -1067,6 +895,109 @@
               "source": "input",
               "term": "Bytes",
               "evidence": "输入 KEY/MSG 的 check 含 Bytes"
+            },
+            {
+              "source": "output",
+              "term": "Bytes",
+              "evidence": "outputCheck 含 Bytes"
+            }
+          ]
+        },
+        {
+          "blockType": "rsa_encrypt",
+          "score": 13.509999999999998,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "encrypt",
+              "evidence": "label.zh 含 \"encrypt\""
+            },
+            {
+              "source": "label.en",
+              "term": "encrypt",
+              "evidence": "label.en 含 \"encrypt\""
+            },
+            {
+              "source": "blockType",
+              "term": "encrypt",
+              "evidence": "blockType 含 \"encrypt\""
+            },
+            {
+              "source": "definition",
+              "term": "encrypt",
+              "evidence": "definition 含 \"encrypt\""
+            },
+            {
+              "source": "python",
+              "term": "encrypt",
+              "evidence": "python 含 \"encrypt\""
+            },
+            {
+              "source": "input",
+              "term": "Bytes",
+              "evidence": "输入 KEY/MSG 的 check 含 Bytes"
+            },
+            {
+              "source": "output",
+              "term": "Bytes",
+              "evidence": "outputCheck 含 Bytes"
+            }
+          ]
+        },
+        {
+          "blockType": "aes_decrypt_block",
+          "score": 13.200000000000001,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "aes",
+              "evidence": "label.zh 含 \"aes\""
+            },
+            {
+              "source": "label.en",
+              "term": "aes",
+              "evidence": "label.en 含 \"aes\""
+            },
+            {
+              "source": "blockType",
+              "term": "aes",
+              "evidence": "blockType 含 \"aes\""
+            },
+            {
+              "source": "input",
+              "term": "Bytes",
+              "evidence": "输入 STATE/KEY 的 check 含 Bytes"
+            },
+            {
+              "source": "output",
+              "term": "Bytes",
+              "evidence": "outputCheck 含 Bytes"
+            }
+          ]
+        },
+        {
+          "blockType": "aes_key_expand",
+          "score": 13.200000000000001,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "aes",
+              "evidence": "label.zh 含 \"aes\""
+            },
+            {
+              "source": "label.en",
+              "term": "aes",
+              "evidence": "label.en 含 \"aes\""
+            },
+            {
+              "source": "blockType",
+              "term": "aes",
+              "evidence": "blockType 含 \"aes\""
+            },
+            {
+              "source": "input",
+              "term": "Bytes",
+              "evidence": "输入 KEY 的 check 含 Bytes"
             },
             {
               "source": "output",
@@ -1076,11 +1007,11 @@
           ]
         }
       ],
-      "hit": true,
-      "covered": [
+      "hit": false,
+      "covered": [],
+      "missingExpected": [
         "gcm_encrypt"
-      ],
-      "missingExpected": []
+      ]
     },
     {
       "id": "q05",
@@ -1095,62 +1026,6 @@
         "mode_ctr_encrypt"
       ],
       "top5": [
-        {
-          "blockType": "mode_ctr_encrypt",
-          "score": 63.47000000000001,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "aes",
-              "evidence": "label.zh 含 \"aes\""
-            },
-            {
-              "source": "label.zh",
-              "term": "aes-ctr",
-              "evidence": "label.zh 含 \"aes-ctr\""
-            },
-            {
-              "source": "label.zh",
-              "term": "ctr",
-              "evidence": "label.zh 含 \"ctr\"（术语「计数器」⇒ ctr）"
-            },
-            {
-              "source": "label.zh",
-              "term": "encrypt",
-              "evidence": "label.zh 含 \"encrypt\"（术语「加密」⇒ encrypt）"
-            },
-            {
-              "source": "label.en",
-              "term": "aes",
-              "evidence": "label.en 含 \"aes\""
-            },
-            {
-              "source": "label.en",
-              "term": "aes-ctr",
-              "evidence": "label.en 含 \"aes-ctr\""
-            },
-            {
-              "source": "label.en",
-              "term": "ctr",
-              "evidence": "label.en 含 \"ctr\"（术语「计数器」⇒ ctr）"
-            },
-            {
-              "source": "label.en",
-              "term": "encrypt",
-              "evidence": "label.en 含 \"encrypt\"（术语「加密」⇒ encrypt）"
-            },
-            {
-              "source": "input",
-              "term": "Bytes",
-              "evidence": "输入 DATA/KEY/NONCE 的 check 含 Bytes"
-            },
-            {
-              "source": "output",
-              "term": "Bytes",
-              "evidence": "outputCheck 含 Bytes"
-            }
-          ]
-        },
         {
           "blockType": "ccm_ctr",
           "score": 30.880000000000003,
@@ -1229,8 +1104,8 @@
           ]
         },
         {
-          "blockType": "mode_cbc_encrypt",
-          "score": 21.090000000000007,
+          "blockType": "aes_encrypt_block",
+          "score": 21.450000000000003,
           "matched": [
             {
               "source": "label.zh",
@@ -1254,28 +1129,18 @@
             },
             {
               "source": "blockType",
+              "term": "aes",
+              "evidence": "blockType 含 \"aes\""
+            },
+            {
+              "source": "blockType",
               "term": "encrypt",
               "evidence": "blockType 含 \"encrypt\"（术语「加密」⇒ encrypt）"
             },
             {
-              "source": "definition",
-              "term": "aes",
-              "evidence": "definition 含 \"aes\""
-            },
-            {
-              "source": "definition",
-              "term": "encrypt",
-              "evidence": "definition 含 \"encrypt\"（术语「加密」⇒ encrypt）"
-            },
-            {
-              "source": "python",
-              "term": "aes",
-              "evidence": "python 含 \"aes\""
-            },
-            {
               "source": "input",
               "term": "Bytes",
-              "evidence": "输入 DATA/KEY/IV 的 check 含 Bytes"
+              "evidence": "输入 STATE/KEY 的 check 含 Bytes"
             },
             {
               "source": "output",
@@ -1285,8 +1150,8 @@
           ]
         },
         {
-          "blockType": "mode_ecb_encrypt",
-          "score": 19.010000000000005,
+          "blockType": "aes_decrypt_block",
+          "score": 13.200000000000001,
           "matched": [
             {
               "source": "label.zh",
@@ -1294,9 +1159,35 @@
               "evidence": "label.zh 含 \"aes\""
             },
             {
+              "source": "label.en",
+              "term": "aes",
+              "evidence": "label.en 含 \"aes\""
+            },
+            {
+              "source": "blockType",
+              "term": "aes",
+              "evidence": "blockType 含 \"aes\""
+            },
+            {
+              "source": "input",
+              "term": "Bytes",
+              "evidence": "输入 STATE/KEY 的 check 含 Bytes"
+            },
+            {
+              "source": "output",
+              "term": "Bytes",
+              "evidence": "outputCheck 含 Bytes"
+            }
+          ]
+        },
+        {
+          "blockType": "aes_key_expand",
+          "score": 13.200000000000001,
+          "matched": [
+            {
               "source": "label.zh",
-              "term": "encrypt",
-              "evidence": "label.zh 含 \"encrypt\"（术语「加密」⇒ encrypt）"
+              "term": "aes",
+              "evidence": "label.zh 含 \"aes\""
             },
             {
               "source": "label.en",
@@ -1304,29 +1195,14 @@
               "evidence": "label.en 含 \"aes\""
             },
             {
-              "source": "label.en",
-              "term": "encrypt",
-              "evidence": "label.en 含 \"encrypt\"（术语「加密」⇒ encrypt）"
-            },
-            {
               "source": "blockType",
-              "term": "encrypt",
-              "evidence": "blockType 含 \"encrypt\"（术语「加密」⇒ encrypt）"
-            },
-            {
-              "source": "python",
               "term": "aes",
-              "evidence": "python 含 \"aes\""
-            },
-            {
-              "source": "python",
-              "term": "encrypt",
-              "evidence": "python 含 \"encrypt\"（术语「加密」⇒ encrypt）"
+              "evidence": "blockType 含 \"aes\""
             },
             {
               "source": "input",
               "term": "Bytes",
-              "evidence": "输入 DATA/KEY 的 check 含 Bytes"
+              "evidence": "输入 KEY 的 check 含 Bytes"
             },
             {
               "source": "output",
@@ -1336,11 +1212,11 @@
           ]
         }
       ],
-      "hit": true,
-      "covered": [
+      "hit": false,
+      "covered": [],
+      "missingExpected": [
         "mode_ctr_encrypt"
-      ],
-      "missingExpected": []
+      ]
     },
     {
       "id": "q06",
@@ -1829,18 +1705,13 @@
           ]
         },
         {
-          "blockType": "sbox_variables_set",
-          "score": 2.016,
+          "blockType": "text_replace",
+          "score": 2.4000000000000004,
           "matched": [
             {
-              "source": "blockType",
-              "term": "sbox",
-              "evidence": "blockType 含 \"sbox\""
-            },
-            {
-              "source": "input",
-              "term": "sbox",
-              "evidence": "输入 VALUE 含 sbox"
+              "source": "label.zh",
+              "term": "替换",
+              "evidence": "label.zh 含 \"替换\""
             }
           ]
         }
@@ -1984,6 +1855,27 @@
           ]
         },
         {
+          "blockType": "falcon_invfft",
+          "score": 24.000000000000004,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "inv",
+              "evidence": "label.zh 含 \"inv\"（术语「模逆」⇒ inv）"
+            },
+            {
+              "source": "label.en",
+              "term": "inv",
+              "evidence": "label.en 含 \"inv\"（术语「模逆」⇒ inv）"
+            },
+            {
+              "source": "blockType",
+              "term": "inv",
+              "evidence": "blockType 含 \"inv\"（术语「模逆」⇒ inv）"
+            }
+          ]
+        },
+        {
           "blockType": "gf2m_inv",
           "score": 12.48,
           "matched": [
@@ -2017,17 +1909,6 @@
               "source": "python",
               "term": "inverse",
               "evidence": "python 含 \"inverse\""
-            }
-          ]
-        },
-        {
-          "blockType": "ecc_multiply",
-          "score": 0.48,
-          "matched": [
-            {
-              "source": "python",
-              "term": "模逆",
-              "evidence": "python 含 \"模逆\""
             }
           ]
         }
@@ -2280,108 +2161,6 @@
       ],
       "top5": [
         {
-          "blockType": "hash_sha256_compress",
-          "score": 57.964,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "256",
-              "evidence": "label.zh 含 \"256\""
-            },
-            {
-              "source": "label.zh",
-              "term": "compress",
-              "evidence": "label.zh 含 \"compress\"（术语「压缩函数」⇒ compress）"
-            },
-            {
-              "source": "label.zh",
-              "term": "sha",
-              "evidence": "label.zh 含 \"sha\""
-            },
-            {
-              "source": "label.zh",
-              "term": "sha-256",
-              "evidence": "label.zh 含 \"sha-256\""
-            },
-            {
-              "source": "label.en",
-              "term": "256",
-              "evidence": "label.en 含 \"256\""
-            },
-            {
-              "source": "label.en",
-              "term": "compress",
-              "evidence": "label.en 含 \"compress\"（术语「压缩函数」⇒ compress）"
-            },
-            {
-              "source": "label.en",
-              "term": "sha",
-              "evidence": "label.en 含 \"sha\""
-            },
-            {
-              "source": "label.en",
-              "term": "sha-256",
-              "evidence": "label.en 含 \"sha-256\""
-            },
-            {
-              "source": "output",
-              "term": "IntList",
-              "evidence": "outputCheck 含 IntList"
-            }
-          ]
-        },
-        {
-          "blockType": "hash_sha256_compress_w",
-          "score": 50.816,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "256",
-              "evidence": "label.zh 含 \"256\""
-            },
-            {
-              "source": "label.zh",
-              "term": "compress",
-              "evidence": "label.zh 含 \"compress\"（术语「压缩函数」⇒ compress）"
-            },
-            {
-              "source": "label.zh",
-              "term": "sha",
-              "evidence": "label.zh 含 \"sha\""
-            },
-            {
-              "source": "label.en",
-              "term": "256",
-              "evidence": "label.en 含 \"256\""
-            },
-            {
-              "source": "label.en",
-              "term": "compress",
-              "evidence": "label.en 含 \"compress\"（术语「压缩函数」⇒ compress）"
-            },
-            {
-              "source": "label.en",
-              "term": "sha",
-              "evidence": "label.en 含 \"sha\""
-            },
-            {
-              "source": "blockType",
-              "term": "256",
-              "evidence": "blockType 含 \"256\""
-            },
-            {
-              "source": "blockType",
-              "term": "compress",
-              "evidence": "blockType 含 \"compress\"（术语「压缩函数」⇒ compress）"
-            },
-            {
-              "source": "output",
-              "term": "IntList",
-              "evidence": "outputCheck 含 IntList"
-            }
-          ]
-        },
-        {
           "blockType": "hash_sha512_compress",
           "score": 45.120000000000005,
           "matched": [
@@ -2533,13 +2312,85 @@
               "evidence": "outputCheck 含 IntList"
             }
           ]
+        },
+        {
+          "blockType": "hash_sm3_compress",
+          "score": 30.880000000000003,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "compress",
+              "evidence": "label.zh 含 \"compress\"（术语「压缩函数」⇒ compress）"
+            },
+            {
+              "source": "label.en",
+              "term": "compress",
+              "evidence": "label.en 含 \"compress\"（术语「压缩函数」⇒ compress）"
+            },
+            {
+              "source": "blockType",
+              "term": "compress",
+              "evidence": "blockType 含 \"compress\"（术语「压缩函数」⇒ compress）"
+            },
+            {
+              "source": "definition",
+              "term": "compress",
+              "evidence": "definition 含 \"compress\"（术语「压缩函数」⇒ compress）"
+            },
+            {
+              "source": "python",
+              "term": "compress",
+              "evidence": "python 含 \"compress\"（术语「压缩函数」⇒ compress）"
+            },
+            {
+              "source": "output",
+              "term": "IntList",
+              "evidence": "outputCheck 含 IntList"
+            }
+          ]
+        },
+        {
+          "blockType": "pq_compress",
+          "score": 30.880000000000003,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "compress",
+              "evidence": "label.zh 含 \"compress\"（术语「压缩函数」⇒ compress）"
+            },
+            {
+              "source": "label.en",
+              "term": "compress",
+              "evidence": "label.en 含 \"compress\"（术语「压缩函数」⇒ compress）"
+            },
+            {
+              "source": "blockType",
+              "term": "compress",
+              "evidence": "blockType 含 \"compress\"（术语「压缩函数」⇒ compress）"
+            },
+            {
+              "source": "definition",
+              "term": "compress",
+              "evidence": "definition 含 \"compress\"（术语「压缩函数」⇒ compress）"
+            },
+            {
+              "source": "python",
+              "term": "compress",
+              "evidence": "python 含 \"compress\"（术语「压缩函数」⇒ compress）"
+            },
+            {
+              "source": "output",
+              "term": "IntList",
+              "evidence": "outputCheck 含 IntList"
+            }
+          ]
         }
       ],
-      "hit": true,
-      "covered": [
+      "hit": false,
+      "covered": [],
+      "missingExpected": [
         "hash_sha256_compress"
-      ],
-      "missingExpected": []
+      ]
     },
     {
       "id": "q13",
@@ -2959,6 +2810,32 @@
               "evidence": "outputCheck 含 Bytes"
             }
           ]
+        },
+        {
+          "blockType": "data_bytes_pad",
+          "score": 14.7,
+          "matched": [
+            {
+              "source": "label.en",
+              "term": "pad",
+              "evidence": "label.en 含 \"pad\"（术语「填充」⇒ pad）"
+            },
+            {
+              "source": "blockType",
+              "term": "pad",
+              "evidence": "blockType 含 \"pad\"（术语「填充」⇒ pad）"
+            },
+            {
+              "source": "input",
+              "term": "Bytes",
+              "evidence": "输入 X 的 check 含 Bytes"
+            },
+            {
+              "source": "output",
+              "term": "Bytes",
+              "evidence": "outputCheck 含 Bytes"
+            }
+          ]
         }
       ],
       "hit": true,
@@ -3140,6 +3017,32 @@
               "source": "input",
               "term": "String",
               "evidence": "输入 DA/IDA/K 的 check 含 String"
+            },
+            {
+              "source": "output",
+              "term": "Bytes",
+              "evidence": "outputCheck 含 Bytes"
+            }
+          ]
+        },
+        {
+          "blockType": "falcon_sign",
+          "score": 1.7160000000000002,
+          "matched": [
+            {
+              "source": "input",
+              "term": "byte",
+              "evidence": "输入 MSG/SK/TREE/SIGMA/BOUND/SLEN/Q/N/STREAM 含 byte（术语「字节」⇒ byte）"
+            },
+            {
+              "source": "input",
+              "term": "bytes",
+              "evidence": "输入 MSG/SK/TREE/SIGMA/BOUND/SLEN/Q/N/STREAM 含 bytes"
+            },
+            {
+              "source": "input",
+              "term": "String",
+              "evidence": "输入 MSG 的 check 含 String"
             },
             {
               "source": "output",
@@ -4172,7 +4075,7 @@
             {
               "source": "input",
               "term": "key",
-              "evidence": "输入 KEY/NONCE/AAD/MSG 含 key（术语「密钥」⇒ key）"
+              "evidence": "输入 KEY/NONCE/AAD/MSG/TAGLEN 含 key（术语「密钥」⇒ key）"
             },
             {
               "source": "python",
@@ -4396,6 +4299,57 @@
       ],
       "top5": [
         {
+          "blockType": "sm4_key_expand",
+          "score": 29.15,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "expand",
+              "evidence": "label.zh 含 \"expand\"（术语「派生」⇒ expand）"
+            },
+            {
+              "source": "label.zh",
+              "term": "key",
+              "evidence": "label.zh 含 \"key\"（术语「密钥」⇒ key）"
+            },
+            {
+              "source": "label.en",
+              "term": "expand",
+              "evidence": "label.en 含 \"expand\"（术语「派生」⇒ expand）"
+            },
+            {
+              "source": "label.en",
+              "term": "key",
+              "evidence": "label.en 含 \"key\"（术语「密钥」⇒ key）"
+            },
+            {
+              "source": "blockType",
+              "term": "expand",
+              "evidence": "blockType 含 \"expand\"（术语「派生」⇒ expand）"
+            },
+            {
+              "source": "blockType",
+              "term": "key",
+              "evidence": "blockType 含 \"key\"（术语「密钥」⇒ key）"
+            },
+            {
+              "source": "input",
+              "term": "key",
+              "evidence": "输入 KEY 含 key（术语「密钥」⇒ key）"
+            },
+            {
+              "source": "input",
+              "term": "Bytes",
+              "evidence": "输入 KEY 的 check 含 Bytes"
+            },
+            {
+              "source": "output",
+              "term": "Bytes",
+              "evidence": "outputCheck 含 Bytes"
+            }
+          ]
+        },
+        {
           "blockType": "hkdf_expand",
           "score": 26.99,
           "matched": [
@@ -4573,62 +4527,6 @@
               "evidence": "outputCheck 含 Bytes"
             }
           ]
-        },
-        {
-          "blockType": "cmac_subkeys",
-          "score": 14.600000000000001,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "key",
-              "evidence": "label.zh 含 \"key\"（术语「密钥」⇒ key）"
-            },
-            {
-              "source": "label.zh",
-              "term": "密钥",
-              "evidence": "label.zh 含 \"密钥\""
-            },
-            {
-              "source": "label.en",
-              "term": "key",
-              "evidence": "label.en 含 \"key\"（术语「密钥」⇒ key）"
-            },
-            {
-              "source": "label.en",
-              "term": "密钥",
-              "evidence": "label.en 含 \"密钥\""
-            },
-            {
-              "source": "blockType",
-              "term": "key",
-              "evidence": "blockType 含 \"key\"（术语「密钥」⇒ key）"
-            },
-            {
-              "source": "input",
-              "term": "key",
-              "evidence": "输入 KEY 含 key（术语「密钥」⇒ key）"
-            },
-            {
-              "source": "definition",
-              "term": "key",
-              "evidence": "definition 含 \"key\"（术语「密钥」⇒ key）"
-            },
-            {
-              "source": "python",
-              "term": "key",
-              "evidence": "python 含 \"key\"（术语「密钥」⇒ key）"
-            },
-            {
-              "source": "input",
-              "term": "Bytes",
-              "evidence": "输入 KEY 的 check 含 Bytes"
-            },
-            {
-              "source": "output",
-              "term": "Bytes",
-              "evidence": "outputCheck 含 Bytes"
-            }
-          ]
         }
       ],
       "hit": true,
@@ -4763,48 +4661,49 @@
           ]
         },
         {
-          "blockType": "hkdf",
-          "score": 23.140000000000004,
+          "blockType": "sm4_key_expand",
+          "score": 19.799999999999997,
           "matched": [
             {
               "source": "label.zh",
-              "term": "hkdf",
-              "evidence": "label.zh 含 \"hkdf\""
+              "term": "expand",
+              "evidence": "label.zh 含 \"expand\"（术语「扩展」⇒ expand）"
             },
             {
               "source": "label.en",
-              "term": "hkdf",
-              "evidence": "label.en 含 \"hkdf\""
+              "term": "expand",
+              "evidence": "label.en 含 \"expand\"（术语「扩展」⇒ expand）"
             },
             {
               "source": "blockType",
-              "term": "hkdf",
-              "evidence": "blockType 含 \"hkdf\""
-            },
-            {
-              "source": "definition",
               "term": "expand",
-              "evidence": "definition 含 \"expand\"（术语「扩展」⇒ expand）"
-            },
-            {
-              "source": "definition",
-              "term": "extract",
-              "evidence": "definition 含 \"extract\"（术语「扩展」⇒ extract）"
-            },
-            {
-              "source": "definition",
-              "term": "hkdf",
-              "evidence": "definition 含 \"hkdf\""
-            },
-            {
-              "source": "python",
-              "term": "hkdf",
-              "evidence": "python 含 \"hkdf\""
+              "evidence": "blockType 含 \"expand\"（术语「扩展」⇒ expand）"
             },
             {
               "source": "input",
               "term": "Bytes",
-              "evidence": "输入 IKM 的 check 含 Bytes"
+              "evidence": "输入 KEY 的 check 含 Bytes"
+            },
+            {
+              "source": "output",
+              "term": "Bytes",
+              "evidence": "outputCheck 含 Bytes"
+            }
+          ]
+        },
+        {
+          "blockType": "aes_key_expand",
+          "score": 6,
+          "matched": [
+            {
+              "source": "blockType",
+              "term": "expand",
+              "evidence": "blockType 含 \"expand\"（术语「扩展」⇒ expand）"
+            },
+            {
+              "source": "input",
+              "term": "Bytes",
+              "evidence": "输入 KEY 的 check 含 Bytes"
             },
             {
               "source": "output",
@@ -5084,8 +4983,8 @@
           ]
         },
         {
-          "blockType": "cmac_mac",
-          "score": 21.616000000000003,
+          "blockType": "cmac_last_mask",
+          "score": 20.776000000000003,
           "matched": [
             {
               "source": "label.zh",
@@ -5130,7 +5029,7 @@
             {
               "source": "input",
               "term": "Bytes",
-              "evidence": "输入 KEY/MSG 的 check 含 Bytes"
+              "evidence": "输入 LAST/K1/K2 的 check 含 Bytes"
             },
             {
               "source": "output",
@@ -6075,5 +5974,48 @@
       "missingExpected": []
     }
   ],
-  "misses": []
+  "misses": [
+    {
+      "id": "q04",
+      "query": "AES-GCM 加密",
+      "expected": [
+        "gcm_encrypt"
+      ],
+      "top5": [
+        "aes_encrypt_block",
+        "ascon_encrypt",
+        "rsa_encrypt",
+        "aes_decrypt_block",
+        "aes_key_expand"
+      ]
+    },
+    {
+      "id": "q05",
+      "query": "AES-CTR 计数器模式加密",
+      "expected": [
+        "mode_ctr_encrypt"
+      ],
+      "top5": [
+        "ccm_ctr",
+        "gcm_gctr",
+        "aes_encrypt_block",
+        "aes_decrypt_block",
+        "aes_key_expand"
+      ]
+    },
+    {
+      "id": "q12",
+      "query": "SHA-256 压缩函数",
+      "expected": [
+        "hash_sha256_compress"
+      ],
+      "top5": [
+        "hash_sha512_compress",
+        "hash_sha1_compress_w",
+        "hash_sha512_compress_w",
+        "hash_sm3_compress",
+        "pq_compress"
+      ]
+    }
+  ]
 }

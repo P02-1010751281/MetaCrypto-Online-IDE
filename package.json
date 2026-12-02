@@ -82,7 +82,9 @@
     "demo:xts": "python3 scripts/build-demo-xts.py",
     "demo:xts:check": "python3 scripts/build-demo-xts.py --check",
     "demo:ccm": "python3 scripts/build-demo-ccm.py",
-    "demo:ccm:check": "python3 scripts/build-demo-ccm.py --check"
+    "demo:ccm:check": "python3 scripts/build-demo-ccm.py --check",
+    "signoff:check": "AIVERIFY_ENTRY=scripts/check-signoff.ts AIVERIFY_OUTDIR=dist-verify/track-signoff vite build --config vite.verify.config.ts && node dist-verify/track-signoff/check-signoff.js",
+    "reverse:denominator": "AIVERIFY_ENTRY=scripts/ai-helper-c-denominator.ts AIVERIFY_OUTDIR=dist-verify/track-denominator vite build --config vite.verify.config.ts && node dist-verify/track-denominator/ai-helper-c-denominator.js"
   },
   "dependencies": {
     "@tauri-apps/plugin-dialog": "^2.8.1",

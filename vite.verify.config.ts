@@ -47,6 +47,8 @@ export default defineConfig({
             'ai-helper-blocksearch': resolve(import.meta.dirname, 'scripts/ai-helper-blocksearch.ts'),
             'ai-helper-docindex': resolve(import.meta.dirname, 'scripts/ai-helper-docindex.ts'),
             'ai-helper-inbox': resolve(import.meta.dirname, 'scripts/ai-helper-inbox.ts'),
+            'check-signoff': resolve(import.meta.dirname, 'scripts/check-signoff.ts'),
+            'ai-helper-c-denominator': resolve(import.meta.dirname, 'scripts/ai-helper-c-denominator.ts'),
           },
       formats: ['es'],
     },

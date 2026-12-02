@@ -15,12 +15,12 @@
       "sha256": "a1e96171e2c31baaf3338a19f68135c12d67b124ceb9b0aae59430b8130cc0d6"
     },
     "blockIndex": "src/services/ai-helper/block-index.json",
-    "blockTypes": 256,
+    "blockTypes": 288,
     "tooltipStandardPool": {
       "size": 3,
       "blocks": [
         "cmac_double",
-        "cmac_mac",
+        "cmac_last_mask",
         "cmac_subkeys"
       ]
     }
@@ -98,8 +98,8 @@
           "hit": true,
           "blocks": [
             {
-              "blockType": "cmac_mac",
-              "quote": "`cmac_mac` 支持 AES-128 和 SM4，当前输出完整 16 字节标签；没有独立验证/"
+              "blockType": "cmac_last_mask",
+              "quote": "16 字节标签；没有独立验证/截断块。最后块掩码（§6.2 步骤 2–4）另由 `cmac_last_mask` 单独表达：LAST 整块时 ⊕ K1，空消息/不完整块先补 10^j 再 ⊕ "
             }
           ],
           "source": {
@@ -113,13 +113,13 @@
           "clausePosition": "NIST SP 800-38B §6.1–§6.3",
           "blocks": [
             {
-              "blockType": "cmac_mac",
-              "tooltip": "CMAC 认证标签（NIST SP 800-38B §6.2，子密钥生成见 §6.1）：子密钥生成（GF(2^128) 加倍）+ CBC-MAC。已核对 SP 800-38B / RFC 4493 的 AES-128 向量（0/16/40/64 字节）与 SM4 同类结构路径；不是完整 CMAC 测试集或认证。 CMA",
+              "blockType": "cmac_last_mask",
+              "tooltip": "CMAC 最后块掩码（NIST SP 800-38B §6.2 步骤 2–4）：LAST 恰好一个分组（16 字节）时与 K1 异或；不足一个分组（含空消息）时先补 10^j（0x80 后补零）再与 K2 异或。K1/K2 由 cmac_subkeys 生成。 CMAC 最后块掩码（NIST SP 800-38B §6",
               "sameVariant": true,
               "clause": {
                 "blockClauses": [
                   "6.2",
-                  "6.1"
+                  "6"
                 ],
                 "positionClauses": [
                   "6.1",
@@ -132,8 +132,16 @@
                     "position": "6.2"
                   },
                   {
-                    "block": "6.1",
+                    "block": "6",
                     "position": "6.1"
+                  },
+                  {
+                    "block": "6",
+                    "position": "6.2"
+                  },
+                  {
+                    "block": "6",
+                    "position": "6.3"
                   }
                 ]
               }
@@ -170,8 +178,8 @@
           "query": "NIST SP 800-38B NIST SP 800-38B — CMAC 参考 ",
           "top5": [
             {
-              "blockType": "cmac_mac",
-              "score": 81.17
+              "blockType": "cmac_last_mask",
+              "score": 31.76
             },
             {
               "blockType": "cmac_subkeys",
@@ -186,8 +194,8 @@
               "score": 16.1
             },
             {
-              "blockType": "ccm_cbc_mac",
-              "score": 13.51
+              "blockType": "falcon_splitfft",
+              "score": 15
             }
           ],
           "note": "L3 只作候选，不单独升级档位"
@@ -220,11 +228,13 @@
           "section": "§6",
           "text": "以 X0=0 做 CBC-MAC：Xi=E_K(X(i−1) xor Mi)",
           "blocks": [
-            "mode_cbc_encrypt",
+            "data_bytes_slice",
+            "data_bytes_xor",
+            "aes_encrypt_block",
             "ctrl_iterate"
           ],
           "visibility": "canvas",
-          "note": "用零 IV 的 mode_cbc_encrypt 组合；不是专门的 CMAC 链块"
+          "note": "零 IV 的 CBC 链由基元拼：data_bytes_slice 切 16 字节块 → data_bytes_xor → aes_encrypt_block（mode_cbc_encrypt 已降格，按 deprecated.ts 的替代链书写）；不是专门的 CMAC 链块"
         },
         {
           "id": "s4",
@@ -284,16 +294,12 @@
               "quote": "c_subkeys`（输出 `K1‖K2`），单次 GF(2¹²⁸) 加倍另有 `cmac_double` （输出 `dbl(X)`）；`cmac_mac` 也内部完成同一步子密钥生成。"
             },
             {
-              "blockType": "cmac_mac",
-              "quote": "(2¹²⁸) 加倍另有 `cmac_double` （输出 `dbl(X)`）；`cmac_mac` 也内部完成同一步子密钥生成。CIPHER 下拉支持 AES-128 和 SM4"
-            },
-            {
-              "blockType": "mode_ecb_encrypt",
-              "quote": "ify:demos` 中执行同一 `K1‖K2`。 画布上另可逐步拼出这条链：`mode_ecb_encrypt` 以 `0^128` 与密钥算出 `L`（Bytes），经 `data_byte"
+              "blockType": "aes_encrypt_block",
+              "quote": "ify:demos` 中执行同一 `K1‖K2`。 画布上另可逐步拼出这条链：`aes_encrypt_block` 以 `0^128` 与密钥算出 `L`（Bytes），经 `data_byte"
             },
             {
               "blockType": "data_bytes_to_int_list",
-              "quote": "b_encrypt` 以 `0^128` 与密钥算出 `L`（Bytes），经 `data_bytes_to_int_list` 显式转成 IntList 后接两次 `cmac_double` 得 `K1`、"
+              "quote": "ypt_block` 以 `0^128` 与密钥算出 `L`（Bytes），经 `data_bytes_to_int_list` 显式转成 IntList 后接两次 `cmac_double` 得 `K1`、"
             },
             {
               "blockType": "pq_byte_concat",
@@ -310,26 +316,6 @@
           "hit": true,
           "clausePosition": "NIST SP 800-38B §6.1",
           "blocks": [
-            {
-              "blockType": "cmac_mac",
-              "tooltip": "CMAC 认证标签（NIST SP 800-38B §6.2，子密钥生成见 §6.1）：子密钥生成（GF(2^128) 加倍）+ CBC-MAC。已核对 SP 800-38B / RFC 4493 的 AES-128 向量（0/16/40/64 字节）与 SM4 同类结构路径；不是完整 CMAC 测试集或认证。 CMA",
-              "sameVariant": true,
-              "clause": {
-                "blockClauses": [
-                  "6.2",
-                  "6.1"
-                ],
-                "positionClauses": [
-                  "6.1"
-                ],
-                "intersection": [
-                  {
-                    "block": "6.1",
-                    "position": "6.1"
-                  }
-                ]
-              }
-            },
             {
               "blockType": "cmac_subkeys",
               "tooltip": "CMAC 子密钥 K1‖K2（SP 800-38B §6.1，AES-128）：L = AES_K(0¹²⁸)，K1 = 2·L，K2 = 2·K1。输出 32 字节；RFC 4493 §4 给出示例密钥的 L/K1/K2。 CMAC 子密钥 K1‖K2（SP 800-38B §6.1，AES-128）：L = AES",
@@ -349,6 +335,26 @@
                   }
                 ]
               }
+            },
+            {
+              "blockType": "cmac_last_mask",
+              "tooltip": "CMAC 最后块掩码（NIST SP 800-38B §6.2 步骤 2–4）：LAST 恰好一个分组（16 字节）时与 K1 异或；不足一个分组（含空消息）时先补 10^j（0x80 后补零）再与 K2 异或。K1/K2 由 cmac_subkeys 生成。 CMAC 最后块掩码（NIST SP 800-38B §6",
+              "sameVariant": true,
+              "clause": {
+                "blockClauses": [
+                  "6.2",
+                  "6"
+                ],
+                "positionClauses": [
+                  "6.1"
+                ],
+                "intersection": [
+                  {
+                    "block": "6",
+                    "position": "6.1"
+                  }
+                ]
+              }
             }
           ],
           "incomparable": [],
@@ -360,12 +366,12 @@
           "query": "NIST SP 800-38B CMAC — 子密钥生成原语 ",
           "top5": [
             {
-              "blockType": "cmac_mac",
-              "score": 83.67
-            },
-            {
               "blockType": "cmac_subkeys",
               "score": 50.96
+            },
+            {
+              "blockType": "cmac_last_mask",
+              "score": 31.76
             },
             {
               "blockType": "hash_hmac",
@@ -389,11 +395,11 @@
           "section": "§6.1",
           "text": "L = CIPH_K(0^b)",
           "blocks": [
-            "mode_ecb_encrypt",
+            "aes_encrypt_block",
             "data_bytes_to_int_list"
           ],
           "visibility": "canvas",
-          "note": "L = mode_ecb_encrypt(0^128, key) 得 Bytes；探针 subkey-l 证明直连 cmac_double 仍被拒，subkey-l-convert 证明可经 §78 的 data_bytes_to_int_list 落到 IntList"
+          "note": "L = AES_K(0^128)：aes_encrypt_block(STATE=16 字节零块, KEY) 得 Bytes（mode_ecb_encrypt 已降格、工具箱里取不到，不再作为证据）；探针 subkey-l 证明直连 cmac_double 仍被拒，subkey-l-convert 证明可经 §78 的 data_bytes_to_int_list 落到 IntList"
         },
         {
           "id": "s2",
@@ -466,8 +472,8 @@
           "hit": true,
           "blocks": [
             {
-              "blockType": "cmac_mac",
-              "quote": "`cmac_mac` 当前输出完整 16-byte 标签，已有 AES-CMAC 向量和 SM4 同"
+              "blockType": "cmac_last_mask",
+              "quote": "C 向量和 SM4 同构路径；没有独立验证、截断策略或失败拒绝块。最后块掩码由 `cmac_last_mask` 单独表达：LAST 恰好一个分组时 ⊕ K1，空消息或不完整块先补 10^j "
             }
           ],
           "source": {
@@ -481,13 +487,13 @@
           "clausePosition": "NIST SP 800-38B §6.2",
           "blocks": [
             {
-              "blockType": "cmac_mac",
-              "tooltip": "CMAC 认证标签（NIST SP 800-38B §6.2，子密钥生成见 §6.1）：子密钥生成（GF(2^128) 加倍）+ CBC-MAC。已核对 SP 800-38B / RFC 4493 的 AES-128 向量（0/16/40/64 字节）与 SM4 同类结构路径；不是完整 CMAC 测试集或认证。 CMA",
+              "blockType": "cmac_last_mask",
+              "tooltip": "CMAC 最后块掩码（NIST SP 800-38B §6.2 步骤 2–4）：LAST 恰好一个分组（16 字节）时与 K1 异或；不足一个分组（含空消息）时先补 10^j（0x80 后补零）再与 K2 异或。K1/K2 由 cmac_subkeys 生成。 CMAC 最后块掩码（NIST SP 800-38B §6",
               "sameVariant": true,
               "clause": {
                 "blockClauses": [
                   "6.2",
-                  "6.1"
+                  "6"
                 ],
                 "positionClauses": [
                   "6.2"
@@ -495,6 +501,10 @@
                 "intersection": [
                   {
                     "block": "6.2",
+                    "position": "6.2"
+                  },
+                  {
+                    "block": "6",
                     "position": "6.2"
                   }
                 ]
@@ -523,12 +533,12 @@
           "query": "NIST SP 800-38B CMAC — CBC-MAC 与标签输出原语 ",
           "top5": [
             {
-              "blockType": "cmac_mac",
-              "score": 85.34
-            },
-            {
               "blockType": "ccm_cbc_mac",
               "score": 42.38
+            },
+            {
+              "blockType": "cmac_last_mask",
+              "score": 33.54
             },
             {
               "blockType": "cmac_subkeys",
@@ -601,11 +611,13 @@
           "section": "§6.2",
           "text": "for i=1..n: Ci = CIPH_K(C(i−1) xor Mi)",
           "blocks": [
-            "mode_cbc_encrypt",
+            "data_bytes_slice",
+            "data_bytes_xor",
+            "aes_encrypt_block",
             "ctrl_iterate"
           ],
           "visibility": "canvas",
-          "note": "零 IV 的 CBC 链；单分组加密走同块的 ECB/AES 路径"
+          "note": "零 IV 的 CBC 链由基元拼（替代链同 deprecated.ts 的 mode_cbc_encrypt）；单分组加密就是一次 aes_encrypt_block"
         },
         {
           "id": "s7",

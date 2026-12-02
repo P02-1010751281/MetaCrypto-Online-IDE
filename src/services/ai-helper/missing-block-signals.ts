@@ -82,6 +82,29 @@ export interface MissingBlockReportSource {
   hash: string;
 }
 
+/**
+ * 模型对一处缺口的说法（可选、**不是证据**）。
+ *
+ * 为什么单独一个字段而不是塞进 `expectedBlock`：`expectedBlock` 的契约要求 name /
+ * inputs / outputs / codeShape 四项齐全，缺一项 `parseMissingBlockReport` 就拒收，
+ * `ai-helper-inbox.ts --report` 也就无法入库。模型在 B 线只看得到「这一行翻不成块」，
+ * 它给不出可验证的端口签名——让它填 `expectedBlock` 等于让它编签名，而签名的正确性
+ * 恰恰没有任何离线判据（B 线的确定性判据是编译与向量差分，不校验块签名）。
+ *
+ * 所以这个字段全程标着 `source: "model"`：维护者读它可以省一次理解代码的力气，
+ * 但不能拿它当证据，也不进哈希、不进去重键、不影响入库判定。
+ */
+export interface ModelNote {
+  /** 恒为 `"model"`：让报告读者一眼看出这段文字没有确定性来源。 */
+  source: 'model';
+  /** 这段代码在做什么（模型说法）。 */
+  intent: string;
+  /** 模型认为缺的是哪一类原语；说不出就是空串。 */
+  missingPrimitive: string;
+  /** 模型对「为什么现有块表达不了」的说法；不确定就是空串。 */
+  whyUnsupported: string;
+}
+
 export interface MissingBlockReportItem {
   semanticTag: string;
   summary: string;
@@ -90,8 +113,12 @@ export interface MissingBlockReportItem {
   /**
    * 浏览器不知道期望块签名，导出时恒为 `null`，交维护者补齐；
    * 维护者补齐后再跑 `ai-helper-inbox.ts --report` 就能入库（见该脚本）。
+   *
+   * **模型永远不填这个字段**，理由见 `ModelNote`。
    */
   expectedBlock: ExpectedBlock | null;
+  /** 模型说法（可选）：只有用户在 B 线点了「让模型解释」才会出现。 */
+  modelNote?: ModelNote;
   reproduction: { kind: 'code'; locator: string; content: string; note?: string };
 }
 
@@ -123,7 +150,17 @@ function summaryOf(signal: MissingBlockSignal): string {
 /** 把会话内信号变成可交付的证据报告。报告不是 ticket，`expectedBlock` 恒为 null。 */
 export async function buildMissingBlockReport(
   signals: readonly MissingBlockSignal[],
-  options: { digest: Digest; now?: Date },
+  options: {
+    digest: Digest;
+    now?: Date;
+    /**
+     * 可选的模型说法：键是 `missingBlockSignalKey`（与去重键同一口径）。
+     *
+     * 不匹配上任何信号的条目**静默丢弃**：模型可能引用了一个已经被重解析换掉的缺口，
+     * 那种说法对应的是上一份代码，写进报告就是错话。
+     */
+    modelNotes?: Readonly<Record<string, ModelNote>>;
+  },
 ): Promise<MissingBlockReport> {
   const items: MissingBlockReportItem[] = [];
   const seen = new Set<string>();
@@ -133,6 +170,7 @@ export async function buildMissingBlockReport(
     const id = ticketId(semanticTag, hash);
     if (seen.has(id)) continue;
     seen.add(id);
+    const note = options.modelNotes?.[missingBlockSignalKey(signal)];
     items.push({
       semanticTag,
       summary: summaryOf(signal),
@@ -145,6 +183,7 @@ export async function buildMissingBlockReport(
         hash,
       },
       expectedBlock: null,
+      ...(note ? { modelNote: note } : {}),
       reproduction: {
         kind: 'code',
         locator: signal.line !== undefined ? `${signal.file}:${signal.line}` : signal.file,
@@ -160,6 +199,16 @@ export async function buildMissingBlockReport(
     generatedAt: now.toISOString(),
     total: items.length,
     items,
+  };
+}
+
+/** 模型说法的固定键序（与报告其它部分同一纪律：同一份输入导两次逐字节相同）。 */
+function orderedModelNote(note: ModelNote): ModelNote {
+  return {
+    source: 'model',
+    intent: note.intent,
+    missingPrimitive: note.missingPrimitive,
+    whyUnsupported: note.whyUnsupported,
   };
 }
 
@@ -182,6 +231,7 @@ export function serializeMissingBlockReport(report: MissingBlockReport): string 
         hash: item.source.hash,
       },
       expectedBlock: item.expectedBlock,
+      ...(item.modelNote ? { modelNote: orderedModelNote(item.modelNote) } : {}),
       reproduction: {
         kind: item.reproduction.kind,
         locator: item.reproduction.locator,
@@ -250,6 +300,19 @@ export function parseMissingBlockReport(
         if (!String(block.codeShape ?? '').trim()) fail(`${at}.expectedBlock.codeShape`, '补齐后必须写清代码形态');
         if (!Array.isArray(block.inputs) || !Array.isArray(block.outputs)) {
           fail(`${at}.expectedBlock`, 'inputs / outputs 必须是数组');
+        }
+      }
+    }
+    // 模型说法：可选，但出现时必须自报 `source: "model"`——这一段没有确定性来源，
+    // 读者要能一眼分辨它和 `expectedBlock`（维护者补齐的可入库契约）不是一回事。
+    if (item.modelNote !== undefined) {
+      const note = item.modelNote;
+      if (!isObject(note)) {
+        fail(`${at}.modelNote`, '要么不出现，要么是 {source:"model", intent, missingPrimitive, whyUnsupported}');
+      } else {
+        if (note.source !== 'model') fail(`${at}.modelNote.source`, '必须显式标成 "model"');
+        for (const field of ['intent', 'missingPrimitive', 'whyUnsupported'] as const) {
+          if (typeof note[field] !== 'string') fail(`${at}.modelNote.${field}`, '必须是字符串（可以是空串）');
         }
       }
     }

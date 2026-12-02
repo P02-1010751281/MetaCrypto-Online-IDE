@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 /**
- * 代码 → 工作区（B1b）全量回归：把 63 个 demo 工作区生成 Python，再反解析回工作区，
+ * 代码 → 工作区（B1b）全量回归：把 68 个 demo 工作区生成 Python，再反解析回工作区，
  * 第二次生成的代码必须与第一次**逐块相等**（每个 def + 每条顶层语句；块的先后放宽，
  * 因为工作区坐标顺序不是证据）。
  *
- * 分母是 63 = demos/ 下 6 个工作区 + demos/procedures/ 57 个；tests.json 与 evidence.json
+ * 分母是 68 = demos/ 下 6 个工作区 + demos/procedures/ 62 个；tests.json 与 evidence.json
  * 是数据文件不是工作区，按 `blocks` 键判别排除。诊断必须为 0——有诊断就说明有语句没认出来，
  * 「部分成功」不能用这条判据掩盖。
  */
@@ -74,15 +74,17 @@ function generate(state: unknown): string {
   }
 }
 
-describe('反解析全量回归（63 个 demo）', () => {
+describe('反解析全量回归（68 个 demo）', () => {
   it('每个 demo 生成 → 反解析 → 再生成，代码块逐块相等且零诊断', () => {
     const files = workspaceFiles();
+    // 63 → 68（2026-12-01）：新增 AES-Whole / SM4-Whole / BLAKE2b / Miller-Rabin / Ascon-Permute
+    // 五个演示工作区；分母口径不变（另 3 个未跟踪新演示此前已计入）。
     // 61 → 63（2026-11-30）：新增 `Falcon-1024-Verify.json`（标准参数验签）与
     // `Falcon-FullChain.json`（n=4 全链）；分母口径不变
     // 60 → 61（2026-11-26）：`demos/procedures/Falcon-SamplerZ.json`（SamplerZ，
     // Falcon v1.2 Algorithm 15）登记为第 61 个演示工作区；分母口径不变
-    // （demos/ 6 个 + demos/procedures/ 57 个，tests.json 与 evidence.json 按 `blocks` 键排除）。
-    expect(files).toHaveLength(63);
+    // （demos/ 6 个 + demos/procedures/ 62 个，tests.json 与 evidence.json 按 `blocks` 键排除）。
+    expect(files).toHaveLength(68);
     const failures: string[] = [];
     for (const file of files) {
       const original = generate(JSON.parse(readFileSync(file, 'utf8')));

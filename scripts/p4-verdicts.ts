@@ -195,7 +195,7 @@ const CMAC_CLAUSE_MODELS: ClauseModel[] = [
     steps: [
       { id: 's1', section: '§6', text: '子密钥生成（L=E_K(0^b)，K1/K2 加倍）', blocks: ['cmac_subkeys', 'cmac_double'], visibility: 'canvas' },
       { id: 's2', section: '§6', text: '最后块掩码（整块 xor K1；空消息/不完整块 pad 后 xor K2）', blocks: ['cmac_last_mask', 'cmac_subkeys'], visibility: 'canvas', note: 'cmac_last_mask（SP 800-38B §6.2 步骤 2–4）把「整块 ⊕ K1 / 补齐 10^j 后 ⊕ K2」收成一个块；K1/K2 由 cmac_subkeys 经 pq_bytes_slice 拆包，探针 last-mask-* 证实三条 Bytes 边都能接上' },
-      { id: 's3', section: '§6', text: '以 X0=0 做 CBC-MAC：Xi=E_K(X(i−1) xor Mi)', blocks: ['mode_cbc_encrypt', 'ctrl_iterate'], visibility: 'canvas', note: '用零 IV 的 mode_cbc_encrypt 组合；不是专门的 CMAC 链块' },
+      { id: 's3', section: '§6', text: '以 X0=0 做 CBC-MAC：Xi=E_K(X(i−1) xor Mi)', blocks: ['data_bytes_slice', 'data_bytes_xor', 'aes_encrypt_block', 'ctrl_iterate'], visibility: 'canvas', note: '零 IV 的 CBC 链由基元拼：data_bytes_slice 切 16 字节块 → data_bytes_xor → aes_encrypt_block（mode_cbc_encrypt 已降格，按 deprecated.ts 的替代链书写）；不是专门的 CMAC 链块' },
       { id: 's4', section: '§6', text: '输出 Xn，必要时按协议指定长度截断', blocks: ['arr_slice'], visibility: 'canvas', note: '按字节切片；标准允许任意 bit 长度 Tlen' },
     ],
     claimBoundaries: ['标准允许 1 ≤ Tlen ≤ b 的任意 bit 长度；块模型按字节切片，bit 级截断不表达'],
@@ -204,7 +204,7 @@ const CMAC_CLAUSE_MODELS: ClauseModel[] = [
   {
     entryId: '02-Subkeys',
     steps: [
-      { id: 's1', section: '§6.1', text: 'L = CIPH_K(0^b)', blocks: ['mode_ecb_encrypt', 'data_bytes_to_int_list'], visibility: 'canvas', note: 'L = mode_ecb_encrypt(0^128, key) 得 Bytes；探针 subkey-l 证明直连 cmac_double 仍被拒，subkey-l-convert 证明可经 §78 的 data_bytes_to_int_list 落到 IntList' },
+      { id: 's1', section: '§6.1', text: 'L = CIPH_K(0^b)', blocks: ['aes_encrypt_block', 'data_bytes_to_int_list'], visibility: 'canvas', note: 'L = AES_K(0^128)：aes_encrypt_block(STATE=16 字节零块, KEY) 得 Bytes（mode_ecb_encrypt 已降格、工具箱里取不到，不再作为证据）；探针 subkey-l 证明直连 cmac_double 仍被拒，subkey-l-convert 证明可经 §78 的 data_bytes_to_int_list 落到 IntList' },
       { id: 's2', section: '§6.1', text: 'MSB1(L)=0 → K1=L<<1，否则 K1=(L<<1) xor Rb', blocks: ['data_bytes_to_int_list', 'cmac_double'], visibility: 'canvas', note: 'data_bytes_to_int_list(L) → cmac_double（探针 subkey-double 通过）；§78 记录的双语言 K1 与 RFC 4493 §4 逐字节相同' },
       { id: 's3', section: '§6.1', text: 'MSB1(K1)=0 → K2=K1<<1，否则 K2=(K1<<1) xor Rb', blocks: ['cmac_double'], visibility: 'canvas', note: 'K2 = cmac_double(K1)：IntList 进 IntList 出，无需转换；§78 的双语言 K2 与 RFC 4493 §4 逐字节相同' },
       { id: 's4', section: '§6.1', text: 'Return K1, K2', blocks: ['cmac_subkeys'], visibility: 'canvas', note: 'cmac_subkeys 返回 K1‖K2；过程只能返回一个值，拆包在调用方' },
@@ -222,7 +222,7 @@ const CMAC_CLAUSE_MODELS: ClauseModel[] = [
       { id: 's3', section: '§6.2', text: '把 M 切成 M1..M(n-1), Mn*', blocks: ['arr_partition_to_array', 'ctrl_iterate'], visibility: 'canvas' },
       { id: 's4', section: '§6.2', text: 'Mn* 整块 → Mn=K1 xor Mn*；否则 Mn=K2 xor (Mn*‖1‖0^j)', blocks: ['cmac_last_mask'], visibility: 'canvas', note: 'cmac_last_mask 直接实现这条分支：LAST 恰好 16 字节时 ⊕ K1，否则先补 0x80 与零再 ⊕ K2；单测用 RFC 4493 §4 的 K1/K2 与官方标签核对' },
       { id: 's5', section: '§6.2', text: 'C0 = 0^b', blocks: ['data_value'], visibility: 'canvas' },
-      { id: 's6', section: '§6.2', text: 'for i=1..n: Ci = CIPH_K(C(i−1) xor Mi)', blocks: ['mode_cbc_encrypt', 'ctrl_iterate'], visibility: 'canvas', note: '零 IV 的 CBC 链；单分组加密走同块的 ECB/AES 路径' },
+      { id: 's6', section: '§6.2', text: 'for i=1..n: Ci = CIPH_K(C(i−1) xor Mi)', blocks: ['data_bytes_slice', 'data_bytes_xor', 'aes_encrypt_block', 'ctrl_iterate'], visibility: 'canvas', note: '零 IV 的 CBC 链由基元拼（替代链同 deprecated.ts 的 mode_cbc_encrypt）；单分组加密就是一次 aes_encrypt_block' },
       { id: 's7', section: '§6.2', text: 'T = MSB_Tlen(Cn)', blocks: ['arr_slice'], visibility: 'canvas', note: '按字节切片；bit 级 Tlen 不表达' },
       { id: 's8', section: '§6.2', text: 'Return T', blocks: ['procedures_defreturn'], visibility: 'canvas' },
     ],
@@ -257,10 +257,10 @@ const CCM_CLAUSE_MODELS: ClauseModel[] = [
     steps: [
       { id: 's1', section: '§6.1', text: 'L = 15 − len(nonce)；B0 = Flags(hasAAD, tagLen, L) ‖ nonce ‖ BE(len(M), L)', blocks: ['ccm_b0'], visibility: 'canvas', note: 'ccm_b0 一个块吸收 L 与 flags 编码（Appendix A.2）' },
       { id: 's2', section: '§6.1', text: 'AAD 长度前缀：a < 0xFF00 用 2 字节，否则 0xFFFE ‖ 4 字节', blocks: ['ccm_aad_len_prefix'], visibility: 'canvas' },
-      { id: 's3', section: '§6.1', text: 'AAD 正文拼接与零填充到 16 字节边界', blocks: ['pq_byte_concat', 'pad_zero'], visibility: 'canvas', note: '§165 把 pad_zero 修成「补到整数倍、已对齐不补」（与 §A.2 Pad 同口径）后，拼接（pq_byte_concat）+ 补零（pad_zero）两步在画布上等价；探针 pad-zero-concat 通过' },
+      { id: 's3', section: '§6.1', text: 'AAD 正文拼接与零填充到 16 字节边界', blocks: ['pq_byte_concat', 'pad_zero'], visibility: 'canvas', note: '§165 把 pad_zero 修成「补到整数倍、已对齐不补」（与 §A.2 Pad 同口径）后，拼接（pq_byte_concat）+ 补零（pad_zero）两步在画布上等价；探针 pad-zero-concat 通过；演示 CCM_Format 已用这两个块拼出三个 Example 的 B 串并在 verify:demos 中逐字节比对' },
       { id: 's4', section: '§6.1', text: 'Ctr(i) = Flags(0, 0, L) ‖ nonce ‖ BE(i, L)', blocks: ['ccm_counter_block'], visibility: 'canvas' },
-      { id: 's5', section: '§6.1', text: 'S_i = AES_K(Ctr(i))', blocks: ['ccm_counter_block', 'data_int_list_to_bytes', 'mode_ecb_encrypt'], visibility: 'canvas', note: '两步合成：计数器块 IntList → data_int_list_to_bytes → mode_ecb_encrypt.DATA（探针 counter-bytes / bytes-ecb）；与 ccm_ctr 闭包内的同一步等价' },
-      { id: 's6', section: '§6.1', text: 'B = B0 ‖ A 编码块 ‖ Pad(P) 的整串组装', blocks: ['pq_byte_concat', 'pad_zero', 'ccm_b0'], visibility: 'canvas', note: '同 s3：三段都已是 Bytes，pq_byte_concat 拼接、pad_zero 补到边界；探针 pad-zero-concat / pad-zero-msg 通过' },
+      { id: 's5', section: '§6.1', text: 'S_i = AES_K(Ctr(i))', blocks: ['ccm_counter_block', 'data_int_list_to_bytes', 'aes_encrypt_block'], visibility: 'canvas', note: '两步合成：计数器块 IntList → data_int_list_to_bytes → aes_encrypt_block.STATE（探针 counter-bytes / bytes-ecb）；与 ccm_ctr 闭包内的同一步等价' },
+      { id: 's6', section: '§6.1', text: 'B = B0 ‖ A 编码块 ‖ Pad(P) 的整串组装', blocks: ['pq_byte_concat', 'pad_zero', 'ccm_b0'], visibility: 'canvas', note: '同 s3：三段都已是 Bytes，pq_byte_concat 拼接、pad_zero 补到边界；探针 pad-zero-concat / pad-zero-msg 通过；演示 CCM_Format 已执行整串组装并逐字节比对三个 Example 的 B' },
     ],
     claimBoundaries: [
       '标准允许 7–13 字节 nonce 与 4–16 偶数 tagLen 的取值域；块模型已固定 AES-128 路径，非 128-bit 分组不表达',
@@ -272,8 +272,8 @@ const CCM_CLAUSE_MODELS: ClauseModel[] = [
     entryId: '03-CBC-MAC',
     steps: [
       { id: 's1', section: '§6.1', text: 'X0 = 0^128', blocks: ['data_int_list'], visibility: 'canvas', note: '16 字节零块用 data_int_list 字面量表达' },
-      { id: 's2', section: '§6.1', text: '对 B0 ‖ EncodeAAD(A) ‖ Pad(P) 逐块 Xi = AES_K(X(i−1) ⊕ Bi)', blocks: ['ccm_cbc_mac'], visibility: 'canvas', note: 'ccm_cbc_mac 的契约就是这条链（含 CCM 专用格式化输入），与裸 CBC-MAC 不同' },
-      { id: 's3', section: '§6.1', text: 'T = MSB_t(X_last ⊕ AES_K(Ctr(0)))', blocks: ['ccm_cbc_mac', 'ccm_counter_block', 'data_int_list_to_bytes', 'mode_ecb_encrypt', 'data_bytes_xor', 'pq_bytes_slice'], visibility: 'canvas', note: 'S0 = AES_K(Ctr(0)) 走计数器块→转换→ECB；X ⊕ S0 用 data_bytes_xor，MSB_t 用 pq_bytes_slice 取 [0,t)（t 以字节计，探针 mask-xor / xor-slice）' },
+      { id: 's2', section: '§6.1', text: '对 B0 ‖ EncodeAAD(A) ‖ Pad(P) 逐块 Xi = AES_K(X(i−1) ⊕ Bi)', blocks: ['ccm_cbc_mac'], visibility: 'canvas', note: 'ccm_cbc_mac 的契约就是这条链（含 CCM 专用格式化输入），与裸 CBC-MAC 不同；块吸收整链，逐块循环在生成器闭包内，画布上按端点块计 canvas（与 01 的差异是那里整页不可执行）' },
+      { id: 's3', section: '§6.1', text: 'T = MSB_t(X_last ⊕ AES_K(Ctr(0)))', blocks: ['ccm_cbc_mac', 'ccm_counter_block', 'data_int_list_to_bytes', 'aes_encrypt_block', 'data_bytes_xor', 'pq_bytes_slice'], visibility: 'canvas', note: 'S0 = AES_K(Ctr(0)) 走计数器块→转换→aes_encrypt_block；X ⊕ S0 用 data_bytes_xor，MSB_t 用 pq_bytes_slice 取 [0,t)（t 以字节计，探针 mask-xor / xor-slice）' },
     ],
     claimBoundaries: ['CBC-MAC 的输入编码是 CCM 专用（B0 / AAD 长度编码 / 各自零填充），不能替换成裸 CBC-MAC'],
     extraGaps: [],
@@ -282,9 +282,9 @@ const CCM_CLAUSE_MODELS: ClauseModel[] = [
     entryId: '04-CTR',
     steps: [
       { id: 's1', section: '§5.5', text: '计数器块 Ctr_0 … Ctr_m（A_i 格式，i 从 0 起）', blocks: ['ccm_counter_block', 'ctrl_iterate'], visibility: 'canvas', note: 'ccm_counter_block 给单块，多块用 ctrl_iterate 组合' },
-      { id: 's2', section: '§6.1', text: 'S_j = AES_K(Ctr_j)', blocks: ['ccm_counter_block', 'data_int_list_to_bytes', 'mode_ecb_encrypt'], visibility: 'canvas', note: '同 02：计数器块 IntList → 逐字节转换 → AES ECB（探针 counter-bytes / bytes-ecb）' },
+      { id: 's2', section: '§6.1', text: 'S_j = AES_K(Ctr_j)', blocks: ['ccm_counter_block', 'data_int_list_to_bytes', 'aes_encrypt_block'], visibility: 'canvas', note: '同 02：计数器块 IntList → 逐字节转换 → aes_encrypt_block（探针 counter-bytes / bytes-ecb）' },
       { id: 's3', section: '§6.1', text: 'C_i = P_i ⊕ S_i', blocks: ['ccm_ctr'], visibility: 'canvas' },
-      { id: 's4', section: '§6.1', text: 'T = MSB_t(X ⊕ S0)', blocks: ['ccm_cbc_mac', 'ccm_counter_block', 'data_int_list_to_bytes', 'mode_ecb_encrypt', 'data_bytes_xor', 'pq_bytes_slice'], visibility: 'canvas', note: '与 03 的 s3 同一条组合：异或后按字节截断（探针 mask-xor / xor-slice）；ccm_ctr 只输出密文段，所以这一步要自己拼' },
+      { id: 's4', section: '§6.1', text: 'T = MSB_t(X ⊕ S0)', blocks: ['ccm_cbc_mac', 'ccm_counter_block', 'data_int_list_to_bytes', 'aes_encrypt_block', 'data_bytes_xor', 'pq_bytes_slice'], visibility: 'canvas', note: '与 03 的 s3 同一条组合：异或后按字节截断（探针 mask-xor / xor-slice）；ccm_ctr 只输出密文段，所以这一步要自己拼' },
     ],
     claimBoundaries: ['同一 key 下 nonce 重用会破坏 CCM 安全性；块模型没有 nonce 唯一性检查'],
     extraGaps: [],

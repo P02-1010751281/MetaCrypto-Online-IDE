@@ -22,6 +22,15 @@
       <span class="pg-spacer" />
       <button
         type="button"
+        class="pg-ghost"
+        data-testid="proposal-model-settings"
+        :disabled="busy"
+        @click="settingsOpen = true"
+      >
+        {{ ui('modelSettings') }}
+      </button>
+      <button
+        type="button"
         class="pg-primary"
         data-testid="proposal-generate"
         :disabled="busy || disabled || !question.trim()"
@@ -31,14 +40,31 @@
       </button>
     </div>
 
+    <p v-if="!configured" class="pg-hint" data-testid="proposal-model-hint">{{ ui('modelConfigureHint') }}</p>
+
     <div v-if="failure" class="pg-failure" data-testid="proposal-generate-failure" role="alert">
       <p class="pg-failure-title">{{ failureTitle }}</p>
-      <p v-if="failure.code === 'not-configured'" class="pg-failure-detail">{{ ui('modelConfigureHint') }}</p>
+      <p v-if="failure.code === 'not-configured'" class="pg-failure-detail">
+        {{ ui('modelConfigureHint') }}
+        <button type="button" class="pg-link" data-testid="proposal-failure-settings" @click="settingsOpen = true">
+          {{ ui('modelSettings') }}
+        </button>
+      </p>
       <p v-else-if="failure.message" class="pg-failure-detail">{{ failure.message }}</p>
       <ul v-if="failure.problems.length" class="pg-failure-list">
         <li v-for="(item, index) in failure.problems" :key="index">{{ formatProposalProblem(item) }}</li>
       </ul>
     </div>
+
+    <ModelSettingsDialog
+      :open="settingsOpen"
+      :config="config"
+      :remembered="remembered"
+      :pricing="pricing"
+      @close="settingsOpen = false"
+      @save="onSaveConfig"
+      @clear="onClearConfig"
+    />
   </section>
 </template>
 
@@ -71,8 +97,11 @@ import {
   type GenerateFailure,
   type GenerateFailureCode,
 } from '@/services/ai-helper/copilot/generate';
-import { loadModelConfig, type ModelConfig } from '@/services/ai-helper/model/config';
+import { useModelConfig } from '@/composables/useModelConfig';
+import type { ModelConfig } from '@/services/ai-helper/model/config';
+import type { ModelPricing } from '@/services/ai-helper/model/pricing';
 import type { TokenUsage } from '@/services/ai-helper/model/provider';
+import ModelSettingsDialog from './ModelSettingsDialog.vue';
 
 /** 生成成功时交回卡片的全部内容（用量与耗时只用于显示，不进审计）。 */
 export interface GeneratedPayload {
@@ -109,24 +138,33 @@ const FAILURE_KEYS: Record<GenerateFailureCode, string> = {
   'canvas-too-large': 'proposalGenerateTooLarge',
 };
 
+// 与 D 线共用同一份配置（进程内单例）：在任一处保存，另一处立刻可见。
+const { config, remembered, pricing, configured, save, clear } = useModelConfig();
+
 const question = ref('');
 const busy = ref(false);
 const calls = ref(0);
 const usageText = ref('');
 const failure = ref<GenerateFailure | null>(null);
+const settingsOpen = ref(false);
 
 const failureTitle = computed(() => (failure.value ? ui(FAILURE_KEYS[failure.value.code]) : ''));
 
 /**
- * 读模型配置：`sessionStorage` / `localStorage` 在隐私模式下会抛，取不到就当「没配置」，
- * 而不是把异常抛给界面（与 `useModelAnswer` 同一口径）。
+ * 保存 / 清除：对话框已用同一套 `checkConfig`、`checkPricing` 校验过，
+ * 这里只负责落存储并关窗（落盘口径全在 `useModelConfig`）。
  */
-function loadConfig(): ModelConfig | null {
-  try {
-    return loadModelConfig(globalThis.sessionStorage, globalThis.localStorage).config;
-  } catch {
-    return null;
-  }
+function onSaveConfig(payload: { config: ModelConfig; remember: boolean; pricing: ModelPricing | null }): void {
+  save(payload.config, payload.remember, payload.pricing);
+  settingsOpen.value = false;
+  // 一旦配置可用，上次那条「未配置」的失败原因就已过期，不该继续停在面板上。
+  if (failure.value?.code === 'not-configured') failure.value = null;
+}
+
+function onClearConfig(): void {
+  clear();
+  settingsOpen.value = false;
+  if (failure.value?.code === 'not-configured') failure.value = null;
 }
 
 function fail(value: GenerateFailure): void {
@@ -139,9 +177,10 @@ async function generate(): Promise<void> {
   const workspace = props.workspace;
   if (!scope || !workspace || busy.value || props.disabled) return;
 
-  const config = loadConfig();
-  if (!config) {
+  const active = config.value;
+  if (!active) {
     fail({ code: 'not-configured', message: '', problems: [] });
+    settingsOpen.value = true;
     return;
   }
 
@@ -151,7 +190,7 @@ async function generate(): Promise<void> {
   try {
     const outcome = await generateProposal(
       { question: question.value, scope, canvas: describeWorkspace(workspace) },
-      { config, catalog: CONTRACT_CATALOG },
+      { config: active, catalog: CONTRACT_CATALOG },
     );
     // 计数只读一次：这是「一次请求一次提案」在界面上的可核对值。
     calls.value = modelCallCount();
@@ -243,6 +282,32 @@ async function generate(): Promise<void> {
   background: var(--color-primary);
   border: 1px solid var(--color-primary);
   border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.pg-ghost {
+  padding: 4px 10px;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  background: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.pg-ghost:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* 「模型设置」在失败提示里是可点链接：提示与入口在同一处，用户不用去别处找。 */
+.pg-link {
+  padding: 0;
+  font: inherit;
+  color: var(--color-primary);
+  background: none;
+  border: none;
+  text-decoration: underline;
   cursor: pointer;
 }
 

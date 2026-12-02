@@ -12,26 +12,11 @@
 import { computed, ref } from 'vue';
 
 import type { AnswerResult } from '@/services/ai-helper/doc-answer';
+import { useModelConfig } from '@/composables/useModelConfig';
 import { applySelection } from '@/services/ai-helper/model/apply';
-import {
-  checkConfig,
-  clearModelConfig,
-  loadModelConfig,
-  sameModelConfig,
-  saveModelConfig,
-  type ConfigIssue,
-  type ModelConfig,
-  type ModelConfigDraft,
-  type StorageLike,
-} from '@/services/ai-helper/model/config';
+import type { ConfigIssue, ModelConfigDraft } from '@/services/ai-helper/model/config';
 import { DEFAULT_MAX_SELECTIONS } from '@/services/ai-helper/model/limits';
-import {
-  estimateCost,
-  loadModelPricing,
-  saveModelPricing,
-  type CostEstimate,
-  type ModelPricing,
-} from '@/services/ai-helper/model/pricing';
+import { estimateCost, type CostEstimate, type ModelPricing } from '@/services/ai-helper/model/pricing';
 import { callModel, ModelCallError, type TokenUsage } from '@/services/ai-helper/model/provider';
 import type { CandidateSentence, RewriteRequest } from '@/services/ai-helper/model/types';
 import { planNotes, type AuditedNote, type NoteDrop } from '@/services/ai-helper/model/notes';
@@ -94,37 +79,10 @@ export function candidatesFromAnswer(result: AnswerResult): CandidateSentence[] 
   return candidates;
 }
 
-/** 浏览器存储：取不到（SSR / 隐私模式）时落内存实现，面板照常可用但不跨刷新。 */
-function memoryStorage(): StorageLike {
-  const map = new Map<string, string>();
-  return {
-    getItem: (key) => map.get(key) ?? null,
-    setItem: (key, value) => {
-      map.set(key, value);
-    },
-    removeItem: (key) => {
-      map.delete(key);
-    },
-  };
-}
-
-function browserStorages(): { session: StorageLike; local: StorageLike } {
-  if (typeof window === 'undefined') return { session: memoryStorage(), local: memoryStorage() };
-  try {
-    return { session: window.sessionStorage, local: window.localStorage };
-  } catch {
-    // 隐私模式/禁用存储：降级到内存，不抛给界面
-    return { session: memoryStorage(), local: memoryStorage() };
-  }
-}
-
 export function useModelAnswer() {
-  const storages = browserStorages();
-  const loaded = loadModelConfig(storages.session, storages.local);
-  const config = ref<ModelConfig | null>(loaded.config);
-  const remembered = ref(loaded.remembered);
-  /** 单价独立于 key 存储：不是密钥，没必要每开一个标签页重填。 */
-  const pricing = ref<ModelPricing | null>(loadModelPricing(storages.local));
+  // 配置与单价来自进程内单例：A 线（提案生成）与 D 线读的是同一份，
+  // 任一处保存后另一处立刻可见，且对象引用不变时不会触发新一次调用。
+  const { config, remembered, pricing, configured, save: saveConfig, clear: clearConfig } = useModelConfig();
   /** 默认关：用户不勾就不发任何外部请求。 */
   const enabled = ref(false);
   const running = ref(false);
@@ -135,14 +93,8 @@ export function useModelAnswer() {
   const failure = ref<ModelFailure | null>(null);
   const selected = ref<CandidateSentence[] | null>(null);
 
-  const configured = computed(() => config.value !== null);
   /** 本次调用的估算金额；没填单价 / 没有用量时为 null（界面就不显示费用）。 */
   const cost = computed<CostEstimate | null>(() => estimateCost(usage.value, pricing.value));
-
-  function adopt(next: { config: ModelConfig | null; remembered: boolean }): void {
-    config.value = next.config;
-    remembered.value = next.remembered;
-  }
 
   /**
    * 保存配置。第三个参数缺省 = 「这次没改单价」，沿用当前值——
@@ -153,21 +105,11 @@ export function useModelAnswer() {
     remember: boolean,
     nextPricing: ModelPricing | null = pricing.value,
   ): { ok: boolean; issues: readonly ConfigIssue[] } {
-    const { check, config: normalized } = checkConfig(draft);
-    if (!check.ok) return { ok: false, issues: check.issues };
-    saveModelConfig({ config: normalized, remember }, storages.session, storages.local);
-    saveModelPricing(nextPricing, storages.local);
-    pricing.value = nextPricing;
-    // 内容没变就保留原对象引用：界面按 `config` 身份触发调用，换引用等于白烧一次额度
-    // （「只改记住」也会走到这里，见 config.ts 的 sameModelConfig）。
-    const unchanged = sameModelConfig(config.value, normalized);
-    adopt({ config: unchanged ? config.value : normalized, remembered: remember });
-    return { ok: true, issues: [] };
+    return saveConfig(draft, remember, nextPricing);
   }
 
   function clear(): void {
-    clearModelConfig(storages.session, storages.local);
-    adopt({ config: null, remembered: false });
+    clearConfig();
     resetOutcome();
   }
 

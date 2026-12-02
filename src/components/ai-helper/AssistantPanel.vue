@@ -7,13 +7,13 @@
     <div class="aip">
       <!-- 助手壳只提供「标题 + 关闭 + tab」，面板体由 DocSearchPanel / BlockSearchPanel 各管一段：
            两个检索内核的打分、索引加载与结果渲染都不搬进这里，壳不重复实现检索。 -->
-      <div class="section-head section-head--divided">
+      <div class="section-head">
         <span class="section-title">{{ ui('assistant') }}</span>
         <div class="section-actions">
           <button
             class="ghost-btn"
-            :title="ui('docSearchClose')"
-            :aria-label="ui('docSearchClose')"
+            :title="ui('closePanel')"
+            :aria-label="ui('closePanel')"
             @click="emit('close')"
           >×</button>
         </div>

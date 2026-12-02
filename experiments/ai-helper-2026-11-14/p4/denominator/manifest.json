@@ -1,0 +1,127 @@
+{
+  "schema": 1,
+  "note": "sha256 不符即拒绝跑分：分母必须能由入库文件逐字节复现，不允许改样本来抬通过率。includes 用 {as, file}：as 是源文件里 #include 的写法（如 \"sha256.h\"），file 是本目录下的同名副本（如 bconte-sha256.h）。",
+  "retrieved": "2026-12-01",
+  "samples": [
+    {
+      "id": "kokke-aes",
+      "file": "samples/kokke-aes.c",
+      "includes": [
+        {
+          "as": "aes.h",
+          "file": "samples/kokke-aes.h"
+        }
+      ],
+      "upstream": "https://github.com/kokke/tiny-AES-c",
+      "license": "Unlicense（公有领域）",
+      "provenance": "上游 aes.c 原样，未改一行",
+      "note": "ECB/CBC/CTR 三种模式 + 密钥扩展，单文件 572 行",
+      "sha256": "f7f78b44654efd3542b6886923dd05194286807ebcfeb078ea05d21fe901ee9e"
+    },
+    {
+      "id": "bconte-aes",
+      "file": "samples/bconte-aes.c",
+      "includes": [
+        {
+          "as": "aes.h",
+          "file": "samples/bconte-aes.h"
+        }
+      ],
+      "upstream": "https://github.com/B-Con/crypto-algorithms",
+      "license": "公有领域（作者声明 restriction-free）",
+      "provenance": "上游 aes.c 原样，未改一行",
+      "note": "独立实现的 AES，1095 行",
+      "sha256": "f59be01f535478a16264a82f304802a627362ca27328c35efd9af816ea0e0d45"
+    },
+    {
+      "id": "bconte-sha256",
+      "file": "samples/bconte-sha256.c",
+      "includes": [
+        {
+          "as": "sha256.h",
+          "file": "samples/bconte-sha256.h"
+        }
+      ],
+      "upstream": "https://github.com/B-Con/crypto-algorithms",
+      "license": "公有领域（作者声明 restriction-free）",
+      "provenance": "上游 sha256.c 原样，未改一行",
+      "note": "158 行，定长缓冲 + 大端拼装",
+      "sha256": "4cbc93d30c28cee2a056d6f52cbce6e66ff9450f1d712ee4f59761b9b4486fad"
+    },
+    {
+      "id": "bconte-sha1",
+      "file": "samples/bconte-sha1.c",
+      "includes": [
+        {
+          "as": "sha1.h",
+          "file": "samples/bconte-sha1.h"
+        }
+      ],
+      "upstream": "https://github.com/B-Con/crypto-algorithms",
+      "license": "公有领域（作者声明 restriction-free）",
+      "provenance": "上游 sha1.c 原样，未改一行",
+      "note": "149 行，循环左移与 80 轮扩展",
+      "sha256": "7e5965e83bcafc361e31aff99136ba5ebae338448d4d33496e11e071ec437029"
+    },
+    {
+      "id": "bconte-md5",
+      "file": "samples/bconte-md5.c",
+      "includes": [
+        {
+          "as": "md5.h",
+          "file": "samples/bconte-md5.h"
+        }
+      ],
+      "upstream": "https://github.com/B-Con/crypto-algorithms",
+      "license": "公有领域（作者声明 restriction-free）",
+      "provenance": "上游 md5.c 原样，未改一行",
+      "note": "189 行，小端拼装 + 常量表",
+      "sha256": "c97df0fa155b7b421a9ea8815f0e6ff9c64b2a2096a3cfd445b7e288a126aa84"
+    },
+    {
+      "id": "bconte-des",
+      "file": "samples/bconte-des.c",
+      "includes": [
+        {
+          "as": "des.h",
+          "file": "samples/bconte-des.h"
+        }
+      ],
+      "upstream": "https://github.com/B-Con/crypto-algorithms",
+      "license": "公有领域（作者声明 restriction-free）",
+      "provenance": "上游 des.c 原样，未改一行",
+      "note": "269 行，置换表密集",
+      "sha256": "a19af365968d4b5f4f99958b05ab50c8127e11b05e1d804a356be5a39dd1a29f"
+    },
+    {
+      "id": "bconte-blowfish",
+      "file": "samples/bconte-blowfish.c",
+      "includes": [
+        {
+          "as": "blowfish.h",
+          "file": "samples/bconte-blowfish.h"
+        }
+      ],
+      "upstream": "https://github.com/B-Con/crypto-algorithms",
+      "license": "公有领域（作者声明 restriction-free）",
+      "provenance": "上游 blowfish.c 原样，未改一行",
+      "note": "269 行，密钥相关 S 盒",
+      "sha256": "a096d3338a43b390f801516e1461bcbcdce434188176a3c138136826989c6de6"
+    },
+    {
+      "id": "tweetnacl",
+      "file": "samples/tweetnacl.c",
+      "includes": [
+        {
+          "as": "tweetnacl.h",
+          "file": "samples/tweetnacl.h"
+        }
+      ],
+      "upstream": "https://tweetnacl.cr.yp.to/20140427/tweetnacl.c",
+      "license": "公有领域（作者声明 public domain）",
+      "provenance": "上游 tweetnacl.c 原样，未改一行",
+      "note": "809 行，单文件密码库，构造最复杂的一份",
+      "sha256": "02e65bc3013ff2168983365e55906bc783c4c7e0a60d8100f17bb303a17175c4"
+    }
+  ]
+}

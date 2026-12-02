@@ -44,7 +44,7 @@
   flex-direction: column;
   gap: 10px;
   min-height: 0;
-  padding: 12px var(--panel-pad-x, 12px);
+  padding: 8px var(--panel-pad-x) 12px;
   overflow: auto;
 }.c2w-intro,
 .c2w-hint,

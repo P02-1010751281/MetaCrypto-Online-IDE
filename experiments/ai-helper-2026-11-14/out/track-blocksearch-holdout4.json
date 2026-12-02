@@ -2,18 +2,18 @@
   "schemaVersion": 1,
   "index": {
     "path": "experiments/ai-helper-2026-11-14/out/block-index.json",
-    "blockTypes": 257,
+    "blockTypes": 400,
     "labelCoverage": {
       "en": {
-        "labeled": 257,
-        "total": 257
+        "labeled": 396,
+        "total": 400
       },
       "zh": {
-        "labeled": 257,
-        "total": 257
+        "labeled": 396,
+        "total": 400
       }
     },
-    "localizedZh": 37
+    "localizedZh": 138
   },
   "target": 0.8,
   "pass": true,
@@ -77,7 +77,7 @@
         },
         {
           "blockType": "cmac_mac",
-          "score": 35.31000000000001,
+          "score": 34.21000000000001,
           "matched": [
             {
               "source": "label.zh",
@@ -110,14 +110,14 @@
               "evidence": "blockType 含 \"mac\""
             },
             {
-              "source": "input",
-              "term": "key",
-              "evidence": "输入 KEY/MSG 含 key（术语「密钥」⇒ key）"
-            },
-            {
               "source": "definition",
               "term": "cmac",
               "evidence": "definition 含 \"cmac\""
+            },
+            {
+              "source": "definition",
+              "term": "key",
+              "evidence": "definition 含 \"key\"（术语「密钥」⇒ key）"
             }
           ]
         },
@@ -168,13 +168,18 @@
           ]
         },
         {
-          "blockType": "hash_hmac",
-          "score": 27.67,
+          "blockType": "proc_hmac_sha256",
+          "score": 29.8,
           "matched": [
             {
               "source": "label.zh",
               "term": "hmac",
               "evidence": "label.zh 含 \"hmac\""
+            },
+            {
+              "source": "label.zh",
+              "term": "key",
+              "evidence": "label.zh 含 \"key\"（术语「密钥」⇒ key）"
             },
             {
               "source": "label.zh",
@@ -188,35 +193,35 @@
             },
             {
               "source": "label.en",
+              "term": "key",
+              "evidence": "label.en 含 \"key\"（术语「密钥」⇒ key）"
+            },
+            {
+              "source": "label.en",
               "term": "mac",
               "evidence": "label.en 含 \"mac\""
+            },
+            {
+              "source": "option",
+              "term": "key",
+              "evidence": "option 含 \"key\"（术语「密钥」⇒ key）"
             },
             {
               "source": "blockType",
               "term": "hmac",
               "evidence": "blockType 含 \"hmac\""
-            },
-            {
-              "source": "blockType",
-              "term": "mac",
-              "evidence": "blockType 含 \"mac\""
-            },
-            {
-              "source": "input",
-              "term": "key",
-              "evidence": "输入 KEY/MSG 含 key（术语「密钥」⇒ key）"
-            },
-            {
-              "source": "definition",
-              "term": "hmac",
-              "evidence": "definition 含 \"hmac\""
             }
           ]
         },
         {
-          "blockType": "ccm_cbc_mac",
-          "score": 20.96,
+          "blockType": "proc_sm3_hmac",
+          "score": 29.8,
           "matched": [
+            {
+              "source": "label.zh",
+              "term": "hmac",
+              "evidence": "label.zh 含 \"hmac\""
+            },
             {
               "source": "label.zh",
               "term": "key",
@@ -229,6 +234,11 @@
             },
             {
               "source": "label.en",
+              "term": "hmac",
+              "evidence": "label.en 含 \"hmac\""
+            },
+            {
+              "source": "label.en",
               "term": "key",
               "evidence": "label.en 含 \"key\"（术语「密钥」⇒ key）"
             },
@@ -238,24 +248,14 @@
               "evidence": "label.en 含 \"mac\""
             },
             {
+              "source": "option",
+              "term": "key",
+              "evidence": "option 含 \"key\"（术语「密钥」⇒ key）"
+            },
+            {
               "source": "blockType",
-              "term": "mac",
-              "evidence": "blockType 含 \"mac\""
-            },
-            {
-              "source": "input",
-              "term": "key",
-              "evidence": "输入 KEY/NONCE/AAD/MSG 含 key（术语「密钥」⇒ key）"
-            },
-            {
-              "source": "definition",
-              "term": "mac",
-              "evidence": "definition 含 \"mac\""
-            },
-            {
-              "source": "python",
-              "term": "key",
-              "evidence": "python 含 \"key\"（术语「密钥」⇒ key）"
+              "term": "hmac",
+              "evidence": "blockType 含 \"hmac\""
             }
           ]
         }
@@ -801,18 +801,39 @@
           ]
         },
         {
-          "blockType": "sbox",
-          "score": 4,
+          "blockType": "falcon_splitfft",
+          "score": 18,
           "matched": [
             {
               "source": "label.zh",
-              "term": "数组",
-              "evidence": "label.zh 含 \"数组\""
+              "term": "split",
+              "evidence": "label.zh 含 \"split\"（术语「切分」⇒ split）"
             },
             {
-              "source": "option",
-              "term": "数组",
-              "evidence": "option 含 \"数组\""
+              "source": "label.en",
+              "term": "split",
+              "evidence": "label.en 含 \"split\"（术语「切分」⇒ split）"
+            },
+            {
+              "source": "blockType",
+              "term": "split",
+              "evidence": "blockType 含 \"split\"（术语「切分」⇒ split）"
+            }
+          ]
+        },
+        {
+          "blockType": "data_bytes_slice",
+          "score": 12.6,
+          "matched": [
+            {
+              "source": "label.en",
+              "term": "slice",
+              "evidence": "label.en 含 \"slice\"（术语「切分」⇒ slice）"
+            },
+            {
+              "source": "blockType",
+              "term": "slice",
+              "evidence": "blockType 含 \"slice\"（术语「切分」⇒ slice）"
             }
           ]
         }
@@ -865,6 +886,32 @@
               "source": "python",
               "term": "ntt",
               "evidence": "python 含 \"ntt\"（术语「ntt」⇒ ntt）"
+            }
+          ]
+        },
+        {
+          "blockType": "proc_ntt_vec",
+          "score": 32.800000000000004,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "ntt",
+              "evidence": "label.zh 含 \"ntt\"（术语「ntt」⇒ ntt）"
+            },
+            {
+              "source": "label.en",
+              "term": "ntt",
+              "evidence": "label.en 含 \"ntt\"（术语「ntt」⇒ ntt）"
+            },
+            {
+              "source": "option",
+              "term": "poly",
+              "evidence": "option 含 \"poly\"（术语「多项式」⇒ poly）"
+            },
+            {
+              "source": "blockType",
+              "term": "ntt",
+              "evidence": "blockType 含 \"ntt\"（术语「ntt」⇒ ntt）"
             }
           ]
         },
@@ -958,37 +1005,6 @@
               "source": "python",
               "term": "ntt",
               "evidence": "python 含 \"ntt\"（术语「ntt」⇒ ntt）"
-            }
-          ]
-        },
-        {
-          "blockType": "pq_poly_add",
-          "score": 30.880000000000003,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "poly",
-              "evidence": "label.zh 含 \"poly\"（术语「多项式」⇒ poly）"
-            },
-            {
-              "source": "label.en",
-              "term": "poly",
-              "evidence": "label.en 含 \"poly\"（术语「多项式」⇒ poly）"
-            },
-            {
-              "source": "blockType",
-              "term": "poly",
-              "evidence": "blockType 含 \"poly\"（术语「多项式」⇒ poly）"
-            },
-            {
-              "source": "definition",
-              "term": "poly",
-              "evidence": "definition 含 \"poly\"（术语「多项式」⇒ poly）"
-            },
-            {
-              "source": "python",
-              "term": "poly",
-              "evidence": "python 含 \"poly\"（术语「多项式」⇒ poly）"
             }
           ]
         }
@@ -1107,6 +1123,27 @@
           ]
         },
         {
+          "blockType": "proc_mode_ctr",
+          "score": 26.400000000000002,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "ctr",
+              "evidence": "label.zh 含 \"ctr\"（术语「计数器」⇒ ctr）"
+            },
+            {
+              "source": "label.en",
+              "term": "ctr",
+              "evidence": "label.en 含 \"ctr\"（术语「计数器」⇒ ctr）"
+            },
+            {
+              "source": "blockType",
+              "term": "ctr",
+              "evidence": "blockType 含 \"ctr\"（术语「计数器」⇒ ctr）"
+            }
+          ]
+        },
+        {
           "blockType": "gcm_encrypt",
           "score": 21.860000000000003,
           "matched": [
@@ -1139,42 +1176,6 @@
               "source": "python",
               "term": "gcm",
               "evidence": "python 含 \"gcm\""
-            }
-          ]
-        },
-        {
-          "blockType": "ccm_b0",
-          "score": 13.8,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "器块",
-              "evidence": "label.zh 含 \"器块\""
-            },
-            {
-              "source": "label.zh",
-              "term": "数器",
-              "evidence": "label.zh 含 \"数器\""
-            },
-            {
-              "source": "label.zh",
-              "term": "计数",
-              "evidence": "label.zh 含 \"计数\""
-            },
-            {
-              "source": "label.en",
-              "term": "器块",
-              "evidence": "label.en 含 \"器块\""
-            },
-            {
-              "source": "label.en",
-              "term": "数器",
-              "evidence": "label.en 含 \"数器\""
-            },
-            {
-              "source": "label.en",
-              "term": "计数",
-              "evidence": "label.en 含 \"计数\""
             }
           ]
         }
@@ -1824,6 +1825,42 @@
           ]
         },
         {
+          "blockType": "proc_pq_mat_mul",
+          "score": 42.9,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "mat",
+              "evidence": "label.zh 含 \"mat\"（术语「矩阵」⇒ mat）"
+            },
+            {
+              "source": "label.zh",
+              "term": "mul",
+              "evidence": "label.zh 含 \"mul\"（术语「相乘」⇒ mul）"
+            },
+            {
+              "source": "label.en",
+              "term": "mat",
+              "evidence": "label.en 含 \"mat\"（术语「矩阵」⇒ mat）"
+            },
+            {
+              "source": "label.en",
+              "term": "mul",
+              "evidence": "label.en 含 \"mul\"（术语「相乘」⇒ mul）"
+            },
+            {
+              "source": "blockType",
+              "term": "mat",
+              "evidence": "blockType 含 \"mat\"（术语「矩阵」⇒ mat）"
+            },
+            {
+              "source": "blockType",
+              "term": "mul",
+              "evidence": "blockType 含 \"mul\"（术语「相乘」⇒ mul）"
+            }
+          ]
+        },
+        {
           "blockType": "pq_mat_vec_mul",
           "score": 39.042,
           "matched": [
@@ -1925,32 +1962,6 @@
               "evidence": "python 含 \"mat\"（术语「矩阵」⇒ mat）"
             }
           ]
-        },
-        {
-          "blockType": "gf2_poly_mul",
-          "score": 23.01,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "mul",
-              "evidence": "label.zh 含 \"mul\"（术语「相乘」⇒ mul）"
-            },
-            {
-              "source": "label.en",
-              "term": "mul",
-              "evidence": "label.en 含 \"mul\"（术语「相乘」⇒ mul）"
-            },
-            {
-              "source": "blockType",
-              "term": "mul",
-              "evidence": "blockType 含 \"mul\"（术语「相乘」⇒ mul）"
-            },
-            {
-              "source": "python",
-              "term": "mul",
-              "evidence": "python 含 \"mul\"（术语「相乘」⇒ mul）"
-            }
-          ]
         }
       ],
       "hit": true,
@@ -1969,10 +1980,10 @@
       ],
       "top5": [
         "pq_ntt_butterfly",
+        "proc_ntt_vec",
         "gf2m_poly_add",
         "pq_ntt",
-        "pq_ntt_mul",
-        "pq_poly_add"
+        "pq_ntt_mul"
       ]
     },
     {
@@ -1985,8 +1996,8 @@
         "gcm_gctr",
         "ccm_ctr",
         "mode_ctr_encrypt",
-        "gcm_encrypt",
-        "ccm_b0"
+        "proc_mode_ctr",
+        "gcm_encrypt"
       ]
     }
   ]

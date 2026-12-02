@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "exportedAt": "2026-12-01T13:20:00.000Z",
+  "indexFingerprint": "experiments/ai-helper-2026-11-14/p4/verdicts-sp800-38b-cmac.json:aa5a8edbbfcc25b3222eefa66301ba86213059700138bae59348f0b9bf7c59ca,experiments/ai-helper-2026-11-14/p4/verdicts-sp800-38c-ccm.json:b9f36cb032a28fd2df5aa8c2c964af5695ee3034c85087271fd9cfbb774cc59e,experiments/ai-helper-2026-11-14/p4/verdicts.json:cbf6635bfee884c89037152174625134ac705f956c26fc7409d7720d019a6a7b",
+  "recordedIndexFingerprint": "experiments/ai-helper-2026-11-14/p4/verdicts-sp800-38b-cmac.json:aa5a8edbbfcc25b3222eefa66301ba86213059700138bae59348f0b9bf7c59ca,experiments/ai-helper-2026-11-14/p4/verdicts-sp800-38c-ccm.json:b9f36cb032a28fd2df5aa8c2c964af5695ee3034c85087271fd9cfbb774cc59e,experiments/ai-helper-2026-11-14/p4/verdicts.json:cbf6635bfee884c89037152174625134ac705f956c26fc7409d7720d019a6a7b",
+  "records": [
+    {
+      "standardId": "sp800-38c-ccm",
+      "clauseId": "01-CCM",
+      "decision": "signed",
+      "operator": "DTY",
+      "at": "2026-12-01T13:20:00.000Z",
+      "note": "导航页，判 missing 的口径成立（整段由端点块吸收，见 02–04）；本条不表示算法条款可执行。",
+      "fingerprint": "01-CCM|missing|2|1|2|29504b8e",
+      "standardName": "NIST SP 800-38C",
+      "clauseTitle": "NIST SP 800-38C — CCM 参考",
+      "currentFingerprint": "01-CCM|missing|2|1|2|29504b8e",
+      "fingerprintMatches": true
+    },
+    {
+      "standardId": "sp800-38c-ccm",
+      "clauseId": "02-Formatting",
+      "decision": "signed",
+      "operator": "DTY",
+      "at": "2026-12-01T13:20:00.000Z",
+      "note": "pad_zero 口径 = 补到 16 字节整数倍、已对齐不补（与 §A.2 同口径）；整条 B 串由演示过程 CCM_Format（ccm_b0 + ccm_aad_len_prefix + pq_byte_concat + pad_zero）组装，verify:demos 对三个 Example 逐字节比对。",
+      "fingerprint": "02-Formatting|build|6|0|2|0a7097cf",
+      "standardName": "NIST SP 800-38C",
+      "clauseTitle": "CCM — B0、AAD 与计数器编码原语",
+      "currentFingerprint": "02-Formatting|build|6|0|2|0a7097cf",
+      "fingerprintMatches": true
+    },
+    {
+      "standardId": "sp800-38c-ccm",
+      "clauseId": "03-CBC-MAC",
+      "decision": "signed",
+      "operator": "DTY",
+      "at": "2026-12-01T13:20:00.000Z",
+      "note": "CBC-MAC 由端点块 ccm_cbc_mac 吸收整链（逐块循环在生成器闭包内，画布上按端点块计 canvas）；B 串组装由 CCM_Format 演示覆盖。",
+      "fingerprint": "03-CBC-MAC|build|3|0|1|216b7bd5",
+      "standardName": "NIST SP 800-38C",
+      "clauseTitle": "CCM — CBC-MAC 认证原语",
+      "currentFingerprint": "03-CBC-MAC|build|3|0|1|216b7bd5",
+      "fingerprintMatches": true
+    },
+    {
+      "standardId": "sp800-38c-ccm",
+      "clauseId": "04-CTR",
+      "decision": "signed",
+      "operator": "DTY",
+      "at": "2026-12-01T13:20:00.000Z",
+      "note": "计数器密钥流与标签掩码按基元组合（ccm_counter_block → data_int_list_to_bytes → aes_encrypt_block、data_bytes_xor、pq_bytes_slice）；连接由探针实测。",
+      "fingerprint": "04-CTR|build|4|0|1|d18c306f",
+      "standardName": "NIST SP 800-38C",
+      "clauseTitle": "CCM — CTR 加密原语",
+      "currentFingerprint": "04-CTR|build|4|0|1|d18c306f",
+      "fingerprintMatches": true
+    }
+  ]
+}

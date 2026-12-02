@@ -9,7 +9,7 @@
     @keydown.esc="emit('close')"
   >
     <div class="ip" role="dialog" :aria-modal="!docked" :aria-label="ui('intakeTitle')">
-      <div class="section-head section-head--divided">
+      <div class="section-head">
         <span class="section-title">{{ ui('intakeTitle') }}</span>
         <div class="section-actions">
           <button

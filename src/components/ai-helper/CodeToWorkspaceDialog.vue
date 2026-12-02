@@ -14,7 +14,7 @@
       :aria-modal="!docked"
       :aria-label="ui('codeToWorkspaceTitle')"
     >
-      <div class="section-head section-head--divided">
+      <div class="section-head">
         <span class="section-title">{{ ui('codeToWorkspaceTitle') }}</span>
         <div class="section-actions">
           <button
@@ -209,6 +209,11 @@
               </ul>
             </div>
 
+            <!-- 模型只解释、不产出块：两类解释落在诊断之后，不参与上面任何判定。
+                 缺块（没搭出来）与语义漂移（搭出来了但可能算得不一样）各成一条，
+                 挂载与来源标签口径收在 CodeToWorkspaceAdvice 里。 -->
+            <CodeToWorkspaceAdvice :gaps="gapSignals" :drifts="driftCases" :file-name="fileName" />
+
             <MissingBlockReportBar />
 
             <p v-if="!blockTotal" class="c2w-hint c2w-hint--warn">{{ ui('codeToWorkspaceNoBlocks') }}</p>
@@ -255,6 +260,7 @@
 
 import { computed, ref, watch } from 'vue';
 
+import CodeToWorkspaceAdvice from '@/components/ai-helper/CodeToWorkspaceAdvice.vue';
 import MissingBlockReportBar from '@/components/ai-helper/MissingBlockReportBar.vue';
 import ReversedProjectSummary from '@/components/ai-helper/ReversedProjectSummary.vue';
 import { useCodeToWorkspaceView } from '@/components/ai-helper/useCodeToWorkspaceView';
@@ -333,6 +339,8 @@ const mergedIncludes = computed(() => result.value?.cIncludes ?? []);
 // 派生视图（路径判别、诊断标签、扩展名提示）单列在组合函数里，面板模板与样式已近 500 行上限。
 const {
   blockTotal,
+  gapSignals,
+  driftCases,
   shownDiagnostics,
   unsupportedLanguage,
   foreignDefs,
