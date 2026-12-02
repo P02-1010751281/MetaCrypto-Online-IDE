@@ -447,6 +447,10 @@
   "js": {
    "driver": "console.log(sha256Compress([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19], sha256Pad([0x61,0x62,0x63])).map(w=>(w>>>0).toString(16).padStart(8,'0')).join(''));",
    "expect": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+  },
+  "c": {
+   "driver": "",
+   "expect": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
   }
  },
  "ML-KEM-Atomic.json": {
