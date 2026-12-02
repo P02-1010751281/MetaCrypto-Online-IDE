@@ -2,7 +2,11 @@
  * SM9 Python 内嵌实现（sm9-field）：从 blocks.ts 按行区间原样搬出。
  */
 
-export const SM9_PRELUDE_FIELD: string[] = [
+import { registerSm3Hash } from '../hash/sm3';
+
+export function sm9PreludeField(): string[] {
+  const sm3 = registerSm3Hash();
+  return [
     'import hashlib',
     '',
     '# ---------- curve constants (GB/T 38635.1-2020 / GM/T 0044.1-2016) ----------',
@@ -37,43 +41,9 @@ export const SM9_PRELUDE_FIELD: string[] = [
     'def sm9_sm3(data: bytes) -> bytes:',
     '    return hashlib.new(\'sm3\', data).digest() if \'sm3\' in hashlib.algorithms_available else sm9_sm3_py(data)',
     '',
-    '# pure python SM3 fallback (identical to hashlib for these inputs)',
+    '# pure python SM3 fallback：复用 hash/sm3.ts 的共享实现（与 hashlib 的 SM3 逐字节相同）',
     'def sm9_sm3_py(data: bytes) -> bytes:',
-    '    IV = [0x7380166f, 0x4914b2b9, 0x172442d7, 0xda8a0600, 0xa96f30bc, 0x163138aa, 0xe38dee4d, 0xb0fb0e4e]',
-    '    def rotl(x, n): return ((x << n) | (x >> (32 - n))) & 0xFFFFFFFF',
-    '    def p0(x): return x ^ rotl(x, 9) ^ rotl(x, 17)',
-    '    def p1(x): return x ^ rotl(x, 15) ^ rotl(x, 23)',
-    '    m = bytearray(data)',
-    '    mlen = len(m) * 8',
-    '    m.append(0x80)',
-    '    while (len(m) * 8) % 512 != 448:',
-    '        m.append(0)',
-    '    m += mlen.to_bytes(8, \'big\')',
-    '    v = list(IV)',
-    '    for off in range(0, len(m), 64):',
-    '        b = m[off:off+64]',
-    '        w = [0]*68',
-    '        for j in range(16):',
-    '            w[j] = (b[j*4] << 24) | (b[j*4+1] << 16) | (b[j*4+2] << 8) | b[j*4+3]',
-    '        for j in range(16, 68):',
-    '            w[j] = (p1(w[j-16] ^ w[j-9] ^ rotl(w[j-3], 15)) ^ rotl(w[j-13], 7) ^ w[j-6]) & 0xFFFFFFFF',
-    '        a, bb, c, d, e, f, g, h = v',
-    '        for j in range(64):',
-    '            if j < 16:',
-    '                ff = a ^ bb ^ c; gg = e ^ f ^ g; t = 0x79cc4519',
-    '            else:',
-    '                ff = (a & bb) | (a & c) | (bb & c); gg = (e & f) | ((~e) & g); t = 0x7a879d8a',
-    '            ss1 = rotl((rotl(a, 12) + e + rotl(t, j % 32)) & 0xFFFFFFFF, 7)',
-    '            ss2 = ss1 ^ rotl(a, 12)',
-    '            tt1 = (ff + d + ss2 + (w[j] ^ w[j+4])) & 0xFFFFFFFF',
-    '            tt2 = (gg + h + ss1 + w[j]) & 0xFFFFFFFF',
-    '            d = c; c = rotl(bb, 9); bb = a; a = tt1',
-    '            h = g; g = rotl(f, 19); f = e; e = p0(tt2)',
-    '        v = [(x ^ y) & 0xFFFFFFFF for x, y in zip(v, [a, bb, c, d, e, f, g, h])]',
-    '    out = b\'\'',
-    '    for x in v:',
-    '        out += x.to_bytes(4, \'big\')',
-    '    return out',
+    '    return bytes(' + sm3 + '(data))',
     '',
     '# ---------- H1/H2 (gmsm internal/sm9 hash: (Hv mod (N-1)) + 1) ----------',
     'def sm9_hash_h(z: bytes, mode: int) -> int:',
@@ -246,3 +216,4 @@ export const SM9_PRELUDE_FIELD: string[] = [
     '    def zero(): return SM9_F12(SM9_F6.zero(), SM9_F6.zero())',
     '',
 ];
+}

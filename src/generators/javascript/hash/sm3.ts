@@ -139,3 +139,35 @@ javascriptGenerator.forBlock['hash_sm3_compress'] = function (
 
   return [compressFn + '(' + v + ', ' + w + ')', Order.ATOMIC];
 };
+
+/** HMAC 输入规约：UTF-8 文本 / Uint8Array / 字节数组 → Uint8Array（SM3-HMAC 与 HMAC-SHA-256 共用） */
+export function registerHmacInputBytes(): string {
+  const utf8ToBytes = registerUtf8ToBytes();
+  return javascriptGenerator.provideFunction_('hmacInputBytes', [
+    'function ' + javascriptGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(value) {',
+    '  if (typeof value === "string") return ' + utf8ToBytes + '(value);',
+    '  // ArrayBuffer.isView 跨 realm 有效（jsdom/Pyodide 的 Uint8Array 与生成代码不同 realm）',
+    '  if (ArrayBuffer.isView(value)) return Uint8Array.from(value);',
+    '  if (!Array.isArray(value)) throw new TypeError("HMAC input must be UTF-8 text or byte values from 0 to 255");',
+    '  for (let i = 0; i < value.length; i++) { const byte = value[i]; if (typeof byte !== "number" || !Number.isInteger(byte) || byte < 0 || byte > 255) throw new TypeError("HMAC input must be UTF-8 text or byte values from 0 to 255"); }',
+    '  return Uint8Array.from(value);',
+    '}',
+  ]);
+}
+
+/** SM3-HMAC（GB/T 32905 + RFC 2104）：PBKDF2 / GM-RNG / hash_hmac 的 SM3 分支共用，返回字节数组 */
+export function registerSm3Hmac(): string {
+  const hash = registerSm3Hash();
+  const inputBytes = registerHmacInputBytes();
+  return javascriptGenerator.provideFunction_('sm3Hmac', [
+    'function ' + javascriptGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(key,msg){',
+    '  key = ' + inputBytes + '(key);',
+    '  msg = ' + inputBytes + '(msg);',
+    '  var kk = Array.from(key);',
+    '  if(kk.length>64) kk = ' + hash + '(kk);',
+    '  while(kk.length<64) kk.push(0);',
+    '  var ipad=kk.map(function(x){return x^0x36;}),opad=kk.map(function(x){return x^0x5c;});',
+    '  return ' + hash + '(opad.concat(' + hash + '(ipad.concat(Array.from(msg)))));',
+    '}',
+  ]);
+}

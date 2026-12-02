@@ -3,72 +3,20 @@
  * GB/T 32918.2-2016（附录 A 示例 1，Fp-256 测试曲线）
  *
  * 内嵌全套（一次 provideFunction_ 注册去重）：
- *   sm3_hash  —— 与 remaining.ts hash_hmac SM3 分支同体（GB/T 32905）
+ *   sm3_hash  —— 复用 hash/sm3.ts 的 registerSm3Hash()（GB/T 32905）
  *   sm2_za    —— ZA = SM3(ENTLA ‖ IDA ‖ a ‖ b ‖ Gx ‖ Gy ‖ PAx ‖ PAy)
  *   sm2_sign  —— e = SM3(ZA ‖ M)；r/s 公式；输出 r‖s 各 32 字节大端
  *   sm2_verify —— 校验 PA；t = (r+s) mod n，[s]G + [t]PA，R = (e + x0') mod n == r
  * 原生 int + pow(a,-1,m) 模逆。官方向量 ZA/e/r/s 全 PASS。
  */
 import { pythonGenerator, Order } from 'blockly/python';
+import { registerSm3Hash } from '../hash/sm3';
 import type { Block } from 'blockly/core';
 
-/** SM2 全套内嵌函数（sm3_hash/sm2_za/sm2_sign/sm2_verify 均在模块作用域，driver 可直接调用） */
+/** SM2 全套内嵌函数（sm2_za/sm2_sign/sm2_verify 及共享 sm3_hash 均在模块作用域，driver 可直接调用） */
 function registerSm2(): string {
+  const sm3 = registerSm3Hash();
   return pythonGenerator.provideFunction_('sm2_sign', [
-    'def sm3_hash(input):',
-    '    if isinstance(input, str):',
-    '        input = input.encode("utf-8")',
-    '    m = list(input)',
-    '    m_len_bits = len(m) * 8',
-    '    kk = (448 - m_len_bits - 1) % 512',
-    '    if kk < 0:',
-    '        kk += 512',
-    '    m = m + [0x80] + [0] * (kk // 8) + [0] * 8',
-    '    for i in range(4):',
-    '        m[-1 - i] = (m_len_bits >> (8 * i)) & 0xFF',
-    '    def rotl(x, n):',
-    '        return ((x << n) | (x >> (32 - n))) & 0xFFFFFFFF',
-    '    def p0(x):',
-    '        return x ^ rotl(x, 9) ^ rotl(x, 17)',
-    '    def p1(x):',
-    '        return x ^ rotl(x, 15) ^ rotl(x, 23)',
-    '    IV = [0x7380166F, 0x4914B2B9, 0x172442D7, 0xDA8A0600, 0xA96F30BC, 0x163138AA, 0xE38DEE4D, 0xB0FB0E4E]',
-    '    v = list(IV)',
-    '    for off in range(0, len(m), 64):',
-    '        b = m[off:off + 64]',
-    '        w = [0] * 68',
-    '        for j in range(16):',
-    '            w[j] = (b[j * 4] << 24) | (b[j * 4 + 1] << 16) | (b[j * 4 + 2] << 8) | b[j * 4 + 3]',
-    '        for j in range(16, 68):',
-    '            w[j] = (p1(w[j - 16] ^ w[j - 9] ^ rotl(w[j - 3], 15)) ^ rotl(w[j - 13], 7) ^ w[j - 6]) & 0xFFFFFFFF',
-    '        a, b2, c, d, e, f, g, h = v',
-    '        for j in range(64):',
-    '            if j < 16:',
-    '                ff = a ^ b2 ^ c',
-    '                gg = e ^ f ^ g',
-    '                t = 0x79CC4519',
-    '            else:',
-    '                ff = (a & b2) | (a & c) | (b2 & c)',
-    '                gg = (e & f) | ((~e) & g)',
-    '                t = 0x7A879D8A',
-    '            ss1 = rotl((rotl(a, 12) + e + rotl(t, j % 32)) & 0xFFFFFFFF, 7)',
-    '            ss2 = ss1 ^ rotl(a, 12)',
-    '            tt1 = (ff + d + ss2 + (w[j] ^ w[j + 4])) & 0xFFFFFFFF',
-    '            tt2 = (gg + h + ss1 + w[j]) & 0xFFFFFFFF',
-    '            d = c',
-    '            c = rotl(b2, 9)',
-    '            b2 = a',
-    '            a = tt1',
-    '            h = g',
-    '            g = rotl(f, 19)',
-    '            f = e',
-    '            e = p0(tt2)',
-    '        v = [(x ^ y) & 0xFFFFFFFF for x, y in zip(v, [a, b2, c, d, e, f, g, h])]',
-    '    out = []',
-    '    for x in v:',
-    '        out += [(x >> 24) & 0xFF, (x >> 16) & 0xFF, (x >> 8) & 0xFF, x & 0xFF]',
-    '    return out',
-    '',
     'def sm2_params():',
     '    return {',
     '        "p": 0x8542D69E4C044F18E8B92435BF6FF7DE457283915C45517D722EDB8B08F1DFC3,',
@@ -147,7 +95,7 @@ function registerSm2(): string {
     '    z += sm2_big_to_bytes(C["a"], 32) + sm2_big_to_bytes(C["b"], 32)',
     '    z += sm2_big_to_bytes(C["gx"], 32) + sm2_big_to_bytes(C["gy"], 32)',
     '    z += sm2_big_to_bytes(sm2_to_big(pax), 32) + sm2_big_to_bytes(sm2_to_big(pay), 32)',
-    '    return sm3_hash(z)',
+    '    return ' + sm3 + '(z)',
     '',
     'def ' + pythonGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(da, ida, msg, k):',
     '    C = sm2_params()',
@@ -156,7 +104,7 @@ function registerSm2(): string {
     '        raise ValueError("SM2: invalid private key")',
     '    PA = sm2_point_mul(d, (C["gx"], C["gy"]))',
     '    za = sm2_za(ida, PA[0], PA[1])',
-    '    e = sm2_to_big(sm3_hash(za + list(msg)))',
+    '    e = sm2_to_big(' + sm3 + '(za + list(msg)))',
     '    random_k = k is None or (type(k) is str and k == "")',
     '    if random_k:',
     '        import secrets',
@@ -189,7 +137,7 @@ function registerSm2(): string {
     '    if not sm2_public_key_is_valid(PA):',
     '        return False',
     '    za = sm2_za(ida, pax, pay)',
-    '    e = sm2_to_big(sm3_hash(za + list(msg)))',
+    '    e = sm2_to_big(' + sm3 + '(za + list(msg)))',
     '    G = (C["gx"], C["gy"])',
     '    pt = sm2_point_add(sm2_point_mul(ss, G), sm2_point_mul(t, PA))',
     '    if pt is None:',

@@ -3,7 +3,7 @@
  */
 import { pythonGenerator, Order } from 'blockly/python';
 import type { Block } from 'blockly/core';
-import { registerSm3LengthField } from './hash/sm3';
+import { registerHmacInputBytes, registerSm3Hmac } from './hash/sm3';
 
 // ═══ M3 数学 ═══════════════════════════════════════════
 
@@ -103,85 +103,13 @@ pythonGenerator.forBlock['bn_sub'] = _bnPy('-');
 pythonGenerator.forBlock['bn_mul'] = _bnPy('*');
 pythonGenerator.forBlock['bn_div'] = _bnPy('//');
 
-function registerHmacInputBytes(): string {
-  return pythonGenerator.provideFunction_('hmac_input_bytes', [
-    'def ' + pythonGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(value):',
-    '    if isinstance(value, str): return value.encode("utf-8")',
-    '    if isinstance(value, (bytes, bytearray)): return bytes(value)',
-    '    if not isinstance(value, (list, tuple)) or any(isinstance(byte, bool) or not isinstance(byte, (int, float)) or not 0 <= byte <= 255 or int(byte) != byte for byte in value): raise ValueError("HMAC input must be UTF-8 text or byte values from 0 to 255")',
-    '    return bytes(int(byte) for byte in value)',
-  ]);
-}
-
 pythonGenerator.forBlock['hash_hmac'] = function(b: Block): [string, number] {
   const key = pythonGenerator.valueToCode(b,'KEY',Order.ATOMIC)||'b""';
   const msg = pythonGenerator.valueToCode(b,'MSG',Order.ATOMIC)||'b""';
   const hash = b.getFieldValue('HASH')||'SHA-256';
   const inputBytes = registerHmacInputBytes();
   if (hash === 'SM3') {
-    const lengthField = registerSm3LengthField();
-    const fn = pythonGenerator.provideFunction_('sm3_hmac', [
-      'def '+pythonGenerator.FUNCTION_NAME_PLACEHOLDER_+'(key,msg):',
-      '    key = ' + inputBytes + '(key)',
-      '    msg = ' + inputBytes + '(msg)',
-      '    def sm3_hash(input):',
-      '        m = list(input)',
-      '        m_len_bits = len(m) * 8',
-      '        kk = (448 - m_len_bits - 1) % 512',
-      '        if kk < 0:',
-      '            kk += 512',
-      '        m = m + [0x80] + [0] * (kk // 8) + [0] * 8',
-      '        m[-8:] = ' + lengthField + '(len(input))',
-      '        def rotl(x, n):',
-      '            return ((x << n) | (x >> (32 - n))) & 0xFFFFFFFF',
-      '        def p0(x):',
-      '            return x ^ rotl(x, 9) ^ rotl(x, 17)',
-      '        def p1(x):',
-      '            return x ^ rotl(x, 15) ^ rotl(x, 23)',
-      '        IV = [0x7380166f,0x4914b2b9,0x172442d7,0xda8a0600,0xa96f30bc,0x163138aa,0xe38dee4d,0xb0fb0e4e]',
-      '        v = list(IV)',
-      '        for off in range(0, len(m), 64):',
-      '            b = m[off:off+64]',
-      '            w = [0]*68',
-      '            for j in range(16):',
-      '                w[j] = (b[j*4]<<24) | (b[j*4+1]<<16) | (b[j*4+2]<<8) | b[j*4+3]',
-      '            for j in range(16, 68):',
-      '                w[j] = (p1(w[j-16]^w[j-9]^rotl(w[j-3],15)) ^ rotl(w[j-13],7) ^ w[j-6]) & 0xFFFFFFFF',
-      '            a,b2,c,d,e,f,g,h = v',
-      '            for j in range(64):',
-      '                if j < 16:',
-      '                    ff = a ^ b2 ^ c',
-      '                    gg = e ^ f ^ g',
-      '                    t = 0x79cc4519',
-      '                else:',
-      '                    ff = (a & b2) | (a & c) | (b2 & c)',
-      '                    gg = (e & f) | ((~e) & g)',
-      '                    t = 0x7a879d8a',
-      '                ss1 = rotl((rotl(a,12) + e + rotl(t, j % 32)) & 0xFFFFFFFF, 7)',
-      '                ss2 = ss1 ^ rotl(a, 12)',
-      '                tt1 = (ff + d + ss2 + (w[j] ^ w[j+4])) & 0xFFFFFFFF',
-      '                tt2 = (gg + h + ss1 + w[j]) & 0xFFFFFFFF',
-      '                d = c',
-      '                c = rotl(b2, 9)',
-      '                b2 = a',
-      '                a = tt1',
-      '                h = g',
-      '                g = rotl(f, 19)',
-      '                f = e',
-      '                e = p0(tt2)',
-      '            v = [(x ^ y) & 0xFFFFFFFF for x, y in zip(v, [a,b2,c,d,e,f,g,h])]',
-      '        out = []',
-      '        for x in v:',
-      '            out += [(x>>24)&0xFF, (x>>16)&0xFF, (x>>8)&0xFF, x&0xFF]',
-      '        return out',
-      '    k = list(key)',
-      '    if len(k) > 64:',
-      '        k = sm3_hash(k)',
-      '    k = k + [0] * (64 - len(k))',
-      '    ipad = [x ^ 0x36 for x in k]',
-      '    opad = [x ^ 0x5c for x in k]',
-      '    return bytes(sm3_hash(opad + sm3_hash(ipad + list(msg))))',
-    ]);
+    const fn = registerSm3Hmac();
     return [fn+'('+key+','+msg+')', Order.ATOMIC];
   }
   const h = '\'sha256\'';

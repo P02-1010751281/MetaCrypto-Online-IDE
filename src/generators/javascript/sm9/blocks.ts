@@ -10,14 +10,14 @@
  */
 import { javascriptGenerator, Order } from 'blockly/javascript';
 import type { Block } from 'blockly/core';
-import { SM9_PRELUDE_FIELD } from './sm9-field';
+import { sm9PreludeField } from './sm9-field';
 import { SM9_PRELUDE_CURVES } from './sm9-curves';
 import { SM9_PRELUDE_PAIRING } from './sm9-pairing';
 
 /** SM9 全套内嵌函数（常数/塔域/配对/四入口均在模块作用域，driver 可直接调用） */
 function registerSm9(): string {
   return javascriptGenerator.provideFunction_('sm9Sign', [
-    ...SM9_PRELUDE_FIELD,
+    ...sm9PreludeField(),
     ...SM9_PRELUDE_CURVES,
     ...SM9_PRELUDE_PAIRING,
   ]);

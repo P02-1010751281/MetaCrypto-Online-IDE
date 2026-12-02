@@ -15373,3 +15373,51 @@ holdout2  14/15（g05、g13）    holdout3   9/10（t08）    holdout4   8/10（
   退役行比普通行多一行高（替代说明独占一行），窄栏下链会被截断（`title` 可看全文）。
 - 未做：把 `ccm_ctr` 之类「契约原子块但名字像模式」的块降权——它 `objectType=contract`，
   不属退役身份，超出本次口径。
+
+## §218 SM3 族生成器去重：−577 行，12 份生成输出逐字节相同（2026-12-02 夜）
+
+### 218.1 起点：先换判据再动手
+
+上一轮按「闭包行数大」筛出 29 个候选，抽查发现 `ccm_cbc_mac`/`ccm_ctr` 的闭包**已经复用**
+`aes_encrypt_block`（`src/generators/python/ccm/blocks.ts` 头注释与 `registerAesEcb` 调用可证），
+大不等于重复。于是换判据重扫（`2026-12-02-generator-duplication-screen.md`）：
+**同一操作在生成器里有几份实现**。结果 45 块 / 14 组 / 约 1268 行可省，最大一组是 SM3 族 462 行。
+
+### 218.2 做法：抽共享 helper，让 10 个块/语言调用
+
+在 `hash/sm3.ts`（py/js 各一份）补 `registerSm3Hmac()` 与 `registerHmacInputBytes()`，然后让
+GM-RNG / PBKDF2 / hash_hmac / SM2（加密与签名的 KDF）/ SM9（回落路径）调用它们，
+删掉各自的整段内联实现。**先证等价再合并**：合并前逐份 diff 三份 HMAC，确认差异只有
+4 字节 vs 8 字节长度字段（bitLen < 2^32 时高 4 字节恒 0，逐字节相同）与输入规约宽严。
+
+### 218.3 读数：生成器源 −577 行，生成代码 12 份逐字节相同
+
+```text
+生成器源（16 文件）  2842 → 2265 行（净 −577）
+组 1 SM3-HMAC −327   组 2 SM2 内联 SM3 −186   组 3 SM9 回落 −64
+对拍：改前快照 vs 改后重生成，五个 Demo + 最小 hash_hmac 工作区，py/js 各 6 份 = 12 份 cmp 全 SAME
+真值：hashlib.new('sm3') / hmac(...,'sm3') 与 openssl dgst -sm3 复核
+覆盖：HMAC 99 组（key 0/1/55/56/63/64/65/100/200 × msg 0/1/55/56/63/64/65/119/120/128/1000）× 3 份实现；SM3 14 个长度 + "abc"；SM9 同长度集合
+官方向量：SM3("abc")=66c7f0f4…、SM3("" )=1ab21d83…、SM3("abcd"*16)=debe9ff9…
+结构证据：合并后三份 sm3_hmac 体变成同一段（py 10 行 / js 9 行），sha256 分别 79f4819b… / 67278216…；每个生成程序里 sm3_hash 定义数 = 1（改前 SM2/SM9 各带一份）
+```
+
+### 218.4 代价（必须一起记）
+
+1. **单块 Demo 的生成代码变长** +11~+53 行：共享实现是「长度字段 + pad + compress + hash + 输入规约」
+   一套，比原内联的单函数大；多族工作区（PBKDF2-SM3 + SM2-Sign + SM9-Sign）则只剩 1 份 SM3，
+   改前三族各带一份（67/54/35 行）。这是「生成器去重」的固有取舍，不是笔误。
+2. **输入校验变严**：非法输入（元素 >255 等）现在统一抛 `TypeError`/`ValueError`；改前
+   `gmdrbg`/`pbkdf2` 的内联版对部分非法输入不校验。合法输入输出不变，测试里没有断言这些错误文案的用例。
+3. SM9 保留 `sm9_sm3_py` 名字（改为 2 行包装）：`ai-helper/reverse/closure-names.json` 登记了它，
+   删名会让 `ai-helper-closures check` 判产物过期（保留后 `CLOSURE_CHECK ok names=317`）。
+
+### 218.5 门禁
+
+`verify:all` **RC=0**（模板 29/29、Demo 68/68、面板 chrome 0 错）；`verify:demos` 68/68；
+`verify:templates` 29/29；16 个相关测试文件 161 例全过；`vue-tsc` 0 错；`eslint` 0 错 0 警；
+`ai-helper-closures check` 317 名。
+
+### 218.6 未做
+
+SM2 核心 7 函数、SHAKE XOF、Falcon SamplerZ、CMAC-SM4、AES S 盒五组未动（分批，见扫描报告 §7）。

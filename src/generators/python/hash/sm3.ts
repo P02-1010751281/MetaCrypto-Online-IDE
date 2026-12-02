@@ -132,3 +132,32 @@ pythonGenerator.forBlock['hash_sm3_compress'] = function (
   const fn = registerSm3Compress();
   return [fn + '(' + v + ', ' + w + ')', Order.ATOMIC];
 };
+
+/** HMAC 输入规约：UTF-8 文本 / bytes / 字节列表 → bytes（SM3-HMAC 与 HMAC-SHA-256 共用） */
+export function registerHmacInputBytes(): string {
+  return pythonGenerator.provideFunction_('hmac_input_bytes', [
+    'def ' + pythonGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(value):',
+    '    if isinstance(value, str): return value.encode("utf-8")',
+    '    if isinstance(value, (bytes, bytearray)): return bytes(value)',
+    '    if not isinstance(value, (list, tuple)) or any(isinstance(byte, bool) or not isinstance(byte, (int, float)) or not 0 <= byte <= 255 or int(byte) != byte for byte in value): raise ValueError("HMAC input must be UTF-8 text or byte values from 0 to 255")',
+    '    return bytes(int(byte) for byte in value)',
+  ]);
+}
+
+/** SM3-HMAC（GB/T 32905 + RFC 2104）：PBKDF2 / GM-RNG / hash_hmac 的 SM3 分支共用，返回 bytes */
+export function registerSm3Hmac(): string {
+  const hash = registerSm3Hash();
+  const inputBytes = registerHmacInputBytes();
+  return pythonGenerator.provideFunction_('sm3_hmac', [
+    'def ' + pythonGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(key,msg):',
+    '    key = ' + inputBytes + '(key)',
+    '    msg = ' + inputBytes + '(msg)',
+    '    k = list(key)',
+    '    if len(k) > 64:',
+    '        k = ' + hash + '(k)',
+    '    k = k + [0] * (64 - len(k))',
+    '    ipad = [x ^ 0x36 for x in k]',
+    '    opad = [x ^ 0x5c for x in k]',
+    '    return bytes(' + hash + '(opad + ' + hash + '(ipad + list(msg))))',
+  ]);
+}

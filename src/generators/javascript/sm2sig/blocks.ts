@@ -3,7 +3,7 @@
  * GB/T 32918.2-2016（附录 A 示例 1，Fp-256 测试曲线）
  *
  * 内嵌全套（一次 provideFunction_ 注册去重）：
- *   sm3Hash —— 与 remaining.ts hash_hmac SM3 分支同体（GB/T 32905）
+ *   sm3Hash —— 复用 hash/sm3.ts 的 registerSm3Hash()（GB/T 32905）
  *   sm2Za   —— ZA = SM3(ENTLA ‖ IDA ‖ a ‖ b ‖ Gx ‖ Gy ‖ PAx ‖ PAy)
  *   sm2Sign —— e = SM3(ZA ‖ M)；r/s 公式；输出 r‖s 各 32 字节大端
  *   sm2Verify —— 校验 PA；t = (r+s) mod n，[s]G + [t]PA，R = (e + x0') mod n == r
@@ -11,53 +11,13 @@
  * （demos/tests.json 的 procedures/SM2-Sign.json）。
  */
 import { javascriptGenerator, Order } from 'blockly/javascript';
+import { registerSm3Hash } from '../hash/sm3';
 import type { Block } from 'blockly/core';
 
-/** SM2 全套内嵌函数（sm3Hash/sm2Za/sm2Sign/sm2Verify 均在模块作用域，driver 可直接调用） */
+/** SM2 全套内嵌函数（sm2Za/sm2Sign/sm2Verify 及共享 sm3Hash 均在模块作用域，driver 可直接调用） */
 function registerSm2(): string {
+  const sm3 = registerSm3Hash();
   return javascriptGenerator.provideFunction_('sm2Sign', [
-    // ── SM3（GB/T 32905，与 remaining.ts hash_hmac SM3 分支完全同体）──
-    'function sm3Hash(input){',
-    '  if (typeof input==="string") input=new TextEncoder().encode(input);',
-    '  else if (Array.isArray(input)) input=Uint8Array.from(input);',
-    '  var IV=[0x7380166f,0x4914b2b9,0x172442d7,0xda8a0600,0xa96f30bc,0x163138aa,0xe38dee4d,0xb0fb0e4e];',
-    '  var P0=function(x){return x^((x<<9)|(x>>>23))^((x<<17)|(x>>>15));};',
-    '  var P1=function(x){return x^((x<<15)|(x>>>17))^((x<<23)|(x>>>9));};',
-    '  var FF0=function(x,y,z){return x^y^z;},FF1=function(x,y,z){return (x&y)|(x&z)|(y&z);};',
-    '  var GG0=function(x,y,z){return x^y^z;},GG1=function(x,y,z){return (x&y)|(~x&z);};',
-    '  var T=[0x79cc4519,0x7a879d8a];',
-    '  var mLen=input.length,mLenBits=mLen*8;',
-    '  var kk=(448-mLenBits-1)%512; if(kk<0)kk+=512;',
-    '  var padded=new Uint8Array(mLen+1+Math.floor(kk/8)+8);',
-    '  padded.set(input); padded[mLen]=0x80;',
-    '  // 512 位长度字段 8 字节大端（Math.floor 防 >>> 位移回绕）',
-    '  for(var i=0;i<8;i++) padded[padded.length-1-i]=Math.floor(mLenBits/Math.pow(2,8*i))&0xFF;',
-    '  var V=IV.slice();',
-    '  for(var off=0;off<padded.length;off+=64){',
-    '    var B=new Array(16);',
-    '    for(var j=0;j<16;j++){var bj=off+j*4;B[j]=((padded[bj]<<24)|(padded[bj+1]<<16)|(padded[bj+2]<<8)|padded[bj+3])>>>0;}',
-    '    var W=new Array(68);',
-    '    for(var j=0;j<16;j++) W[j]=B[j];',
-    '    for(var j=16;j<68;j++) W[j]=(P1(W[j-16]^W[j-9]^((W[j-3]<<15)|(W[j-3]>>>17)))^((W[j-13]<<7)|(W[j-13]>>>25))^W[j-6])>>>0;',
-    '    var A=V[0],B2=V[1],C=V[2],D=V[3],E=V[4],F=V[5],G=V[6],H=V[7];',
-    '    for(var j=0;j<64;j++){',
-    '      var SS1=(((A<<12)|(A>>>20))+E+((T[j<16?0:1]<<j)|(T[j<16?0:1]>>>(32-j))))>>>0;',
-    '      SS1=((SS1<<7)|(SS1>>>25))>>>0;',
-    '      var SS2=(SS1^((A<<12)|(A>>>20)))>>>0;',
-    '      var W1=(W[j]^W[j+4])>>>0;',
-    '      var TT1,TT2;',
-    '      if(j<16){TT1=(FF0(A,B2,C)+D+SS2+W1)>>>0;TT2=(GG0(E,F,G)+H+SS1+W[j])>>>0;}',
-    '      else{TT1=(FF1(A,B2,C)+D+SS2+W1)>>>0;TT2=(GG1(E,F,G)+H+SS1+W[j])>>>0;}',
-    '      D=C;C=((B2<<9)|(B2>>>23))>>>0;B2=A;A=TT1>>>0;H=G;',
-    '      G=((F<<19)|(F>>>13))>>>0;F=E;E=P0(TT2)>>>0;',
-    '    }',
-    '    V=[(A^V[0])>>>0,(B2^V[1])>>>0,(C^V[2])>>>0,(D^V[3])>>>0,(E^V[4])>>>0,(F^V[5])>>>0,(G^V[6])>>>0,(H^V[7])>>>0];',
-    '  }',
-    '  var out=[];',
-    '  for(var i=0;i<8;i++) out.push((V[i]>>>24)&0xFF,(V[i]>>>16)&0xFF,(V[i]>>>8)&0xFF,V[i]&0xFF);',
-    '  return out;',
-    '}',
-    '',
     '// ── SM2 Fp-256 测试曲线（GB/T 32918.2-2016 附录 A 示例 1）──',
     'function sm2Params() {',
     '  return {',
@@ -147,7 +107,7 @@ function registerSm2(): string {
     '  z=z.concat(Array.from(idaBytes));',
     '  z=z.concat(sm2BigToBytes(C.a,32),sm2BigToBytes(C.b,32),sm2BigToBytes(C.gx,32),sm2BigToBytes(C.gy,32));',
     '  z=z.concat(sm2BigToBytes(sm2ToBig(pax),32),sm2BigToBytes(sm2ToBig(pay),32));',
-    '  return sm3Hash(z);',
+    '  return ' + sm3 + '(z);',
     '}',
     '',
     // ── 主入口（provideFunction_ 注册名 = sm2Sign）──
@@ -157,7 +117,7 @@ function registerSm2(): string {
     '  if (d<=0n||d>=C.n-1n) throw new Error("SM2: invalid private key");',
     '  var PA=sm2PointMul(d,{x:C.gx,y:C.gy});',
     '  var za=sm2Za(ida,PA.x,PA.y);',
-    '  var e=sm2ToBig(sm3Hash(za.concat(Array.from(msg))));',
+    '  var e=sm2ToBig(' + sm3 + '(za.concat(Array.from(msg))));',
     '  var randomK=k===undefined||k===null||(typeof k==="string"&&k.length===0);',
     '  var kk,rnd=randomK?new Uint8Array(32):null;',
     '  if (!randomK) {',
@@ -188,7 +148,7 @@ function registerSm2(): string {
     '  var PA={x:sm2ToBig(pax),y:sm2ToBig(pay)};',
     '  if (!sm2PublicKeyIsValid(PA)) return false;',
     '  var za=sm2Za(ida,pax,pay);',
-    '  var e=sm2ToBig(sm3Hash(za.concat(Array.from(msg))));',
+    '  var e=sm2ToBig(' + sm3 + '(za.concat(Array.from(msg))));',
     '  var G={x:C.gx,y:C.gy};',
     '  var pt=sm2PointAdd(sm2PointMul(ss,G),sm2PointMul(t,PA));',
     '  if (pt===null) return false;',
