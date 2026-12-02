@@ -1,302 +1,144 @@
-# MetaCrypto Online IDE system architecture
+# MetaCrypto Online IDE System Architecture
 
+This file records structural facts only. Rules and prohibitions live in `RULES.md`.
 
 ## Overall architecture
 
 ```mermaid
 flowchart TB
-    TAURI["Tauri Desktop Shell"]
-    subgraph VUE["Vue 3 Frontend"]
-        SB["EditorSidebar (panels: Projects / Files / Functions / Docs / Blocks)"]
-        ED["Editor"]
+    TAURI["Tauri desktop shell"]
+    subgraph VUE["Vue 3 frontend"]
         VA["Views / App.vue"]
-        subgraph COMP["Components"]
-            BEV["BlocklyEditor.vue<br/>(wraps Blockly workspace lifecycle)"]
-            CPV["CodePreviewer.vue<br/>(code preview / highlighting)"]
+        SB["EditorSidebar<br/>(projects / files / functions / docs / blocks)"]
+        subgraph COMP["components/"]
+            BEV["BlocklyEditor.vue"]
+            CPV["CodePreviewer.vue"]
         end
-        subgraph CMPO["Composables"]
-            LC["locale.ts"]
+        subgraph CMPO["composables/"]
+            LC["locale/"]
             GT["generator.ts"]
             UEP["useEditorProject.ts"]
             UPD["useProjectDB.ts"]
         end
-        subgraph UTL["Utils"]
-            WC["workspace/core.ts"]
+        subgraph UTL["utils/"]
+            WC["workspace/"]
             TC["toolbox-config.ts"]
-            SZ["serialization"]
-            TH["theme.ts"]
-            MG["migration.ts"]
+            MG["migration/"]
         end
-        subgraph BLK["Blockly Core"]
-            BKS["Blocks · 11 definition directories"]
-            GNS["Generators · JavaScript / Python"]
+        subgraph BLK["Blockly core"]
+            BKS["blocks/ · 38 subdirectories with definitions"]
+            GNS["generators/ · javascript and python"]
         end
-        SB --> CMPO
-        ED --> CMPO
-        VA --> CMPO
-        SB --> COMP
-        ED --> COMP
-        VA --> COMP
-        SB --> UTL
-        ED --> UTL
+        VA & SB --> COMP
+        VA & SB --> CMPO
         VA --> UTL
-        CMPO --> BLK
-        COMP --> BLK
-        UTL --> BLK
+        COMP & CMPO & UTL --> BLK
     end
     TAURI --> VUE
-    VUE --> IDB["IndexedDB (useProjectDB.ts)<br/>project records: workspace XML/JSON + metadata"]
+    VUE --> IDB["IndexedDB<br/>projects: workspace + metadata"]
 ```
 
----
+## Directories and responsibilities
 
-## Vue 3 frontend and Blockly integration pattern
+```
+src/
+├── main.ts, App.vue, app.css, vite-env.d.ts   application shell
+├── assets/        static assets
+├── blocks/        Blockly block definitions, 39 subdirectories
+├── components/    Vue components (incl. ai-helper/, editor/, docs/)
+├── composables/   logic reuse (locale/, generator.ts, useEditorProject.ts, useProjectDB.ts)
+├── constants/     type constants and config
+├── generated/     build-time artifacts (doc-titles.json)
+├── generators/    javascript/ and python/, mirroring blocks/
+├── router/  runtime/  services/  styles/  utils/  views/
+```
 
-MetaCrypto Online IDE does not use a heavyweight third-party Blockly-Vue wrapper library. Instead, it manages the Blockly workspace lifecycle directly through Vue components:
+The 39 subdirectories under `blocks/`: `argon2` `array` `ascon` `bitwise` `ccm` `cmac` `ctrl` `data` `drbg` `ecc` `ecdh` `ecdsa` `eddsa` `falcon` `gcm` `gmdrbg` `grid` `hash` `hkdf` `int16` `int32` `int64` `logic` `mldsa` `numtheory` `pbkdf2` `post-quantum` `procedure` `rsa` `sbox` `sha1` `sha512` `sm2enc` `sm2sig` `sm9` `symmetric` `x25519` `xts` `zuc`. `grid/` has no `index.ts` and is registered technical debt.
 
-The component lifecycle is organized as follows:
+## Layers and dependency direction
 
-1. `onMounted` calls `workspaceApi.initWorkspace(container)`, which performs `Blockly.inject` and registers the S-Box category callback.
-2. `defineExpose` exposes `exportWorkspace`, `loadWorkspace`, `clearWorkspace`, zoom, theme, and refresh methods.
-3. `workspace.addChangeListener` emits `change`; `App.vue` updates save state and triggers autosave.
+Dependencies flow one way: `generators` → `blocks` → `constants`. `runtime` and `services` sit outside this chain and are called by `components` and `composables`.
 
-**Key design principles**:
-- The Blockly workspace is a "controlled component" — all operations are wrapped through the `utils/workspace/` layer
-- Vue components do not touch the Blockly DOM directly; the Composables layer bridges the two
-- Workspace changes bubble up to App.vue as events, triggering storage/state updates
+- `generators` references `blocks`: `src/generators/javascript/procedure/blocks.ts:7`
+- `blocks` references `constants`: `src/blocks/data/number.ts:8`
+- No reverse reference: `grep -rn "from '@cc/generators" src/blocks` returns nothing
 
----
+Package boundaries are expressed with the `@cc/*` alias, mapped in `vite.config.ts:11` and in `tsconfig.json` `paths`. Files inside `blocks/`, `generators/`, `constants/` and `runtime/` use only `@cc/*` and relative imports. Renaming or moving directories requires changing the alias map only, not files inside the packages.
 
-## Module organization
+## Toolchain
 
-### Block definitions (`src/blocks/`)
+Node.js `>=24.0.0`, Vue `^3.5.0`, Blockly `13.2.0`, Vite `^8.0.14`, TypeScript `^6.0.0`, Vitest `^5.0.0`, vue-router `^5.1.0`, Pyodide `^0.25.1`; Tauri in `src-tauri/Cargo.toml`. Lock files are `package-lock.json` and `src-tauri/Cargo.lock`. No Pinia; state lives in `ref`/`reactive` inside `composables/`.
 
-Organized into 11 categories by cryptographic domain, each with its own `index.ts` exporting types and block definitions:
+## Module boundaries and public API
 
-Here, 11 counts domain-definition directories under `src/blocks/`. The runtime toolbox has 17 visible categories, including Blockly built-ins and separate entries for some domains; these counts use different scopes.
+| Entry | Implementation | Call site |
+|---|---|---|
+| `generateCode(workspace, language)` | `composables/generator.ts` | `App.vue` |
+| `initWorkspace` / `exportWorkspace` / `loadWorkspace` | `utils/workspace/index.ts` | `components/BlocklyEditor.vue` |
+| `saveProject` / `getAllProjects` / `deleteProject` | `composables/useProjectDB.ts:66` | `composables/useEditorProject.ts` |
+| `runCode(source, language)` | `runtime/run-code.ts` | `components/CodePreviewer.vue` |
 
-| Directory | Category | Description |
-|------|------|------|
-| `ctrl/` | Control flow | Loops (`ctrl_iterate`) |
-| `data/` | Data & conversion | Numbers, type conversions, bit/byte lengths, seed generation |
-| `array/` | Arrays | Partition utilities (`arr_partition_to_array`) |
-| `logic/` | Logic operations | Compound logic (AND/OR/XOR/NOT) |
-| `bitwise/` | Bit operations | AND/OR/XOR/NOT/shifts/rotations/byte substitution |
-| `sbox/` | S-Box | Dynamic S-Box definition and substitution (CSV import/export support) |
-| `hash/` | Hashing & padding | SM3/SHA-256/SHA-3 padding and compression, SHAKE XOF/PRF |
-| `numtheory/` | Number theory | NTT/INTT/Montgomery reduction, elliptic curves, modular inverse |
-| `ecc/` | Elliptic curves | Curve parameters, point add/double/multiply |
-| `post-quantum/` | Post-quantum | Basics (encode/decode/compress) + advanced (sampling/NTT/vector operations) |
-| `procedure/` | Function wrappers | Cryptographic function templates, standalone return blocks, import/export |
+The message contract between workers and the main thread is in `runtime/contracts/run-chain.ts`.
 
-All block types are aggregated into the `ALL_BLOCK_TYPES` union type in `src/blocks/index.ts`.
+## Run and deploy entry points
 
-### Type system (`src/constants/block-types.ts`)
+| Form | Command | Result |
+|---|---|---|
+| Web dev | `npm run dev` | `http://localhost:3001` (`vite.config.ts:21`, `strictPort`) |
+| Web build | `npm run build` | `dist/` |
+| Desktop dev | `npm run tauri:dev` | Tauri window loading `devUrl` |
+| Desktop build | `npm run tauri:build` | `src-tauri/target/release/` |
 
-MetaCrypto Online IDE defines **cryptographic domain type constants** used for Blockly's `setCheck()`/`setOutput()` connection constraints:
+`src-tauri/tauri.conf.json`: `identifier` is `com.metacrypto.editor`, `frontendDist` is `../dist`. No `.env`; configurable values are written through the UI into browser storage.
 
-| Type constant | Blockly type string | Semantics |
-|---------|-------------------|------|
-| `TYPE_BYTES` | `Bytes` | Byte sequence |
-| `TYPE_INT_LIST` | `IntList` | Integer list / polynomial coefficients |
-| `TYPE_SBOX` | `SBox` | S-box lookup table |
-| `TYPE_NUMBER` | `Number` | Blockly native number |
+## Test layout
 
-The type system also includes a **`TYPE_MAP`** mapping table that defines the underlying language alignment across Blockly ↔ Python ↔ JavaScript:
+`tests/unit/` holds 226 `.test.ts` files, `tests/fixtures/` fixed inputs, `tests/unit/helpers/` helpers. `include` is `tests/**/*.test.ts`, `environment` is `node`. One layer only: `npx vitest run tests/unit/<file>`. Demo and template regression run under `npm run verify:all` and are not part of the unit layer.
 
-| Blockly | Python | JavaScript |
-|---------|--------|-----------|
-| `Bytes` | `bytes` | `Uint8Array` |
-| `IntList` | `list[int]` | `number[]` |
-| `Number` | `int` | `number` |
-| `SBox` | `list[list[int]]` | `number[][]` |
+## Configuration sources
 
-### Code generators (`src/generators/`)
+`vite.config.ts` (build, aliases, dev server), `vite.verify.config.ts` (multi-entry verification build), `vitest.config.ts`, `tsconfig.json` (types and path mapping), `eslint.config.js`, `.dependency-cruiser.cjs` (circular dependencies), `src-tauri/tauri.conf.json` (desktop shell).
 
-A directory structure mirroring `blocks/`:
+## Data storage and external services
+
+IndexedDB, database `blockly-crypto-editor`, version 1 (`src/composables/useProjectDB.ts:4-5`), object store `projects`. A record holds `id`, `name`, `workspace` (serialized XML/JSON), `format`, `language`, `createdAt`, `updatedAt`; upgrades are handled in `onupgradeneeded`, and the app never deletes records automatically.
+
+Model calls go through `services/ai-helper/model/`; the endpoint is user-configured (`baseUrl` in `config.ts`) with no built-in credentials. The timeout is `DEFAULT_TIMEOUT_MS` at 20 000 ms, aborted via `AbortController` (`provider.ts:299`); failures degrade to an error notice and do not block the editor. Document and block search run on local indexes and issue no network requests.
+
+## End-to-end data flow
+
+The call chain below is authoritative; no module keeps a second copy of this state:
 
 ```text
-src/generators/
-├── javascript/
-│   ├── index.ts            ← imports all JS generators
-│   ├── ctrl/ data/ array/  ← corresponding to blocks categories
-│   ├── bit/ logic/ sbox/
-│   └── postquantum/
-└── python/
-    ├── index.ts            ← imports all Python generators
-    └── (same mirrored structure as above)
+drag a block → change event (components/BlocklyEditor.vue:67) → emit('change') → onWorkspaceChanged in App.vue
+  → saveStatus = 'unsaved' → 1500 ms debounce when autosave is on (useEditorProject.ts:216-220)
+  → doSave() (useEditorProject.ts:152) → saveProject() (useProjectDB.ts:66) → IndexedDB writes projects
 ```
 
-Each generator file registers its generation functions via `javascriptGenerator.forBlock['block_type']` or `pythonGenerator.forBlock['block_type']`.
+Branches and failure paths: manual save skips the debounce; a failed save records `'error'`; a failed open records `'load-error'` (`useEditorProject.ts:18`); with autosave off the status stays `'unsaved'` and nothing is written.
 
-### Utility functions (`src/utils/`)
+## State transitions
 
-| File | Responsibility |
-|------|------|
-| `workspace/core.ts` | Blockly workspace creation, destruction, theme switching |
-| `workspace/serialization.ts` | XML/JSON serialization/deserialization, file upload/download, S-Box field migration |
-| `workspace/theme.ts` | Custom Blockly themes (light/dark) |
-| `workspace/index.ts` | `Workspace()` factory function wrapping all workspace operations |
-| `toolbox-config.ts` | Dynamic toolbox configuration (category names based on `Blockly.Msg` i18n) |
-| `migration.ts` | Block type migration map (compatibility with legacy block names) |
-| `errorHandler.ts` | Unified error handling |
+`EditorStatus` has four values (`src/composables/useEditorProject.ts:18`):
 
-### Composables (`src/composables/`)
+`saved` (save succeeded, load finished) → `unsaved`; `unsaved` (workspace changed) → `saved` or `error`; `error` (save failed) → `unsaved` or `saved`; `load-error` (open failed, e.g. a deep link to a missing project) → `saved`. Combinations not listed produce no transition; the state keeps its value.
 
-| File | Responsibility |
-|------|------|
-| `locale.ts` | Internationalization: Blockly language packs + custom UI messages + block labels |
-| `generator.ts` | Calls `javascriptGenerator.workspaceToCode()` / `pythonGenerator.workspaceToCode()` |
-| `useEditorProject.ts` | Editor project management: load/save/new/autosave |
-| `useProjectDB.ts` | IndexedDB CRUD operations (`getAllProjects`, `saveProject`, `deleteProject`, etc.) |
+## Generated artifacts
 
-### Constants (`src/constants/`)
+Overwritten by the next generation: `src/generated/doc-titles.json` (`npm run docs:titles`), `docs/blocks/BLOCK-IO-CONTRACT.json` (`npm run block-io:write`), `src/services/ai-helper/*-index.json` (`npm run docs:index` and friends). Already gitignored: `dist/`, `dist-verify/`, `public/pyodide/`, `spec-runs/candidates/`.
 
-| File | Responsibility |
-|------|------|
-| `code-languages.ts` | Supported language enum (Python / JavaScript) |
-| `workspace-config.ts` | Blockly workspace configuration (grid, zoom, scrollbars, etc.) |
-| `block-types.ts` | Cryptographic type constants (Bytes/IntList/SBox) + TYPE_MAP language alignment table |
+## Extension points
 
----
+| To add | Where |
+|---|---|
+| A block | `src/blocks/<family>/` + `ALL_BLOCK_TYPES` in `src/blocks/index.ts` + both generators + the contract |
+| A generator language | `src/generators/<lang>/` plus an alias in `vite.config.ts` |
+| A sidebar panel | `src/components/editor/` plus `activePanel` in `EditorSidebar.vue` |
+| A document category | `CATEGORY_LABELS` in `DocsView.vue` plus a directory under `docs/` |
+| UI copy | add the Chinese and English keys together in `src/composables/locale/` |
 
-## Code-generation pipeline
+## Cross-platform differences and routing
 
-```text
-User drags blocks
-       │
-       ▼
-Blockly workspace (WorkspaceSvg)
-       │
-       ├── javascriptGenerator.workspaceToCode(workspace)
-       │       │
-       │       ▼
-       │    JavaScript code string
-       │
-       └── pythonGenerator.workspaceToCode(workspace)
-               │
-               ▼
-            Python code string
-                │
-                ▼
-        CodePreviewer.vue (highlight.js highlighting)
-                │
-                ├── Copy to clipboard
-                └── Manually save to file
-```
+Web and desktop share IndexedDB. File import and export use the File API on Web and `dialog.save` with `fs.writeTextFile` on desktop; the switch lives in `utils/workspace/serialization.ts` and is decided by `window.__TAURI__`.
 
-Generation functions are invoked uniformly through `generateCode(workspace, language)` in `generator.ts`.
-
----
-
-## Key data flows
-
-```text
-1. User drags blocks onto the workspace
-       │
-       ▼
-2. Blockly fires a change event
-       │
-       ▼
-3. BlocklyEditor.vue → emit('change')
-       │
-       ▼
-4. App.vue: handleWorkspaceChanged()
-       │
-       ├─ mark saveStatus = 'unsaved'
-       │
-       └─ if autosave is enabled:
-              │
-              ▼
-          after 1.5 s → useEditorProject.doSave()
-              │
-              ▼
-          IndexedDB.saveProject(record)
-              │
-              ▼
-          Serialize the workspace to XML,
-          store as {id, name, workspace, format, language, timestamps}
-```
-
-Export flow:
-```text
-User clicks "Export" → exportWorkspace(format)
-                  │
-                  ├─ XML mode: Blockly.Xml.domToText(Blockly.Xml.workspaceToDom(workspace))
-                  └─ JSON mode: Blockly.serialization.workspaces.save(workspace)
-                             → downloaded as a .xml / .json file (Tauri file dialog or browser download)
-```
-
----
-
-## Internationalization (i18n) strategy
-
-MetaCrypto Online IDE uses **two-layer i18n**:
-
-### Layer 1: Built-in Blockly mechanism
-
-`Blockly.setLocale()` switches Blockly's built-in language packs (`blockly/msg/zh-hans` / `en`).
-Labels, tooltips, and menus of built-in blocks switch automatically.
-
-### Layer 2: Custom message system (`src/composables/locale.ts`)
-
-- `MESSAGES_ZH_HANS` / `MESSAGES_EN`: block labels (e.g. `CRYPTO_BITWISE_AND`, `CRYPTO_SHA3_KECCAK_F_TOOLTIP`)
-- `UI_MESSAGES`: UI text (buttons, hints, status)
-- `BLOCKLY_OVERRIDES_ZH_HANS`: custom overrides for Blockly's built-in Chinese strings
-- `ui(key)`: gets the UI message for the current language
-- `useBlocklyLocale()`: reactive locale switching, automatically refreshes the workspace
-
-**When adding a new block**, you must add the corresponding translation keys to both `MESSAGES_ZH_HANS` and `MESSAGES_EN`.
-
----
-
-## Project storage (IndexedDB)
-
-Database name: `blockly-crypto-editor` / object store: `projects`
-
-```typescript
-interface ProjectRecord {
-  id?: number;         // auto-increment primary key
-  name: string;        // project name
-  workspace: string;   // serialized XML workspace content
-  format: 'json' | 'xml';
-  language: string;    // code language
-  createdAt: string;   // ISO timestamp
-  updatedAt: string;   // ISO timestamp
-}
-```
-
-Accessed through the async CRUD operations in `useProjectDB.ts`, with autosave support (1.5 s debounce).
-
----
-
-## Cross-platform considerations
-
-| Capability | Web browser | Tauri desktop |
-|------|-----------|-----------|
-| Editor | Blockly workspace ✅ | Fully identical ✅ |
-| Storage | IndexedDB | IndexedDB (current approach) |
-| File import/export | Browser File API / download | Tauri `dialog.save` + `fs.writeTextFile` |
-| Performance | Limited by the browser | Native window, better |
-| Packaging | Vite build | `npm run tauri:build` |
-
-The current codebase switches file read/write strategies at runtime by detecting the environment in `serialization.ts` (`window.__TAURI__` or `window.showDirectoryPicker`), so the same code works on both Web and Tauri.
-
----
-
-## Routing
-
-```typescript
-// src/router/index.ts
-const routes = [
-  { path: '/',            name: 'Home',   component: HomeView },
-  { path: '/editor/:id',  name: 'Editor', component: App.vue  },
-  { path: '/docs',        name: 'Docs',   component: DocsView },
-];
-```
-
-- `/` — Splash routing: picks where to go by “last project → most recently modified → create one” and never stops at a list
-- `/editor/:id` — Editor main view: sidebar panels (Projects / Files / Functions / Docs / Blocks) + Blockly workspace + code preview panel
-- `/docs` — Documentation center
-
-The project list is not a standalone route: like the file tree, function manager and the two search panels, it is one of the mutually exclusive panels in the editor sidebar, switched from the sidebar activity bar (`activePanel` in `EditorSidebar.vue`).
+Three routes: `/` lets `HomeView` pick a destination by "last project → most recently modified → new"; `/editor/:id` is the editor; `/docs` is the document center. The project list is not a route; it is one of the mutually exclusive sidebar panels switched by `activePanel` in `EditorSidebar.vue`.

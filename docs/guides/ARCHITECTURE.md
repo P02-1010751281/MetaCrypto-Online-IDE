@@ -1,301 +1,144 @@
 # MetaCrypto Online IDE 系统架构
 
+本文件只写结构事实。规则与禁令见 `RULES.md`。
+
 ## 总体架构
 
 ```mermaid
 flowchart TB
     TAURI["Tauri 桌面壳层"]
     subgraph VUE["Vue 3 前端应用"]
-        SB["EditorSidebar (侧栏：项目 / 文件 / 函数 / 查文档 / 查块)"]
-        ED["Editor (编辑器)"]
         VA["Views / App.vue"]
-        subgraph COMP["Components"]
-            BEV["BlocklyEditor.vue<br/>(封装 Blockly 工作区生命周期)"]
-            CPV["CodePreviewer.vue<br/>(代码预览/高亮)"]
+        SB["EditorSidebar<br/>(项目 / 文件 / 函数 / 查文档 / 查块)"]
+        subgraph COMP["components/"]
+            BEV["BlocklyEditor.vue"]
+            CPV["CodePreviewer.vue"]
         end
-        subgraph CMPO["Composables"]
-            LC["locale.ts"]
+        subgraph CMPO["composables/"]
+            LC["locale/"]
             GT["generator.ts"]
             UEP["useEditorProject.ts"]
             UPD["useProjectDB.ts"]
         end
-        subgraph UTL["Utils"]
-            WC["workspace/core.ts"]
+        subgraph UTL["utils/"]
+            WC["workspace/"]
             TC["toolbox-config.ts"]
-            SZ["serialization"]
-            TH["theme.ts"]
-            MG["migration.ts"]
+            MG["migration/"]
         end
         subgraph BLK["Blockly 核心"]
-            BKS["Blocks (积木块) · 11 个定义目录"]
-            GNS["Generators · JavaScript / Python"]
+            BKS["blocks/ · 38 个有定义的子目录"]
+            GNS["generators/ · javascript 与 python"]
         end
-        SB --> CMPO
-        ED --> CMPO
-        VA --> CMPO
-        SB --> COMP
-        ED --> COMP
-        VA --> COMP
-        SB --> UTL
-        ED --> UTL
+        VA & SB --> COMP
+        VA & SB --> CMPO
         VA --> UTL
-        CMPO --> BLK
-        COMP --> BLK
-        UTL --> BLK
+        COMP & CMPO & UTL --> BLK
     end
     TAURI --> VUE
-    VUE --> IDB["IndexedDB (useProjectDB.ts)<br/>项目记录: workspace XML/JSON + 元数据"]
+    VUE --> IDB["IndexedDB<br/>projects: workspace + 元数据"]
 ```
 
----
+## 目录与职责
 
-## Vue 3 前端 + Blockly 集成模式
+```
+src/
+├── main.ts, App.vue, app.css, vite-env.d.ts   应用壳
+├── assets/        静态资源
+├── blocks/        Blockly 块定义，39 个子目录
+├── components/    Vue 组件（含 ai-helper/、editor/、docs/）
+├── composables/   逻辑复用（locale/、generator.ts、useEditorProject.ts、useProjectDB.ts）
+├── constants/     类型常量与配置
+├── generated/     构建期生成物（doc-titles.json）
+├── generators/    javascript/ 与 python/，镜像 blocks/
+├── router/  runtime/  services/  styles/  utils/  views/
+```
 
-MetaCrypto Online IDE 不使用繁琐的第三方 Blockly-Vue 封装库，而是直接通过 Vue 组件管理 Blockly 工作区的生命周期：
+`blocks/` 子目录：`argon2` `array` `ascon` `bitwise` `ccm` `cmac` `ctrl` `data` `drbg` `ecc` `ecdh` `ecdsa` `eddsa` `falcon` `gcm` `gmdrbg` `grid` `hash` `hkdf` `int16` `int32` `int64` `logic` `mldsa` `numtheory` `pbkdf2` `post-quantum` `procedure` `rsa` `sbox` `sha1` `sha512` `sm2enc` `sm2sig` `sm9` `symmetric` `x25519` `xts` `zuc`；`grid/` 无 `index.ts`，是已知技术债。
 
-组件生命周期按以下顺序协作：
+## 分层与依赖方向
 
-1. `onMounted` 调用 `workspaceApi.initWorkspace(container)`，完成 `Blockly.inject` 和 S-Box 分类回调注册。
-2. `defineExpose` 暴露 `exportWorkspace`、`loadWorkspace`、`clearWorkspace`、缩放、主题和刷新方法。
-3. `workspace.addChangeListener` 发出 `change` 事件，由 `App.vue` 更新保存状态并触发自动保存。
+依赖单向流动：`generators` → `blocks` → `constants`。`runtime` 与 `services` 不在这条链上，由 `components` 与 `composables` 调用。
 
-**关键设计原则**：
-- Blockly 工作区是"受控组件"——所有操作通过 `utils/workspace/` 层封装
-- Vue 组件不直接操作 Blockly DOM，通过 Composable 层做桥接
-- 工作区变化通过事件冒泡到 App.vue，触发存储/状态更新
+- `generators` 引用 `blocks`：`src/generators/javascript/procedure/blocks.ts:7`
+- `blocks` 引用 `constants`：`src/blocks/data/number.ts:8`
+- 反向引用为零：`grep -rn "from '@cc/generators" src/blocks` 无输出
 
----
+包边界用 `@cc/*` 别名表达，映射在 `vite.config.ts:11` 与 `tsconfig.json` 的 `paths`。`blocks/`、`generators/`、`constants/`、`runtime/` 内部只用 `@cc/*` 与相对导入。改名或迁移目录时只改别名映射，不改包内文件。
 
-## 模块组织
+## 工具链
 
-### 积木块定义 (`src/blocks/`)
+Node.js `>=24.0.0`，Vue `^3.5.0`，Blockly `13.2.0`，Vite `^8.0.14`，TypeScript `^6.0.0`，Vitest `^5.0.0`，vue-router `^5.1.0`，Pyodide `^0.25.1`，Tauri 见 `src-tauri/Cargo.toml`。锁定文件为 `package-lock.json` 与 `src-tauri/Cargo.lock`。无 Pinia，状态由 `composables/` 内的 `ref`/`reactive` 承载。
 
-按密码学领域分为 11 个类目，每个类目有独立的 `index.ts` 导出类型和块定义：
+## 模块边界与公开 API
 
-这里的 11 指 `src/blocks/` 下的领域定义目录；运行时工具箱另有 17 个可见类目，其中包含 Blockly 内置类目以及把部分领域拆分后的入口。两项统计口径不同。
+| 入口 | 实现 | 调用点 |
+|---|---|---|
+| `generateCode(workspace, language)` | `composables/generator.ts` | `App.vue` |
+| `initWorkspace` / `exportWorkspace` / `loadWorkspace` | `utils/workspace/index.ts` | `components/BlocklyEditor.vue` |
+| `saveProject` / `getAllProjects` / `deleteProject` | `composables/useProjectDB.ts:66` | `composables/useEditorProject.ts` |
+| `runCode(source, language)` | `runtime/run-code.ts` | `components/CodePreviewer.vue` |
 
-| 目录 | 类目 | 说明 |
-|------|------|------|
-| `ctrl/` | 控制流 | 循环（`ctrl_iterate`） |
-| `data/` | 数据与转换 | 数值、类型转换、位/字节长度、种子生成 |
-| `array/` | 数组 | 分区工具（`arr_partition_to_array`） |
-| `logic/` | 逻辑运算 | 复合逻辑（AND/OR/XOR/NOT） |
-| `bitwise/` | 位运算 | AND/OR/XOR/NOT/移位/循环移位/字节替换 |
-| `sbox/` | S-Box | 动态 S-Box 定义与替换（支持 CSV 导入/导出） |
-| `hash/` | 哈希与填充 | SM3/SHA-256/SHA-3 填充与压缩，SHAKE XOF/PRF |
-| `numtheory/` | 数论 | NTT/INTT/Montgomery 约简、椭圆曲线、模逆 |
-| `ecc/` | 椭圆曲线 | 曲线参数、点加/倍点/点乘 |
-| `post-quantum/` | 后量子 | 基础（编解码/压缩）+ 高级（采样/NTT/向量操作） |
-| `procedure/` | 函数封装 | 密码学函数模板、独立 return 块、导入/导出 |
+worker 与主线程的消息约定在 `runtime/contracts/run-chain.ts`。
 
-所有块类型汇总到 `src/blocks/index.ts` 的 `ALL_BLOCK_TYPES` 联合类型中。
+## 运行与部署入口
 
-### 类型系统 (`src/constants/block-types.ts`)
+| 形态 | 命令 | 结果 |
+|---|---|---|
+| Web 开发 | `npm run dev` | `http://localhost:3001`（`vite.config.ts:21`，`strictPort`） |
+| Web 构建 | `npm run build` | `dist/` |
+| 桌面开发 | `npm run tauri:dev` | Tauri 窗口，加载 `devUrl` |
+| 桌面构建 | `npm run tauri:build` | `src-tauri/target/release/` |
 
-MetaCrypto Online IDE 定义了**密码学领域类型常量**，用于 Blockly 的 `setCheck()`/`setOutput()` 连接约束：
+`src-tauri/tauri.conf.json`：`identifier` 为 `com.metacrypto.editor`，`frontendDist` 为 `../dist`。无 `.env`，可配置项经界面写入浏览器存储。
 
-| 类型常量 | Blockly 类型字符串 | 语义 |
-|---------|-------------------|------|
-| `TYPE_BYTES` | `Bytes` | 字节序列 |
-| `TYPE_INT_LIST` | `IntList` | 整数列表/多项式系数 |
-| `TYPE_SBOX` | `SBox` | S-box 查找表 |
-| `TYPE_NUMBER` | `Number` | Blockly 原生数字 |
+## 测试布局
 
-类型系统同时包含 **`TYPE_MAP`** 映射表，定义了 Blockly ↔ Python ↔ JavaScript 的底层语言对齐：
+`tests/unit/` 226 个 `.test.ts`，`tests/fixtures/` 固定输入，`tests/unit/helpers/` 辅助。`include` 为 `tests/**/*.test.ts`，`environment` 为 `node`。只跑单层：`npx vitest run tests/unit/<file>`。演示与模板回归在 `npm run verify:all`，不属单元测试层。
 
-| Blockly | Python | JavaScript |
-|---------|--------|-----------|
-| `Bytes` | `bytes` | `Uint8Array` |
-| `IntList` | `list[int]` | `number[]` |
-| `Number` | `int` | `number` |
-| `SBox` | `list[list[int]]` | `number[][]` |
+## 配置来源
 
-### 代码生成器 (`src/generators/`)
+`vite.config.ts`（构建、别名、开发服务器）、`vite.verify.config.ts`（多入口验证构建）、`vitest.config.ts`、`tsconfig.json`（类型与路径映射）、`eslint.config.js`、`.dependency-cruiser.cjs`（循环依赖）、`src-tauri/tauri.conf.json`（桌面壳）。
 
-与 `blocks/` 镜像的目录结构：
+## 数据存储与外部服务
+
+IndexedDB，库名 `blockly-crypto-editor`，版本 1（`src/composables/useProjectDB.ts:4-5`），对象存储 `projects`。记录含 `id`、`name`、`workspace`（序列化 XML/JSON）、`format`、`language`、`createdAt`、`updatedAt`；升版在 `onupgradeneeded` 内处理，应用不自动删除记录，备份与清理归属用户。
+
+模型调用经 `services/ai-helper/model/`，端点由用户配置（`config.ts` 的 `baseUrl`），无内置凭据。超时 `DEFAULT_TIMEOUT_MS` 为 20 000 ms，用 `AbortController` 中断（`provider.ts:299`），失败降级为错误提示，不阻断编辑器其余功能。文档与块检索在本地索引上运行，不发网络请求。
+
+## 端到端数据流
+
+权威来源是下面的调用链，各模块不另存状态副本：
 
 ```text
-src/generators/
-├── javascript/
-│   ├── index.ts            ← 导入所有 JS 生成器
-│   ├── ctrl/ data/ array/  ← 与 blocks 类目对应
-│   ├── bit/ logic/ sbox/
-│   └── postquantum/
-└── python/
-    ├── index.ts            ← 导入所有 Python 生成器
-    └── (同上镜像结构)
+拖拽积木 → change 事件（components/BlocklyEditor.vue:67）→ emit('change') → App.vue 的 onWorkspaceChanged
+  → saveStatus = 'unsaved' → 自动保存开启时 1500 ms 防抖（useEditorProject.ts:216-220）
+  → doSave()（useEditorProject.ts:152）→ saveProject()（useProjectDB.ts:66）→ IndexedDB 写 projects
 ```
 
-每个生成器文件通过 `javascriptGenerator.forBlock['block_type']` 或 `pythonGenerator.forBlock['block_type']` 注册生成函数。
+分支与失败路径：手动保存跳过防抖；保存失败记 `'error'`；打开项目失败记 `'load-error'`（`useEditorProject.ts:18`）；自动保存关闭时只标 `'unsaved'`，不写库。
 
-### 工具函数 (`src/utils/`)
+## 状态迁移
 
-| 文件 | 职责 |
-|------|------|
-| `workspace/core.ts` | Blockly 工作区创建、销毁、主题切换 |
-| `workspace/serialization.ts` | XML/JSON 序列化/反序列化、文件上传下载、S-Box 字段迁移 |
-| `workspace/theme.ts` | 自定义 Blockly 主题（亮/暗） |
-| `workspace/index.ts` | Workspace() 工厂函数，封装所有工作区操作 |
-| `toolbox-config.ts` | 动态工具箱配置（基于 Blockly.Msg.i18n 的类目名） |
-| `migration.ts` | 积木块类型迁移映射（兼容旧版块名） |
-| `errorHandler.ts` | 统一错误处理 |
+`EditorStatus` 四个取值（`src/composables/useEditorProject.ts:18`）：
 
-### 可组合函数 (`src/composables/`)
+`saved`（保存成功、加载完成）→ `unsaved`；`unsaved`（工作区变更）→ `saved` 或 `error`；`error`（保存失败）→ `unsaved` 或 `saved`；`load-error`（打开失败，如深链指向不存在的项目）→ `saved`。未列组合不迁移，保持原值。
 
-| 文件 | 职责 |
-|------|------|
-| `locale.ts` | 国际化：Blockly 语言包 + 自定义 UI 消息 + 积木块标签 |
-| `generator.ts` | 调用 `javascriptGenerator.workspaceToCode()` / `pythonGenerator.workspaceToCode()` |
-| `useEditorProject.ts` | 编辑器项目管理：加载/保存/新建/自动保存 |
-| `useProjectDB.ts` | IndexedDB CRUD 操作（`getAllProjects`, `saveProject`, `deleteProject` 等） |
+## 生成物目录
 
-### 常量 (`src/constants/`)
+手改会被下次生成覆盖：`src/generated/doc-titles.json`（`npm run docs:titles`）、`docs/blocks/BLOCK-IO-CONTRACT.json`（`npm run block-io:write`）、`src/services/ai-helper/*-index.json`（`npm run docs:index` 等）。已 gitignore：`dist/`、`dist-verify/`、`public/pyodide/`、`spec-runs/candidates/`。
 
-| 文件 | 职责 |
-|------|------|
-| `code-languages.ts` | 支持的语言枚举（Python / JavaScript） |
-| `workspace-config.ts` | Blockly 工作区配置（网格、缩放、滚动条等） |
-| `block-types.ts` | 密码学类型常量（Bytes/IntList/SBox）+ TYPE_MAP 语言对齐表 |
+## 扩展点
 
----
+| 要加什么 | 落点 |
+|---|---|
+| 新积木块 | `src/blocks/<family>/` + `src/blocks/index.ts` 的 `ALL_BLOCK_TYPES` + 双生成器 + 契约 |
+| 新语言生成器 | `src/generators/<lang>/`，并在 `vite.config.ts` 加别名 |
+| 新侧栏面板 | `src/components/editor/` + `EditorSidebar.vue` 的 `activePanel` |
+| 新文档类目 | `DocsView.vue` 的 `CATEGORY_LABELS` 与 `docs/` 目录 |
+| 新界面文案 | `src/composables/locale/` 的中英键成对添加 |
 
-## 代码生成管道
+## 跨平台差异与路由
 
-```text
-用户拖拽积木块
-       │
-       ▼
-Blockly 工作区 (WorkspaceSvg)
-       │
-       ├── javascriptGenerator.workspaceToCode(workspace)
-       │       │
-       │       ▼
-       │    JavaScript 代码字符串
-       │
-       └── pythonGenerator.workspaceToCode(workspace)
-               │
-               ▼
-            Python 代码字符串
-                │
-                ▼
-        CodePreviewer.vue (highlight.js 高亮)
-                │
-                ├── 复制到剪贴板
-                └── 手动另存为文件
-```
+Web 与桌面共用 IndexedDB；文件导入导出在 Web 走 File API、桌面走 `dialog.save` 与 `fs.writeTextFile`，切换在 `utils/workspace/serialization.ts`，判定用 `window.__TAURI__`。
 
-生成函数通过 `generator.ts` 的 `generateCode(workspace, language)` 统一调用。
-
----
-
-## 关键数据流
-
-```text
-1. 用户拖拽积木块到工作区
-       │
-       ▼
-2. Blockly 触发 change 事件
-       │
-       ▼
-3. BlocklyEditor.vue → emit('change')
-       │
-       ▼
-4. App.vue: handleWorkspaceChanged()
-       │
-       ├─ 标记 saveStatus = 'unsaved'
-       │
-       └─ 如果自动保存开启:
-              │
-              ▼
-          1.5 秒后 → useEditorProject.doSave()
-              │
-              ▼
-          IndexedDB.saveProject(record)
-              │
-              ▼
-          序列化 workspace 为 XML,
-          存入 {id, name, workspace, format, language, timestamps}
-```
-
-导出流程：
-```text
-用户点击"导出" → exportWorkspace(format)
-                  │
-                  ├─ XML 模式: Blockly.Xml.domToText(Blockly.Xml.workspaceToDom(workspace))
-                  └─ JSON 模式: Blockly.serialization.workspaces.save(workspace)
-                             → 下载为 .xml / .json 文件 (Tauri 文件对话框 或 浏览器 download)
-```
-
----
-
-## 国际化 (i18n) 方案
-
-MetaCrypto Online IDE 使用**两层 i18n**：
-
-### 层 1: Blockly 内置机制
-
-通过 `Blockly.setLocale()` 切换 Blockly 自带的语言包（`blockly/msg/zh-hans` / `en`）。
-内置积木块的标签、工具提示、菜单自动切换。
-
-### 层 2: 自定义消息系统 (`src/composables/locale.ts`)
-
-- `MESSAGES_ZH_HANS` / `MESSAGES_EN`：积木块标签（如 `CRYPTO_BITWISE_AND`、`CRYPTO_SHA3_KECCAK_F_TOOLTIP`）
-- `UI_MESSAGES`：UI 界面文字（按钮、提示、状态）
-- `BLOCKLY_OVERRIDES_ZH_HANS`：对 Blockly 内置中文字串的定制覆盖
-- `ui(key)`：获取当前语言的 UI 消息
-- `useBlocklyLocale()`：响应式 locale 切换，自动刷新工作区
-
-**添加新积木块时**，必须在 `MESSAGES_ZH_HANS` 和 `MESSAGES_EN` 中同时添加对应翻译键。
-
----
-
-## 项目存储 (IndexedDB)
-
-数据库名: `blockly-crypto-editor` / 对象存储: `projects`
-
-```typescript
-interface ProjectRecord {
-  id?: number;         // 自增主键
-  name: string;        // 项目名称
-  workspace: string;   // 序列化的 XML 工作区内容
-  format: 'json' | 'xml';
-  language: string;    // 代码语言
-  createdAt: string;   // ISO 时间戳
-  updatedAt: string;   // ISO 时间戳
-}
-```
-
-通过 `useProjectDB.ts` 的异步 CRUD 操作访问，支持自动保存（1.5 秒防抖）。
-
----
-
-## 跨平台考量
-
-| 能力 | Web 浏览器 | Tauri 桌面 |
-|------|-----------|-----------|
-| 编辑器 | Blockly 工作区 ✅ | 完全一致 ✅ |
-| 存储 | IndexedDB | IndexedDB（当前方案） |
-| 文件导入/导出 | 浏览器 File API / download | Tauri `dialog.save` + `fs.writeTextFile` |
-| 性能 | 受浏览器限制 | 原生窗口，更优 |
-| 打包 | Vite build | `npm run tauri:build` |
-
-当前代码库在 `serialization.ts` 中通过运行时检测环境来切换文件读写策略（`window.__TAURI__` 或 `window.showDirectoryPicker`），实现同一套代码同时兼容 Web 与 Tauri。
-
----
-
-## 路由
-
-```typescript
-// src/router/index.ts
-const routes = [
-  { path: '/',            name: 'Home',   component: HomeView },
-  { path: '/editor/:id',  name: 'Editor', component: App.vue  },
-  { path: '/docs',        name: 'Docs',   component: DocsView },
-];
-```
-
-- `/` — 开屏跳转：按「上次项目 → 最近修改 → 新建一个」决定去处，不停留在列表
-- `/editor/:id` — 编辑器主界面：侧栏面板（项目 / 文件 / 函数 / 查文档 / 查块）+ Blockly 工作区 + 代码预览面板
-- `/docs` — 文档中心
-
-项目列表不是独立路由：它和文件树、函数管理、两个检索面板一样，是编辑器侧栏里的互斥面板，由侧栏活动条切换（`EditorSidebar.vue` 的 `activePanel`）。
+路由三条：`/` 由 `HomeView` 按「上次项目 → 最近修改 → 新建」决定去处；`/editor/:id` 是编辑器主界面；`/docs` 是文档中心。项目列表不是独立路由，它是侧栏互斥面板之一，由 `EditorSidebar.vue` 的 `activePanel` 切换。
