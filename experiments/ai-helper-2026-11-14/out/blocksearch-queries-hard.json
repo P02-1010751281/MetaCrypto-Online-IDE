@@ -100,9 +100,14 @@
     {
       "id": "h12",
       "text": "用计数器模式加密一段消息",
-      "expect": [
-        "mode_ctr_encrypt"
-      ],
+      "expect": {
+        "kind": "blocks",
+        "blocks": [
+          "proc_mode_ctr"
+        ],
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "DTY"
+      },
       "query": "用计数器模式加密一段消息"
     },
     {

@@ -15045,3 +15045,84 @@ main 28/30 (93.3%) · hard 29/30 · holdout2 14/15 · holdout3 9/10 · holdout4 
 三席共同风险：把主集刷成满分会掩盖真实缺口（q04 前五里第 2 到第 5 仍是 ascon/rsa/decrypt/key_expand）。
 另有一个连带事实：hard 集 h12（`mode_ctr_encrypt`）与 q01（`cmac_mac`）仍依赖退役身份；
 h12 当前靠它排第 1 命中，一旦迁移 q05 的口径，h12 也要一并提案。
+
+## §213 R7：模板签名入检索（D′ 落地），主集 30/30（2026-12-02）
+
+owner 2026-12-02 17:30 批 Kimi 案（q04/q05 的 expect 换成完整模板），指定 `signedBy = DTY`。
+前置「模板签名入索引」在 R6 里被我说成「注册表已声明参数类型与返回类型」，实测只对一半；
+本轮先核实再动手（`advisory-r6/SYNTHESIS.md` §4 已就地更正）。
+
+### 213.1 核实到的事实（决定了实现形态）
+
+| 事实 | 证据 |
+|---|---|
+| `TemplateInfo` 只有参数名/域类型，**没有返回类型** | `src/blocks/procedure/blocks/shared.ts:264-269`；`grep -rn returnType src/blocks/` 为空 |
+| 模板块是定义块：`BODY` 语句输入 + `RETURN` 值输入 `.setCheck(null)`，无输出连接；参数是文本字段 + 类型下拉 | `template-blocks.ts:58-61` |
+| 域类型词表 7 个，与契约 check 词表（12 个）不同源 | `shared.ts:15-18` vs `BLOCK-IO-CONTRACT.json` |
+| 仓库已有一张权威的「域类型 → setCheck」映射，且把 `poly/seed/key/message` 记为 unknown | `src/services/ai-helper/typecheck.ts:63-75`（`PARAM_TYPE_MAP`） |
+| 把签名写进 `inputs` 会进打分（`input` 权重 2.2） | `block-search.ts:80-92` |
+
+### 213.2 选型：显式签名（P2），不覆盖插槽字段（P1）
+
+预演（`.tmp-build/sim/`，同一 kernel、同一份索引、五套题集）实测 P1 会让 holdout3 的 t03
+在**没有任何类型过滤**的情况下改名次——因为签名文本进了打分。P2 把签名独立成字段，
+只进过滤、不进打分，四套无过滤题集的读数因此不受实现本身影响（事实上的逐字节不变见 213.4）。
+
+落点：
+- `src/blocks/procedure/blocks/template-signature.ts`（新）——`DOMAIN_TO_CHECK`、`TEMPLATE_RETURNS`
+  与 `templateSignature()`；域类型映射与 `PARAM_TYPE_MAP` 同口径，`template-signature.test.ts`
+  会核对两表一致。
+- `src/services/ai-helper/block-search.ts`——`IndexEntry.signature`；`in/out` 过滤同时认插槽端口与
+  签名；命中理由新增 `signature` 来源；**签名不进 `TERM_FIELDS`**。
+- `scripts/ai-helper-blocksearch.ts`——非契约块且注册表里有模板信息时合成签名；注册表在
+  `bootBlockly()` 之后动态 import（它静态引 `blockly/core`，在 jsdom 注入前加载会炸）。
+
+签名覆盖 26 个 `proc_*` 里的 **21 个**；5 个不覆盖，原因是参数含未映射域类型：
+3 个 `seed`（`proc_mlkem_keygen`、`proc_pq_cbd`、`proc_pq_sample`）+ 2 个 `message`
+（`proc_sha256_hash`、`proc_sm3_hash`）。宁可不参与过滤，也不把「种子/消息」一律当 Bytes。
+
+### 213.3 q04 的真根因不止端口：GCM 模板的标签里没有 AES
+
+只补签名不改标签时，「AES-GCM 加密 + in/out=Bytes」的排名是
+`aes_encrypt_block`(24.75) … `proc_mode_gcm`(13.20) 第 6——与第 4/5 名同分、按块名字典序被挤出前五，
+**expect 改成它也命不中**。
+
+三个兄弟模板的标签都写着 AES（`🔧 AES-128-ECB/CBC/CTR（…）`，`messages-zh.ts:286-288`），
+只有 GCM 是 `🔧 GCM（key/iv/aad/msg）`。按同一形制改成 `🔧 AES-128-GCM（key/iv/aad/msg）`
+（中英同改，fallback 串同步），它升到第 2、`proc_mode_ctr` 升到第 2。
+
+### 213.4 读数（重跑，不是推算）
+
+| 题集 | 之前 | 现在 | 报告格式 |
+|---|---|---|---|
+| 主集 | 28/30 | **30/30** | v1 → v2（q04/q05 带 `kind/source/signedBy`） |
+| hard | 29/30 | 29/30 | v1 → v2（h12 同案换 `proc_mode_ctr`） |
+| holdout2 | 14/15 | 14/15 | v1，**逐字节未变** |
+| holdout3 | 9/10 | 9/10 | v1，**逐字节未变** |
+| holdout4 | 8/10 | 8/10 | v1，**逐字节未变** |
+
+- 主集 q04 前五：`aes_encrypt_block, proc_mode_gcm, ascon_encrypt, rsa_encrypt, aes_decrypt_block`；
+  q05 前五：`ccm_ctr, proc_mode_ctr, gcm_gctr, aes_encrypt_block, aes_decrypt_block`。
+- hard 唯一未命中仍是 h08（`pad_pkcs7`），与本轮无关。
+- 索引重建后 `blockTypes=400`、标签 396/400、`localizedZh=138`、带下拉 123、`creationErrors=0`
+  全部与 HEAD 相同；两份索引副本逐字节一致（同一份序列化写两处）。
+
+### 213.5 三席评审：两席落盘，通道三次失败
+
+| 席位 | 结论 | 落地 |
+|---|---|---|
+| Kimi（kimi-k3.1-pro） | P2；映射只认 bytes/int/int_list，复用 `typecheck.ts` 的词表；encaps 返回按赋值链核为 Bytes；h12 换 `proc_mode_ctr`，q01 不引不存在的 `proc_cmac` | `advisory-r7/seat-kimi.md` |
+| GLM（glm-5.4） | P2；`key` 视作 bytes 别名；keygen/encaps 返回未声明留空；q01 建议 `cmac_subkeys`（归 owner） | 席位声称写了 `advisory-r7/seat-glm.md` 但**磁盘上没有**（也没覆盖 R6 同名文件）；本轮由主线程按其收尾消息原文转录，文件头注明出处 |
+| GPT（gpt-6-luna） | — | 三次派发全部失败（magpie 与 commandcode-plan 两条路由），无报告 |
+| Qwen（qwen4-max） | — | 一次派发失败，无报告 |
+
+两席一致的部分（P2、不动打分、h12 同案、q01 不能引不存在模板）已按证据落地；分歧处按
+仓库既有词表（`PARAM_TYPE_MAP`）裁决，没有按席位票数。
+
+### 213.6 仍留待 owner
+
+1. **q01**（`cmac_mac`）：或删成 `["hash_hmac"]`（Kimi），或换 `cmac_subkeys`（GLM）。两者都改冻结集，未做。
+2. **`signedBy` 的实际签核**：Kimi 席指出旧 `operator=DTY` 记录不能代替本轮复核，DTY 需实际看过 q04/q05/h12 的迁移。
+3. **`source` 字面值**：现写「题集 v1（2026-11-25 冻结，出题人未署名）」——仓库里没有出题人记录，没有编名字。
+4. **缺席样本**：`absence-cases.json` 里「AES-CTR 计数器模式加密」的 carrier 仍是退役的 `mode_ctr_encrypt`
+   （该文件目前无自动消费点，未重跑）。

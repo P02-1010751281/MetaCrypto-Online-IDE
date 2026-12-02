@@ -39,9 +39,14 @@
       "in": "Bytes",
       "out": "Bytes",
       "text": "AES-GCM 加密",
-      "expect": [
-        "gcm_encrypt"
-      ]
+      "expect": {
+        "kind": "blocks",
+        "blocks": [
+          "proc_mode_gcm"
+        ],
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "DTY"
+      }
     },
     {
       "id": "q05",
@@ -49,9 +54,14 @@
       "in": "Bytes",
       "out": "Bytes",
       "text": "AES-CTR 计数器模式加密",
-      "expect": [
-        "mode_ctr_encrypt"
-      ]
+      "expect": {
+        "kind": "blocks",
+        "blocks": [
+          "proc_mode_ctr"
+        ],
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "DTY"
+      }
     },
     {
       "id": "q06",

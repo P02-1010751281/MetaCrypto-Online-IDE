@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "index": {
     "path": "experiments/ai-helper-2026-11-14/out/block-index.json",
     "blockTypes": 400,
@@ -15,10 +15,18 @@
     },
     "localizedZh": 138
   },
-  "target": 0.8,
-  "pass": true,
-  "recallAt5": 0.9333333333333333,
-  "meanExpectedRecall": 0.9166666666666666,
+  "counts": {
+    "blocks": 30,
+    "demo": 0,
+    "none": 0
+  },
+  "readings": {
+    "blocksHitRate": 1,
+    "demoAutoSegment": "not-scored",
+    "noneRegistration": "not-scored",
+    "noneASegment": null
+  },
+  "noneReadings": [],
   "queries": [
     {
       "id": "q01",
@@ -87,6 +95,118 @@
               "source": "output",
               "term": "Bytes",
               "evidence": "outputCheck 含 Bytes"
+            }
+          ]
+        },
+        {
+          "blockType": "proc_hmac_sha256",
+          "score": 46.38999999999999,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "byte",
+              "evidence": "label.zh 含 \"byte\"（术语「字节」⇒ byte）"
+            },
+            {
+              "source": "label.zh",
+              "term": "bytes",
+              "evidence": "label.zh 含 \"bytes\""
+            },
+            {
+              "source": "label.zh",
+              "term": "hmac",
+              "evidence": "label.zh 含 \"hmac\""
+            },
+            {
+              "source": "label.zh",
+              "term": "key",
+              "evidence": "label.zh 含 \"key\"（术语「密钥」⇒ key）"
+            },
+            {
+              "source": "label.zh",
+              "term": "mac",
+              "evidence": "label.zh 含 \"mac\""
+            },
+            {
+              "source": "label.en",
+              "term": "byte",
+              "evidence": "label.en 含 \"byte\"（术语「字节」⇒ byte）"
+            },
+            {
+              "source": "label.en",
+              "term": "bytes",
+              "evidence": "label.en 含 \"bytes\""
+            },
+            {
+              "source": "label.en",
+              "term": "hmac",
+              "evidence": "label.en 含 \"hmac\""
+            },
+            {
+              "source": "signature",
+              "term": "Bytes",
+              "evidence": "模板签名参数 key 的类型是 Bytes（非插槽）"
+            },
+            {
+              "source": "signature",
+              "term": "Bytes",
+              "evidence": "模板返回类型是 Bytes（非插槽）"
+            }
+          ]
+        },
+        {
+          "blockType": "proc_sm3_hmac",
+          "score": 46.38999999999999,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "byte",
+              "evidence": "label.zh 含 \"byte\"（术语「字节」⇒ byte）"
+            },
+            {
+              "source": "label.zh",
+              "term": "bytes",
+              "evidence": "label.zh 含 \"bytes\""
+            },
+            {
+              "source": "label.zh",
+              "term": "hmac",
+              "evidence": "label.zh 含 \"hmac\""
+            },
+            {
+              "source": "label.zh",
+              "term": "key",
+              "evidence": "label.zh 含 \"key\"（术语「密钥」⇒ key）"
+            },
+            {
+              "source": "label.zh",
+              "term": "mac",
+              "evidence": "label.zh 含 \"mac\""
+            },
+            {
+              "source": "label.en",
+              "term": "byte",
+              "evidence": "label.en 含 \"byte\"（术语「字节」⇒ byte）"
+            },
+            {
+              "source": "label.en",
+              "term": "bytes",
+              "evidence": "label.en 含 \"bytes\""
+            },
+            {
+              "source": "label.en",
+              "term": "hmac",
+              "evidence": "label.en 含 \"hmac\""
+            },
+            {
+              "source": "signature",
+              "term": "Bytes",
+              "evidence": "模板签名参数 key 的类型是 Bytes（非插槽）"
+            },
+            {
+              "source": "signature",
+              "term": "Bytes",
+              "evidence": "模板返回类型是 Bytes（非插槽）"
             }
           ]
         },
@@ -201,118 +321,6 @@
               "evidence": "outputCheck 含 Bytes"
             }
           ]
-        },
-        {
-          "blockType": "ccm_cbc_mac",
-          "score": 29.402000000000005,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "key",
-              "evidence": "label.zh 含 \"key\"（术语「密钥」⇒ key）"
-            },
-            {
-              "source": "label.zh",
-              "term": "mac",
-              "evidence": "label.zh 含 \"mac\""
-            },
-            {
-              "source": "label.en",
-              "term": "key",
-              "evidence": "label.en 含 \"key\"（术语「密钥」⇒ key）"
-            },
-            {
-              "source": "label.en",
-              "term": "mac",
-              "evidence": "label.en 含 \"mac\""
-            },
-            {
-              "source": "blockType",
-              "term": "mac",
-              "evidence": "blockType 含 \"mac\""
-            },
-            {
-              "source": "input",
-              "term": "byte",
-              "evidence": "输入 KEY/NONCE/AAD/MSG/TAGLEN 含 byte（术语「字节」⇒ byte）"
-            },
-            {
-              "source": "input",
-              "term": "bytes",
-              "evidence": "输入 KEY/NONCE/AAD/MSG/TAGLEN 含 bytes"
-            },
-            {
-              "source": "input",
-              "term": "key",
-              "evidence": "输入 KEY/NONCE/AAD/MSG/TAGLEN 含 key（术语「密钥」⇒ key）"
-            },
-            {
-              "source": "input",
-              "term": "Bytes",
-              "evidence": "输入 KEY/MSG 的 check 含 Bytes"
-            },
-            {
-              "source": "output",
-              "term": "Bytes",
-              "evidence": "outputCheck 含 Bytes"
-            }
-          ]
-        },
-        {
-          "blockType": "drbg_update",
-          "score": 22.201999999999998,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "hmac",
-              "evidence": "label.zh 含 \"hmac\""
-            },
-            {
-              "source": "label.zh",
-              "term": "mac",
-              "evidence": "label.zh 含 \"mac\""
-            },
-            {
-              "source": "label.en",
-              "term": "hmac",
-              "evidence": "label.en 含 \"hmac\""
-            },
-            {
-              "source": "label.en",
-              "term": "mac",
-              "evidence": "label.en 含 \"mac\""
-            },
-            {
-              "source": "input",
-              "term": "byte",
-              "evidence": "输入 STATE/PROVIDED 含 byte（术语「字节」⇒ byte）"
-            },
-            {
-              "source": "input",
-              "term": "bytes",
-              "evidence": "输入 STATE/PROVIDED 含 bytes"
-            },
-            {
-              "source": "python",
-              "term": "byte",
-              "evidence": "python 含 \"byte\"（术语「字节」⇒ byte）"
-            },
-            {
-              "source": "python",
-              "term": "bytes",
-              "evidence": "python 含 \"bytes\""
-            },
-            {
-              "source": "input",
-              "term": "Bytes",
-              "evidence": "输入 STATE/PROVIDED 的 check 含 Bytes"
-            },
-            {
-              "source": "output",
-              "term": "Bytes",
-              "evidence": "outputCheck 含 Bytes"
-            }
-          ]
         }
       ],
       "hit": true,
@@ -321,7 +329,16 @@
       ],
       "missingExpected": [
         "cmac_mac"
-      ]
+      ],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "hash_hmac",
+          "cmac_mac"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "q02",
@@ -516,8 +533,8 @@
           ]
         },
         {
-          "blockType": "gf2m_inv",
-          "score": 18.3,
+          "blockType": "proc_aes_last_round",
+          "score": 18.5,
           "matched": [
             {
               "source": "label.zh",
@@ -531,28 +548,23 @@
             },
             {
               "source": "option",
-              "term": "aes",
-              "evidence": "option 含 \"aes\""
+              "term": "key",
+              "evidence": "option 含 \"key\"（术语「密钥」⇒ key）"
             },
             {
-              "source": "definition",
+              "source": "blockType",
               "term": "aes",
-              "evidence": "definition 含 \"aes\""
+              "evidence": "blockType 含 \"aes\""
             },
             {
-              "source": "python",
-              "term": "aes",
-              "evidence": "python 含 \"aes\""
-            },
-            {
-              "source": "input",
+              "source": "signature",
               "term": "IntList",
-              "evidence": "输入 A 的 check 含 IntList"
+              "evidence": "模板签名参数 state 的类型是 IntList（非插槽）"
             },
             {
-              "source": "output",
+              "source": "signature",
               "term": "IntList",
-              "evidence": "outputCheck 含 IntList"
+              "evidence": "模板返回类型是 IntList（非插槽）"
             }
           ]
         }
@@ -561,7 +573,15 @@
       "covered": [
         "aes_add_round_key"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "aes_add_round_key"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "q03",
@@ -801,7 +821,15 @@
       "covered": [
         "aes_mix_columns"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "aes_mix_columns"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "q04",
@@ -813,7 +841,7 @@
         "Bytes"
       ],
       "expected": [
-        "gcm_encrypt"
+        "proc_mode_gcm"
       ],
       "top5": [
         {
@@ -859,6 +887,47 @@
               "source": "output",
               "term": "Bytes",
               "evidence": "outputCheck 含 Bytes"
+            }
+          ]
+        },
+        {
+          "blockType": "proc_mode_gcm",
+          "score": 22.400000000000002,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "aes",
+              "evidence": "label.zh 含 \"aes\""
+            },
+            {
+              "source": "label.zh",
+              "term": "gcm",
+              "evidence": "label.zh 含 \"gcm\""
+            },
+            {
+              "source": "label.en",
+              "term": "aes",
+              "evidence": "label.en 含 \"aes\""
+            },
+            {
+              "source": "label.en",
+              "term": "gcm",
+              "evidence": "label.en 含 \"gcm\""
+            },
+            {
+              "source": "blockType",
+              "term": "gcm",
+              "evidence": "blockType 含 \"gcm\""
+            },
+            {
+              "source": "signature",
+              "term": "Bytes",
+              "evidence": "模板签名参数 key/msg 的类型是 Bytes（非插槽）"
+            },
+            {
+              "source": "signature",
+              "term": "Bytes",
+              "evidence": "模板返回类型是 Bytes（非插槽）"
             }
           ]
         },
@@ -974,44 +1043,21 @@
               "evidence": "outputCheck 含 Bytes"
             }
           ]
-        },
-        {
-          "blockType": "aes_key_expand",
-          "score": 13.200000000000001,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "aes",
-              "evidence": "label.zh 含 \"aes\""
-            },
-            {
-              "source": "label.en",
-              "term": "aes",
-              "evidence": "label.en 含 \"aes\""
-            },
-            {
-              "source": "blockType",
-              "term": "aes",
-              "evidence": "blockType 含 \"aes\""
-            },
-            {
-              "source": "input",
-              "term": "Bytes",
-              "evidence": "输入 KEY 的 check 含 Bytes"
-            },
-            {
-              "source": "output",
-              "term": "Bytes",
-              "evidence": "outputCheck 含 Bytes"
-            }
-          ]
         }
       ],
-      "hit": false,
-      "covered": [],
-      "missingExpected": [
-        "gcm_encrypt"
-      ]
+      "hit": true,
+      "covered": [
+        "proc_mode_gcm"
+      ],
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "proc_mode_gcm"
+        ],
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "DTY"
+      }
     },
     {
       "id": "q05",
@@ -1023,7 +1069,7 @@
         "Bytes"
       ],
       "expected": [
-        "mode_ctr_encrypt"
+        "proc_mode_ctr"
       ],
       "top5": [
         {
@@ -1064,6 +1110,37 @@
               "source": "output",
               "term": "Bytes",
               "evidence": "outputCheck 含 Bytes"
+            }
+          ]
+        },
+        {
+          "blockType": "proc_mode_ctr",
+          "score": 26.400000000000002,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "ctr",
+              "evidence": "label.zh 含 \"ctr\"（术语「计数器」⇒ ctr）"
+            },
+            {
+              "source": "label.en",
+              "term": "ctr",
+              "evidence": "label.en 含 \"ctr\"（术语「计数器」⇒ ctr）"
+            },
+            {
+              "source": "blockType",
+              "term": "ctr",
+              "evidence": "blockType 含 \"ctr\"（术语「计数器」⇒ ctr）"
+            },
+            {
+              "source": "signature",
+              "term": "Bytes",
+              "evidence": "模板签名参数 data/key/nonce 的类型是 Bytes（非插槽）"
+            },
+            {
+              "source": "signature",
+              "term": "Bytes",
+              "evidence": "模板返回类型是 Bytes（非插槽）"
             }
           ]
         },
@@ -1179,44 +1256,21 @@
               "evidence": "outputCheck 含 Bytes"
             }
           ]
-        },
-        {
-          "blockType": "aes_key_expand",
-          "score": 13.200000000000001,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "aes",
-              "evidence": "label.zh 含 \"aes\""
-            },
-            {
-              "source": "label.en",
-              "term": "aes",
-              "evidence": "label.en 含 \"aes\""
-            },
-            {
-              "source": "blockType",
-              "term": "aes",
-              "evidence": "blockType 含 \"aes\""
-            },
-            {
-              "source": "input",
-              "term": "Bytes",
-              "evidence": "输入 KEY 的 check 含 Bytes"
-            },
-            {
-              "source": "output",
-              "term": "Bytes",
-              "evidence": "outputCheck 含 Bytes"
-            }
-          ]
         }
       ],
-      "hit": false,
-      "covered": [],
-      "missingExpected": [
-        "mode_ctr_encrypt"
-      ]
+      "hit": true,
+      "covered": [
+        "proc_mode_ctr"
+      ],
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "proc_mode_ctr"
+        ],
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "DTY"
+      }
     },
     {
       "id": "q06",
@@ -1231,6 +1285,52 @@
         "sm4_round_func"
       ],
       "top5": [
+        {
+          "blockType": "proc_sm4_round",
+          "score": 28.049999999999997,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "round",
+              "evidence": "label.zh 含 \"round\""
+            },
+            {
+              "source": "label.zh",
+              "term": "sm4",
+              "evidence": "label.zh 含 \"sm4\""
+            },
+            {
+              "source": "label.en",
+              "term": "round",
+              "evidence": "label.en 含 \"round\""
+            },
+            {
+              "source": "label.en",
+              "term": "sm4",
+              "evidence": "label.en 含 \"sm4\""
+            },
+            {
+              "source": "blockType",
+              "term": "round",
+              "evidence": "blockType 含 \"round\""
+            },
+            {
+              "source": "blockType",
+              "term": "sm4",
+              "evidence": "blockType 含 \"sm4\""
+            },
+            {
+              "source": "signature",
+              "term": "IntList",
+              "evidence": "模板签名参数 state 的类型是 IntList（非插槽）"
+            },
+            {
+              "source": "signature",
+              "term": "IntList",
+              "evidence": "模板返回类型是 IntList（非插槽）"
+            }
+          ]
+        },
         {
           "blockType": "sm4_round_func",
           "score": 24.76,
@@ -1375,8 +1475,8 @@
           ]
         },
         {
-          "blockType": "pq_power2round",
-          "score": 11.339999999999998,
+          "blockType": "proc_aes_last_round",
+          "score": 11.549999999999999,
           "matched": [
             {
               "source": "label.zh",
@@ -1394,19 +1494,14 @@
               "evidence": "blockType 含 \"round\""
             },
             {
-              "source": "python",
-              "term": "round",
-              "evidence": "python 含 \"round\""
+              "source": "signature",
+              "term": "IntList",
+              "evidence": "模板签名参数 state 的类型是 IntList（非插槽）"
             },
             {
-              "source": "input",
+              "source": "signature",
               "term": "IntList",
-              "evidence": "输入 INPUT 的 check 含 IntList"
-            },
-            {
-              "source": "output",
-              "term": "IntList",
-              "evidence": "outputCheck 含 IntList"
+              "evidence": "模板返回类型是 IntList（非插槽）"
             }
           ]
         }
@@ -1415,7 +1510,15 @@
       "covered": [
         "sm4_round_func"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "sm4_round_func"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "q07",
@@ -1554,7 +1657,15 @@
       "covered": [
         "sm4_sbox"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "sm4_sbox"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "q08",
@@ -1720,7 +1831,15 @@
       "covered": [
         "sbox_sub"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "sbox_sub"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "q09",
@@ -1771,7 +1890,15 @@
       "covered": [
         "nt_mod_pow"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "nt_mod_pow"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "q10",
@@ -1917,7 +2044,15 @@
       "covered": [
         "nt_mod_inverse"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "nt_mod_inverse"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "q11",
@@ -2147,7 +2282,15 @@
       "covered": [
         "bn_add"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "bn_add"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "q12",
@@ -2267,7 +2410,15 @@
       "covered": [
         "hash_sha256_compress"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "hash_sha256_compress"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "q13",
@@ -2540,7 +2691,15 @@
       "covered": [
         "hash_sha256_pad_text"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "hash_sha256_pad_text"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "q14",
@@ -2719,7 +2878,15 @@
       "covered": [
         "pad_pkcs7"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "pad_pkcs7"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "q15",
@@ -2795,7 +2962,15 @@
       "covered": [
         "base64_encode"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "base64_encode"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "q16",
@@ -2959,7 +3134,15 @@
       "covered": [
         "hex_to_bytes"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "hex_to_bytes"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "q17",
@@ -3087,7 +3270,15 @@
       "covered": [
         "bytes_to_hex"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "bytes_to_hex"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "q18",
@@ -3317,7 +3508,15 @@
       "covered": [
         "rsa_sign"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "rsa_sign"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "q19",
@@ -3552,7 +3751,15 @@
       "covered": [
         "rsa_verify"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "rsa_verify"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "q20",
@@ -3782,7 +3989,15 @@
       "covered": [
         "ecdsa_sign"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "ecdsa_sign"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "q21",
@@ -3879,7 +4094,15 @@
       "covered": [
         "ecdh_shared_secret"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "ecdh_shared_secret"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "q22",
@@ -3932,6 +4155,37 @@
               "source": "output",
               "term": "Bytes",
               "evidence": "outputCheck 含 Bytes"
+            }
+          ]
+        },
+        {
+          "blockType": "proc_mode_gcm",
+          "score": 7.75,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "key",
+              "evidence": "label.zh 含 \"key\"（术语「密钥」⇒ key）"
+            },
+            {
+              "source": "label.en",
+              "term": "key",
+              "evidence": "label.en 含 \"key\"（术语「密钥」⇒ key）"
+            },
+            {
+              "source": "option",
+              "term": "key",
+              "evidence": "option 含 \"key\"（术语「密钥」⇒ key）"
+            },
+            {
+              "source": "signature",
+              "term": "IntList",
+              "evidence": "模板签名参数 iv/aad 的类型是 IntList（非插槽）"
+            },
+            {
+              "source": "signature",
+              "term": "Bytes",
+              "evidence": "模板返回类型是 Bytes（非插槽）"
             }
           ]
         },
@@ -4042,49 +4296,21 @@
               "evidence": "outputCheck 含 Bytes"
             }
           ]
-        },
-        {
-          "blockType": "pbkdf2",
-          "score": 7.449999999999999,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "key",
-              "evidence": "label.zh 含 \"key\"（术语「密钥」⇒ key）"
-            },
-            {
-              "source": "label.en",
-              "term": "key",
-              "evidence": "label.en 含 \"key\"（术语「密钥」⇒ key）"
-            },
-            {
-              "source": "input",
-              "term": "key",
-              "evidence": "输入 PASSWORD/SALT/ITER/KEYLEN 含 key（术语「密钥」⇒ key）"
-            },
-            {
-              "source": "python",
-              "term": "key",
-              "evidence": "python 含 \"key\"（术语「密钥」⇒ key）"
-            },
-            {
-              "source": "input",
-              "term": "IntList",
-              "evidence": "输入 SALT 的 check 含 IntList"
-            },
-            {
-              "source": "output",
-              "term": "Bytes",
-              "evidence": "outputCheck 含 Bytes"
-            }
-          ]
         }
       ],
       "hit": true,
       "covered": [
         "x25519"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "x25519"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "q23",
@@ -4160,7 +4386,15 @@
       "covered": [
         "sm2_encrypt"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "sm2_encrypt"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "q24",
@@ -4410,7 +4644,15 @@
       "covered": [
         "pbkdf2"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "pbkdf2"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "q25",
@@ -4569,6 +4811,37 @@
           ]
         },
         {
+          "blockType": "proc_hkdf",
+          "score": 16.5,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "hkdf",
+              "evidence": "label.zh 含 \"hkdf\""
+            },
+            {
+              "source": "label.en",
+              "term": "hkdf",
+              "evidence": "label.en 含 \"hkdf\""
+            },
+            {
+              "source": "blockType",
+              "term": "hkdf",
+              "evidence": "blockType 含 \"hkdf\""
+            },
+            {
+              "source": "signature",
+              "term": "Bytes",
+              "evidence": "模板签名参数 ikm 的类型是 Bytes（非插槽）"
+            },
+            {
+              "source": "signature",
+              "term": "Bytes",
+              "evidence": "模板返回类型是 Bytes（非插槽）"
+            }
+          ]
+        },
+        {
           "blockType": "aes_key_expand",
           "score": 6,
           "matched": [
@@ -4588,39 +4861,21 @@
               "evidence": "outputCheck 含 Bytes"
             }
           ]
-        },
-        {
-          "blockType": "sm2_kdf",
-          "score": 3.36,
-          "matched": [
-            {
-              "source": "definition",
-              "term": "derive",
-              "evidence": "definition 含 \"derive\"（术语「扩展」⇒ derive）"
-            },
-            {
-              "source": "python",
-              "term": "derive",
-              "evidence": "python 含 \"derive\"（术语「扩展」⇒ derive）"
-            },
-            {
-              "source": "input",
-              "term": "Bytes",
-              "evidence": "输入 Z 的 check 含 Bytes"
-            },
-            {
-              "source": "output",
-              "term": "Bytes",
-              "evidence": "outputCheck 含 Bytes"
-            }
-          ]
         }
       ],
       "hit": true,
       "covered": [
         "hkdf_expand"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "hkdf_expand"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "q26",
@@ -4860,13 +5115,13 @@
           ]
         },
         {
-          "blockType": "cmac_last_mask",
-          "score": 20.776000000000003,
+          "blockType": "proc_hmac_sha256",
+          "score": 21.6,
           "matched": [
             {
               "source": "label.zh",
-              "term": "cmac",
-              "evidence": "label.zh 含 \"cmac\""
+              "term": "hmac",
+              "evidence": "label.zh 含 \"hmac\""
             },
             {
               "source": "label.zh",
@@ -4875,8 +5130,8 @@
             },
             {
               "source": "label.en",
-              "term": "cmac",
-              "evidence": "label.en 含 \"cmac\""
+              "term": "hmac",
+              "evidence": "label.en 含 \"hmac\""
             },
             {
               "source": "label.en",
@@ -4885,8 +5140,8 @@
             },
             {
               "source": "blockType",
-              "term": "cmac",
-              "evidence": "blockType 含 \"cmac\""
+              "term": "hmac",
+              "evidence": "blockType 含 \"hmac\""
             },
             {
               "source": "blockType",
@@ -4894,24 +5149,14 @@
               "evidence": "blockType 含 \"mac\""
             },
             {
-              "source": "definition",
-              "term": "cmac",
-              "evidence": "definition 含 \"cmac\""
-            },
-            {
-              "source": "definition",
-              "term": "mac",
-              "evidence": "definition 含 \"mac\""
-            },
-            {
-              "source": "input",
+              "source": "signature",
               "term": "Bytes",
-              "evidence": "输入 LAST/K1/K2 的 check 含 Bytes"
+              "evidence": "模板签名参数 key 的类型是 Bytes（非插槽）"
             },
             {
-              "source": "output",
+              "source": "signature",
               "term": "Bytes",
-              "evidence": "outputCheck 含 Bytes"
+              "evidence": "模板返回类型是 Bytes（非插槽）"
             }
           ]
         }
@@ -4920,7 +5165,15 @@
       "covered": [
         "drbg_generate"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "drbg_generate"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "q27",
@@ -5057,13 +5310,52 @@
               "evidence": "outputCheck 含 IntList"
             }
           ]
+        },
+        {
+          "blockType": "proc_ntt_vec",
+          "score": 26.400000000000002,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "ntt",
+              "evidence": "label.zh 含 \"ntt\"（术语「ntt」⇒ ntt）"
+            },
+            {
+              "source": "label.en",
+              "term": "ntt",
+              "evidence": "label.en 含 \"ntt\"（术语「ntt」⇒ ntt）"
+            },
+            {
+              "source": "blockType",
+              "term": "ntt",
+              "evidence": "blockType 含 \"ntt\"（术语「ntt」⇒ ntt）"
+            },
+            {
+              "source": "signature",
+              "term": "IntList",
+              "evidence": "模板签名参数 vec 的类型是 IntList（非插槽）"
+            },
+            {
+              "source": "signature",
+              "term": "IntList",
+              "evidence": "模板返回类型是 IntList（非插槽）"
+            }
+          ]
         }
       ],
       "hit": true,
       "covered": [
         "pq_ntt"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "pq_ntt"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "q28",
@@ -5303,43 +5595,38 @@
           ]
         },
         {
-          "blockType": "gf2m_poly_add",
-          "score": 30.880000000000003,
+          "blockType": "proc_ntt_vec",
+          "score": 32.800000000000004,
           "matched": [
             {
               "source": "label.zh",
-              "term": "poly",
-              "evidence": "label.zh 含 \"poly\"（术语「多项式」⇒ poly）"
+              "term": "ntt",
+              "evidence": "label.zh 含 \"ntt\"（术语「ntt」⇒ ntt）"
             },
             {
               "source": "label.en",
+              "term": "ntt",
+              "evidence": "label.en 含 \"ntt\"（术语「ntt」⇒ ntt）"
+            },
+            {
+              "source": "option",
               "term": "poly",
-              "evidence": "label.en 含 \"poly\"（术语「多项式」⇒ poly）"
+              "evidence": "option 含 \"poly\"（术语「多项式」⇒ poly）"
             },
             {
               "source": "blockType",
-              "term": "poly",
-              "evidence": "blockType 含 \"poly\"（术语「多项式」⇒ poly）"
+              "term": "ntt",
+              "evidence": "blockType 含 \"ntt\"（术语「ntt」⇒ ntt）"
             },
             {
-              "source": "definition",
-              "term": "poly",
-              "evidence": "definition 含 \"poly\"（术语「多项式」⇒ poly）"
-            },
-            {
-              "source": "python",
-              "term": "poly",
-              "evidence": "python 含 \"poly\"（术语「多项式」⇒ poly）"
-            },
-            {
-              "source": "input",
+              "source": "signature",
               "term": "IntList",
-              "evidence": "输入 A/B 的 check 含 IntList"
+              "evidence": "模板签名参数 vec 的类型是 IntList（非插槽）"
             },
             {
-              "source": "output",
+              "source": "signature",
               "term": "IntList",
-              "evidence": "outputCheck 含 IntList"
+              "evidence": "模板返回类型是 IntList（非插槽）"
             }
           ]
         }
@@ -5348,7 +5635,15 @@
       "covered": [
         "pq_ntt_mul"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "pq_ntt_mul"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "q29",
@@ -5573,7 +5868,15 @@
       "covered": [
         "merkle_root"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "merkle_root"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "q30",
@@ -5848,37 +6151,16 @@
       "covered": [
         "mldsa_sign"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "mldsa_sign"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     }
   ],
-  "misses": [
-    {
-      "id": "q04",
-      "query": "AES-GCM 加密",
-      "expected": [
-        "gcm_encrypt"
-      ],
-      "top5": [
-        "aes_encrypt_block",
-        "ascon_encrypt",
-        "rsa_encrypt",
-        "aes_decrypt_block",
-        "aes_key_expand"
-      ]
-    },
-    {
-      "id": "q05",
-      "query": "AES-CTR 计数器模式加密",
-      "expected": [
-        "mode_ctr_encrypt"
-      ],
-      "top5": [
-        "ccm_ctr",
-        "gcm_gctr",
-        "aes_encrypt_block",
-        "aes_decrypt_block",
-        "aes_key_expand"
-      ]
-    }
-  ]
+  "misses": []
 }

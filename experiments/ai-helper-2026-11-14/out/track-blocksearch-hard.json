@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "index": {
     "path": "experiments/ai-helper-2026-11-14/out/block-index.json",
     "blockTypes": 400,
@@ -15,10 +15,18 @@
     },
     "localizedZh": 138
   },
-  "target": 0.8,
-  "pass": true,
-  "recallAt5": 0.9666666666666667,
-  "meanExpectedRecall": 0.95,
+  "counts": {
+    "blocks": 30,
+    "demo": 0,
+    "none": 0
+  },
+  "readings": {
+    "blocksHitRate": 0.9666666666666667,
+    "demoAutoSegment": "not-scored",
+    "noneRegistration": "not-scored",
+    "noneASegment": null
+  },
+  "noneReadings": [],
   "queries": [
     {
       "id": "h01",
@@ -268,7 +276,17 @@
         "hash_sha3_pad_text",
         "hash_sm3_pad_text"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "hash_sha256_pad_text",
+          "hash_sha3_pad_text",
+          "hash_sm3_pad_text"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "h02",
@@ -496,7 +514,16 @@
         "hash_hmac",
         "cmac_mac"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "hash_hmac",
+          "cmac_mac"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "h03",
@@ -727,7 +754,15 @@
       "covered": [
         "pbkdf2"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "pbkdf2"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "h04",
@@ -933,7 +968,15 @@
       "covered": [
         "hkdf_expand"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "hkdf_expand"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "h05",
@@ -1176,7 +1219,16 @@
         "sbox_sub",
         "bit_byte_substitute"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "sbox_sub",
+          "bit_byte_substitute"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "h06",
@@ -1422,7 +1474,15 @@
       "covered": [
         "drbg_generate"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "drbg_generate"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "h07",
@@ -1593,7 +1653,15 @@
       "covered": [
         "data_convert_to_int"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "data_convert_to_int"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "h08",
@@ -1714,7 +1782,15 @@
       "covered": [],
       "missingExpected": [
         "pad_pkcs7"
-      ]
+      ],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "pad_pkcs7"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "h09",
@@ -1915,7 +1991,15 @@
       "covered": [
         "gf2_poly_gcd"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "gf2_poly_gcd"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "h10",
@@ -2161,7 +2245,15 @@
       "covered": [
         "ecc_multiply"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "ecc_multiply"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "h11",
@@ -2337,7 +2429,15 @@
       "covered": [
         "bn_mul"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "bn_mul"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "h12",
@@ -2345,7 +2445,7 @@
       "in": [],
       "out": [],
       "expected": [
-        "mode_ctr_encrypt"
+        "proc_mode_ctr"
       ],
       "top5": [
         {
@@ -2541,9 +2641,17 @@
       ],
       "hit": true,
       "covered": [
-        "mode_ctr_encrypt"
+        "proc_mode_ctr"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "proc_mode_ctr"
+        ],
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "DTY"
+      }
     },
     {
       "id": "h13",
@@ -2744,7 +2852,15 @@
       "covered": [
         "bin_mat_mul"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "bin_mat_mul"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "h14",
@@ -2890,7 +3006,15 @@
       "covered": [
         "nt_mod_pow"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "nt_mod_pow"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "h15",
@@ -3126,7 +3250,15 @@
       "covered": [
         "data_convert_bits_to_bytes"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "data_convert_bits_to_bytes"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "h16",
@@ -3246,7 +3378,15 @@
       "covered": [
         "rsa_keygen"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "rsa_keygen"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "h17",
@@ -3424,7 +3564,16 @@
         "bit_expr_infix",
         "lgc_operation"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "bit_expr_infix",
+          "lgc_operation"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "h18",
@@ -3580,7 +3729,15 @@
       "covered": [
         "bit_operation"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "bit_operation"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "h19",
@@ -3806,7 +3963,15 @@
       "covered": [
         "hex_to_bytes"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "hex_to_bytes"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "h20",
@@ -4032,7 +4197,15 @@
       "covered": [
         "bytes_to_hex"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "bytes_to_hex"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "h21",
@@ -4233,7 +4406,15 @@
       "covered": [
         "base64_encode"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "base64_encode"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "h22",
@@ -4459,7 +4640,15 @@
       "covered": [
         "gf2_poly_mul"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "gf2_poly_mul"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "h23",
@@ -4695,7 +4884,15 @@
       "covered": [
         "pq_ntt_mul"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "pq_ntt_mul"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "h24",
@@ -4866,7 +5063,15 @@
       "covered": [
         "merkle_root"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "merkle_root"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "h25",
@@ -5040,7 +5245,16 @@
       ],
       "missingExpected": [
         "hash_sha3_pad_text"
-      ]
+      ],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "sponge_pad",
+          "hash_sha3_pad_text"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "h26",
@@ -5286,7 +5500,15 @@
       "covered": [
         "ecc_point_double"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "ecc_point_double"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "h27",
@@ -5457,7 +5679,15 @@
       "covered": [
         "nt_mod_inverse"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "nt_mod_inverse"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "h28",
@@ -5665,7 +5895,16 @@
         "bit_rotate_left",
         "bit_rotate_left_op"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "bit_rotate_left",
+          "bit_rotate_left_op"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "h29",
@@ -5906,7 +6145,15 @@
       "covered": [
         "gf2m_mul"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "gf2m_mul"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     },
     {
       "id": "h30",
@@ -6127,7 +6374,15 @@
       "covered": [
         "hash_sha512_pad"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "hash_sha512_pad"
+        ],
+        "source": "",
+        "signedBy": ""
+      }
     }
   ],
   "misses": [
