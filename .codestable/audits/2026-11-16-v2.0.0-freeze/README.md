@@ -103,3 +103,20 @@ git archive v2.0.0 | tar -x -C /tmp/v200 && cd /tmp/v200 && npm ci && npm run ve
 > 一并纳入 tag 树。本次同样**不含** ai-helper 线的任何提交：`tests/` 目录零改动，测试文件仍是 **89** 个，
 > 222 / 60 / 1018 与 `docs/` 文件数 443 也都不变；改的只是名字与产物元信息。
 > 当前指向仍以 `git rev-parse 'v2.0.0^{commit}'` 为准。
+
+> **2026-11-21 21:00 第三次前移（运行缺陷修复 + 文档索引一致性）**：owner 指示「修，记得 repin」。
+> 派生链 `19a15bd → 8ff74eb（fix(run): 运行路径保留 text_print 输出）→ 0d6ba14（chore(docs): 重建文档索引）`，
+> 旧目标备份为 tag `v2.0.0-pre-repin3` 与分支 `backup-pre-repin3`。
+>
+> 前移时发现冻结树自身不一致：`19a15bd` 往 `docs/standards/CONFORMANCE-INVENTORY.md` 加了 22 行却没有重跑
+> `npm run docs:index`，该树里 `doc-search` 单测首条（索引与语料摘要比对）必红，第二条起会拖到超时。
+> 故派生链第二笔只重生成索引（运行时副本与实验留档副本逐字节一致），不改语料与代码。
+>
+> 数字随之变化，正文与本节以外的记录都按新树实测：**测试文件 89 → 90**，
+> 旧树 `1018 passed | 1 skipped (1019)`，新树 `1023 passed | 1 skipped (1024)`；
+> 块 222 / 演示 60 / 标准目录 40 / 条目 229 / docs 文件数均不变。
+> 稿件原写「1018 项单元测试 1017 项通过、1 项跳过」把 passed 数当成了总数，本轮一并改为
+> 「1024 项单元测试 1023 项通过、1 项跳过」（见校对报告 §112.47）。
+>
+> 桌面二进制已按本树重建（`src-tauri/target/release/metacrypto-online-ide`，21,005,480 B，21:02），
+> 实测启动、窗口标题 `MetaCrypto Online IDE`、界面按新 dist 渲染、默认语言 Python。
