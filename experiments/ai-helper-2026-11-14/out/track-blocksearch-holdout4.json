@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "index": {
     "path": "experiments/ai-helper-2026-11-14/out/block-index.json",
     "blockTypes": 400,
@@ -15,10 +15,33 @@
     },
     "localizedZh": 138
   },
-  "target": 0.8,
-  "pass": true,
-  "recallAt5": 0.8,
-  "meanExpectedRecall": 0.8,
+  "counts": {
+    "blocks": 10,
+    "demo": 0,
+    "none": 0
+  },
+  "readings": {
+    "blocksHitRate": 0.8,
+    "blocksContract": {
+      "total": 10,
+      "hits": 8,
+      "rate": 0.8
+    },
+    "blocksTemplate": {
+      "total": 0,
+      "hits": 0,
+      "rate": null
+    },
+    "blocksLegacyUndeclared": {
+      "total": 0,
+      "hits": 0,
+      "rate": null
+    },
+    "demoAutoSegment": "not-scored",
+    "noneRegistration": "not-scored",
+    "noneASegment": null
+  },
+  "noneReadings": [],
   "queries": [
     {
       "id": "u01",
@@ -264,7 +287,16 @@
       "covered": [
         "cmac_subkeys"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "cmac_subkeys"
+        ],
+        "unit": "contract",
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
+      }
     },
     {
       "id": "u02",
@@ -460,7 +492,16 @@
       "covered": [
         "cmac_double"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "cmac_double"
+        ],
+        "unit": "contract",
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
+      }
     },
     {
       "id": "u03",
@@ -706,7 +747,16 @@
       "covered": [
         "ecc_load_curve_params"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "ecc_load_curve_params"
+        ],
+        "unit": "contract",
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
+      }
     },
     {
       "id": "u04",
@@ -842,7 +892,16 @@
       "covered": [
         "arr_partition_to_array"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "arr_partition_to_array"
+        ],
+        "unit": "contract",
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
+      }
     },
     {
       "id": "u05",
@@ -1013,7 +1072,16 @@
       "covered": [],
       "missingExpected": [
         "pq_intt"
-      ]
+      ],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "pq_intt"
+        ],
+        "unit": "contract",
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
+      }
     },
     {
       "id": "u06",
@@ -1184,7 +1252,16 @@
       "covered": [],
       "missingExpected": [
         "gcm_j0"
-      ]
+      ],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "gcm_j0"
+        ],
+        "unit": "contract",
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
+      }
     },
     {
       "id": "u07",
@@ -1400,7 +1477,16 @@
       "covered": [
         "gf2m_poly_mul"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "gf2m_poly_mul"
+        ],
+        "unit": "contract",
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
+      }
     },
     {
       "id": "u08",
@@ -1571,7 +1657,16 @@
       "covered": [
         "pq_poly_sub"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "pq_poly_sub"
+        ],
+        "unit": "contract",
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
+      }
     },
     {
       "id": "u09",
@@ -1767,7 +1862,16 @@
       "covered": [
         "pq_seed_with_nonce"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "pq_seed_with_nonce"
+        ],
+        "unit": "contract",
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
+      }
     },
     {
       "id": "u10",
@@ -1968,7 +2072,16 @@
       "covered": [
         "pq_mat_vec_mul"
       ],
-      "missingExpected": []
+      "missingExpected": [],
+      "spec": {
+        "kind": "blocks",
+        "blocks": [
+          "pq_mat_vec_mul"
+        ],
+        "unit": "contract",
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
+      }
     }
   ],
   "misses": [

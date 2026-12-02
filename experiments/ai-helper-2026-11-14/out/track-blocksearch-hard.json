@@ -22,20 +22,20 @@
   },
   "readings": {
     "blocksHitRate": 0.9666666666666667,
-    "blocksAtomic": {
+    "blocksContract": {
+      "total": 29,
+      "hits": 28,
+      "rate": 0.9655172413793104
+    },
+    "blocksTemplate": {
       "total": 1,
       "hits": 1,
       "rate": 1
     },
-    "blocksComposition": {
-      "total": 1,
-      "hits": 1,
-      "rate": 1
-    },
-    "blocksLegacyAtomic": {
-      "total": 28,
-      "hits": 27,
-      "rate": 0.9642857142857143
+    "blocksLegacyUndeclared": {
+      "total": 0,
+      "hits": 0,
+      "rate": null
     },
     "demoAutoSegment": "not-scored",
     "noneRegistration": "not-scored",
@@ -299,9 +299,9 @@
           "hash_sha3_pad_text",
           "hash_sm3_pad_text"
         ],
-        "unit": "",
-        "source": "",
-        "signedBy": ""
+        "unit": "contract",
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
       }
     },
     {
@@ -534,9 +534,9 @@
         "blocks": [
           "hash_hmac"
         ],
-        "unit": "atomic",
+        "unit": "contract",
         "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
-        "signedBy": "DTY"
+        "signedBy": "DTY；对抗审查 R9（三席一致）"
       }
     },
     {
@@ -774,9 +774,9 @@
         "blocks": [
           "pbkdf2"
         ],
-        "unit": "",
-        "source": "",
-        "signedBy": ""
+        "unit": "contract",
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
       }
     },
     {
@@ -989,9 +989,9 @@
         "blocks": [
           "hkdf_expand"
         ],
-        "unit": "",
-        "source": "",
-        "signedBy": ""
+        "unit": "contract",
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
       }
     },
     {
@@ -1242,9 +1242,9 @@
           "sbox_sub",
           "bit_byte_substitute"
         ],
-        "unit": "",
-        "source": "",
-        "signedBy": ""
+        "unit": "contract",
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
       }
     },
     {
@@ -1497,9 +1497,9 @@
         "blocks": [
           "drbg_generate"
         ],
-        "unit": "",
-        "source": "",
-        "signedBy": ""
+        "unit": "contract",
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
       }
     },
     {
@@ -1677,9 +1677,9 @@
         "blocks": [
           "data_convert_to_int"
         ],
-        "unit": "",
-        "source": "",
-        "signedBy": ""
+        "unit": "contract",
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
       }
     },
     {
@@ -1807,9 +1807,9 @@
         "blocks": [
           "pad_pkcs7"
         ],
-        "unit": "",
-        "source": "",
-        "signedBy": ""
+        "unit": "contract",
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
       }
     },
     {
@@ -2017,9 +2017,9 @@
         "blocks": [
           "gf2_poly_gcd"
         ],
-        "unit": "",
-        "source": "",
-        "signedBy": ""
+        "unit": "contract",
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
       }
     },
     {
@@ -2272,9 +2272,9 @@
         "blocks": [
           "ecc_multiply"
         ],
-        "unit": "",
-        "source": "",
-        "signedBy": ""
+        "unit": "contract",
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
       }
     },
     {
@@ -2457,9 +2457,9 @@
         "blocks": [
           "bn_mul"
         ],
-        "unit": "",
-        "source": "",
-        "signedBy": ""
+        "unit": "contract",
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
       }
     },
     {
@@ -2672,9 +2672,9 @@
         "blocks": [
           "proc_mode_ctr"
         ],
-        "unit": "composition",
+        "unit": "template",
         "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
-        "signedBy": "DTY"
+        "signedBy": "DTY；对抗审查 R9（三席一致）"
       }
     },
     {
@@ -2882,9 +2882,9 @@
         "blocks": [
           "bin_mat_mul"
         ],
-        "unit": "",
-        "source": "",
-        "signedBy": ""
+        "unit": "contract",
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
       }
     },
     {
@@ -3037,9 +3037,9 @@
         "blocks": [
           "nt_mod_pow"
         ],
-        "unit": "",
-        "source": "",
-        "signedBy": ""
+        "unit": "contract",
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
       }
     },
     {
@@ -3282,9 +3282,9 @@
         "blocks": [
           "data_convert_bits_to_bytes"
         ],
-        "unit": "",
-        "source": "",
-        "signedBy": ""
+        "unit": "contract",
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
       }
     },
     {
@@ -3411,9 +3411,9 @@
         "blocks": [
           "rsa_keygen"
         ],
-        "unit": "",
-        "source": "",
-        "signedBy": ""
+        "unit": "contract",
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
       }
     },
     {
@@ -3599,9 +3599,9 @@
           "bit_expr_infix",
           "lgc_operation"
         ],
-        "unit": "",
-        "source": "",
-        "signedBy": ""
+        "unit": "contract",
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
       }
     },
     {
@@ -3764,9 +3764,9 @@
         "blocks": [
           "bit_operation"
         ],
-        "unit": "",
-        "source": "",
-        "signedBy": ""
+        "unit": "contract",
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
       }
     },
     {
@@ -3999,9 +3999,9 @@
         "blocks": [
           "hex_to_bytes"
         ],
-        "unit": "",
-        "source": "",
-        "signedBy": ""
+        "unit": "contract",
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
       }
     },
     {
@@ -4234,9 +4234,9 @@
         "blocks": [
           "bytes_to_hex"
         ],
-        "unit": "",
-        "source": "",
-        "signedBy": ""
+        "unit": "contract",
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
       }
     },
     {
@@ -4444,9 +4444,9 @@
         "blocks": [
           "base64_encode"
         ],
-        "unit": "",
-        "source": "",
-        "signedBy": ""
+        "unit": "contract",
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
       }
     },
     {
@@ -4679,9 +4679,9 @@
         "blocks": [
           "gf2_poly_mul"
         ],
-        "unit": "",
-        "source": "",
-        "signedBy": ""
+        "unit": "contract",
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
       }
     },
     {
@@ -4924,9 +4924,9 @@
         "blocks": [
           "pq_ntt_mul"
         ],
-        "unit": "",
-        "source": "",
-        "signedBy": ""
+        "unit": "contract",
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
       }
     },
     {
@@ -5104,9 +5104,9 @@
         "blocks": [
           "merkle_root"
         ],
-        "unit": "",
-        "source": "",
-        "signedBy": ""
+        "unit": "contract",
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
       }
     },
     {
@@ -5288,9 +5288,9 @@
           "sponge_pad",
           "hash_sha3_pad_text"
         ],
-        "unit": "",
-        "source": "",
-        "signedBy": ""
+        "unit": "contract",
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
       }
     },
     {
@@ -5543,9 +5543,9 @@
         "blocks": [
           "ecc_point_double"
         ],
-        "unit": "",
-        "source": "",
-        "signedBy": ""
+        "unit": "contract",
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
       }
     },
     {
@@ -5723,9 +5723,9 @@
         "blocks": [
           "nt_mod_inverse"
         ],
-        "unit": "",
-        "source": "",
-        "signedBy": ""
+        "unit": "contract",
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
       }
     },
     {
@@ -5941,9 +5941,9 @@
           "bit_rotate_left",
           "bit_rotate_left_op"
         ],
-        "unit": "",
-        "source": "",
-        "signedBy": ""
+        "unit": "contract",
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
       }
     },
     {
@@ -6191,9 +6191,9 @@
         "blocks": [
           "gf2m_mul"
         ],
-        "unit": "",
-        "source": "",
-        "signedBy": ""
+        "unit": "contract",
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
       }
     },
     {
@@ -6421,9 +6421,9 @@
         "blocks": [
           "hash_sha512_pad"
         ],
-        "unit": "",
-        "source": "",
-        "signedBy": ""
+        "unit": "contract",
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
       }
     }
   ],

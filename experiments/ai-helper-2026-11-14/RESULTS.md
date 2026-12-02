@@ -15184,3 +15184,57 @@ q01 从「部分命中（缺 `cmac_mac`）」变成「期望集合全命中」�
 R8 四份报告（`advisory-r8/seat-gpt.md`、`seat-gpt2.md`、`seat-glm.md`、`seat-kimi.md`）一致：
 `unit` 放 `expect` 内、不扩 `kind`、legacy 记未声明、严格一致、报告拆行、q01 删 `cmac_mac`。
 GLM/Kimi 另外指出「退役身份现在落 `native` 桶」——按此把 `compat` 单列，不与原生块混。
+
+## §215 旧题单位全量声明 + 缺席样本接线（2026-12-02 夜）
+
+### 215.1 单位改名：`atomic/composition` → `contract/template`
+
+R9 三席里两席（Kimi、GPT 主路）指出 `atomic` 会误示「不可约」：契约里本来就有整算法黑盒
+（`rsa_sign`、`mldsa_sign`、`sm2_encrypt`）。改成与 `objectType` 同名的两个值：
+`contract`（契约块）/ `template`（procedure 模板），校验变成同名相等，报告分列也随之对齐。
+`unit` 的含义写进规格 §2.1：它声明**命名空间**，不声明代数可约性。
+
+### 215.2 90 条旧题按规则声明
+
+规则：`expect` 全部落在契约键上 ⇒ `unit: contract`。实测 90 条（主集 27、hard 28、
+holdout2 15、holdout3 10、holdout4 10）在删掉 `cmac_mac` 后全部满足，无一项是模板。
+R9 三席逐条核对「有无应标 template 的旧题」，结论一致：无（q18–q24、q26、q29、q30 的
+RSA/ECDSA/ECDH/X25519/SM2/ML-DSA 等整算法黑盒仍是单个契约对象）。
+
+`signedBy` 记 `对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）`；q01/q02/q04/q05/h02/h12
+保留原先的 `DTY` 并追加该记录。依据：owner 2026-12-02「对抗审查约等人工复核」。
+
+### 215.3 声明前后：命中与排名零变化
+
+程序化比对 HEAD 的五份 track：**95 题的 `hit` 与 `top5` 全部逐题相同（diff = 0）**。
+只有 `unit` 字段与报告分列变化：
+
+```text
+主集  blocks 30/30   contract 28/28、template 2/2
+hard  blocks 29/30   contract 28/29（唯一未命中 h08）、template 1/1
+holdout2 14/15 · holdout3 9/10 · holdout4 8/10   contract 全量、template 0
+```
+
+注意：三套 holdout 的**报告不再逐字节可比**。它们的查询对象带了 `unit`，按规格
+`legacy` 判据失效，报告从 v1 切到 v2（结构、`readings` 字段都变了）。
+可比的是检索结果本身——95 题的 `hit` 与 `top5` 对 HEAD 逐题 diff = 0（见上），命中数不变。
+
+### 215.4 缺席样本接进测试（此前没有消费者）
+
+新增 `tests/unit/absence-cases.test.ts`（26 条断言）：
+- positives：必须报缺席，`reason === 'function-missing'`，`missingFunctions` 覆盖声明词，
+  `absence.witness.indexBlockTypes` 等于当前索引块数；
+- negatives `why: satisfied`：点名了算法、不报缺席、必须声明 `carrier`；
+- `no-function-term` / `no-named-algorithm`：分别断言「功能词未登记」「题面无算法名」，
+  且 `carrier` 必须为空——这两支记录的是「判据根本不会进入」，不是「判据判对了」。
+
+**接线时查出一条过期样本**：「Falcon 签名用哪个块」原本是 positives（应报缺席），
+但 2026-11-29 起索引里有 `falcon_sign`，该查询现在能接住（实测 absence = undefined）。
+按「期望不能跟着实现改」的纪律，这条不是调断言，而是替换样本：
+改为「Falcon 密钥封装用什么块」（实测 `ABSENCE(封装)`，Falcon 只有签名/验签，没有 KEM），
+原样本与替换理由留在数据的 `note` 字段里。
+
+### 215.5 门禁
+
+`verify:all` RC=0；`vue-tsc` 0 错；`eslint src scripts tests` 0 错 0 警；
+单测含新文件全过（`absence-cases` 26 条、`ai-helper-eval-expect` 41 条）。

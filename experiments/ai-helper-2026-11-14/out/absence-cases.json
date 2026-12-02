@@ -3,11 +3,12 @@
   "description": "缺席判定（searchWithAbsence）的固定样本集。positives = 应当报缺席的（库里确实没有承载块）；negatives = 不应当报的。block-search.test.ts 逐条跑，读数即 RESULTS §181 的 TP/FP/TN/FN。改判据后这份集不许跟着改期望——期望变了要先在 RESULTS 里写清为什么。v2 起 negatives 由纯文本改为对象：每条声明「为什么会通过」（why）与「是谁接住的」（carrier），测试按 why 分派独立核对，不再只是「跑一遍没报就通过」。",
   "positives": [
     {
-      "text": "Falcon 签名用哪个块",
+      "text": "Falcon 密钥封装用什么块",
       "missing": [
-        "签名"
+        "封装"
       ],
-      "carrier": []
+      "carrier": [],
+      "note": "原样本「Falcon 签名用哪个块」已过期：2026-11-29 起索引里有 falcon_sign，这条查询现在能接住，不再属于「库里没有」。替换依据见 RESULTS §215。"
     },
     {
       "text": "ML-KEM 解封装用哪个块",
