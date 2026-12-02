@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "description": "缺席判定（searchWithAbsence）的固定样本集。positives = 应当报缺席的（库里确实没有承载块）；negatives = 不应当报的。block-search.test.ts 逐条跑，读数即 RESULTS §181 的 TP/FP/TN/FN。改判据后这份集不许跟着改期望——期望变了要先在 RESULTS 里写清为什么。v2 起 negatives 由纯文本改为对象：每条声明「为什么会通过」（why）与「是谁接住的」（carrier），测试按 why 分派独立核对，不再只是「跑一遍没报就通过」。",
+  "description": "缺席判定（searchWithAbsence）的固定样本集。positives = 应当报缺席的（库里确实没有承载块）；negatives = 不应当报的。block-search.test.ts 逐条跑，读数即 RESULTS §181 的 TP/FP/TN/FN。改判据后这份集不许跟着改期望——期望变了要先在 RESULTS 里写清为什么。v2 起 negatives 由纯文本改为对象：每条声明「为什么会通过」（why）与「是谁接住的」（carrier），测试按 why 分派独立核对，不再只是「跑一遍没报就通过」。v2 的 `carrier` 语义（2026-12-02 定）：**判据侧担保**——让判据不报缺席的那个块（判据按查询写法收窄，可含已退役的 compat 块）；语义上的「正确答案」写进 `note`，不塞进 `carrier`（两者在这份集里确实出现过不一致，见 Kyber 的 NTT 与 AES-CTR）。",
   "positives": [
     {
       "text": "Falcon 密钥封装用什么块",
@@ -93,8 +93,9 @@
       "text": "Kyber 的 NTT 用什么块",
       "why": "satisfied",
       "carrier": [
-        "pq_ntt"
-      ]
+        "pq_sample_ntt"
+      ],
+      "note": "carrier 2026-12-02 按「判据侧担保」定义改正：判据把查询写法 `kyber` 收窄到索引里真含该写法的 4 块（nt_mod_pow / pq_sample_ntt / pq_sample_poly_cbd / pq_seed_with_nonce），其中只有 pq_sample_ntt 的语料同时出现 `ntt`，所以是它让判据不报缺席。原写 pq_ntt（语义上的正确答案，只写 `ml-kem` 不含 `kyber`）不在这 4 块里。这条同时暴露一个判据弱点：tooltip 里同时提到算法名与功能词就足以「接住」，哪怕它不是该功能的实现块——候选修复见 RESULTS §216.6。"
     },
     {
       "text": "AES 轮密钥加用哪个块",
@@ -107,8 +108,10 @@
       "text": "AES-CTR 计数器模式加密",
       "why": "satisfied",
       "carrier": [
-        "proc_mode_ctr"
-      ]
+        "aes_encrypt_block",
+        "mode_ctr_encrypt"
+      ],
+      "note": "carrier 2026-12-02 改正：原写 proc_mode_ctr，但它在语料里既不含 aes 也不含 加密，接不住这一维——真正让判据不报缺席的是 AES 族里带 encrypt 的块。proc_mode_ctr 是当前工具箱里 CTR 的答案（mode_ctr_encrypt 降格后的模板），属「答案」不属「承运」，记在这里以免再被写回 carrier。"
     },
     {
       "text": "SM3 填充怎么填",

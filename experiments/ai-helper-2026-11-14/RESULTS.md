@@ -15238,3 +15238,82 @@ holdout2 14/15 · holdout3 9/10 · holdout4 8/10   contract 全量、template 0
 
 `verify:all` RC=0；`vue-tsc` 0 错；`eslint src scripts tests` 0 错 0 警；
 单测含新文件全过（`absence-cases` 26 条、`ai-helper-eval-expect` 41 条）。
+
+## §216 缺席样本的 carrier 改成「真接住」才算数（2026-12-02 夜，续 §215）
+
+### 216.1 缺口：`satisfied` 分支此前只钉「块存在」
+
+§215.4 的断言对 `why: satisfied` 只查两件事：不报缺席、声明的 `carrier` 落在索引里。
+于是把**答案块**写成 `carrier` 也能绿——「是谁接住的」这句话从未被核过。
+R9 三席（GPT2、GPT、Kimi）都点了这一条。上一轮只在测试注释里记成局限，RESULTS 没有记录；
+本节即该记录，本轮把它补掉。
+
+### 216.2 做法与它的边界（两席审查要求写清）
+
+测试复用判据自己导出的 `absenceCorpus()`、`ALGO_MARKERS`、`FUNCTION_TERMS`，新增两条断言：
+
+1. 每条 `carrier` 落在点名算法的**担保范围**里——照判据的收窄规则重算：查询写法（如 `sha-256`）
+   在索引里有块时只认这些块，否则退回整族；
+2. 被点名的功能词**逐个**都有 `carrier` 接住。
+
+边界一：归属判定是测试侧按判据规则**重算**的，因此它测不出判据自身的错（多算/少算都会跟着错）。
+判据行为由 positives（必须报缺席）与 negatives 的「不报缺席」两支钉住；这条要写在代码里，
+免得后来者把它当判据的证明。
+
+边界二：这条断言是**文本级**的——块只要在标签/tooltip 里**提到**该功能词就算「接住」，
+不区分「实现该功能」与「提到该功能」。见 216.4 的第 4 条变异。
+
+### 216.3 撞出两处数据说法错误
+
+**一是 `AES-CTR 计数器模式加密`**：原 `carrier: ["proc_mode_ctr"]`，该块语料里既不含 `aes`
+也不含 `加密`。AES 族里接住「加密」这一维的是 8 个块（其中 7 个含 `encrypt` 字样，
+`gcm_gctr` 只有中文「加密」）。`proc_mode_ctr` 是当前工具箱里 CTR 的**答案**
+（`mode_ctr_encrypt` 降格后的模板），属「答案」不属「承运」。carrier 改为
+`["aes_encrypt_block", "mode_ctr_encrypt"]`，答案身份写进 `note`。
+
+**二是 `Kyber 的 NTT 用什么块`**：原 `carrier: ["pq_ntt"]`，但判据把 `kyber` 收窄到索引里真含
+该写法的 4 块（`nt_mod_pow`、`pq_sample_ntt`、`pq_sample_poly_cbd`、`pq_seed_with_nonce`），
+`pq_ntt` 只写 `ml-kem`，不在这 4 块里；其中只有 `pq_sample_ntt` 的语料同时出现 `ntt`。
+按「carrier = 判据侧担保」的定义改为 `["pq_sample_ntt"]`，`note` 写明语义答案仍是 `pq_ntt`。
+
+`carrier` 的语义据此写进数据文件的 `description`：**判据侧担保**（按查询写法收窄，可含已退役的
+compat 块）；语义上的正确答案记 `note`，不塞进 `carrier`。（两席一致意见；Kimi 另建议日后拆成
+`carrier` / `answer` 两个字段，代价是 schema 3 + 回填 20 条，本轮不拆。）
+
+顺带一条观察（本轮不改）：`AES-CTR 计数器模式加密` 的 top1 是退役块 `mode_ctr_encrypt`（63.47），
+`proc_mode_ctr` 只排第 3（26.40）——退役块仍参与排序且常靠前。
+
+### 216.4 变异记录
+
+产物：[advisory-r10/mutation-log.md](advisory-r10/mutation-log.md)（含变异方式与红的消息原文）。
+
+| 变异 | 结果 |
+| --- | --- |
+| `SHA-256 填充用哪个块` → `["hash_sha512_pad"]` | 红：`不在点名算法的担保范围里（按查询写法收窄后）` |
+| `AES-CTR 计数器模式加密` → `["proc_mode_ctr"]` | 红，同一条消息 |
+| `SM3 填充怎么填` → `["sm4_sbox"]` | 红，同一条消息 |
+| `Falcon 采样用什么块` → `["falcon_sign"]` | **仍绿**：`falcon_sign` 的语料里确实出现 `sampl`（tooltip 提到采样器） |
+
+前三条各只让被改的那一条红，其余 25 条不动；还原后 26 条全绿。第 4 条暴露 216.2 的边界二。
+
+### 216.5 门禁
+
+- 现样本每条只点名**一个**功能词，因此「逐词覆盖」当前等价于「至少一条 carrier 接住它」；
+  多词样本出现时这一支才有独立意义（届时 `carrier` 要按词分工）。已写进测试注释。
+- 五套读数**本轮未重跑**：改动只有测试、`absence-cases.json` 与本文档，判据、索引、五套 queries
+  与 track 均未动，`absence-cases.json` 的唯一消费者就是这个测试。读数按 §215.3。
+- `absence-cases` 26 条全绿；`vue-tsc` 0 错；`eslint` 0 错 0 警。
+- 全量单测为**两次运行拼接**（不是一次跑完）：首跑 247 文件 2443 例通过，另有 17 个文件因
+  `[vitest-pool]: Timeout waiting for worker to respond`（247 个 worker 同时拉起）没启动、
+  记成 17 条 unhandled error 使 rc=1；这 17 个用 `--maxWorkers=2` 补跑 17/17 文件、230 例全过。
+  合计 264 文件 / 2673 例 / 1 跳过，与上一轮同数。
+
+### 216.6 本轮撞出的判据弱点（候选修复，待 owner 定）
+
+1. **文本级「接住」**：tooltip 同时提到算法名与功能词就足以让判据不报缺席。`Kyber 的 NTT` 由
+   `pq_sample_ntt`（采样块）担保；`Falcon 采样` 可被 `falcon_sign` 满足（216.4 第 4 条）。
+2. **收窄规则两面**：它防住了 `SHA-256` 不被 `sha-512` 担保（216.4 第 1 条），但在「查询写法只出现
+   在共享原语 tooltip」的族上，会把语义答案挤出担保集（`pq_ntt` 就是被挤出去的那一个）。
+
+三条候选（读数影响均未测）：(A) 只认块名/标签命中，不看 tooltip；(B) 收窄时只认块名与标签；
+(C) 不改判据，只把这一点写进文档与样本注释。
