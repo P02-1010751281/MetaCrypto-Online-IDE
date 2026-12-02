@@ -32,6 +32,17 @@ D′ 是唯一能表达「整算法一个答案」的写法，但以「模板端
 ## 4. 待 owner 裁定
 
 q04/q05 走哪一案：GLM 案（原子块）、GPT 案（demo 档新集）还是 Kimi 案（完整模板）。
-若选 GPT 案，冻结集保留 28/30 并单开一份 demo 档签核集；若选 Kimi 案，先做「模板端口入索引」
-再改题集（模板注册表已声明参数类型与返回类型，数据权威）；若选 GLM 案，按上面的验收面补快照与签核字段。
+若选 GPT 案，冻结集保留 28/30 并单开一份 demo 档签核集；若选 GLM 案，按上面的验收面补快照与签核字段。
+
+**Kimi 案的前置已核实（2026-12-02 17:20，本条更正本轮早先的说法）：**
+
+- `TemplateInfo`（`src/blocks/procedure/blocks/shared.ts:264-269`）只有 `name/paramName/paramType/category/params`，
+  **没有返回类型字段**；`grep -rn returnType src/blocks/` 为空。
+- 模板块是定义块：`BODY` 语句输入 + `RETURN` 值输入且 `.setCheck(null)`，**没有输出连接**
+  （`template-blocks.ts:60`）；参数是「文本字段 + 类型下拉」，不是类型化输入连接。
+- 因此「模板端口入索引」不是在既有数据上补一格，而要做三件事：① 给 26 个模板新增 `returns` 声明
+  （单参数类型名如 `bytes`/`int_list`/`seed` 已存在，返回类型没有；ML-KEM KeyGen/Encaps 的返回值是复合变量 `ret`，要先定表示法）；
+  ② 索引构造器为非契约块合成签名端口，并把域类型名归一成契约的 check 名（`bytes`→`Bytes`、`int_list`→`IntList`）；
+  ③ 才轮到改题集。产品侧确有缺口：界面 `BlockSearchPanel.vue:186-187` 暴露输入/输出类型过滤，
+  26 个模板在这些过滤下一次都不会出现。
 连带 h12（`mode_ctr_encrypt`）与 q01（`cmac_mac`）要同案处理。
