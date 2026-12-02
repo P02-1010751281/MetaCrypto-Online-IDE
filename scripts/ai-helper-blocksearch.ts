@@ -475,9 +475,9 @@ async function runEval(queryPath = QUERIES_PATH, reportPath = REPORT_PATH): Prom
         blocksHitRate: blocksRows.length ? blocksHits / blocksRows.length : null,
         // 答案单位分列：同一 `blocks` 档里「原子块」与「procedure 模板」不是同一种答案，
         // 合并成一个命中率会把「找到零件」与「找到整算法」算成一个数。
-        blocksAtomic: readingOf('atomic'),
-        blocksComposition: readingOf('composition'),
-        blocksLegacyAtomic: readingOf(''),
+        blocksContract: readingOf('contract'),
+        blocksTemplate: readingOf('template'),
+        blocksLegacyUndeclared: readingOf(''),
         demoAutoSegment: 'not-scored',
         // A 段已可机器判，但**只登记读数**：解除条件仍是人工抽检 components（规格 §2.3）。
         noneRegistration: 'not-scored',
@@ -502,12 +502,12 @@ async function runEval(queryPath = QUERIES_PATH, reportPath = REPORT_PATH): Prom
       `分档题数 blocks=${byKind.blocks} demo=${byKind.demo} none=${byKind.none}；` +
         `blocks 档命中 ${blocksHits}/${blocksRows.length}；demo 自动段与 none 仅登记，不计通过率`,
     );
-    const atomicReading = readingOf('atomic');
-    const compositionReading = readingOf('composition');
+    const atomicReading = readingOf('contract');
+    const compositionReading = readingOf('template');
     const unspecifiedReading = readingOf('');
     if (atomicReading.total + compositionReading.total + unspecifiedReading.total > 0) {
       console.log(
-        `答案单位：atomic ${atomicReading.hits}/${atomicReading.total}、composition ${compositionReading.hits}/${compositionReading.total}` +
+        `答案单位：contract ${atomicReading.hits}/${atomicReading.total}、template ${compositionReading.hits}/${compositionReading.total}` +
           `${unspecifiedReading.total ? `、旧集（未声明单位，按 §2.1 视为原子）${unspecifiedReading.hits}/${unspecifiedReading.total}` : ''}`,
       );
     }

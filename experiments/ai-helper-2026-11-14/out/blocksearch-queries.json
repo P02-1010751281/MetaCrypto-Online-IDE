@@ -10,12 +10,12 @@
       "text": "16 字节密钥算 MAC",
       "expect": {
         "kind": "blocks",
-        "unit": "atomic",
+        "unit": "contract",
         "blocks": [
           "hash_hmac"
         ],
         "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
-        "signedBy": "DTY"
+        "signedBy": "DTY；对抗审查 R9（三席一致）"
       }
     },
     {
@@ -24,9 +24,15 @@
       "in": "IntList",
       "out": "IntList",
       "text": "AES 轮密钥加",
-      "expect": [
-        "aes_add_round_key"
-      ]
+      "expect": {
+        "kind": "blocks",
+        "unit": "contract",
+        "blocks": [
+          "aes_add_round_key"
+        ],
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
+      }
     },
     {
       "id": "q03",
@@ -34,9 +40,15 @@
       "in": "IntList",
       "out": "IntList",
       "text": "AES 列混合",
-      "expect": [
-        "aes_mix_columns"
-      ]
+      "expect": {
+        "kind": "blocks",
+        "unit": "contract",
+        "blocks": [
+          "aes_mix_columns"
+        ],
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
+      }
     },
     {
       "id": "q04",
@@ -46,12 +58,12 @@
       "text": "AES-GCM 加密",
       "expect": {
         "kind": "blocks",
-        "unit": "composition",
+        "unit": "template",
         "blocks": [
           "proc_mode_gcm"
         ],
         "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
-        "signedBy": "DTY"
+        "signedBy": "DTY；对抗审查 R9（三席一致）"
       }
     },
     {
@@ -62,12 +74,12 @@
       "text": "AES-CTR 计数器模式加密",
       "expect": {
         "kind": "blocks",
-        "unit": "composition",
+        "unit": "template",
         "blocks": [
           "proc_mode_ctr"
         ],
         "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
-        "signedBy": "DTY"
+        "signedBy": "DTY；对抗审查 R9（三席一致）"
       }
     },
     {
@@ -76,9 +88,15 @@
       "in": "IntList",
       "out": "IntList",
       "text": "SM4 轮函数",
-      "expect": [
-        "sm4_round_func"
-      ]
+      "expect": {
+        "kind": "blocks",
+        "unit": "contract",
+        "blocks": [
+          "sm4_round_func"
+        ],
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
+      }
     },
     {
       "id": "q07",
@@ -86,17 +104,29 @@
       "in": "Number",
       "out": "Number",
       "text": "SM4 S 盒查表",
-      "expect": [
-        "sm4_sbox"
-      ]
+      "expect": {
+        "kind": "blocks",
+        "unit": "contract",
+        "blocks": [
+          "sm4_sbox"
+        ],
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
+      }
     },
     {
       "id": "q08",
       "query": "S 盒替换",
       "text": "S 盒替换",
-      "expect": [
-        "sbox_sub"
-      ]
+      "expect": {
+        "kind": "blocks",
+        "unit": "contract",
+        "blocks": [
+          "sbox_sub"
+        ],
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
+      }
     },
     {
       "id": "q09",
@@ -104,17 +134,29 @@
       "in": "Number",
       "out": "Number",
       "text": "大数模幂",
-      "expect": [
-        "nt_mod_pow"
-      ]
+      "expect": {
+        "kind": "blocks",
+        "unit": "contract",
+        "blocks": [
+          "nt_mod_pow"
+        ],
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
+      }
     },
     {
       "id": "q10",
       "query": "求模逆",
       "text": "求模逆",
-      "expect": [
-        "nt_mod_inverse"
-      ]
+      "expect": {
+        "kind": "blocks",
+        "unit": "contract",
+        "blocks": [
+          "nt_mod_inverse"
+        ],
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
+      }
     },
     {
       "id": "q11",
@@ -122,27 +164,45 @@
       "in": "IntList",
       "out": "IntList",
       "text": "大数加法",
-      "expect": [
-        "bn_add"
-      ]
+      "expect": {
+        "kind": "blocks",
+        "unit": "contract",
+        "blocks": [
+          "bn_add"
+        ],
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
+      }
     },
     {
       "id": "q12",
       "query": "SHA-256 压缩函数",
       "out": "Words32",
       "text": "SHA-256 压缩函数",
-      "expect": [
-        "hash_sha256_compress"
-      ]
+      "expect": {
+        "kind": "blocks",
+        "unit": "contract",
+        "blocks": [
+          "hash_sha256_compress"
+        ],
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
+      }
     },
     {
       "id": "q13",
       "query": "SHA-256 文本填充",
       "out": "Bytes",
       "text": "SHA-256 文本填充",
-      "expect": [
-        "hash_sha256_pad_text"
-      ]
+      "expect": {
+        "kind": "blocks",
+        "unit": "contract",
+        "blocks": [
+          "hash_sha256_pad_text"
+        ],
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
+      }
     },
     {
       "id": "q14",
@@ -150,9 +210,15 @@
       "in": "Bytes",
       "out": "Bytes",
       "text": "PKCS7 填充",
-      "expect": [
-        "pad_pkcs7"
-      ]
+      "expect": {
+        "kind": "blocks",
+        "unit": "contract",
+        "blocks": [
+          "pad_pkcs7"
+        ],
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
+      }
     },
     {
       "id": "q15",
@@ -160,9 +226,15 @@
       "in": "Bytes",
       "out": "String",
       "text": "Base64 编码",
-      "expect": [
-        "base64_encode"
-      ]
+      "expect": {
+        "kind": "blocks",
+        "unit": "contract",
+        "blocks": [
+          "base64_encode"
+        ],
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
+      }
     },
     {
       "id": "q16",
@@ -170,9 +242,15 @@
       "in": "String",
       "out": "Bytes",
       "text": "十六进制转字节",
-      "expect": [
-        "hex_to_bytes"
-      ]
+      "expect": {
+        "kind": "blocks",
+        "unit": "contract",
+        "blocks": [
+          "hex_to_bytes"
+        ],
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
+      }
     },
     {
       "id": "q17",
@@ -180,9 +258,15 @@
       "in": "Bytes",
       "out": "String",
       "text": "字节转十六进制",
-      "expect": [
-        "bytes_to_hex"
-      ]
+      "expect": {
+        "kind": "blocks",
+        "unit": "contract",
+        "blocks": [
+          "bytes_to_hex"
+        ],
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
+      }
     },
     {
       "id": "q18",
@@ -190,9 +274,15 @@
       "in": "Bytes",
       "out": "Bytes",
       "text": "RSA 签名",
-      "expect": [
-        "rsa_sign"
-      ]
+      "expect": {
+        "kind": "blocks",
+        "unit": "contract",
+        "blocks": [
+          "rsa_sign"
+        ],
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
+      }
     },
     {
       "id": "q19",
@@ -200,9 +290,15 @@
       "in": "Bytes",
       "out": "Boolean",
       "text": "RSA 验签",
-      "expect": [
-        "rsa_verify"
-      ]
+      "expect": {
+        "kind": "blocks",
+        "unit": "contract",
+        "blocks": [
+          "rsa_verify"
+        ],
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
+      }
     },
     {
       "id": "q20",
@@ -210,9 +306,15 @@
       "in": "Bytes",
       "out": "Bytes",
       "text": "ECDSA 签名",
-      "expect": [
-        "ecdsa_sign"
-      ]
+      "expect": {
+        "kind": "blocks",
+        "unit": "contract",
+        "blocks": [
+          "ecdsa_sign"
+        ],
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
+      }
     },
     {
       "id": "q21",
@@ -220,9 +322,15 @@
       "in": "String",
       "out": "String",
       "text": "ECDH 共享密钥",
-      "expect": [
-        "ecdh_shared_secret"
-      ]
+      "expect": {
+        "kind": "blocks",
+        "unit": "contract",
+        "blocks": [
+          "ecdh_shared_secret"
+        ],
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
+      }
     },
     {
       "id": "q22",
@@ -230,9 +338,15 @@
       "in": "IntList",
       "out": "Bytes",
       "text": "X25519 密钥交换",
-      "expect": [
-        "x25519"
-      ]
+      "expect": {
+        "kind": "blocks",
+        "unit": "contract",
+        "blocks": [
+          "x25519"
+        ],
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
+      }
     },
     {
       "id": "q23",
@@ -240,9 +354,15 @@
       "in": "Bytes",
       "out": "String",
       "text": "SM2 加密",
-      "expect": [
-        "sm2_encrypt"
-      ]
+      "expect": {
+        "kind": "blocks",
+        "unit": "contract",
+        "blocks": [
+          "sm2_encrypt"
+        ],
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
+      }
     },
     {
       "id": "q24",
@@ -250,9 +370,15 @@
       "in": "Bytes",
       "out": "Bytes",
       "text": "PBKDF2 派生密钥",
-      "expect": [
-        "pbkdf2"
-      ]
+      "expect": {
+        "kind": "blocks",
+        "unit": "contract",
+        "blocks": [
+          "pbkdf2"
+        ],
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
+      }
     },
     {
       "id": "q25",
@@ -260,9 +386,15 @@
       "in": "Bytes",
       "out": "Bytes",
       "text": "HKDF 扩展",
-      "expect": [
-        "hkdf_expand"
-      ]
+      "expect": {
+        "kind": "blocks",
+        "unit": "contract",
+        "blocks": [
+          "hkdf_expand"
+        ],
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
+      }
     },
     {
       "id": "q26",
@@ -270,9 +402,15 @@
       "in": "Bytes",
       "out": "Bytes",
       "text": "HMAC-DRBG 生成随机数",
-      "expect": [
-        "drbg_generate"
-      ]
+      "expect": {
+        "kind": "blocks",
+        "unit": "contract",
+        "blocks": [
+          "drbg_generate"
+        ],
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
+      }
     },
     {
       "id": "q27",
@@ -280,9 +418,15 @@
       "in": "IntList",
       "out": "IntList",
       "text": "NTT 变换",
-      "expect": [
-        "pq_ntt"
-      ]
+      "expect": {
+        "kind": "blocks",
+        "unit": "contract",
+        "blocks": [
+          "pq_ntt"
+        ],
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
+      }
     },
     {
       "id": "q28",
@@ -290,9 +434,15 @@
       "in": "IntList",
       "out": "IntList",
       "text": "NTT 域多项式乘法",
-      "expect": [
-        "pq_ntt_mul"
-      ]
+      "expect": {
+        "kind": "blocks",
+        "unit": "contract",
+        "blocks": [
+          "pq_ntt_mul"
+        ],
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
+      }
     },
     {
       "id": "q29",
@@ -300,9 +450,15 @@
       "in": "Bytes",
       "out": "Bytes",
       "text": "Merkle 树根",
-      "expect": [
-        "merkle_root"
-      ]
+      "expect": {
+        "kind": "blocks",
+        "unit": "contract",
+        "blocks": [
+          "merkle_root"
+        ],
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
+      }
     },
     {
       "id": "q30",
@@ -310,9 +466,15 @@
       "in": "Bytes",
       "out": "Bytes",
       "text": "ML-DSA 签名",
-      "expect": [
-        "mldsa_sign"
-      ]
+      "expect": {
+        "kind": "blocks",
+        "unit": "contract",
+        "blocks": [
+          "mldsa_sign"
+        ],
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）"
+      }
     }
   ]
 }

@@ -94,18 +94,18 @@ describe('向后兼容：裸 string[] 等价 blocks 档', () => {
 });
 
 describe('正例：规格 §2.1–§2.3 的示例', () => {
-  it('§2.1 t01 blocks 档通过（atomic）', () => {
+  it('§2.1 t01 blocks 档通过（unit=contract）', () => {
     const spec = normalizeExpect(
-      { kind: 'blocks', unit: 'atomic', blocks: ['aes_add_round_key'], ...sign },
+      { kind: 'blocks', unit: 'contract', blocks: ['aes_add_round_key'], ...sign },
       context,
     );
     expect(spec.kind).toBe('blocks');
-    expect(spec.kind === 'blocks' && spec.unit).toBe('atomic');
+    expect(spec.kind === 'blocks' && spec.unit).toBe('contract');
   });
 
-  it('blocks 档换成组合模板并声明 composition 也通过', () => {
+  it('blocks 档换成 procedure 模板并声明 template 也通过', () => {
     const spec = normalizeExpect(
-      { kind: 'blocks', unit: 'composition', blocks: ['proc_mode_gcm'], ...sign },
+      { kind: 'blocks', unit: 'template', blocks: ['proc_mode_gcm'], ...sign },
       context,
     );
     expect(spec.kind === 'blocks' && spec.blocks).toEqual(['proc_mode_gcm']);
@@ -238,7 +238,7 @@ describe('阴性对照：档位互斥与形状', () => {
   });
 
   it('缺 source / signedBy 被拒（档位归属须人签核）', () => {
-    const issues = issuesOf({ kind: 'blocks', unit: 'atomic', blocks: ['aes_add_round_key'] });
+    const issues = issuesOf({ kind: 'blocks', unit: 'contract', blocks: ['aes_add_round_key'] });
     expect(issues.join('\n')).toContain('缺少 source');
     expect(issues.join('\n')).toContain('缺少 signedBy');
   });
@@ -248,24 +248,24 @@ describe('阴性对照：档位互斥与形状', () => {
     expect(issues.join('\n')).toContain('缺少 unit');
   });
 
-  it('unit=atomic 收组合模板被拒', () => {
-    const issues = issuesOf({ kind: 'blocks', unit: 'atomic', blocks: ['proc_mode_gcm'], ...sign });
-    expect(issues.join('\n')).toContain('unit=atomic 要求 contract');
+  it('unit=contract 收 procedure 模板被拒', () => {
+    const issues = issuesOf({ kind: 'blocks', unit: 'contract', blocks: ['proc_mode_gcm'], ...sign });
+    expect(issues.join('\n')).toContain('unit=contract 要求 objectType=contract');
   });
 
-  it('unit=composition 收契约原子块被拒', () => {
-    const issues = issuesOf({ kind: 'blocks', unit: 'composition', blocks: ['aes_add_round_key'], ...sign });
-    expect(issues.join('\n')).toContain('unit=composition 要求 template');
+  it('unit=template 收契约块被拒', () => {
+    const issues = issuesOf({ kind: 'blocks', unit: 'template', blocks: ['aes_add_round_key'], ...sign });
+    expect(issues.join('\n')).toContain('unit=template 要求 objectType=template');
   });
 
-  it('unit=atomic 收退役兼容身份被拒（cmac_mac 不在契约里）', () => {
-    const issues = issuesOf({ kind: 'blocks', unit: 'atomic', blocks: ['cmac_mac'], ...sign });
+  it('unit=contract 收退役兼容身份被拒（cmac_mac 不在契约里）', () => {
+    const issues = issuesOf({ kind: 'blocks', unit: 'contract', blocks: ['cmac_mac'], ...sign });
     expect(issues.join('\n')).toContain('compat');
   });
 
   it('旧集裸数组里出现退役身份被拒（按 §2.1 档名核层级）', () => {
     const issues = issuesOf(['gcm_encrypt']);
-    expect(issues.join('\n')).toContain('旧集按规格 §2.1 视为原子块');
+    expect(issues.join('\n')).toContain('旧集按规格 §2.1 视为契约块');
   });
 });
 
@@ -350,17 +350,17 @@ describe('校验器查得出层级、查不出题意（判据边界，规格 §4
   it('期望写退役复合块会被告知层级不符，而不是静默通过', () => {
     // 2026-12-02 之前这条是「自洽就放行」的例证；加了答案单位后，层级错配是可机器判的
     // （`gcm_encrypt` 是 compat，不在契约里）。仍然查不出的是「这题该不该考组合」。
-    const issues = issuesOf({ kind: 'blocks', unit: 'atomic', blocks: ['gcm_encrypt'], ...sign });
+    const issues = issuesOf({ kind: 'blocks', unit: 'contract', blocks: ['gcm_encrypt'], ...sign });
     expect(issues.join('\n')).toContain('compat');
   });
 
   it('组合语义是否真的对，仍靠人签核', () => {
     // `proc_cmac` 不存在这类事实可判；但「AES-GCM 加密」该由哪个模板承载，机器不判。
     const spec = normalizeExpect(
-      { kind: 'blocks', unit: 'composition', blocks: ['proc_mode_gcm'], ...sign },
+      { kind: 'blocks', unit: 'template', blocks: ['proc_mode_gcm'], ...sign },
       context,
     );
-    expect(spec.kind === 'blocks' && spec.unit).toBe('composition');
+    expect(spec.kind === 'blocks' && spec.unit).toBe('template');
   });
 });
 

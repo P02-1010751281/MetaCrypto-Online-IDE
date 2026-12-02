@@ -48,23 +48,27 @@ GCM-Encrypt.json   全零 key/IV、空 AAD                       ← NIST SP 800
 
 对象形态必须带 `unit`（答案单位），取两个值：
 
-- `unit: "atomic"`：**契约原子块**（`BLOCK-IO-CONTRACT.json` 的 288 个键）；
-- `unit: "composition"`：**procedure 模板**（29 个模板身份，能由基元搭出的组合，如 `proc_mode_gcm`）。
+- `unit: "contract"`：**契约块**（`BLOCK-IO-CONTRACT.json` 的 288 个键）；
+- `unit: "template"`：**procedure 模板**（29 个模板身份，能由基元搭出的组合，如 `proc_mode_gcm`）。
+
+`unit` 声明的是「答案对象属于哪个命名空间」，**不表示代数上是否可约**：契约里也有整算法黑盒
+（`rsa_sign`、`mldsa_sign`、`sm2_encrypt`），它们是单个契约对象，单位仍是 `contract`；
+要不要把这类黑盒下沉成 procedure 是块层审计那条线（`.codestable/work/2026-12-01-aibd-status.md` §8–§11）。
 
 为什么要这一格：块层只有不可约基元（见 `src/blocks/deprecated.ts` 文件头），而「AES-GCM 加密」
 这样的算法级意图没有对应的单个原子块——GCM = `GCTR` 并行 `GHASH`。不声明单位时，
 同一个 `blocks` 档会同时装着「一个生成元」与「一个算法」，读数就把「找到零件」与「找到整算法」算成一个数。
 
 判据：`blocks` 里任一 blockType 进前五即命中（沿用原 OR 口径），但**答案单位必须与对象层级一致**：
-校验器按索引条目的 `objectType` 判，`atomic` 只收 `contract`，`composition` 只收 `template`；
+校验器按索引条目的 `objectType` 判，`contract` 只收契约块，`template` 只收 procedure 模板；
 退役兼容身份（`compat`，如 `gcm_encrypt`、`cmac_mac`）与 Blockly 原生块（`native`）两个单位都不收。
 
 ```json
 { "id": "t01", "query": "AES 轮密钥加用哪个块", "text": "AES 轮密钥加用哪个块",
-  "expect": { "kind": "blocks", "unit": "atomic", "blocks": ["aes_add_round_key"] } }
+  "expect": { "kind": "blocks", "unit": "contract", "blocks": ["aes_add_round_key"] } }
 
 { "id": "t04", "query": "AES-GCM 加密", "in": "Bytes", "out": "Bytes", "text": "AES-GCM 加密",
-  "expect": { "kind": "blocks", "unit": "composition", "blocks": ["proc_mode_gcm"] } }
+  "expect": { "kind": "blocks", "unit": "template", "blocks": ["proc_mode_gcm"] } }
 ```
 
 旧集是裸 `string[]`，没有 `unit`：报告记「旧集（未声明单位，按 §2.1 视为原子）」，
@@ -280,11 +284,17 @@ GCM-Encrypt.json   全零 key/IV、空 AAD                       ← NIST SP 800
    `requiredBlocks` ⊆ 该 demo 文件实际出现的块类型，且每项都在索引里。
 
 7. **答案单位必须与对象层级一致。**（2026-12-02 增补）
-   `blocks` 档对象必须带 `unit`，且每项的对象层级要匹配：`atomic` → 契约原子块，
-   `composition` → procedure 模板；兼容身份（`compat`）与原生块（`native`）不收。
+   `blocks` 档对象必须带 `unit`，且每项的对象层级要匹配：`contract` → 契约块，
+   `template` → procedure 模板；兼容身份（`compat`）与原生块（`native`）不收。
    这是**机器可判**的类型约束（索引条目带 `objectType`），但「这道题该考原子还是考组合」
    仍是题意判断，只能人签核。依据：GCM 这类算法级意图没有单个原子块，把它写成 `atomic` +
    `aes_encrypt_block` 会在 OR 口径下把「一轮 AES」记成「GCM 答对」。
+
+8. **旧地址的答案单位由对抗审查定性。**（2026-12-02，owner 指示「对抗审查约等人工」）
+   五套集里 90 条裸数组按「期望全在契约键上」机械声明 `unit: contract`，
+   R9 三席（kimi / gpt / gpt2）逐条核对「有无应标 template 的旧题」，结论一致：无。
+   `signedBy` 记 `对抗审查 R9（kimi/gpt/gpt2 三席一致，2026-12-02）`。
+   这条只解「对象层级」，不解「题意是否该考单块」——后者仍是 §4.2 第 5 条的人签核范围。
 
 ### 4.3 规模与来源
 
@@ -301,8 +311,8 @@ GCM-Encrypt.json   全零 key/IV、空 AAD                       ← NIST SP 800
 ### 5.1 分档报数，不合并
 
 ```text
-blocks 档（atomic）命中率       = 命中题数 / 声明 atomic 的题数
-blocks 档（composition）命中率  = 命中题数 / 声明 composition 的题数
+blocks 档（contract）命中率     = 命中题数 / 声明 contract 的题数
+blocks 档（template）命中率     = 命中题数 / 声明 template 的题数
 blocks 档（旧集未声明）命中率   = 命中题数 / 裸数组题数（不许并进上面两行）
 demo 档自动段命中率  = 依赖块进前五的题数 / demo 档题数     ← 只证明「零件找得到」
 demo 档人工确认      = 抽检通过的题数 / 抽检题数            ← 单独报，不并入上面

@@ -54,12 +54,14 @@ export const SCAFFOLD_BLOCK_TYPES: ReadonlySet<string> = new Set([
 export const MIN_DEMO_BLOCKS = 2;
 
 /**
- * `blocks` 档的答案单位：题目问的是「哪一块」，但「块」有两种对象层级——
- * 契约原子块（288 个）与 procedure 模板（能由基元搭出的组合，29 个）。
- * 不给这一格，同一档里就混着两种答案，读数会把「找到零件」与「找到整算法」算成一个数。
- * 裸 `string[]`（旧集）记空串 = 未声明，不伪标 atomic。
+ * `blocks` 档的答案单位：声明「答案对象属于哪个命名空间」——
+ *   `contract`：契约块（288 个，索引里 `objectType: 'contract'`）；
+ *   `template`：procedure 模板（能由基元搭出的组合，29 个）。
+ * 注意它**不表示代数上是否可约**：契约里也有整算法黑盒（`rsa_sign`、`mldsa_sign`），
+ * 它们仍是单个契约对象。原语/整算法那一维属于块层审计（状态文档 §8–§11），不在这格里。
+ * 裸 `string[]`（旧集）记空串 = 未声明。
  */
-export type AnswerUnit = 'atomic' | 'composition';
+export type AnswerUnit = 'contract' | 'template';
 
 export interface BlocksExpect {
   kind: 'blocks';
@@ -175,14 +177,13 @@ function checkIndexed(types: string[], field: string, context: ExpectContext, is
   }
 }
 
-/** 答案单位 ↔ 对象层级：`atomic` 只收契约原子块，`composition` 只收 procedure 模板。 */
+/** 答案单位与对象层级同名同义：`contract` ↔ contract，`template` ↔ template。 */
 function checkAnswerUnit(unit: AnswerUnit, types: string[], context: ExpectContext, issues: string[]): void {
-  const want: IndexObjectType = unit === 'atomic' ? 'contract' : 'template';
   for (const type of types) {
     const actual = context.objectTypeOf(type);
-    if (actual === want) continue;
+    if (actual === unit) continue;
     issues.push(
-      `unit=${unit} 要求 ${want}，但 ${type} 是 ${actual ?? '未知层级'}（atomic 只收契约原子块，composition 只收 procedure 模板；原生块两个单位都不算）`,
+      `unit=${unit} 要求 objectType=${unit}，但 ${type} 是 ${actual ?? '未知层级'}（contract 只收契约块，template 只收 procedure 模板；compat/native 两个单位都不收）`,
     );
   }
 }
@@ -238,9 +239,9 @@ function normalizeBlocks(raw: Record<string, unknown>, context: ExpectContext, i
   const rawUnit = raw.unit;
   let unit: AnswerUnit | '' = '';
   if (rawUnit === undefined) {
-    issues.push('缺少 unit（blocks 档要声明答案单位：atomic=契约原子块 / composition=procedure 模板）');
-  } else if (rawUnit !== 'atomic' && rawUnit !== 'composition') {
-    issues.push(`unit 只能是 atomic 或 composition，收到 ${JSON.stringify(rawUnit)}`);
+    issues.push('缺少 unit（blocks 档要声明答案单位：contract=契约块 / template=procedure 模板）');
+  } else if (rawUnit !== 'contract' && rawUnit !== 'template') {
+    issues.push(`unit 只能是 contract 或 template，收到 ${JSON.stringify(rawUnit)}`);
   } else {
     unit = rawUnit;
     checkAnswerUnit(unit, blocks, context, issues);
@@ -352,7 +353,7 @@ export function normalizeExpect(raw: unknown, context: ExpectContext, label = 'e
     for (const type of blocks) {
       const actual = context.objectTypeOf(type);
       if (actual !== 'contract') {
-        issues.push(`旧集按规格 §2.1 视为原子块，但 ${type} 是 ${actual ?? '未知层级'}（组合请改成带 unit 的对象）`);
+        issues.push(`旧集按规格 §2.1 视为契约块，但 ${type} 是 ${actual ?? '未知层级'}（模板请改成带 unit 的对象）`);
       }
     }
     if (issues.length) throw new ExpectError(label, issues);
