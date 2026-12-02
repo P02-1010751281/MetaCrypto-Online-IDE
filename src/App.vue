@@ -38,6 +38,7 @@
         @apply-workspace="onApplyReversedWorkspace"
         @open-source="openStandardSource"
         @intake-route="onIntakeRoute"
+        @open-demo-copy="onOpenDemoCopy"
       />
     </EditorSidebar>
 
@@ -217,6 +218,26 @@ const route = useRoute();
 const router = useRouter();
 
 /** 文档中心是独立路由页（不是侧栏面板）：入口在工具栏「文档」与检索面板底部的「浏览全部文档」。 */
+/** Demo 面板：把选中的演示工作区复制成当前项目的一份可编辑文件。 */
+function onOpenDemoCopy(payload: { name: string; json: string }): void {
+  const editor = blocklyEditor.value;
+  if (!editor) return;
+  if (!payload.json) {
+    showToast(ui('demosLoadFailed'));
+    return;
+  }
+  onAddProjectFile();
+  onRenameProjectFile(activeProjectFileId.value, payload.name);
+  if (!editor.loadWorkspace(payload.json, 'json')) {
+    showToast(ui('demosLoadFailed'));
+    return;
+  }
+  syncActiveFile();
+  saveHooks.markFilesChanged?.();
+  refreshBlockCount();
+  activePanel.value = 'files';
+}
+
 function openDocs(q?: unknown): void {
   closeMenus();
   // 两个调用点：工具栏 open-docs 零载荷（`'open-docs': []`），面板 browse-all 传 string。
@@ -231,10 +252,13 @@ function openStandardSource(payload: { doc: string; line: number }): void {
 const currentProjectId = computed(() => Number(route.params.id) || null);
 
 /** 问答助手（文档/积木检索）要读路径与摘录、函数面板是「名字 + 参数 + 两枚动作」的密排行、
- *  代码面板要放粘贴框与诊断清单，248px 都不够用；进这些面板自动展宽，回文件/项目收回缺省宽度。 */
+ *  代码面板要放粘贴框与诊断清单、演示面板是「演示名 + 打开副本」的一整行，248px 都不够用；
+ *  进这些面板自动展宽，回文件/项目收回缺省宽度。演示面板只需放下整行按钮与长演示名，取 320。 */
 watch(activePanel, (panel) => {
-  const wide = panel === 'assistant' || panel === 'functions' || panel === 'intake' || panel === 'code' || panel === 'standards';
-  setLeftWidth(wide ? (panel === 'assistant' || panel === 'functions' ? 400 : 460) : undefined);
+  if (panel === 'demos') setLeftWidth(320);
+  else if (panel === 'assistant' || panel === 'functions') setLeftWidth(400);
+  else if (panel === 'intake' || panel === 'code' || panel === 'standards') setLeftWidth(460);
+  else setLeftWidth(undefined);
 });
 
 // 文件操作要置「有未保存改动」，而脏标记由保存层（useEditorProject）提供；

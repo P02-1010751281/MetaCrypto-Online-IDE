@@ -115,8 +115,17 @@
 }
 
 .files-section {
-  /* 顶部不留白：面板头就是这一栏的顶栏，必须与面包屑同一条 38px 基线。 */
-  padding: 0 var(--panel-pad-x) 6px;
+  /* 头部自带 --panel-pad-x（panel-chrome.css R1），这里不能再叠横向内边距，
+     否则文件面板的标题比其它面板右移 8px（实测 16 vs 8）。留白交给列表自己。 */
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0 0 6px;
+}
+
+.file-list {
+  padding: 0 var(--panel-pad-x);
 }
 
 /* 面板头 / 标题 / 提示 / 图标按钮的规则在 styles/panel-chrome.css（全局）：

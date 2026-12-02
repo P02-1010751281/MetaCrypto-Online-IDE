@@ -29,6 +29,21 @@
           <polyline points="14 3 14 9 20 9" />
         </svg>
       </button>
+      <!-- 演示是独立面板：整份工作区，不是单块积木，因此既不进工具箱也不进文件列表。 -->
+      <button
+        class="activity-btn"
+        :class="{ active: activePanel === 'demos' }"
+        :title="ui('demos')"
+        :aria-label="ui('demos')"
+        :aria-pressed="activePanel === 'demos'"
+        @click="$emit('toggle-panel', 'demos')"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M12 3 3 7.5 12 12l9-4.5z" />
+          <path d="M3 12.5 12 17l9-4.5" />
+          <path d="M3 17 12 21.5 21 17" />
+        </svg>
+      </button>
       <button
         class="activity-btn"
         :class="{ active: activePanel === 'functions' }"
@@ -87,7 +102,9 @@
         <section v-if="activePanel === 'files'" class="files-section">
           <div class="section-head">
             <span class="section-title">{{ ui('files') }}</span>
-            <button class="ghost-btn" :title="ui('newFile')" @click="$emit('add-file')">＋</button>
+            <div class="section-actions">
+              <button class="ghost-btn" :title="ui('newFile')" :aria-label="ui('newFile')" @click="$emit('add-file')">＋</button>
+            </div>
           </div>
           <ul class="file-list">
             <li

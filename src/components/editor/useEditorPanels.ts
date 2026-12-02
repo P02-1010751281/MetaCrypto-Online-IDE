@@ -30,7 +30,15 @@ const NARROW_VIEWPORT_QUERY = '(max-width: 1200px)';
  * 判别结果可见可改，确认后路由到 `code` 或 `standards`。两个目标面板仍保留 id——
  * 菜单与路由都要能直接打开它们，只是不再各占一个图标。
  */
-export type EditorPanel = 'projects' | 'files' | 'functions' | 'assistant' | 'intake' | 'code' | 'standards';
+export type EditorPanel =
+  | 'projects'
+  | 'files'
+  | 'demos'
+  | 'functions'
+  | 'assistant'
+  | 'intake'
+  | 'code'
+  | 'standards';
 
 const DEFAULT_PANEL: EditorPanel = 'files';
 

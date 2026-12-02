@@ -9,6 +9,12 @@
     @close="emit('close')"
     @renamed="(id, name) => emit('project-renamed', id, name)"
   />
+  <DemoPanel
+    v-else-if="activePanel === 'demos'"
+    :overlay="narrow"
+    @close="emit('close')"
+    @open-copy="(payload) => emit('open-demo-copy', payload)"
+  />
   <CryptoFunctionPanel
     v-else-if="activePanel === 'functions'"
     :visible="true"
@@ -68,6 +74,7 @@ const StandardsToWorkspacePanel = defineAsyncComponent(
   () => import('@/components/ai-helper/StandardsToWorkspacePanel.vue'),
 );
 import CryptoFunctionPanel from '@/components/CryptoFunctionPanel.vue';
+import DemoPanel from '@/components/editor/DemoPanel.vue';
 import ProjectPanel from '@/components/editor/ProjectPanel.vue';
 import type { DocHit } from '@/services/ai-helper/doc-search';
 import type { PickedCompanion } from '@/services/ai-helper/picked-files';
@@ -104,5 +111,7 @@ const emit = defineEmits<{
   (e: 'apply-workspace', payload: SerializedWorkspace | ReversedProjectPayload): void;
   (e: 'open-source', payload: { doc: string; line: number }): void;
   (e: 'intake-route', payload: IntakeRoutePayload): void;
+  /** Demo 面板选中的演示：壳层把它复制成当前项目的一份可编辑文件。 */
+  (e: 'open-demo-copy', payload: { name: string; json: string }): void;
 }>();
 </script>

@@ -169,6 +169,26 @@ defineExpose({
   overflow: hidden;
 }
 
+/* 工具箱两个分区标题（`applyToolboxSections` 注入）：上区算法积木、下区函数与过程。
+   标题只做视觉分组，`aria-hidden`，不参与键盘焦点。 */
+:deep(.cc-toolbox-section) {
+  margin-top: 6px;
+  padding: 10px 8px 4px;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-tertiary);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  user-select: none;
+}
+
+:deep(.cc-toolbox-section--first) {
+  margin-top: 0;
+  padding-top: 6px;
+  border-top: none;
+}
+
 :deep(.blocklyMainBackground) {
   stroke: none !important;
 }

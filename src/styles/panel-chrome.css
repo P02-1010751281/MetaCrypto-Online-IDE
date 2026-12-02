@@ -1,48 +1,80 @@
-/* 侧栏面板的公共 chrome：面板头、标题、提示、图标按钮。
+/* 侧栏面板的公共 chrome：骨架、面板头、标题、动作组、提示、图标按钮。
  *
- * 为什么这些规则必须放在全局层而不是 editor-sidebar.css：
- * EditorSidebar 里的面板是 slot 子组件（ProjectPanel / CryptoFunctionPanel …），
- * 而 `<style scoped>` 的作用域只覆盖本组件模板，跨不过 slot 边界。样式留在
- * EditorSidebar 里，每个面板就只能各抄一份，抄完很快漂移——ProjectPanel 就抄成了
- * font-weight: 600，并且漏掉了 .ghost-btn，导致它的「＋」退回浏览器默认按钮外观。
+ * ── 契约（改任何面板前先读这五条）────────────────────────────────────────
+ * R1 骨架：`.panel-shell`（不滚动、无内边距）→ `.section-head`（自带横向内边距与底线，
+ *     铺满栏宽）→ `.panel-body`（8px var(--panel-pad-x)、自己滚动）。头部**必须在滚动
+ *     容器之外**，否则列表一滚头部就被带走（项目面板曾如此）。三者之间**不得再加 gap**：
+ *     头部底线到正文首元素的距离唯一来源是 `.panel-body` 的 padding-top（8px），
+ *     多一层 gap 会让面板之间开始漂（实测项目 14px / 演示 16px）。
+ * R2 头部只允许两种直接子元素：`.section-title` 与 `.section-actions`。动作一律放
+ *     `.section-actions`，形态是 24×24 `.ghost-btn`，且必须有 `aria-label`（不能只给
+ *     `title`）。带文字的条件类控件（「包含 PDF」开关、筛选下拉）属查询条件，进正文。
+ * R3 关闭按钮：非默认面板（`DEFAULT_PANEL = 'files'`，见 useEditorPanels.ts）头部必须
+ *     有 ×，文案走 `ui('closePanel')`，字形统一 `×`（U+00D7，不是 ✕）。默认面板不设 ×。
+ * R4 除本文件外，任何选择器都不得改 `.section-head`（唯一白名单：editor-sidebar.css 的
+ *     窄屏媒体查询——那份 CSS 是 scoped 的，只作用于侧栏自己的文件面板横条，
+ *     藏标题、头部高度交给横条，穿不到其它面板）。
+ * R5 窄屏浮层：≤1200px 时项目/演示面板用浮层，锚点由 `usePanelPopover` 按侧栏底边注入
+ *     （行内 top），遮罩用本文件的 `.panel-backdrop`。两条都是全局类，**不得在组件里
+ *     重写**：scoped 样式只能匹配本组件模板，另一个面板用了同一个类就落不到样式
+ *     （演示面板曾因此得到一个 0×0 的隐形遮罩，点外部关不掉）。
  *
- * 面板头只从这一份定义取值：字体（11px / 600 / 字距 0.06em / 大写 / 次级色）、
- * 高度（--panel-head-h，与面包屑同一基线）、图标按钮（24×24 透明底）。
+ * 为什么规则要放全局层而不是 editor-sidebar.css：面板是 slot 子组件，`<style scoped>`
+ * 跨不过 slot 边界；样式留在各组件里就只能各抄一份，抄完很快漂移（ProjectPanel 曾把
+ * 字重抄成 600 并漏掉 .ghost-btn，导致「＋」退回浏览器默认按钮外观）。
+ *
+ * 历史教训：`.section-head--divided` 变体已删除。它存在时，面板体自带横向内边距的面板
+ * 要用局部规则把它清零，于是 7 个面板里出现三种头部内边距写法；现在横向内边距只有一处。
  */
+.panel-shell {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  /* 头部与正文之间的间距不由这里给（R1）：留白全部来自 .panel-body 的 padding。 */
+  gap: 0;
+  overflow: hidden;
+}
+
+/* 窄屏（≤1200px）面板浮层的遮罩：项目/演示共用一份（R5）。
+   top 由 usePanelPopover 按侧栏底边注入（横条里的活动条必须仍可点），这里只给铺满与层级。 */
+@media (max-width: 1200px) {
+  .panel-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 400;
+  }
+}
+
+.panel-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 8px var(--panel-pad-x);
+  gap: 8px;
+}
+
 .section-head {
   display: flex;
   align-items: center;
-  /* 左对齐；右侧动作按钮用 margin-left:auto 顶到最右，
-     否则三子元素会被 space-between 拉成「标题居中」的怪样子。 */
-  justify-content: flex-start;
+  /* 底线铺满栏宽：横向内边距写在本类上，头部就不能再被放进带内边距的容器里。 */
+  border-bottom: 1px solid var(--color-border);
+  padding: 0 var(--panel-pad-x);
   height: var(--panel-head-h);
   gap: 6px;
   flex-shrink: 0;
 }
 
-/* 右侧动作用 margin-left:auto 顶到最右，否则三子元素会被 space-between 拉成
-   「标题居中」的怪样子。
-   必须排除「只有标题一个子元素」的头部（函数面板停靠态就是这种）：那时标题既是
-   首元素也是尾元素，条件写成 `:last-child` 会把标题自己推到最右——实测表现为
-   FUNCTION MANAGER 贴在栏右边缘，而下面 BASE / SYMMETRIC 各级标题在左侧。 */
-.section-head > :last-child:not(:first-child) {
-  margin-left: auto;
-}
-
-/* 自带底边线的面板头：检索面板与函数面板直接坐在栏顶，没有 .files-section
-   那样的外层留白，内边距与分隔线得由头部自己给。 */
-.section-head--divided {
-  padding: 0 var(--panel-pad-x);
-  border-bottom: 1px solid var(--color-border);
-}
-
-/* 头部右侧的动作组。约定：头部只放「一个标题 + 一个动作组」，动作组里只放
-   24×24 图标按钮（.ghost-btn）；带文字的条件类控件（如「包含 PDF」开关、
-   筛选下拉）属于查询条件，放进面板体里，不占头部。 */
+/* 头部右侧的动作组：唯一允许靠右的方式是它自己 margin-left:auto。
+   不要再用 `.section-head > :last-child` 这类结构选择器——它要靠排除「只有标题一个
+   子元素」的头部才不出错，而 R2 定死结构后那段例外已经没有使用者。 */
 .section-actions {
   display: flex;
   align-items: center;
   gap: 6px;
+  margin-left: auto;
 }
 
 /* 字重显式写 600：不吃祖先继承，各面板的标题才会长得一样。 */
@@ -169,4 +201,72 @@
 .ghost-btn:hover {
   background: var(--color-bg-hover);
   color: var(--color-text);
+}
+
+/* ── 面板内的检索框 ──
+ *
+ * 项目面板与演示面板各抄过一份（一份 28px 硬编码、一份走 token），漂移后同一种控件
+ * 出现两种高度与圆角。统一放全局层，面板只加 class。
+ */
+.side-search {
+  width: 100%;
+  /* 面板是竖向 flex 容器，输入框默认会被压缩（实测 28px 被压到 20px）；
+     固定高度必须配 flex: none。 */
+  flex: none;
+  height: var(--control-h);
+  padding: 0 8px;
+  font: inherit;
+  font-size: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-bg-card);
+  color: inherit;
+}
+
+.side-search:focus {
+  outline: none;
+  border-color: var(--color-primary);
+}
+
+/* ── 行内文字与文字动作 ──
+ *
+ * 行高与字号跟文件/项目面板一致（--row-h、13px）；名字必须可收缩（min-width: 0），
+ * 否则长名字把右侧动作顶出面板，按钮被裁成「Open co」。
+ */
+.row-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row-text-btn {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-bg-card);
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.row-text-btn:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  color: var(--color-text);
+}
+
+.row-text-btn:disabled {
+  opacity: 0.5;
+  cursor: progress;
 }

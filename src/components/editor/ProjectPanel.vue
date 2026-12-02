@@ -3,18 +3,22 @@
   <div
     v-if="overlay"
     class="panel-backdrop"
-    :style="{ top: `${popoverTop - 4}px` }"
+    :style="{ top: `${backdropTop}px` }"
     @click.self="emit('close')"
   ></div>
   <section
-    class="project-panel"
+    class="project-panel panel-shell"
     :class="{ 'project-panel--popover': overlay }"
     :style="overlay ? { top: `${popoverTop}px` } : undefined"
   >
     <div class="section-head">
       <span class="section-title">{{ ui('projects') }}</span>
-      <button class="ghost-btn" :title="ui('newProject')" @click="createProject">＋</button>
+      <div class="section-actions">
+        <button class="ghost-btn" :title="ui('newProject')" :aria-label="ui('newProject')" @click="createProject">＋</button>
+        <button class="ghost-btn" :title="ui('closePanel')" :aria-label="ui('closePanel')" @click="emit('close')">×</button>
+      </div>
     </div>
+    <div class="panel-body">
     <input
       class="side-search"
       :value="query"
@@ -64,17 +68,19 @@
           </div>
         </template>
       </li>
-    </ul>
+      </ul>
+    </div>
   </section>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
+import { computed, nextTick, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { ui } from '@/composables/locale';
 import { projectStore } from '@/services/projects';
 import type { ProjectRecord } from '@/services/projects';
+import { usePanelPopover } from './usePanelPopover';
 import { useProjectList } from './useProjectList';
 
 const props = defineProps<{ currentId: number | null; overlay?: boolean }>();
@@ -84,22 +90,12 @@ const emit = defineEmits<{
   (_e: 'renamed', id: number, name: string): void;
 }>();
 
-/**
- * 窄屏浮层的纵向位置：横条高度随断点变（≤1200px 单行 43px，≤560px 折成两行），
- * 写死像素会在折行时压住横条第二行，所以按侧栏实际底边算，并在窗口尺寸变化时重算。
- */
-const popoverTop = ref(47);
-function syncPopoverTop(): void {
-  const bar = document.querySelector('.editor-sidebar');
-  popoverTop.value = bar ? Math.round(bar.getBoundingClientRect().bottom + 4) : 47;
-}
-function onWindowResize(): void {
-  if (props.overlay) syncPopoverTop();
-}
-// 只用得到 key，写成结构类型：KeyboardEvent 没进仓库 eslint 的 globals 白名单。
-function onKeydown(event: { key: string }): void {
-  if (props.overlay && event.key === 'Escape') emit('close');
-}
+// 窄屏浮层定位（横条下沿 +4）与 Esc 关闭由共享 composable 提供：
+// 演示面板也用它，两处各写一套会漂（演示曾因此盖住横条、遮罩落到别的组件的 scoped 样式里）。
+const { popoverTop, backdropTop } = usePanelPopover({
+  isOpen: () => Boolean(props.overlay),
+  onClose: () => emit('close'),
+});
 
 const router = useRouter();
 // 列表来自模块级单例：改名/新建后由保存层调 refresh/patch，这里跟着重渲染。
@@ -195,15 +191,7 @@ function formatDate(iso: string): string {
 }
 
 onMounted(() => {
-  syncPopoverTop();
-  window.addEventListener('resize', onWindowResize);
-  window.addEventListener('keydown', onKeydown);
   void refresh();
-});
-
-onUnmounted(() => {
-  window.removeEventListener('resize', onWindowResize);
-  window.removeEventListener('keydown', onKeydown);
 });
 </script>
 
@@ -212,32 +200,19 @@ onUnmounted(() => {
 .project-panel {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 0 var(--panel-pad-x) 6px;
+  /* 头部与正文之间不加 gap：两者间距的唯一来源是 .panel-body 的 padding-top，
+     多一层 gap 会让本面板的正文起点比别的面板多 6px（实测 14 vs 16）。 */
+  padding: 0;
   min-height: 0;
-  overflow: auto;
+  overflow: hidden;
 }
 /* 面板头 / 标题 / 图标按钮由 styles/panel-chrome.css 统一提供，
    这里不再各写一份——之前的副本把字重写成 600 且漏了 .ghost-btn。 */
-.side-search {
-  width: 100%;
-  height: var(--control-h);
-  padding: 0 8px;
-  font: inherit;
-  font-size: 12px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-  background: var(--color-bg-card);
-  color: inherit;
-}
-.side-search:focus {
-  outline: none;
-  border-color: var(--color-primary);
-}
+/* 检索框样式在全局 panel-chrome.css：与演示面板共用一份，避免各写一套后漂移。 */
 .project-list {
   list-style: none;
   margin: 0;
-  padding: 0;
+  /* 检索框与列表之间的 8px 由 .panel-body 的 gap 给，这里不再叠一层。 */
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -291,21 +266,15 @@ onUnmounted(() => {
   /* 窄屏把「项目」做成下拉浮层而不是铺进横条：铺进横条时横条会随项目数变高
      （实测 11 个项目 421px），开合面板还会让画布重排。浮层用 fixed 脱离布局，
      横条恒为一行，画布不动。 */
-  /* 遮罩从横条下沿开始：横条里的活动条必须仍可点，否则开面板时点「函数」会被
-     遮罩吞掉，只剩「回到文件面板」这一个结果。 */
-  .panel-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 400;
-  }
-
+  /* 遮罩样式在全局 panel-chrome.css（.panel-backdrop）：演示面板共用同一个类，
+     写在这里它拿不到 scoped 哈希，会得到一个 0×0 的隐形遮罩。 */
   .project-panel--popover {
     position: fixed;
     left: 8px;
     width: min(360px, calc(100vw - 16px));
     max-height: 60vh;
-    overflow-y: auto;
-    padding: 0 var(--panel-pad-x) 6px;
+    /* 不在这里滚：滚动交给 .panel-body，否则项目一多，头部会跟着列表滚出视野
+       （R1 的「头部必须在滚动容器之外」在浮层态同样成立）。 */
     background: var(--color-bg-card);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);

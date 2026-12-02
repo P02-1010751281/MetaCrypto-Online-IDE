@@ -18,7 +18,7 @@
         :title="ui('closePanel')"
         @click="$emit('close')"
       >
-        ✕
+        ×
       </button>
     </header>
     <!-- 首次装载 Python 运行时时显示；分母未知时退化成不确定进度 -->

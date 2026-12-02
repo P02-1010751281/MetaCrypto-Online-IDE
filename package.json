@@ -55,7 +55,7 @@
     "verify:build": "vite build --config vite.verify.config.ts",
     "verify:templates": "npm run verify:build && node dist-verify/verify-templates.js",
     "verify:demos": "npm run verify:build && node scripts/verify-demos.mjs",
-    "verify:all": "npm run standards:check && npm run standards:split-check && npm run standards:formula-check && npm run coverage:check && npm run standards:inventory && npm run spec:validate && npm run spec:anchors && npm run spec:runs && npm run spec:candidates && node scripts/spec-scaffold.mjs --selftest && npm run spec:matrix && npm run contract:check && npm run docs:titles:check && npm run build-guide:check && npm run demo:xts:check && npm run demo:ccm:check && npm run docs:check-links && npm run docs:mermaid:check && npm run docs:index:check && npm run verify:build && node dist-verify/ai-helper-variants.js check && node dist-verify/ai-helper-closures.js check && node dist-verify/verify-templates.js && node scripts/verify-demos.mjs",
+    "verify:all": "npm run standards:check && npm run standards:split-check && npm run standards:formula-check && npm run coverage:check && npm run standards:inventory && npm run spec:validate && npm run spec:anchors && npm run spec:runs && npm run spec:candidates && node scripts/spec-scaffold.mjs --selftest && npm run spec:matrix && npm run contract:check && npm run docs:titles:check && npm run build-guide:check && npm run demo:xts:check && npm run demo:ccm:check && npm run docs:check-links && npm run docs:mermaid:check && npm run docs:index:check && npm run verify:build && node dist-verify/ai-helper-variants.js check && node dist-verify/ai-helper-closures.js check && node dist-verify/verify-templates.js && node scripts/verify-demos.mjs && npm run ui:chrome:check",
     "verify:docs-entry": "node scripts/verify-docs-entry-bidi.mjs",
     "tauri": "tauri",
     "tauri:dev": "WEBKIT_DISABLE_COMPOSITING_MODE=1 tauri dev",
@@ -84,7 +84,8 @@
     "demo:ccm": "python3 scripts/build-demo-ccm.py",
     "demo:ccm:check": "python3 scripts/build-demo-ccm.py --check",
     "signoff:check": "AIVERIFY_ENTRY=scripts/check-signoff.ts AIVERIFY_OUTDIR=dist-verify/track-signoff vite build --config vite.verify.config.ts && node dist-verify/track-signoff/check-signoff.js",
-    "reverse:denominator": "AIVERIFY_ENTRY=scripts/ai-helper-c-denominator.ts AIVERIFY_OUTDIR=dist-verify/track-denominator vite build --config vite.verify.config.ts && node dist-verify/track-denominator/ai-helper-c-denominator.js"
+    "reverse:denominator": "AIVERIFY_ENTRY=scripts/ai-helper-c-denominator.ts AIVERIFY_OUTDIR=dist-verify/track-denominator vite build --config vite.verify.config.ts && node dist-verify/track-denominator/ai-helper-c-denominator.js",
+    "ui:chrome:check": "node scripts/check-panel-chrome.mjs"
   },
   "dependencies": {
     "@tauri-apps/plugin-dialog": "^2.8.1",
