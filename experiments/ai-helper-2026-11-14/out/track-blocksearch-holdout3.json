@@ -1317,52 +1317,6 @@
           ]
         },
         {
-          "blockType": "cmac_mac",
-          "score": 41.300000000000004,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "mac",
-              "evidence": "label.zh 含 \"mac\"（术语「消息认证码」⇒ mac）"
-            },
-            {
-              "source": "label.zh",
-              "term": "msg",
-              "evidence": "label.zh 含 \"msg\"（术语「消息」⇒ msg）"
-            },
-            {
-              "source": "label.en",
-              "term": "mac",
-              "evidence": "label.en 含 \"mac\"（术语「消息认证码」⇒ mac）"
-            },
-            {
-              "source": "label.en",
-              "term": "msg",
-              "evidence": "label.en 含 \"msg\"（术语「消息」⇒ msg）"
-            },
-            {
-              "source": "blockType",
-              "term": "mac",
-              "evidence": "blockType 含 \"mac\"（术语「消息认证码」⇒ mac）"
-            },
-            {
-              "source": "definition",
-              "term": "cbc",
-              "evidence": "definition 含 \"cbc\""
-            },
-            {
-              "source": "definition",
-              "term": "mac",
-              "evidence": "definition 含 \"mac\"（术语「消息认证码」⇒ mac）"
-            },
-            {
-              "source": "python",
-              "term": "cbc",
-              "evidence": "python 含 \"cbc\""
-            }
-          ]
-        },
-        {
           "blockType": "hash_hmac",
           "score": 37.42,
           "matched": [
@@ -1477,6 +1431,52 @@
               "source": "python",
               "term": "mac",
               "evidence": "python 含 \"mac\"（术语「消息认证码」⇒ mac）"
+            }
+          ]
+        },
+        {
+          "blockType": "cmac_mac",
+          "score": 41.300000000000004,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "mac",
+              "evidence": "label.zh 含 \"mac\"（术语「消息认证码」⇒ mac）"
+            },
+            {
+              "source": "label.zh",
+              "term": "msg",
+              "evidence": "label.zh 含 \"msg\"（术语「消息」⇒ msg）"
+            },
+            {
+              "source": "label.en",
+              "term": "mac",
+              "evidence": "label.en 含 \"mac\"（术语「消息认证码」⇒ mac）"
+            },
+            {
+              "source": "label.en",
+              "term": "msg",
+              "evidence": "label.en 含 \"msg\"（术语「消息」⇒ msg）"
+            },
+            {
+              "source": "blockType",
+              "term": "mac",
+              "evidence": "blockType 含 \"mac\"（术语「消息认证码」⇒ mac）"
+            },
+            {
+              "source": "definition",
+              "term": "cbc",
+              "evidence": "definition 含 \"cbc\""
+            },
+            {
+              "source": "definition",
+              "term": "mac",
+              "evidence": "definition 含 \"mac\"（术语「消息认证码」⇒ mac）"
+            },
+            {
+              "source": "python",
+              "term": "cbc",
+              "evidence": "python 含 \"cbc\""
             }
           ]
         }

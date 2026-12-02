@@ -3,18 +3,20 @@
  * 浏览器侧块检索内核（`src/services/ai-helper/block-search.ts`）的回归。
  *
  * 内核是从 `scripts/ai-helper-blocksearch.ts` 抽出来的：脚本仍负责建索引与打表，
- * 前端界面与脚本从此共用同一份打分。这里钉住三件事：
+ * 前端界面与脚本从此共用同一份打分。这里钉住四件事：
  *   1. 抽出来以后判据没变（脚本 eval / eval-hard 仍 100%，本文件钉住几条代表查询）；
  *   2. 索引是**构建期产物**，与 `BLOCK-IO-CONTRACT.json` 必须同步——契约改了不重建索引要在这里红；
- *   3. 运行时副本（`src/`）与实验留档副本逐字节一致，避免两份索引各说各话。
+ *   3. 运行时副本（`src/`）与实验留档副本逐字节一致，避免两份索引各说各话；
+ *   4. `compat` 退役身份只降权不过滤：文本检索里沉到所有非 compat 块之后，
+ *      但仍留在候选集（旧工作区的用户还要能搜到并插入）；无文本的结构化筛选不受影响。
  */
 
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { search } from '@/services/ai-helper/block-search';
-import type { BlockIndex } from '@/services/ai-helper/block-search';
+import { search, searchWithAbsence } from '@/services/ai-helper/block-search';
+import type { BlockIndex, IndexEntry, IndexObjectType } from '@/services/ai-helper/block-search';
 
 const ROOT = process.cwd();
 const PRODUCT_INDEX = resolve(ROOT, 'src/services/ai-helper/block-index.json');
@@ -36,6 +38,47 @@ function contentHash(text: string): string {
 
 function types(options: Parameters<typeof search>[1]): string[] {
   return search(index, options).map((hit) => hit.blockType);
+}
+
+/**
+ * 合成索引的最小条目：分数只由标签/选项里的词元控制，端口默认留空。
+ * 排序类判据要能构造「compat 分数高于非 compat」的场景，真索引做不到（退役块本就被
+ * 结构过滤排除在大多数命中之外）。
+ */
+function syntheticEntry(
+  blockType: string,
+  objectType: IndexObjectType,
+  labels: { zh?: string[]; en?: string[] },
+  options: string[] = [],
+): IndexEntry {
+  return {
+    blockType,
+    objectType,
+    inputs: [],
+    outputCheck: null,
+    previousStatement: null,
+    nextStatement: null,
+    pythonTemplate: '',
+    pythonDefinitions: [],
+    labels: { en: labels.en ?? [], zh: labels.zh ?? [] },
+    options,
+    tooltips: { en: '', zh: '' },
+  };
+}
+
+function syntheticIndex(blocks: IndexEntry[]): BlockIndex {
+  return {
+    schemaVersion: 1,
+    sources: {},
+    stats: {
+      blockTypes: blocks.length,
+      labelCoverage: { en: { labeled: blocks.length, total: blocks.length }, zh: { labeled: blocks.length, total: blocks.length } },
+      localizedZh: 0,
+      unlabeled: { en: [], zh: [] },
+      creationErrors: [],
+    },
+    blocks,
+  };
 }
 
 describe('索引新鲜度', () => {
@@ -165,5 +208,134 @@ describe('结构化过滤（输入/输出类型）', () => {
 
   it('端口组合不满足时返回空，而不是放宽条件', () => {
     expect(types({ inTypes: ['SBox'], outTypes: ['String'], text: null, limit: 5 })).toEqual([]);
+  });
+});
+
+describe('退役块（compat）窗口内降权：留在同一屏，但排在非 compat 之后', () => {
+  // 分数只由字段权重决定：label.zh=6、label.en=5.5、option=4、blockType=3.5（精确词再 +1.5）。
+  // 块名刻意不含查询词，避免 blockType 字段把分数搅乱。
+  it('窗口 5 条里 2 条 compat：重排后占末两位，组内仍是分数序', () => {
+    const index = syntheticIndex([
+      syntheticEntry('bbb_retired', 'compat', { zh: ['alpha'] }, ['alpha']), // 10
+      syntheticEntry('aaa_current', 'contract', { zh: ['alpha'], en: ['alpha'] }), // 11.5
+      syntheticEntry('ccc_current', 'template', { zh: ['alpha'] }), // 6
+      syntheticEntry('ddd_retired', 'compat', { en: ['alpha'] }), // 5.5
+      syntheticEntry('eee_current', 'native', {}, ['alpha']), // 4
+    ]);
+    const hits = search(index, { inTypes: [], outTypes: [], text: 'alpha', limit: 5 });
+    expect(hits.map((hit) => hit.blockType)).toEqual([
+      'aaa_current',
+      'ccc_current',
+      'eee_current',
+      'bbb_retired',
+      'ddd_retired',
+    ]);
+    // 不是降分：退役块 bbb 的分数仍高于被它让位的现役块 ccc/eee。
+    expect(hits[3].score).toBeGreaterThan(hits[1].score);
+    expect(hits[3].score).toBeGreaterThan(hits[2].score);
+    // compat 组内仍是分数序（10 > 5.5），不是码点序。
+    expect(hits[3].score).toBeGreaterThan(hits[4].score);
+  });
+
+  it('只有 compat 命中时照常返回（降权不是过滤）', () => {
+    const index = syntheticIndex([
+      syntheticEntry('retired_only', 'compat', { zh: ['alpha'] }),
+      syntheticEntry('unrelated', 'contract', { en: ['beta'] }),
+    ]);
+    const hits = search(index, { inTypes: [], outTypes: [], text: 'alpha', limit: 5 });
+    expect(hits.map((hit) => hit.blockType)).toEqual(['retired_only']);
+  });
+
+  it('limit 先截断再分区：窗口内的 compat 留在结果里，窗口外的不会被拉回来', () => {
+    const index = syntheticIndex([
+      syntheticEntry('aaa_current', 'contract', { zh: ['alpha'], en: ['alpha'] }), // 11.5
+      syntheticEntry('bbb_current', 'template', { zh: ['alpha'] }), // 6
+      syntheticEntry('ccc_current', 'native', {}, ['alpha']), // 4
+      syntheticEntry('zzz_retired', 'compat', {}, []), // 0：下面再补低分字段
+    ]);
+    index.blocks[3].pythonTemplate = 'alpha'; // 1.2，排在窗口外
+    expect(search(index, { inTypes: [], outTypes: [], text: 'alpha', limit: 3 }).map((hit) => hit.blockType)).toEqual([
+      'aaa_current',
+      'bbb_current',
+      'ccc_current',
+    ]);
+    expect(search(index, { inTypes: [], outTypes: [], text: 'alpha', limit: 4 }).map((hit) => hit.blockType)).toEqual([
+      'aaa_current',
+      'bbb_current',
+      'ccc_current',
+      'zzz_retired',
+    ]);
+  });
+
+  it('无文本的结构化筛选不受影响：同分仍按码点，compat 也照旧参与', () => {
+    const ports = { inputs: [{ name: 'X', type: 1, check: ['Bytes'] }], outputCheck: ['Bytes'] };
+    const index = syntheticIndex([
+      { ...syntheticEntry('aaa_retired', 'compat', {}), ...ports },
+      { ...syntheticEntry('zzz_current', 'contract', {}), ...ports },
+      { ...syntheticEntry('mmm_current', 'template', {}), ...ports },
+    ]);
+    expect(
+      search(index, { inTypes: ['Bytes'], outTypes: ['Bytes'], text: null, limit: 5 }).map((hit) => hit.blockType),
+    ).toEqual(['aaa_retired', 'mmm_current', 'zzz_current']);
+  });
+
+  it('窗口里没有 compat 时顺序完全不变（真实查询）', () => {
+    expect(types({ inTypes: [], outTypes: [], text: 'S 盒替换', limit: 5 })).toEqual([
+      'sbox_sub',
+      'bit_byte_substitute',
+      'sbox',
+      'sm4_sbox',
+      'text_replace',
+    ]);
+  });
+});
+
+describe('真实索引：AES-CTR 查询的窗口内降权读数', () => {
+  const query = 'AES-CTR 计数器模式加密';
+  const compatTypes = new Set(index.blocks.filter((block) => block.objectType === 'compat').map((block) => block.blockType));
+
+  it('纯文本 limit 5：ccm_ctr 第 1，退役块仍在结果里且是最后一条', () => {
+    const order = search(index, { inTypes: [], outTypes: [], text: query, limit: 5 }).map((hit) => hit.blockType);
+    // 改前 top1 是 mode_ctr_encrypt（63.47）；窗口内分区后它退到末位，但仍可搜到、可插入。
+    expect(order).toHaveLength(5);
+    expect(order[0]).toBe('ccm_ctr');
+    expect(order).toContain('mode_ctr_encrypt');
+    expect(order[order.length - 1]).toBe('mode_ctr_encrypt');
+    expect(order.indexOf('proc_mode_ctr')).toBeLessThan(order.indexOf('mode_ctr_encrypt'));
+  });
+
+  it('纯文本 limit 32：退役块排在窗口内所有非 compat 之后（仍可搜到）', () => {
+    const order = search(index, { inTypes: [], outTypes: [], text: query, limit: 32 }).map((hit) => hit.blockType);
+    expect(order).toContain('mode_ctr_encrypt');
+    const firstCompat = order.findIndex((type) => compatTypes.has(type));
+    expect(firstCompat).toBeGreaterThan(0);
+    expect(order.slice(0, firstCompat).some((type) => compatTypes.has(type))).toBe(false);
+    expect(order.slice(firstCompat).every((type) => compatTypes.has(type))).toBe(true);
+    expect(order.indexOf('proc_mode_ctr')).toBeLessThan(order.indexOf('mode_ctr_encrypt'));
+  });
+
+  it('q05 口径（in/out 都是 Bytes）：top5 与改动前完全相同，不因本改动变化', () => {
+    // 退役块的索引端口取自契约，而退役块不在契约里（inputs=[]、outputCheck=null），
+    // 结构过滤本来就排除它；这里钉住「改前改后同一组」，避免把结构过滤读成本轮降权。
+    const retired = index.blocks.find((block) => block.blockType === 'mode_ctr_encrypt');
+    expect(retired?.objectType).toBe('compat');
+    expect(retired?.inputs).toEqual([]);
+    expect(retired?.outputCheck).toBeNull();
+    const order = search(index, { inTypes: ['Bytes'], outTypes: ['Bytes'], text: query, limit: 5 }).map(
+      (hit) => hit.blockType,
+    );
+    expect(order).toEqual(['ccm_ctr', 'proc_mode_ctr', 'gcm_gctr', 'aes_encrypt_block', 'aes_decrypt_block']);
+    expect(order).not.toContain('mode_ctr_encrypt');
+  });
+});
+
+describe('缺席判定的 no-hit 分支不受重排影响', () => {
+  it('点名算法但零命中时仍报 no-hit（空集合重排后仍是空集合）', () => {
+    const index = syntheticIndex([
+      { ...syntheticEntry('helper', 'contract', {}), tooltips: { en: 'Kyber helper', zh: '' } },
+    ]);
+    const result = searchWithAbsence(index, { inTypes: [], outTypes: [], text: 'Kyber', limit: 5 });
+    expect(result.hits).toEqual([]);
+    expect(result.absence?.reason).toBe('no-hit');
   });
 });

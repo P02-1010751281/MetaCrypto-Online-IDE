@@ -966,6 +966,27 @@
           ]
         },
         {
+          "blockType": "proc_mode_gcm",
+          "score": 9.3,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "msg",
+              "evidence": "label.zh 含 \"msg\"（术语「消息」⇒ msg）"
+            },
+            {
+              "source": "label.zh",
+              "term": "消息",
+              "evidence": "label.zh 含 \"消息\""
+            },
+            {
+              "source": "label.en",
+              "term": "msg",
+              "evidence": "label.en 含 \"msg\"（术语「消息」⇒ msg）"
+            }
+          ]
+        },
+        {
           "blockType": "sha3_hash",
           "score": 9.86,
           "matched": [
@@ -988,27 +1009,6 @@
               "source": "python",
               "term": "msg",
               "evidence": "python 含 \"msg\"（术语「消息」⇒ msg）"
-            }
-          ]
-        },
-        {
-          "blockType": "proc_mode_gcm",
-          "score": 9.3,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "msg",
-              "evidence": "label.zh 含 \"msg\"（术语「消息」⇒ msg）"
-            },
-            {
-              "source": "label.zh",
-              "term": "消息",
-              "evidence": "label.zh 含 \"消息\""
-            },
-            {
-              "source": "label.en",
-              "term": "msg",
-              "evidence": "label.en 含 \"msg\"（术语「消息」⇒ msg）"
             }
           ]
         }
@@ -2671,6 +2671,27 @@
           ]
         },
         {
+          "blockType": "proc_mode_ctr",
+          "score": 26.400000000000002,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "ctr",
+              "evidence": "label.zh 含 \"ctr\"（术语「计数器」⇒ ctr）"
+            },
+            {
+              "source": "label.en",
+              "term": "ctr",
+              "evidence": "label.en 含 \"ctr\"（术语「计数器」⇒ ctr）"
+            },
+            {
+              "source": "blockType",
+              "term": "ctr",
+              "evidence": "blockType 含 \"ctr\"（术语「计数器」⇒ ctr）"
+            }
+          ]
+        },
+        {
           "blockType": "mode_ctr_encrypt",
           "score": 30.880000000000003,
           "matched": [
@@ -2698,27 +2719,6 @@
               "source": "python",
               "term": "ctr",
               "evidence": "python 含 \"ctr\"（术语「计数器」⇒ ctr）"
-            }
-          ]
-        },
-        {
-          "blockType": "proc_mode_ctr",
-          "score": 26.400000000000002,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "ctr",
-              "evidence": "label.zh 含 \"ctr\"（术语「计数器」⇒ ctr）"
-            },
-            {
-              "source": "label.en",
-              "term": "ctr",
-              "evidence": "label.en 含 \"ctr\"（术语「计数器」⇒ ctr）"
-            },
-            {
-              "source": "blockType",
-              "term": "ctr",
-              "evidence": "blockType 含 \"ctr\"（术语「计数器」⇒ ctr）"
             }
           ]
         }

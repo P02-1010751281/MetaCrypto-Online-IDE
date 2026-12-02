@@ -77,6 +77,7 @@
               <div class="bsp-item-head">
                 <span class="bsp-item-label">{{ labelOf(hit) }}</span>
                 <code class="bsp-item-type">{{ hit.blockType }}</code>
+                <span v-if="isRetiredBlock(hit.blockType)" class="bsp-retired-chip">{{ ui('blockSearchRetired') }}</span>
               </div>
             </li>
           </ul>
@@ -96,6 +97,7 @@
           <div class="bsp-item-head">
             <span class="bsp-item-label">{{ labelOf(hit) }}</span>
             <code class="bsp-item-type">{{ hit.blockType }}</code>
+            <span v-if="isRetiredBlock(hit.blockType)" class="bsp-retired-chip">{{ ui('blockSearchRetired') }}</span>
             <!-- 跨域联动：反查「文档里怎么说这个块」。积木侧不预判有没有文档页——
                  这类块多是共享数学原语，文档里本来就没有单独页面，空结果也是答案。 -->
             <button
@@ -108,6 +110,10 @@
           <div class="bsp-item-meta">
             <span v-for="type in hit.outputCheck ?? []" :key="`out-${type}`" class="bsp-tag bsp-tag-out">→ {{ type }}</span>
             <span v-for="reason in hit.matched.slice(0, 2)" :key="reason.evidence" class="bsp-reason">{{ reason.evidence }}</span>
+            <span v-if="isRetiredBlock(hit.blockType)" class="bsp-retired" :title="retiredReplacementOf(hit.blockType) || ui('blockSearchRetiredAssign')">
+              <template v-if="retiredReplacementOf(hit.blockType)">{{ ui('blockSearchRetiredHint') }}<code class="bsp-retired-chain">{{ retiredReplacementOf(hit.blockType) }}</code></template>
+              <template v-else>{{ ui('blockSearchRetiredAssign') }}</template>
+            </span>
           </div>
         </li>
       </ul>
@@ -129,6 +135,7 @@ import { ui, uiFormat } from '@/composables/locale';
 import { searchWithAbsence } from '@/services/ai-helper/block-search';
 import type { AbsenceReport, BlockIndex, SearchHit } from '@/services/ai-helper/block-search';
 import { blockToDocQuery } from '@/services/ai-helper/linkage';
+import { isRetiredBlock, retiredReplacementOf } from './block-retired';
 
 const props = defineProps<{
   visible: boolean;
@@ -459,6 +466,28 @@ watch(hits, () => {
   text-overflow: ellipsis;
   white-space: nowrap;
   max-width: 100%;
+}
+/* 退役/兼容块的小号 chip：加在行首类型标识之后，字高小于标题行，不改变行高与基线。 */
+.bsp-retired-chip {
+  padding: 1px 4px;
+  border: 1px solid var(--color-border);
+  border-radius: 3px;
+  background: var(--color-bg-hover);
+  color: var(--color-text-secondary);
+  font-size: 10px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.bsp-retired {
+  flex: 1 1 100%;
+  min-width: 0;
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bsp-retired-chain {
+  font-family: var(--font-family-mono);
 }
 .bsp-foot {
   margin: 0;

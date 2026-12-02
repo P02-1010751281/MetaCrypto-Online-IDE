@@ -15317,3 +15317,59 @@ compat 块）；语义上的正确答案记 `note`，不塞进 `carrier`。（�
 
 三条候选（读数影响均未测）：(A) 只认块名/标签命中，不看 tooltip；(B) 收窄时只认块名与标签；
 (C) 不改判据，只把这一点写进文档与样本注释。
+
+## §217 退役块降权 + 面板标注退役（2026-12-02 夜，续 §216）
+
+### 217.1 起因：退役块能占第一屏
+
+`compat` 是「已降格为 procedure、但为打开旧工作区仍保留注册」的身份
+（`DEPRECATED_BLOCKS` 11 条 + `ctrl_assign`，合计 12 个块）。它们照旧参与检索打分，
+而排序只看分数，于是纯文本检索 `AES-CTR 计数器模式加密` 的 top1 是退役块 `mode_ctr_encrypt`
+（63.47），现役模板 `proc_mode_ctr` 只排第 3（26.40），点击就把退役块插进画布。
+
+一处必须记下的口径差别：带结构过滤（`in/out = Bytes`）时 `mode_ctr_encrypt` **本来就进不来**
+——退役块不在 `BLOCK-IO-CONTRACT.json`，索引端口为空，结构化过滤直接排除它。
+所以「退役块占第一屏」只在**纯文本检索**（面板未选筛选）成立，q05 那类带筛选的题与它无关。
+
+### 217.2 口径：窗口内重排，不做全局沉底、更不过滤
+
+`search()` 仍按分数取前 `limit` 条，**只在这个窗口内**做稳定分区：非 compat 在前、
+compat 在后，组内保持原分数序。两个被否掉的方案与理由：
+
+- **全局沉底**：`mode_ctr_encrypt` 会从第 1 掉到第 32，`limit=5` 时等于被隐藏——与「降权不过滤」矛盾。
+- **过滤**：旧工作区的用户只剩「手写块标识」这一条路。
+
+无词元的结构化筛选不做分区（没有相关性可降，保持原码点序）。这是排序规则，不是打分规则：
+分数与匹配证据不变，`no-hit` 判据（只看 `hits.length`）也不受影响。
+
+### 217.3 读数：命中不变，6 题 top5 顺序变、成员集合不变
+
+```text
+main      30/30（无变化）      hard      29/30（h02、h12 顺序变）
+holdout2  14/15（g05、g13）    holdout3   9/10（t08）    holdout4   8/10（u01、u06）
+```
+
+变动都是「退役块从窗口前面落到窗口末尾」，例如 h02：`ccm_cbc_mac > cmac_mac > hash_hmac …`
+→ `ccm_cbc_mac > hash_hmac > ccm_b0 > cmac_last_mask > cmac_mac`。
+`track-blocksearch.json` 重跑后与上一版逐字节相同（主集无 compat 进窗口）。
+
+### 217.4 面板标注（D）
+
+`BlockSearchPanel.vue` 结果行给退役/兼容块加小号 chip「已退役 / Retired」，普通结果行再追一行
+替代说明：`DEPRECATED_BLOCKS[type].replacement` 的基元链整行截断、完整串放 `title`；
+`ctrl_assign` 用 `src/blocks/ctrl/deprecated.ts` 里 tooltip 的原文措辞，不自造。
+判定与取值抽到新模块 `src/components/ai-helper/block-retired.ts`（面板 499 行，未越 500 上限）。
+三个键中英成对：`blockSearchRetired`、`blockSearchRetiredHint`、`blockSearchRetiredAssign`。
+插入路径一行未动——退役块仍可插入。
+
+### 217.5 门禁
+
+`block-search` 21 例（原 14）、`absence-cases` + `locale-ui-messages` 合计 3 文件 54 例全过；
+`check-panel-chrome` 0 错（54 个 vue/css）；`vue-tsc` 0 错；`eslint` 0 错 0 警；五套 eval 脚本五条均 EXIT=0。
+
+### 217.6 边界
+
+- **没在真浏览器里看过渲染**：面板无单测，chip 与替代链的视觉效果只做了静态复核；
+  退役行比普通行多一行高（替代说明独占一行），窄栏下链会被截断（`title` 可看全文）。
+- 未做：把 `ccm_ctr` 之类「契约原子块但名字像模式」的块降权——它 `objectType=contract`，
+  不属退役身份，超出本次口径。

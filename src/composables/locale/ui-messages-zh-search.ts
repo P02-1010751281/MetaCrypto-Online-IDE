@@ -15,6 +15,10 @@ export const search: Record<string, string> = {
   blockSearchAbsentMissing: '缺的是：{terms}。这是块库的缺口，不是你的问法有问题。',
   blockSearchAbsentExisting: '{name} 名下已有的块（可自行组合，或提缺口）：',
   blockSearchAbsentNearest: '下面仍列出最接近的检索结果，供你判断能否拼出来。',
+  /* 退役块仍可插入，只是不再进工具箱：结果行标「已退役」并给替代说法。 */
+  blockSearchRetired: '已退役',
+  blockSearchRetiredHint: '改用由基元搭出的 procedure：',
+  blockSearchRetiredAssign: '已废弃：赋值模块，请使用各运算块自带的赋值语义替代',
   projects: '项目',
   searchProjects: '搜索项目',
   loading: '加载中…',

@@ -99,52 +99,6 @@
           ]
         },
         {
-          "blockType": "cmac_mac",
-          "score": 34.21000000000001,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "cmac",
-              "evidence": "label.zh 含 \"cmac\""
-            },
-            {
-              "source": "label.zh",
-              "term": "mac",
-              "evidence": "label.zh 含 \"mac\""
-            },
-            {
-              "source": "label.en",
-              "term": "cmac",
-              "evidence": "label.en 含 \"cmac\""
-            },
-            {
-              "source": "label.en",
-              "term": "mac",
-              "evidence": "label.en 含 \"mac\""
-            },
-            {
-              "source": "blockType",
-              "term": "cmac",
-              "evidence": "blockType 含 \"cmac\""
-            },
-            {
-              "source": "blockType",
-              "term": "mac",
-              "evidence": "blockType 含 \"mac\""
-            },
-            {
-              "source": "definition",
-              "term": "cmac",
-              "evidence": "definition 含 \"cmac\""
-            },
-            {
-              "source": "definition",
-              "term": "key",
-              "evidence": "definition 含 \"key\"（术语「密钥」⇒ key）"
-            }
-          ]
-        },
-        {
           "blockType": "cmac_last_mask",
           "score": 31.759999999999998,
           "matched": [
@@ -279,6 +233,52 @@
               "source": "blockType",
               "term": "hmac",
               "evidence": "blockType 含 \"hmac\""
+            }
+          ]
+        },
+        {
+          "blockType": "cmac_mac",
+          "score": 34.21000000000001,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "cmac",
+              "evidence": "label.zh 含 \"cmac\""
+            },
+            {
+              "source": "label.zh",
+              "term": "mac",
+              "evidence": "label.zh 含 \"mac\""
+            },
+            {
+              "source": "label.en",
+              "term": "cmac",
+              "evidence": "label.en 含 \"cmac\""
+            },
+            {
+              "source": "label.en",
+              "term": "mac",
+              "evidence": "label.en 含 \"mac\""
+            },
+            {
+              "source": "blockType",
+              "term": "cmac",
+              "evidence": "blockType 含 \"cmac\""
+            },
+            {
+              "source": "blockType",
+              "term": "mac",
+              "evidence": "blockType 含 \"mac\""
+            },
+            {
+              "source": "definition",
+              "term": "cmac",
+              "evidence": "definition 含 \"cmac\""
+            },
+            {
+              "source": "definition",
+              "term": "key",
+              "evidence": "definition 含 \"key\"（术语「密钥」⇒ key）"
             }
           ]
         }
@@ -1160,6 +1160,27 @@
           ]
         },
         {
+          "blockType": "proc_mode_ctr",
+          "score": 26.400000000000002,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "ctr",
+              "evidence": "label.zh 含 \"ctr\"（术语「计数器」⇒ ctr）"
+            },
+            {
+              "source": "label.en",
+              "term": "ctr",
+              "evidence": "label.en 含 \"ctr\"（术语「计数器」⇒ ctr）"
+            },
+            {
+              "source": "blockType",
+              "term": "ctr",
+              "evidence": "blockType 含 \"ctr\"（术语「计数器」⇒ ctr）"
+            }
+          ]
+        },
+        {
           "blockType": "mode_ctr_encrypt",
           "score": 30.880000000000003,
           "matched": [
@@ -1187,27 +1208,6 @@
               "source": "python",
               "term": "ctr",
               "evidence": "python 含 \"ctr\"（术语「计数器」⇒ ctr）"
-            }
-          ]
-        },
-        {
-          "blockType": "proc_mode_ctr",
-          "score": 26.400000000000002,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "ctr",
-              "evidence": "label.zh 含 \"ctr\"（术语「计数器」⇒ ctr）"
-            },
-            {
-              "source": "label.en",
-              "term": "ctr",
-              "evidence": "label.en 含 \"ctr\"（术语「计数器」⇒ ctr）"
-            },
-            {
-              "source": "blockType",
-              "term": "ctr",
-              "evidence": "blockType 含 \"ctr\"（术语「计数器」⇒ ctr）"
             }
           ]
         },
@@ -2108,8 +2108,8 @@
       "top5": [
         "gcm_gctr",
         "ccm_ctr",
-        "mode_ctr_encrypt",
         "proc_mode_ctr",
+        "mode_ctr_encrypt",
         "gcm_encrypt"
       ]
     }

@@ -165,10 +165,30 @@ const hasOutputType = (block: IndexEntry, typeName: string): boolean =>
   (block.outputCheck ?? []).some((check) => sameType(check, typeName)) ||
   (block.signature?.outputCheck ?? []).some((check) => sameType(check, typeName));
 
-/** 结构化过滤（输入/输出类型）+ 文本打分，按分数降序、同分按块类型字典序。 */
+/**
+ * 结构化过滤（输入/输出类型）+ 文本打分。
+ *
+ * 排序口径：先按分数降序、同分按块类型字典序（码点）取前 `limit` 条；
+ * 然后**只在这个窗口内**做一次稳定分区——非 compat 在前、compat 在后，组内保持原分数序。
+ *
+ * **为什么是窗口内降权，不是全局沉底、更不是过滤**：`compat` 是「已降格为 procedure、
+ * 但为打开旧工作区仍保留注册」的身份（`deprecated.ts` 的 `DEPRECATED_BLOCKS` + `ctrl_assign`）。
+ * 它们仍在候选集里，界面照旧用 `hit.blockType` 插入。若按身份过滤，旧工作区的用户就只剩
+ * 「手写块标识」这一条路；若在**全量**命中上分区，`AES-CTR 计数器模式加密` 的
+ * `mode_ctr_encrypt` 会从第 1 掉到第 32，`limit` 一截断就等于被隐藏——两者都与「降权不过滤」矛盾。
+ * 窗口内分区只改变同一屏里的先后：原本进了窗口的退役块仍可见、可插入，只是不再压过现役块；
+ * 原本没进窗口的也不会被拉回来（用户换更精确的词或调大 `limit` 自然能搜到）。
+ *
+ * 这是排序规则，不是打分规则：分数与匹配证据都不变，`no-hit` 判据（只看 `hits.length`）
+ * 也不会因重排改变——空集合排完还是空集合。
+ */
 export function search(index: BlockIndex, options: SearchOptions): SearchHit[] {
   const terms = options.text ? buildTerms(options.text) : [];
-  const hits: SearchHit[] = [];
+  /**
+   * 与 `SearchHit` 并排存一份 compat 标记：`SearchHit` 是对外类型（6 个消费方），
+   * 排序用的分组信息不必泄漏给它们。
+   */
+  const scored: Array<{ hit: SearchHit; compat: boolean }> = [];
   for (const block of index.blocks) {
     if (options.inTypes.length && !options.inTypes.every((typeName) => hasInputType(block, typeName))) continue;
     if (options.outTypes.length && !options.outTypes.every((typeName) => hasOutputType(block, typeName))) continue;
@@ -201,19 +221,30 @@ export function search(index: BlockIndex, options: SearchOptions): SearchHit[] {
           : { source: 'signature', term: typeName, evidence: `模板返回类型是 ${typeName}（非插槽）` },
       );
     }
-    hits.push({
-      blockType: block.blockType,
-      score,
-      matched,
-      labels: block.labels,
-      inputs: block.inputs,
-      outputCheck: block.outputCheck,
-      ...(block.signature ? { signature: block.signature } : {}),
+    scored.push({
+      hit: {
+        blockType: block.blockType,
+        score,
+        matched,
+        labels: block.labels,
+        inputs: block.inputs,
+        outputCheck: block.outputCheck,
+        ...(block.signature ? { signature: block.signature } : {}),
+      },
+      compat: block.objectType === 'compat',
     });
   }
-  const filtered = options.text && !options.allowTextless ? hits.filter((hit) => hit.score > 0) : hits;
-  filtered.sort((a, b) => (b.score !== a.score ? b.score - a.score : compareCodePoint(a.blockType, b.blockType)));
-  return filtered.slice(0, options.limit);
+  const filtered = options.text && !options.allowTextless ? scored.filter(({ hit }) => hit.score > 0) : scored;
+  filtered.sort((a, b) => (b.hit.score !== a.hit.score ? b.hit.score - a.hit.score : compareCodePoint(a.hit.blockType, b.hit.blockType)));
+  // limit 先截断（截断口径与改前一致），再对窗口做稳定分区。数组的 filter 保序，
+  // 因此两个组内都还是原来的分数序，不会引入第二套排序。
+  const window = filtered.slice(0, options.limit);
+  // 没有文本词元的结构化筛选没有相关性可降，保持原码点序（旧块先后不变）。
+  if (!terms.length) return window.map(({ hit }) => hit);
+  return [
+    ...window.filter(({ compat }) => !compat),
+    ...window.filter(({ compat }) => compat),
+  ].map(({ hit }) => hit);
 }
 
 // ---------------------------------------------------------------- 缺席判定（absence）
@@ -387,6 +418,8 @@ export function searchWithAbsence(index: BlockIndex, options: SearchOptions): Se
   }
 
   // ---- 无命中 ----
+  // 判据仍是「`search()` 返回空」：`search()` 只重排、不按 compat 过滤，空集合重排后
+  // 仍是空集合；反之 compat 命中也不会被降成「无命中」。off-by-one 不来自排序。
   if (!hits.length) return { hits, absence: { ...base, reason: 'no-hit' } };
 
   return { hits };

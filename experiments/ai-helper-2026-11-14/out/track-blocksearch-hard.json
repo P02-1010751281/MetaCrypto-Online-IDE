@@ -360,52 +360,6 @@
           ]
         },
         {
-          "blockType": "cmac_mac",
-          "score": 38.5,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "mac",
-              "evidence": "label.zh 含 \"mac\"（术语「认证标签」⇒ mac）"
-            },
-            {
-              "source": "label.zh",
-              "term": "msg",
-              "evidence": "label.zh 含 \"msg\"（术语「消息」⇒ msg）"
-            },
-            {
-              "source": "label.en",
-              "term": "mac",
-              "evidence": "label.en 含 \"mac\"（术语「认证标签」⇒ mac）"
-            },
-            {
-              "source": "label.en",
-              "term": "msg",
-              "evidence": "label.en 含 \"msg\"（术语「消息」⇒ msg）"
-            },
-            {
-              "source": "blockType",
-              "term": "mac",
-              "evidence": "blockType 含 \"mac\"（术语「认证标签」⇒ mac）"
-            },
-            {
-              "source": "definition",
-              "term": "mac",
-              "evidence": "definition 含 \"mac\"（术语「认证标签」⇒ mac）"
-            },
-            {
-              "source": "python",
-              "term": "mac",
-              "evidence": "python 含 \"mac\"（术语「认证标签」⇒ mac）"
-            },
-            {
-              "source": "python",
-              "term": "msg",
-              "evidence": "python 含 \"msg\"（术语「消息」⇒ msg）"
-            }
-          ]
-        },
-        {
           "blockType": "hash_hmac",
           "score": 37.42,
           "matched": [
@@ -520,6 +474,52 @@
               "source": "python",
               "term": "mac",
               "evidence": "python 含 \"mac\"（术语「认证标签」⇒ mac）"
+            }
+          ]
+        },
+        {
+          "blockType": "cmac_mac",
+          "score": 38.5,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "mac",
+              "evidence": "label.zh 含 \"mac\"（术语「认证标签」⇒ mac）"
+            },
+            {
+              "source": "label.zh",
+              "term": "msg",
+              "evidence": "label.zh 含 \"msg\"（术语「消息」⇒ msg）"
+            },
+            {
+              "source": "label.en",
+              "term": "mac",
+              "evidence": "label.en 含 \"mac\"（术语「认证标签」⇒ mac）"
+            },
+            {
+              "source": "label.en",
+              "term": "msg",
+              "evidence": "label.en 含 \"msg\"（术语「消息」⇒ msg）"
+            },
+            {
+              "source": "blockType",
+              "term": "mac",
+              "evidence": "blockType 含 \"mac\"（术语「认证标签」⇒ mac）"
+            },
+            {
+              "source": "definition",
+              "term": "mac",
+              "evidence": "definition 含 \"mac\"（术语「认证标签」⇒ mac）"
+            },
+            {
+              "source": "python",
+              "term": "mac",
+              "evidence": "python 含 \"mac\"（术语「认证标签」⇒ mac）"
+            },
+            {
+              "source": "python",
+              "term": "msg",
+              "evidence": "python 含 \"msg\"（术语「消息」⇒ msg）"
             }
           ]
         }
@@ -2472,52 +2472,6 @@
       ],
       "top5": [
         {
-          "blockType": "mode_ctr_encrypt",
-          "score": 40.53000000000001,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "ctr",
-              "evidence": "label.zh 含 \"ctr\"（术语「计数器」⇒ ctr）"
-            },
-            {
-              "source": "label.zh",
-              "term": "encrypt",
-              "evidence": "label.zh 含 \"encrypt\"（术语「加密」⇒ encrypt）"
-            },
-            {
-              "source": "label.en",
-              "term": "ctr",
-              "evidence": "label.en 含 \"ctr\"（术语「计数器」⇒ ctr）"
-            },
-            {
-              "source": "label.en",
-              "term": "encrypt",
-              "evidence": "label.en 含 \"encrypt\"（术语「加密」⇒ encrypt）"
-            },
-            {
-              "source": "blockType",
-              "term": "ctr",
-              "evidence": "blockType 含 \"ctr\"（术语「计数器」⇒ ctr）"
-            },
-            {
-              "source": "blockType",
-              "term": "encrypt",
-              "evidence": "blockType 含 \"encrypt\"（术语「加密」⇒ encrypt）"
-            },
-            {
-              "source": "definition",
-              "term": "ctr",
-              "evidence": "definition 含 \"ctr\"（术语「计数器」⇒ ctr）"
-            },
-            {
-              "source": "definition",
-              "term": "encrypt",
-              "evidence": "definition 含 \"encrypt\"（术语「加密」⇒ encrypt）"
-            }
-          ]
-        },
-        {
           "blockType": "ccm_ctr",
           "score": 39.82,
           "matched": [
@@ -2612,6 +2566,52 @@
               "source": "python",
               "term": "ctr",
               "evidence": "python 含 \"ctr\"（术语「计数器」⇒ ctr）"
+            }
+          ]
+        },
+        {
+          "blockType": "mode_ctr_encrypt",
+          "score": 40.53000000000001,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "ctr",
+              "evidence": "label.zh 含 \"ctr\"（术语「计数器」⇒ ctr）"
+            },
+            {
+              "source": "label.zh",
+              "term": "encrypt",
+              "evidence": "label.zh 含 \"encrypt\"（术语「加密」⇒ encrypt）"
+            },
+            {
+              "source": "label.en",
+              "term": "ctr",
+              "evidence": "label.en 含 \"ctr\"（术语「计数器」⇒ ctr）"
+            },
+            {
+              "source": "label.en",
+              "term": "encrypt",
+              "evidence": "label.en 含 \"encrypt\"（术语「加密」⇒ encrypt）"
+            },
+            {
+              "source": "blockType",
+              "term": "ctr",
+              "evidence": "blockType 含 \"ctr\"（术语「计数器」⇒ ctr）"
+            },
+            {
+              "source": "blockType",
+              "term": "encrypt",
+              "evidence": "blockType 含 \"encrypt\"（术语「加密」⇒ encrypt）"
+            },
+            {
+              "source": "definition",
+              "term": "ctr",
+              "evidence": "definition 含 \"ctr\"（术语「计数器」⇒ ctr）"
+            },
+            {
+              "source": "definition",
+              "term": "encrypt",
+              "evidence": "definition 含 \"encrypt\"（术语「加密」⇒ encrypt）"
             }
           ]
         },
