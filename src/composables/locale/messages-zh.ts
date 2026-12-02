@@ -286,7 +286,7 @@ export const MESSAGES_ZH_HANS: Record<string, string> = {
   PROC_MODE_ECB_LABEL: '🔧 AES-128-ECB（data/key）',
   PROC_MODE_CBC_LABEL: '🔧 AES-128-CBC（data/key/iv）',
   PROC_MODE_CTR_LABEL: '🔧 AES-128-CTR（data/key/nonce）',
-  PROC_MODE_GCM_LABEL: '🔧 GCM（key/iv/aad/msg）',
+  PROC_MODE_GCM_LABEL: '🔧 AES-128-GCM（key/iv/aad/msg）',
   PROC_NTT_VEC_LABEL: '🔧 NTT_Vec',
   PROC_PQ_CBD_LABEL: '🔧 CBD_NTT_Vec',
   PROC_PQ_MAT_MUL_LABEL: '🔧 标量 Mat×Vec 教学',

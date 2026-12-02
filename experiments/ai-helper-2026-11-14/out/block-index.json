@@ -12606,6 +12606,19 @@
       "tooltips": {
         "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
         "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      },
+      "signature": {
+        "inputs": [
+          {
+            "name": "key",
+            "check": [
+              "Bytes"
+            ]
+          }
+        ],
+        "outputCheck": [
+          "Bytes"
+        ]
       }
     },
     {
@@ -12648,6 +12661,19 @@
       "tooltips": {
         "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
         "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      },
+      "signature": {
+        "inputs": [
+          {
+            "name": "state",
+            "check": [
+              "IntList"
+            ]
+          }
+        ],
+        "outputCheck": [
+          "IntList"
+        ]
       }
     },
     {
@@ -12690,6 +12716,19 @@
       "tooltips": {
         "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
         "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      },
+      "signature": {
+        "inputs": [
+          {
+            "name": "state",
+            "check": [
+              "IntList"
+            ]
+          }
+        ],
+        "outputCheck": [
+          "IntList"
+        ]
       }
     },
     {
@@ -12732,6 +12771,19 @@
       "tooltips": {
         "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
         "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      },
+      "signature": {
+        "inputs": [
+          {
+            "name": "ikm",
+            "check": [
+              "Bytes"
+            ]
+          }
+        ],
+        "outputCheck": [
+          "Bytes"
+        ]
       }
     },
     {
@@ -12774,6 +12826,19 @@
       "tooltips": {
         "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
         "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      },
+      "signature": {
+        "inputs": [
+          {
+            "name": "key",
+            "check": [
+              "Bytes"
+            ]
+          }
+        ],
+        "outputCheck": [
+          "Bytes"
+        ]
       }
     },
     {
@@ -12816,6 +12881,19 @@
       "tooltips": {
         "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
         "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      },
+      "signature": {
+        "inputs": [
+          {
+            "name": "iv",
+            "check": [
+              "IntList"
+            ]
+          }
+        ],
+        "outputCheck": [
+          "IntList"
+        ]
       }
     },
     {
@@ -12860,6 +12938,25 @@
       "tooltips": {
         "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
         "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      },
+      "signature": {
+        "inputs": [
+          {
+            "name": "ek",
+            "check": [
+              "Bytes"
+            ]
+          },
+          {
+            "name": "m",
+            "check": [
+              "Bytes"
+            ]
+          }
+        ],
+        "outputCheck": [
+          "Bytes"
+        ]
       }
     },
     {
@@ -12946,6 +13043,31 @@
       "tooltips": {
         "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
         "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      },
+      "signature": {
+        "inputs": [
+          {
+            "name": "data",
+            "check": [
+              "Bytes"
+            ]
+          },
+          {
+            "name": "key",
+            "check": [
+              "Bytes"
+            ]
+          },
+          {
+            "name": "iv",
+            "check": [
+              "Bytes"
+            ]
+          }
+        ],
+        "outputCheck": [
+          "Bytes"
+        ]
       }
     },
     {
@@ -12992,6 +13114,31 @@
       "tooltips": {
         "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
         "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      },
+      "signature": {
+        "inputs": [
+          {
+            "name": "data",
+            "check": [
+              "Bytes"
+            ]
+          },
+          {
+            "name": "key",
+            "check": [
+              "Bytes"
+            ]
+          },
+          {
+            "name": "nonce",
+            "check": [
+              "Bytes"
+            ]
+          }
+        ],
+        "outputCheck": [
+          "Bytes"
+        ]
       }
     },
     {
@@ -13036,6 +13183,25 @@
       "tooltips": {
         "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
         "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      },
+      "signature": {
+        "inputs": [
+          {
+            "name": "data",
+            "check": [
+              "Bytes"
+            ]
+          },
+          {
+            "name": "key",
+            "check": [
+              "Bytes"
+            ]
+          }
+        ],
+        "outputCheck": [
+          "Bytes"
+        ]
       }
     },
     {
@@ -13048,7 +13214,7 @@
       "pythonDefinitions": [],
       "labels": {
         "en": [
-          "🔧 GCM",
+          "🔧 AES-128-GCM",
           "proc_mode_gcm",
           "message",
           "key",
@@ -13061,7 +13227,7 @@
           "return"
         ],
         "zh": [
-          "🔧 GCM",
+          "🔧 AES-128-GCM",
           "proc_mode_gcm",
           "消息",
           "key",
@@ -13086,6 +13252,37 @@
       "tooltips": {
         "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
         "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      },
+      "signature": {
+        "inputs": [
+          {
+            "name": "key",
+            "check": [
+              "Bytes"
+            ]
+          },
+          {
+            "name": "iv",
+            "check": [
+              "IntList"
+            ]
+          },
+          {
+            "name": "aad",
+            "check": [
+              "IntList"
+            ]
+          },
+          {
+            "name": "msg",
+            "check": [
+              "Bytes"
+            ]
+          }
+        ],
+        "outputCheck": [
+          "Bytes"
+        ]
       }
     },
     {
@@ -13128,6 +13325,19 @@
       "tooltips": {
         "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
         "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      },
+      "signature": {
+        "inputs": [
+          {
+            "name": "vec",
+            "check": [
+              "IntList"
+            ]
+          }
+        ],
+        "outputCheck": [
+          "IntList"
+        ]
       }
     },
     {
@@ -13170,6 +13380,19 @@
       "tooltips": {
         "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
         "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      },
+      "signature": {
+        "inputs": [
+          {
+            "name": "password",
+            "check": [
+              "Bytes"
+            ]
+          }
+        ],
+        "outputCheck": [
+          "Bytes"
+        ]
       }
     },
     {
@@ -13252,6 +13475,19 @@
       "tooltips": {
         "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
         "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      },
+      "signature": {
+        "inputs": [
+          {
+            "name": "mat",
+            "check": [
+              "IntList"
+            ]
+          }
+        ],
+        "outputCheck": [
+          "IntList"
+        ]
       }
     },
     {
@@ -13334,6 +13570,19 @@
       "tooltips": {
         "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
         "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      },
+      "signature": {
+        "inputs": [
+          {
+            "name": "a",
+            "check": [
+              "IntList"
+            ]
+          }
+        ],
+        "outputCheck": [
+          "IntList"
+        ]
       }
     },
     {
@@ -13376,6 +13625,19 @@
       "tooltips": {
         "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
         "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      },
+      "signature": {
+        "inputs": [
+          {
+            "name": "a",
+            "check": [
+              "IntList"
+            ]
+          }
+        ],
+        "outputCheck": [
+          "IntList"
+        ]
       }
     },
     {
@@ -13500,6 +13762,19 @@
       "tooltips": {
         "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
         "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      },
+      "signature": {
+        "inputs": [
+          {
+            "name": "key",
+            "check": [
+              "Bytes"
+            ]
+          }
+        ],
+        "outputCheck": [
+          "Bytes"
+        ]
       }
     },
     {
@@ -13542,6 +13817,19 @@
       "tooltips": {
         "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
         "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      },
+      "signature": {
+        "inputs": [
+          {
+            "name": "key",
+            "check": [
+              "Bytes"
+            ]
+          }
+        ],
+        "outputCheck": [
+          "Bytes"
+        ]
       }
     },
     {
@@ -13584,6 +13872,19 @@
       "tooltips": {
         "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
         "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      },
+      "signature": {
+        "inputs": [
+          {
+            "name": "state",
+            "check": [
+              "IntList"
+            ]
+          }
+        ],
+        "outputCheck": [
+          "IntList"
+        ]
       }
     },
     {
@@ -13626,6 +13927,19 @@
       "tooltips": {
         "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
         "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      },
+      "signature": {
+        "inputs": [
+          {
+            "name": "state",
+            "check": [
+              "IntList"
+            ]
+          }
+        ],
+        "outputCheck": [
+          "Bytes"
+        ]
       }
     },
     {
@@ -13668,6 +13982,19 @@
       "tooltips": {
         "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
         "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      },
+      "signature": {
+        "inputs": [
+          {
+            "name": "key",
+            "check": [
+              "Bytes"
+            ]
+          }
+        ],
+        "outputCheck": [
+          "IntList"
+        ]
       }
     },
     {

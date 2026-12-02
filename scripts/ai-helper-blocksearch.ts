@@ -29,6 +29,7 @@ import {
   type SearchHit,
   type SearchOptions,
 } from '@/services/ai-helper/block-search';
+import { templateSignature } from '@/blocks/procedure/blocks/template-signature';
 
 import {
   ExpectError,
@@ -180,6 +181,8 @@ async function runIndex(): Promise<void> {
     if (typeof signature.type === 'string') signatures.set(signature.type, signature);
   }
   const runtime = (await bootBlockly()) as unknown as Runtime;
+  // jsdom 注入之后才能加载注册表（它静态 import blockly/core，会在导入期碰 document）。
+  const { TEMPLATE_REGISTRY } = await import('@/blocks/procedure/blocks/shared');
   // 契约只登记「原子块」的端口；模板块（proc_*）与 Blockly 原生块不在其中，但它们同样是
   // 用户能从界面上拖进工作区的积木。只按契约建索引会让检索与缺席判定同时漏掉它们：
   // 实测 `ML-KEM 封装` 会答「库里没有」，而 `proc_mlkem_encaps` 正是从官方 Demo 提取的模板。
@@ -219,14 +222,27 @@ async function runIndex(): Promise<void> {
     const raw = contract[blockType] ?? {};
     const signature = signatures.get(blockType);
     const labels = labelsByType.get(blockType) ?? { en: [], zh: [] };
+    // 非契约的模板块没有插槽端口，但有函数签名（参数域类型 + 返回类型）：
+    // 不补这一段，「输入 Bytes」这类筛选对 26 个模板全盲。签名不进打分，只进过滤。
+    const template = contract[blockType] ? undefined : TEMPLATE_REGISTRY[blockType];
+    const inputs = asInputs(raw.inputs);
+    const outputCheck = asStringArray(raw.outputCheck);
+    const templatePorts =
+      template && inputs.length === 0 && !outputCheck
+        ? templateSignature(
+            blockType,
+            template.params ?? [{ name: template.paramName, type: template.paramType }],
+          )
+        : null;
     return {
-      blockType, inputs: asInputs(raw.inputs), outputCheck: asStringArray(raw.outputCheck),
+      blockType, inputs, outputCheck,
       previousStatement: asStringArray(raw.previousStatement), nextStatement: asStringArray(raw.nextStatement),
       pythonTemplate: typeof signature?.python?.template === 'string' ? signature.python.template : '',
       pythonDefinitions: asStringArray(signature?.python?.definitions) ?? [],
       labels: { en: labels.en, zh: labels.zh },
       options: optionsByType.get(blockType) ?? [],
       tooltips: tooltipByType.get(blockType) ?? { en: '', zh: '' },
+      ...(templatePorts ? { signature: templatePorts } : {}),
     };
   });
   const coverage = (locale: 'en' | 'zh') => {

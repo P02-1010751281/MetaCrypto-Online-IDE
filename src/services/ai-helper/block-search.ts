@@ -23,10 +23,22 @@ export interface IndexInput {
   check: string[] | null;
 }
 
+/**
+ * 非插槽块的「函数签名」：模板类块是定义块（BODY/RETURN 都 `setCheck(null)`），
+ * 没有类型化插槽，但它的参数与返回有语义类型。结构化筛选对这种块按签名判定，
+ * 且签名**不参与打分**（`TERM_FIELDS` 只读 `inputs`）。
+ */
+export interface IndexSignature {
+  inputs: Array<{ name: string; check: string[] }>;
+  outputCheck: string[];
+}
+
 export interface IndexEntry {
   blockType: string;
   inputs: IndexInput[];
   outputCheck: string[] | null;
+  /** 仅当块没有真实插槽端口时出现；见 `IndexSignature`。 */
+  signature?: IndexSignature;
   previousStatement: string[] | null;
   nextStatement: string[] | null;
   pythonTemplate: string;
@@ -64,6 +76,7 @@ export interface SearchHit {
   labels: IndexEntry['labels'];
   inputs: IndexInput[];
   outputCheck: string[] | null;
+  signature?: IndexSignature;
 }
 
 export interface SearchOptions {
@@ -129,13 +142,15 @@ export function scoreBlock(
   return { score, matched };
 }
 
+const sameType = (check: string, typeName: string): boolean => check.toLowerCase() === typeName.toLowerCase();
+
 const hasInputType = (block: IndexEntry, typeName: string): boolean =>
-  block.inputs.some(
-    (input) => input.type === 1 && (input.check ?? []).some((check) => check.toLowerCase() === typeName.toLowerCase()),
-  );
+  block.inputs.some((input) => input.type === 1 && (input.check ?? []).some((check) => sameType(check, typeName))) ||
+  (block.signature?.inputs ?? []).some((input) => input.check.some((check) => sameType(check, typeName)));
 
 const hasOutputType = (block: IndexEntry, typeName: string): boolean =>
-  (block.outputCheck ?? []).some((check) => check.toLowerCase() === typeName.toLowerCase());
+  (block.outputCheck ?? []).some((check) => sameType(check, typeName)) ||
+  (block.signature?.outputCheck ?? []).some((check) => sameType(check, typeName));
 
 /** 结构化过滤（输入/输出类型）+ 文本打分，按分数降序、同分按块类型字典序。 */
 export function search(index: BlockIndex, options: SearchOptions): SearchHit[] {
@@ -147,13 +162,31 @@ export function search(index: BlockIndex, options: SearchOptions): SearchHit[] {
     const { score, matched } = scoreBlock(block, terms);
     for (const typeName of options.inTypes) {
       const names = block.inputs
-        .filter((input) => (input.check ?? []).some((check) => check.toLowerCase() === typeName.toLowerCase()))
+        .filter((input) => (input.check ?? []).some((check) => sameType(check, typeName)))
         .map((input) => input.name)
         .filter(Boolean);
-      matched.push({ source: 'input', term: typeName, evidence: `输入 ${names.join('/')} 的 check 含 ${typeName}` });
+      const signatureNames = (block.signature?.inputs ?? [])
+        .filter((input) => input.check.some((check) => sameType(check, typeName)))
+        .map((input) => input.name)
+        .filter(Boolean);
+      if (names.length || !signatureNames.length) {
+        matched.push({ source: 'input', term: typeName, evidence: `输入 ${names.join('/')} 的 check 含 ${typeName}` });
+      }
+      if (signatureNames.length) {
+        matched.push({
+          source: 'signature',
+          term: typeName,
+          evidence: `模板签名参数 ${signatureNames.join('/')} 的类型是 ${typeName}（非插槽）`,
+        });
+      }
     }
     for (const typeName of options.outTypes) {
-      matched.push({ source: 'output', term: typeName, evidence: `outputCheck 含 ${typeName}` });
+      const fromPorts = (block.outputCheck ?? []).some((check) => sameType(check, typeName));
+      matched.push(
+        fromPorts || !block.signature
+          ? { source: 'output', term: typeName, evidence: `outputCheck 含 ${typeName}` }
+          : { source: 'signature', term: typeName, evidence: `模板返回类型是 ${typeName}（非插槽）` },
+      );
     }
     hits.push({
       blockType: block.blockType,
@@ -162,6 +195,7 @@ export function search(index: BlockIndex, options: SearchOptions): SearchHit[] {
       labels: block.labels,
       inputs: block.inputs,
       outputCheck: block.outputCheck,
+      ...(block.signature ? { signature: block.signature } : {}),
     });
   }
   const filtered = options.text && !options.allowTextless ? hits.filter((hit) => hit.score > 0) : hits;
