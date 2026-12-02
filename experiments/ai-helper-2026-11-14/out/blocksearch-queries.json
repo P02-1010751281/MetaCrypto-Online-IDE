@@ -8,10 +8,15 @@
       "in": "Bytes",
       "out": "Bytes",
       "text": "16 字节密钥算 MAC",
-      "expect": [
-        "hash_hmac",
-        "cmac_mac"
-      ]
+      "expect": {
+        "kind": "blocks",
+        "unit": "atomic",
+        "blocks": [
+          "hash_hmac"
+        ],
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "DTY"
+      }
     },
     {
       "id": "q02",
@@ -41,6 +46,7 @@
       "text": "AES-GCM 加密",
       "expect": {
         "kind": "blocks",
+        "unit": "composition",
         "blocks": [
           "proc_mode_gcm"
         ],
@@ -56,6 +62,7 @@
       "text": "AES-CTR 计数器模式加密",
       "expect": {
         "kind": "blocks",
+        "unit": "composition",
         "blocks": [
           "proc_mode_ctr"
         ],

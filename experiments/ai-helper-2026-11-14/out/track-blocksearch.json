@@ -22,6 +22,21 @@
   },
   "readings": {
     "blocksHitRate": 1,
+    "blocksAtomic": {
+      "total": 1,
+      "hits": 1,
+      "rate": 1
+    },
+    "blocksComposition": {
+      "total": 2,
+      "hits": 2,
+      "rate": 1
+    },
+    "blocksLegacyAtomic": {
+      "total": 27,
+      "hits": 27,
+      "rate": 1
+    },
     "demoAutoSegment": "not-scored",
     "noneRegistration": "not-scored",
     "noneASegment": null
@@ -38,8 +53,7 @@
         "Bytes"
       ],
       "expected": [
-        "hash_hmac",
-        "cmac_mac"
+        "hash_hmac"
       ],
       "top5": [
         {
@@ -327,17 +341,15 @@
       "covered": [
         "hash_hmac"
       ],
-      "missingExpected": [
-        "cmac_mac"
-      ],
+      "missingExpected": [],
       "spec": {
         "kind": "blocks",
         "blocks": [
-          "hash_hmac",
-          "cmac_mac"
+          "hash_hmac"
         ],
-        "source": "",
-        "signedBy": ""
+        "unit": "atomic",
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "DTY"
       }
     },
     {
@@ -579,6 +591,7 @@
         "blocks": [
           "aes_add_round_key"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -827,6 +840,7 @@
         "blocks": [
           "aes_mix_columns"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -1055,6 +1069,7 @@
         "blocks": [
           "proc_mode_gcm"
         ],
+        "unit": "composition",
         "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
         "signedBy": "DTY"
       }
@@ -1268,6 +1283,7 @@
         "blocks": [
           "proc_mode_ctr"
         ],
+        "unit": "composition",
         "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
         "signedBy": "DTY"
       }
@@ -1516,6 +1532,7 @@
         "blocks": [
           "sm4_round_func"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -1663,6 +1680,7 @@
         "blocks": [
           "sm4_sbox"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -1837,6 +1855,7 @@
         "blocks": [
           "sbox_sub"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -1896,6 +1915,7 @@
         "blocks": [
           "nt_mod_pow"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -2050,6 +2070,7 @@
         "blocks": [
           "nt_mod_inverse"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -2288,6 +2309,7 @@
         "blocks": [
           "bn_add"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -2416,6 +2438,7 @@
         "blocks": [
           "hash_sha256_compress"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -2697,6 +2720,7 @@
         "blocks": [
           "hash_sha256_pad_text"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -2884,6 +2908,7 @@
         "blocks": [
           "pad_pkcs7"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -2968,6 +2993,7 @@
         "blocks": [
           "base64_encode"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -3140,6 +3166,7 @@
         "blocks": [
           "hex_to_bytes"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -3276,6 +3303,7 @@
         "blocks": [
           "bytes_to_hex"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -3514,6 +3542,7 @@
         "blocks": [
           "rsa_sign"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -3757,6 +3786,7 @@
         "blocks": [
           "rsa_verify"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -3995,6 +4025,7 @@
         "blocks": [
           "ecdsa_sign"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -4100,6 +4131,7 @@
         "blocks": [
           "ecdh_shared_secret"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -4308,6 +4340,7 @@
         "blocks": [
           "x25519"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -4392,6 +4425,7 @@
         "blocks": [
           "sm2_encrypt"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -4650,6 +4684,7 @@
         "blocks": [
           "pbkdf2"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -4873,6 +4908,7 @@
         "blocks": [
           "hkdf_expand"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -5171,6 +5207,7 @@
         "blocks": [
           "drbg_generate"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -5353,6 +5390,7 @@
         "blocks": [
           "pq_ntt"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -5641,6 +5679,7 @@
         "blocks": [
           "pq_ntt_mul"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -5874,6 +5913,7 @@
         "blocks": [
           "merkle_root"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -6157,6 +6197,7 @@
         "blocks": [
           "mldsa_sign"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }

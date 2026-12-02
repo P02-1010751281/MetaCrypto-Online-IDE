@@ -15126,3 +15126,61 @@ owner 2026-12-02 17:30 批 Kimi 案（q04/q05 的 expect 换成完整模板）�
 3. **`source` 字面值**：现写「题集 v1（2026-11-25 冻结，出题人未署名）」——仓库里没有出题人记录，没有编名字。
 4. **缺席样本**：`absence-cases.json` 里「AES-CTR 计数器模式加密」的 carrier 仍是退役的 `mode_ctr_encrypt`
    （该文件目前无自动消费点，未重跑）。
+
+## §214 答案单位收口：blocks 档分 atomic / composition（2026-12-02 晚）
+
+R7 之后主集 30/30，但同一个 `blocks` 档里混着两种对象：28 条期望是契约原子块，2 条
+（q04/q05）期望是 procedure 模板。同一个读数把「找到一个生成元」与「找到整个算法」算成一个数，
+这是 R7 留下的最后一处结构性问题。本轮把它收口。
+
+### 214.1 对象模型与判据
+
+| 层级 | 数量 | 含义 |
+|---|---|---|
+| `contract` | 288 | 契约原子块，块层唯一合法身份 |
+| `template` | 26 | procedure 模板（能由基元搭出的组合；`deprecated.ts` 文件头原则） |
+| `compat` | 12 | 退役/兼容身份（11 个降格复合块 + `ctrl_assign`），仍注册、仍能加载旧工作区 |
+| `native` | 74 | Blockly 原生块（`text`、`controls_if`…），不是密码原语 |
+
+索引条目新增 `objectType`；`expect` 的 `blocks` 对象新增 `unit: atomic | composition`，
+校验器按 `objectType` 判：`atomic` 只收 `contract`，`composition` 只收 `template`，
+`compat`/`native` 两个单位都不收。旧集裸数组没有 `unit`，报告记「旧集（未声明）」，但按 §2.1
+的档名核层级——q01/h02 的 `cmac_mac` 就是这样被查出来的。
+
+### 214.2 修的两处题目
+
+| 题 | 之前 | 现在 | 依据 |
+|---|---|---|---|
+| q01 | `["hash_hmac","cmac_mac"]` | `unit: atomic` + `["hash_hmac"]` | `cmac_mac` 是退役兼容身份；`cmac_subkeys` 只产 K1‖K2、不是 MAC 标签，不能用它替代（两席一致） |
+| h02 | `["hash_hmac","cmac_mac"]` | `unit: atomic` + `["hash_hmac"]` | 同上 |
+
+q04/q05（主集）与 h12（hard）补 `unit: composition`，期望不变。
+
+### 214.3 读数（重跑）
+
+```text
+主集  blocks 30/30   atomic 1/1、composition 2/2、旧集（未声明）27/27
+hard  blocks 29/30   atomic 1/1、composition 1/1、旧集 27/28（唯一未命中 h08）
+holdout2 14/15 · holdout3 9/10 · holdout4 8/10   三份对 HEAD 逐字节未变
+```
+
+q01 从「部分命中（缺 `cmac_mac`）」变成「期望集合全命中」——这是**题目收口**造成的读数变化，
+不是检索变好；`cmac_mac` 本就不该是答案。
+
+### 214.4 顺带清掉的过期数据
+
+`out/none-probe-queries.json` 的 witness 写着 `indexBlockTypes: 358`，而当前索引是 400
+（探针集不在任何门禁里，所以一直没红）。本轮把它刷成 400 并给 n03 补 `unit: atomic`，
+`check-expect` 通过（2 题）。
+
+### 214.5 文档与规格
+
+- 规格 `proposals/R3-TASK-SET-SPEC.md`：§2.1 重写成「声明答案单位」，§4.2 新增第 7 条
+  （单位必须与对象层级一致，机器可判；题意层级仍需人签核），§5.1 报数拆 atomic/composition/旧集。
+- `docs/guides/AI-HELPER.md` 与 `.en.md` 各加一句：模板按函数签名参与筛选，命中理由标「非插槽」。
+
+### 214.6 评审
+
+R8 四份报告（`advisory-r8/seat-gpt.md`、`seat-gpt2.md`、`seat-glm.md`、`seat-kimi.md`）一致：
+`unit` 放 `expect` 内、不扩 `kind`、legacy 记未声明、严格一致、报告拆行、q01 删 `cmac_mac`。
+GLM/Kimi 另外指出「退役身份现在落 `native` 桶」——按此把 `compat` 单列，不与原生块混。

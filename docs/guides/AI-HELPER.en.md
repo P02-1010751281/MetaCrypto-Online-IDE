@@ -83,6 +83,7 @@ This rule is why the result list below always stays: no direct answer does not m
 
 - type one sentence describing the job, or use structured filters only;
 - **Filters** is collapsed by default; expanding it selects an input type and/or an output type (`Bytes`, `IntList`, `Bits`, `Number`, `String`, `Boolean`, `SBox`);
+- Procedure templates (e.g. `proc_mode_gcm`) have no typed sockets and match filters by **function signature**: the reason line reads "template signature parameter … (not a socket)" and no `→ type` tag is shown;
 - each hit shows the block label, the block type identifier, its output types and why it matched;
 - clicking a hit or pressing `Enter` inserts that block into the visible canvas area (starting 40 px from the top-left of the viewport, offset by 24 px per consecutive insert so blocks do not stack); `↑` / `↓` moves the selection and `Esc` closes the panel.
 

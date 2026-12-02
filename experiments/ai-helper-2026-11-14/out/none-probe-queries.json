@@ -8,9 +8,14 @@
       "text": "ML-KEM 解封装用哪个块",
       "expect": {
         "kind": "none",
-        "components": ["pq_compress", "pq_decompress", "pq_ntt", "pq_intt"],
+        "components": [
+          "pq_compress",
+          "pq_decompress",
+          "pq_ntt",
+          "pq_intt"
+        ],
         "witness": {
-          "indexBlockTypes": 358,
+          "indexBlockTypes": 400,
           "commit": "bc66249",
           "evidence": "索引内 ML-KEM 名下 22 块，无任何 decaps 承载块（FUNCTION_TERMS 里解封装 expectInIndex=false）；existingBlocks 取相关性前 6，够 2 项"
         },
@@ -24,9 +29,12 @@
       "text": "Falcon 采样用什么块",
       "expect": {
         "kind": "blocks",
-        "blocks": ["gauss_pmf"],
+        "blocks": [
+          "gauss_pmf"
+        ],
         "source": "接线探针（非人工出题，2026-11-26）",
-        "signedBy": "未签核（探针，仅供接线验证）"
+        "signedBy": "未签核（探针，仅供接线验证）",
+        "unit": "atomic"
       }
     }
   ]

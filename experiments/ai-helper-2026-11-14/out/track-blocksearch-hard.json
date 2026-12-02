@@ -22,6 +22,21 @@
   },
   "readings": {
     "blocksHitRate": 0.9666666666666667,
+    "blocksAtomic": {
+      "total": 1,
+      "hits": 1,
+      "rate": 1
+    },
+    "blocksComposition": {
+      "total": 1,
+      "hits": 1,
+      "rate": 1
+    },
+    "blocksLegacyAtomic": {
+      "total": 28,
+      "hits": 27,
+      "rate": 0.9642857142857143
+    },
     "demoAutoSegment": "not-scored",
     "noneRegistration": "not-scored",
     "noneASegment": null
@@ -284,6 +299,7 @@
           "hash_sha3_pad_text",
           "hash_sm3_pad_text"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -294,8 +310,7 @@
       "in": [],
       "out": [],
       "expected": [
-        "hash_hmac",
-        "cmac_mac"
+        "hash_hmac"
       ],
       "top5": [
         {
@@ -511,18 +526,17 @@
       ],
       "hit": true,
       "covered": [
-        "hash_hmac",
-        "cmac_mac"
+        "hash_hmac"
       ],
       "missingExpected": [],
       "spec": {
         "kind": "blocks",
         "blocks": [
-          "hash_hmac",
-          "cmac_mac"
+          "hash_hmac"
         ],
-        "source": "",
-        "signedBy": ""
+        "unit": "atomic",
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "DTY"
       }
     },
     {
@@ -760,6 +774,7 @@
         "blocks": [
           "pbkdf2"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -974,6 +989,7 @@
         "blocks": [
           "hkdf_expand"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -1226,6 +1242,7 @@
           "sbox_sub",
           "bit_byte_substitute"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -1480,6 +1497,7 @@
         "blocks": [
           "drbg_generate"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -1659,6 +1677,7 @@
         "blocks": [
           "data_convert_to_int"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -1788,6 +1807,7 @@
         "blocks": [
           "pad_pkcs7"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -1997,6 +2017,7 @@
         "blocks": [
           "gf2_poly_gcd"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -2251,6 +2272,7 @@
         "blocks": [
           "ecc_multiply"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -2435,6 +2457,7 @@
         "blocks": [
           "bn_mul"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -2649,6 +2672,7 @@
         "blocks": [
           "proc_mode_ctr"
         ],
+        "unit": "composition",
         "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
         "signedBy": "DTY"
       }
@@ -2858,6 +2882,7 @@
         "blocks": [
           "bin_mat_mul"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -3012,6 +3037,7 @@
         "blocks": [
           "nt_mod_pow"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -3256,6 +3282,7 @@
         "blocks": [
           "data_convert_bits_to_bytes"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -3384,6 +3411,7 @@
         "blocks": [
           "rsa_keygen"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -3571,6 +3599,7 @@
           "bit_expr_infix",
           "lgc_operation"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -3735,6 +3764,7 @@
         "blocks": [
           "bit_operation"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -3969,6 +3999,7 @@
         "blocks": [
           "hex_to_bytes"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -4203,6 +4234,7 @@
         "blocks": [
           "bytes_to_hex"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -4412,6 +4444,7 @@
         "blocks": [
           "base64_encode"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -4646,6 +4679,7 @@
         "blocks": [
           "gf2_poly_mul"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -4890,6 +4924,7 @@
         "blocks": [
           "pq_ntt_mul"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -5069,6 +5104,7 @@
         "blocks": [
           "merkle_root"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -5252,6 +5288,7 @@
           "sponge_pad",
           "hash_sha3_pad_text"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -5506,6 +5543,7 @@
         "blocks": [
           "ecc_point_double"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -5685,6 +5723,7 @@
         "blocks": [
           "nt_mod_inverse"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -5902,6 +5941,7 @@
           "bit_rotate_left",
           "bit_rotate_left_op"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -6151,6 +6191,7 @@
         "blocks": [
           "gf2m_mul"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }
@@ -6380,6 +6421,7 @@
         "blocks": [
           "hash_sha512_pad"
         ],
+        "unit": "",
         "source": "",
         "signedBy": ""
       }

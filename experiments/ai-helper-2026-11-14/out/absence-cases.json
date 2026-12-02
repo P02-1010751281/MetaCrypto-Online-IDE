@@ -4,120 +4,167 @@
   "positives": [
     {
       "text": "Falcon 签名用哪个块",
-      "missing": ["签名"]
+      "missing": [
+        "签名"
+      ],
+      "carrier": []
     },
     {
       "text": "ML-KEM 解封装用哪个块",
-      "missing": ["解封装"]
+      "missing": [
+        "解封装"
+      ],
+      "carrier": []
     }
   ],
   "negatives": [
     {
       "text": "ML-KEM 封装用哪个块",
       "why": "satisfied",
-      "carrier": ["proc_mlkem_encaps", "proc_mlkem_keygen"]
+      "carrier": [
+        "proc_mlkem_encaps",
+        "proc_mlkem_keygen"
+      ]
     },
     {
       "text": "ML-KEM 密钥封装用什么块",
       "why": "satisfied",
-      "carrier": ["proc_mlkem_encaps"]
+      "carrier": [
+        "proc_mlkem_encaps"
+      ]
     },
     {
       "text": "怎么做 ML-KEM 封装",
       "why": "satisfied",
-      "carrier": ["proc_mlkem_encaps"]
+      "carrier": [
+        "proc_mlkem_encaps"
+      ]
     },
     {
       "text": "SM4 密钥扩展用哪个块",
       "why": "satisfied",
-      "carrier": ["proc_sm4_key_schedule"]
+      "carrier": [
+        "proc_sm4_key_schedule"
+      ]
     },
     {
       "text": "AES 密钥扩展用哪个块",
       "why": "satisfied",
-      "carrier": ["proc_aes_key_schedule"]
+      "carrier": [
+        "proc_aes_key_schedule"
+      ]
     },
     {
       "text": "SM4 的 S 盒",
       "why": "satisfied",
-      "carrier": ["sm4_sbox"]
+      "carrier": [
+        "sm4_sbox"
+      ]
     },
     {
       "text": "SM4 轮函数",
       "why": "no-function-term",
-      "note": "「轮函数」刻意不登记为 FUNCTION_TERMS：全库仅 sm4_round_func 含该写法，AES 名下零承载块，登记后「AES 轮函数」会被误报成缺席。因此这条反例的性质是「判据根本不会进入」，不是「判据判对了」。"
+      "note": "「轮函数」刻意不登记为 FUNCTION_TERMS：全库仅 sm4_round_func 含该写法，AES 名下零承载块，登记后「AES 轮函数」会被误报成缺席。因此这条反例的性质是「判据根本不会进入」，不是「判据判对了」。",
+      "carrier": []
     },
     {
       "text": "Falcon 采样用什么块",
       "why": "satisfied",
-      "carrier": ["gauss_pmf"]
+      "carrier": [
+        "gauss_pmf"
+      ]
     },
     {
       "text": "ML-DSA 签名用什么块",
       "why": "satisfied",
-      "carrier": ["mldsa_sign"]
+      "carrier": [
+        "mldsa_sign"
+      ]
     },
     {
       "text": "SLH-DSA 签名用什么块",
       "why": "satisfied",
-      "carrier": ["slh_sign"]
+      "carrier": [
+        "slh_sign"
+      ]
     },
     {
       "text": "Kyber 的 NTT 用什么块",
       "why": "satisfied",
-      "carrier": ["pq_ntt"]
+      "carrier": [
+        "pq_ntt"
+      ]
     },
     {
       "text": "AES 轮密钥加用哪个块",
       "why": "satisfied",
-      "carrier": ["aes_add_round_key"]
+      "carrier": [
+        "aes_add_round_key"
+      ]
     },
     {
       "text": "AES-CTR 计数器模式加密",
       "why": "satisfied",
-      "carrier": ["mode_ctr_encrypt"]
+      "carrier": [
+        "proc_mode_ctr"
+      ]
     },
     {
       "text": "SM3 填充怎么填",
       "why": "satisfied",
-      "carrier": ["hash_sm3_pad"]
+      "carrier": [
+        "hash_sm3_pad"
+      ]
     },
     {
       "text": "SM2 加密用哪个块",
       "why": "satisfied",
-      "carrier": ["sm2_encrypt"]
+      "carrier": [
+        "sm2_encrypt"
+      ]
     },
     {
       "text": "RSA 加密用哪个块",
       "why": "satisfied",
-      "carrier": ["rsa_encrypt"]
+      "carrier": [
+        "rsa_encrypt"
+      ]
     },
     {
       "text": "RSA 签名用哪个块",
       "why": "satisfied",
-      "carrier": ["rsa_sign"]
+      "carrier": [
+        "rsa_sign"
+      ]
     },
     {
       "text": "ECDSA 签名用哪个块",
       "why": "satisfied",
-      "carrier": ["ecdsa_sign"]
+      "carrier": [
+        "ecdsa_sign"
+      ]
     },
     {
       "text": "SHA-256 填充用哪个块",
       "why": "satisfied",
-      "carrier": ["hash_sha256_pad"]
+      "carrier": [
+        "hash_sha256_pad"
+      ]
     },
     {
       "text": "按位与用哪个块",
-      "why": "no-named-algorithm"
+      "why": "no-named-algorithm",
+      "carrier": []
     },
     {
       "text": "模幂用哪个块",
-      "why": "no-named-algorithm"
+      "why": "no-named-algorithm",
+      "carrier": []
     },
     {
       "text": "zzzqqqnotexists",
-      "why": "no-named-algorithm"
+      "why": "no-named-algorithm",
+      "carrier": []
     }
   ]
 }

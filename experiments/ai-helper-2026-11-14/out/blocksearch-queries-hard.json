@@ -16,10 +16,15 @@
     {
       "id": "h02",
       "text": "给消息加一个能发现篡改的认证标签",
-      "expect": [
-        "hash_hmac",
-        "cmac_mac"
-      ],
+      "expect": {
+        "kind": "blocks",
+        "unit": "atomic",
+        "blocks": [
+          "hash_hmac"
+        ],
+        "source": "题集 v1（2026-11-25 冻结，出题人未署名）",
+        "signedBy": "DTY"
+      },
       "note": "两种 MAC 都产出认证标签。",
       "query": "给消息加一个能发现篡改的认证标签"
     },
@@ -102,6 +107,7 @@
       "text": "用计数器模式加密一段消息",
       "expect": {
         "kind": "blocks",
+        "unit": "composition",
         "blocks": [
           "proc_mode_ctr"
         ],
