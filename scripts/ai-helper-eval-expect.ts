@@ -30,6 +30,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
+import type { IndexObjectType } from '@/services/ai-helper/block-search';
+
 /** 通用 Blockly 脚手架块：它们出现在 demo 里不代表该 demo 用到了密码原语。 */
 export const SCAFFOLD_BLOCK_TYPES: ReadonlySet<string> = new Set([
   'data_value',
@@ -51,9 +53,18 @@ export const SCAFFOLD_BLOCK_TYPES: ReadonlySet<string> = new Set([
 /** `demo` 档要求演示实际用到 ≥2 个索引内非脚手架块（规格 §4.2 第 4 条）。 */
 export const MIN_DEMO_BLOCKS = 2;
 
+/**
+ * `blocks` 档的答案单位：题目问的是「哪一块」，但「块」有两种对象层级——
+ * 契约原子块（288 个）与 procedure 模板（能由基元搭出的组合，29 个）。
+ * 不给这一格，同一档里就混着两种答案，读数会把「找到零件」与「找到整算法」算成一个数。
+ * 裸 `string[]`（旧集）记空串 = 未声明，不伪标 atomic。
+ */
+export type AnswerUnit = 'atomic' | 'composition';
+
 export interface BlocksExpect {
   kind: 'blocks';
   blocks: string[];
+  unit: AnswerUnit | '';
   source: string;
   signedBy: string;
 }
@@ -93,6 +104,8 @@ export interface ExpectContext {
   registeredDemos: ReadonlySet<string>;
   /** 取某个已登记 demo 实际出现的块类型；未登记或读不到时返回 `null`。 */
   demoBlockTypes: (demoPath: string) => string[] | null;
+  /** 取某块在对象模型里的层级（索引里的 `objectType`）；不在索引时返回 `undefined`。 */
+  objectTypeOf: (blockType: string) => IndexObjectType | undefined;
 }
 
 export class ExpectError extends Error {
@@ -162,6 +175,18 @@ function checkIndexed(types: string[], field: string, context: ExpectContext, is
   }
 }
 
+/** 答案单位 ↔ 对象层级：`atomic` 只收契约原子块，`composition` 只收 procedure 模板。 */
+function checkAnswerUnit(unit: AnswerUnit, types: string[], context: ExpectContext, issues: string[]): void {
+  const want: IndexObjectType = unit === 'atomic' ? 'contract' : 'template';
+  for (const type of types) {
+    const actual = context.objectTypeOf(type);
+    if (actual === want) continue;
+    issues.push(
+      `unit=${unit} 要求 ${want}，但 ${type} 是 ${actual ?? '未知层级'}（atomic 只收契约原子块，composition 只收 procedure 模板；原生块两个单位都不算）`,
+    );
+  }
+}
+
 function detectKind(raw: Record<string, unknown>, issues: string[]): string | null {
   const declared = raw.kind;
   if (declared !== undefined && typeof declared !== 'string') {
@@ -209,9 +234,20 @@ function normalizeBlocks(raw: Record<string, unknown>, context: ExpectContext, i
     issues.push('blocks 不得为空数组（空数组等于任何答案都不命中，无法判分）');
   }
   checkIndexed(blocks, 'blocks', context, issues);
+  // 显式写的对象必须声明答案单位；裸 `string[]` 是旧集形态，走另一条分支、记空串。
+  const rawUnit = raw.unit;
+  let unit: AnswerUnit | '' = '';
+  if (rawUnit === undefined) {
+    issues.push('缺少 unit（blocks 档要声明答案单位：atomic=契约原子块 / composition=procedure 模板）');
+  } else if (rawUnit !== 'atomic' && rawUnit !== 'composition') {
+    issues.push(`unit 只能是 atomic 或 composition，收到 ${JSON.stringify(rawUnit)}`);
+  } else {
+    unit = rawUnit;
+    checkAnswerUnit(unit, blocks, context, issues);
+  }
   const { source, signedBy } = readScoreFields(raw, issues);
   if (issues.length) return null;
-  return { kind: 'blocks', blocks, source, signedBy };
+  return { kind: 'blocks', blocks, unit, source, signedBy };
 }
 
 function normalizeDemo(raw: Record<string, unknown>, context: ExpectContext, issues: string[]): DemoExpect | null {
@@ -311,9 +347,18 @@ export function normalizeExpect(raw: unknown, context: ExpectContext, label = 'e
       issues.push('空数组：裸 none 不可判（见规格 §2.3），要表达「没有现成块」请写完整的 none 对象');
     }
     checkIndexed(blocks, 'expect', context, issues);
+    // 裸数组没有 unit 字段，但规格 §2.1 的档名就是「期望是原子块」——按定义核层级，
+    // 不要求补签核字段，也不把「没声明」说成「声明了 atomic」。
+    for (const type of blocks) {
+      const actual = context.objectTypeOf(type);
+      if (actual !== 'contract') {
+        issues.push(`旧集按规格 §2.1 视为原子块，但 ${type} 是 ${actual ?? '未知层级'}（组合请改成带 unit 的对象）`);
+      }
+    }
     if (issues.length) throw new ExpectError(label, issues);
     // 旧集是冻结的，没有 source / signedBy；这里不编造，留空串并在报告口径里注明。
-    return { kind: 'blocks', blocks, source: '', signedBy: '' };
+    // 同样不伪标答案单位：裸数组只说明「期望这些块」，不说明它属于哪一层。
+    return { kind: 'blocks', blocks, unit: '', source: '', signedBy: '' };
   }
   if (!isRecord(raw)) {
     throw new ExpectError(label, [`expect 必须是字符串数组或三档对象，收到 ${raw === null ? 'null' : typeof raw}`]);
@@ -337,13 +382,20 @@ export function loadExpectContext(root: string): ExpectContext {
   const testsPath = resolve(root, 'demos/tests.json');
   const index = JSON.parse(readFileSync(indexPath, 'utf8')) as {
     stats?: { blockTypes?: number };
-    blocks?: Array<{ blockType?: unknown }>;
+    blocks?: Array<{ blockType?: unknown; objectType?: unknown }>;
   };
   const blocks = Array.isArray(index.blocks) ? index.blocks : [];
   const indexed = new Set<string>();
+  const objectTypes = new Map<string, IndexObjectType>();
   for (const entry of blocks) {
-    if (typeof entry.blockType === 'string') indexed.add(entry.blockType);
+    if (typeof entry.blockType !== 'string') continue;
+    indexed.add(entry.blockType);
+    const objectType = entry.objectType;
+    if (objectType === 'contract' || objectType === 'template' || objectType === 'compat' || objectType === 'native') {
+      objectTypes.set(entry.blockType, objectType);
+    }
   }
+  const objectTypeOf = (blockType: string): IndexObjectType | undefined => objectTypes.get(blockType);
   const registry = JSON.parse(readFileSync(testsPath, 'utf8')) as Record<string, unknown>;
   const registeredDemos = new Set(Object.keys(registry));
   const cache = new Map<string, string[] | null>();
@@ -360,6 +412,7 @@ export function loadExpectContext(root: string): ExpectContext {
     currentIndexBlockTypes: typeof index.stats?.blockTypes === 'number' ? index.stats.blockTypes : indexed.size,
     registeredDemos,
     demoBlockTypes,
+    objectTypeOf,
   };
 }
 

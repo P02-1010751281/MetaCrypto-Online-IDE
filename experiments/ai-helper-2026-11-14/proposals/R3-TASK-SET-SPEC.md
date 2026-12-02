@@ -44,14 +44,31 @@ GCM-Encrypt.json   全零 key/IV、空 AAD                       ← NIST SP 800
 
 每题**必须有且只有**一个档位字段。三档互斥，不允许同时出现。
 
-### 2.1 `blocks: string[]` —— 期望是原子块
+### 2.1 `blocks` —— 期望是一个「块」，但必须声明它是哪一层的块
 
-判据：`blocks` 里任一 blockType 进前五即命中（与现有 `expect` 完全同口径，可直接复用 `runEval`）。
+对象形态必须带 `unit`（答案单位），取两个值：
+
+- `unit: "atomic"`：**契约原子块**（`BLOCK-IO-CONTRACT.json` 的 288 个键）；
+- `unit: "composition"`：**procedure 模板**（29 个模板身份，能由基元搭出的组合，如 `proc_mode_gcm`）。
+
+为什么要这一格：块层只有不可约基元（见 `src/blocks/deprecated.ts` 文件头），而「AES-GCM 加密」
+这样的算法级意图没有对应的单个原子块——GCM = `GCTR` 并行 `GHASH`。不声明单位时，
+同一个 `blocks` 档会同时装着「一个生成元」与「一个算法」，读数就把「找到零件」与「找到整算法」算成一个数。
+
+判据：`blocks` 里任一 blockType 进前五即命中（沿用原 OR 口径），但**答案单位必须与对象层级一致**：
+校验器按索引条目的 `objectType` 判，`atomic` 只收 `contract`，`composition` 只收 `template`；
+退役兼容身份（`compat`，如 `gcm_encrypt`、`cmac_mac`）与 Blockly 原生块（`native`）两个单位都不收。
 
 ```json
 { "id": "t01", "query": "AES 轮密钥加用哪个块", "text": "AES 轮密钥加用哪个块",
-  "expect": { "kind": "blocks", "blocks": ["aes_add_round_key"] } }
+  "expect": { "kind": "blocks", "unit": "atomic", "blocks": ["aes_add_round_key"] } }
+
+{ "id": "t04", "query": "AES-GCM 加密", "in": "Bytes", "out": "Bytes", "text": "AES-GCM 加密",
+  "expect": { "kind": "blocks", "unit": "composition", "blocks": ["proc_mode_gcm"] } }
 ```
+
+旧集是裸 `string[]`，没有 `unit`：报告记「旧集（未声明单位，按 §2.1 视为原子）」，
+校验器照档名的含义核层级——出现 `compat` / `native` 就拒收（q01 的 `cmac_mac` 就是这样被查出来的）。
 
 实测依据：`AES 轮密钥加用哪个块` → `aes_add_round_key` 56.45 第 1；去掉空格 `AES轮密钥加用哪个块` 分数完全相同（56.45），
 说明问法形态不是瓶颈（反驳「带后缀会降分」已排除）。
@@ -262,6 +279,13 @@ GCM-Encrypt.json   全零 key/IV、空 AAD                       ← NIST SP 800
    `GCM-Encrypt.json` 里）。规则自己就是反例，说明手写必错。校验器须断言
    `requiredBlocks` ⊆ 该 demo 文件实际出现的块类型，且每项都在索引里。
 
+7. **答案单位必须与对象层级一致。**（2026-12-02 增补）
+   `blocks` 档对象必须带 `unit`，且每项的对象层级要匹配：`atomic` → 契约原子块，
+   `composition` → procedure 模板；兼容身份（`compat`）与原生块（`native`）不收。
+   这是**机器可判**的类型约束（索引条目带 `objectType`），但「这道题该考原子还是考组合」
+   仍是题意判断，只能人签核。依据：GCM 这类算法级意图没有单个原子块，把它写成 `atomic` +
+   `aes_encrypt_block` 会在 OR 口径下把「一轮 AES」记成「GCM 答对」。
+
 ### 4.3 规模与来源
 
 | 项 | 值 | 依据 |
@@ -277,7 +301,9 @@ GCM-Encrypt.json   全零 key/IV、空 AAD                       ← NIST SP 800
 ### 5.1 分档报数，不合并
 
 ```text
-blocks 档命中率      = 命中题数 / blocks 档题数
+blocks 档（atomic）命中率       = 命中题数 / 声明 atomic 的题数
+blocks 档（composition）命中率  = 命中题数 / 声明 composition 的题数
+blocks 档（旧集未声明）命中率   = 命中题数 / 裸数组题数（不许并进上面两行）
 demo 档自动段命中率  = 依赖块进前五的题数 / demo 档题数     ← 只证明「零件找得到」
 demo 档人工确认      = 抽检通过的题数 / 抽检题数            ← 单独报，不并入上面
 none 档误报率        = 前五出现「被误认为答案」的题数 / none 档题数

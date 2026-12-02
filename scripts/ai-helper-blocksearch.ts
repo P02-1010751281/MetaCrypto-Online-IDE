@@ -30,6 +30,7 @@ import {
   type SearchOptions,
 } from '@/services/ai-helper/block-search';
 import { templateSignature } from '@/blocks/procedure/blocks/template-signature';
+import { DEPRECATED_BLOCK_TYPES } from '@/blocks/deprecated';
 
 import {
   ExpectError,
@@ -234,8 +235,16 @@ async function runIndex(): Promise<void> {
             template.params ?? [{ name: template.paramName, type: template.paramType }],
           )
         : null;
+    // 层级判定顺序：契约 → 模板 → 兼容身份（降格复合块 + `ctrl_assign` 左值兼容块）→ 原生。
+    const objectType = contractSet.has(blockType)
+      ? 'contract'
+      : TEMPLATE_REGISTRY[blockType]
+        ? 'template'
+        : DEPRECATED_BLOCK_TYPES.has(blockType) || blockType === 'ctrl_assign'
+          ? 'compat'
+          : 'native';
     return {
-      blockType, inputs, outputCheck,
+      blockType, objectType, inputs, outputCheck,
       previousStatement: asStringArray(raw.previousStatement), nextStatement: asStringArray(raw.nextStatement),
       pythonTemplate: typeof signature?.python?.template === 'string' ? signature.python.template : '',
       pythonDefinitions: asStringArray(signature?.python?.definitions) ?? [],
@@ -422,8 +431,15 @@ async function runEval(queryPath = QUERIES_PATH, reportPath = REPORT_PATH): Prom
     // v2：分档报数，不加权、不设通过线（规格 §5.1、§5.3）。
     const byKind = { blocks: 0, demo: 0, none: 0 };
     for (const item of specs) byKind[item.spec.kind] += 1;
-    const blocksRows = rows.filter((_, index2) => specs[index2].spec.kind === 'blocks');
-    const blocksHits = blocksRows.filter((row) => row.hit).length;
+    const blocksRows = rows
+      .map((row, index2) => ({ row, spec: specs[index2].spec }))
+      .filter((item) => item.spec.kind === 'blocks');
+    const blocksHits = blocksRows.filter((item) => item.row.hit).length;
+    const readingOf = (unit: string) => {
+      const subset = blocksRows.filter((item) => item.spec.kind === 'blocks' && item.spec.unit === unit);
+      const hits = subset.filter((item) => item.row.hit).length;
+      return { total: subset.length, hits, rate: subset.length ? hits / subset.length : null };
+    };
     // none 档 A 段（2026-11-26 起可机器判）：拒答功能由 `searchWithAbsence` 提供，
     // 「含『没有现成块』这层意思」落到 `absence != null`，`components` 落到
     // `absence.existingBlocks`。但**仍不计入通过率**——规格 §2.3 的解除条件没变：
@@ -457,6 +473,11 @@ async function runEval(queryPath = QUERIES_PATH, reportPath = REPORT_PATH): Prom
       counts: byKind,
       readings: {
         blocksHitRate: blocksRows.length ? blocksHits / blocksRows.length : null,
+        // 答案单位分列：同一 `blocks` 档里「原子块」与「procedure 模板」不是同一种答案，
+        // 合并成一个命中率会把「找到零件」与「找到整算法」算成一个数。
+        blocksAtomic: readingOf('atomic'),
+        blocksComposition: readingOf('composition'),
+        blocksLegacyAtomic: readingOf(''),
         demoAutoSegment: 'not-scored',
         // A 段已可机器判，但**只登记读数**：解除条件仍是人工抽检 components（规格 §2.3）。
         noneRegistration: 'not-scored',
@@ -481,6 +502,15 @@ async function runEval(queryPath = QUERIES_PATH, reportPath = REPORT_PATH): Prom
       `分档题数 blocks=${byKind.blocks} demo=${byKind.demo} none=${byKind.none}；` +
         `blocks 档命中 ${blocksHits}/${blocksRows.length}；demo 自动段与 none 仅登记，不计通过率`,
     );
+    const atomicReading = readingOf('atomic');
+    const compositionReading = readingOf('composition');
+    const unspecifiedReading = readingOf('');
+    if (atomicReading.total + compositionReading.total + unspecifiedReading.total > 0) {
+      console.log(
+        `答案单位：atomic ${atomicReading.hits}/${atomicReading.total}、composition ${compositionReading.hits}/${compositionReading.total}` +
+          `${unspecifiedReading.total ? `、旧集（未声明单位，按 §2.1 视为原子）${unspecifiedReading.hits}/${unspecifiedReading.total}` : ''}`,
+      );
+    }
     if (noneReadings.length) {
       console.log(`none 档 A 段：满足 ${noneSatisfied}/${noneReadings.length}（只登记，不计通过率）`);
       for (const item of noneReadings.filter((entry) => !entry.satisfied)) {

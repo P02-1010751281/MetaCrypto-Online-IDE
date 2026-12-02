@@ -42,6 +42,7 @@
   "blocks": [
     {
       "blockType": "aes_add_round_key",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "STATE",
@@ -90,6 +91,7 @@
     },
     {
       "blockType": "aes_decrypt_block",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "STATE",
@@ -136,6 +138,7 @@
     },
     {
       "blockType": "aes_encrypt_block",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "STATE",
@@ -182,6 +185,7 @@
     },
     {
       "blockType": "aes_key_expand",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "KEY",
@@ -219,6 +223,7 @@
     },
     {
       "blockType": "aes_mix_columns",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "STATE",
@@ -258,6 +263,7 @@
     },
     {
       "blockType": "aes_shift_rows",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "STATE",
@@ -297,6 +303,7 @@
     },
     {
       "blockType": "aes_sub_bytes",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "STATE",
@@ -337,6 +344,7 @@
     },
     {
       "blockType": "argon2_g",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "X",
@@ -385,6 +393,7 @@
     },
     {
       "blockType": "argon2_hash",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "PASSWORD",
@@ -493,6 +502,7 @@
     },
     {
       "blockType": "arr_append",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "LIST",
@@ -532,6 +542,7 @@
     },
     {
       "blockType": "arr_partition_to_array",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "",
@@ -608,6 +619,7 @@
     },
     {
       "blockType": "arr_slice",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "LIST",
@@ -665,6 +677,7 @@
     },
     {
       "blockType": "ascon_cxof128",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "MSG",
@@ -725,6 +738,7 @@
     },
     {
       "blockType": "ascon_decrypt",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "KEY",
@@ -791,6 +805,7 @@
     },
     {
       "blockType": "ascon_encrypt",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "KEY",
@@ -857,6 +872,7 @@
     },
     {
       "blockType": "ascon_hash256",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "MSG",
@@ -896,6 +912,7 @@
     },
     {
       "blockType": "ascon_permute",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "STATE",
@@ -942,6 +959,7 @@
     },
     {
       "blockType": "ascon_xof128",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "MSG",
@@ -990,6 +1008,7 @@
     },
     {
       "blockType": "base64_decode",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "INPUT",
@@ -1027,6 +1046,7 @@
     },
     {
       "blockType": "base64_encode",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "INPUT",
@@ -1064,6 +1084,7 @@
     },
     {
       "blockType": "berlekamp_massey",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "SEQ",
@@ -1103,6 +1124,7 @@
     },
     {
       "blockType": "bin_mat_inv",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "A",
@@ -1149,6 +1171,7 @@
     },
     {
       "blockType": "bin_mat_mul",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "A",
@@ -1202,6 +1225,7 @@
     },
     {
       "blockType": "bit_byte_substitute",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "INPUT",
@@ -1237,6 +1261,7 @@
     },
     {
       "blockType": "bit_expr_infix",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "A",
@@ -1290,6 +1315,7 @@
     },
     {
       "blockType": "bit_not32",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "",
@@ -1332,6 +1358,7 @@
     },
     {
       "blockType": "bit_operation",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "A",
@@ -1391,6 +1418,7 @@
     },
     {
       "blockType": "bit_rotate_left",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "Input",
@@ -1437,6 +1465,7 @@
     },
     {
       "blockType": "bit_rotate_left_op",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "Input",
@@ -1495,6 +1524,7 @@
     },
     {
       "blockType": "bit_rotate_right",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "Input",
@@ -1541,6 +1571,7 @@
     },
     {
       "blockType": "bit_rotate_right_op",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "Input",
@@ -1599,6 +1630,7 @@
     },
     {
       "blockType": "blake2b",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "MSG",
@@ -1654,6 +1686,7 @@
     },
     {
       "blockType": "bn_add",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "A",
@@ -1701,6 +1734,7 @@
     },
     {
       "blockType": "bn_div",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "A",
@@ -1745,6 +1779,7 @@
     },
     {
       "blockType": "bn_mul",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "A",
@@ -1789,6 +1824,7 @@
     },
     {
       "blockType": "bn_sub",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "A",
@@ -1835,6 +1871,7 @@
     },
     {
       "blockType": "bytes_to_hex",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "INPUT",
@@ -1872,6 +1909,7 @@
     },
     {
       "blockType": "ccm_aad_len_prefix",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "AADLEN",
@@ -1911,6 +1949,7 @@
     },
     {
       "blockType": "ccm_b0",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "NONCE",
@@ -1977,6 +2016,7 @@
     },
     {
       "blockType": "ccm_cbc_mac",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "KEY",
@@ -2055,6 +2095,7 @@
     },
     {
       "blockType": "ccm_counter_block",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "NONCE",
@@ -2103,6 +2144,7 @@
     },
     {
       "blockType": "ccm_ctr",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "KEY",
@@ -2160,6 +2202,7 @@
     },
     {
       "blockType": "ccm_decrypt",
+      "objectType": "compat",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -2202,6 +2245,7 @@
     },
     {
       "blockType": "ccm_encrypt",
+      "objectType": "compat",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -2244,6 +2288,7 @@
     },
     {
       "blockType": "cipher_key_from_seed",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "",
@@ -2276,6 +2321,7 @@
     },
     {
       "blockType": "cmac_double",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "X",
@@ -2310,6 +2356,7 @@
     },
     {
       "blockType": "cmac_last_mask",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "LAST",
@@ -2367,6 +2414,7 @@
     },
     {
       "blockType": "cmac_mac",
+      "objectType": "compat",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -2399,6 +2447,7 @@
     },
     {
       "blockType": "cmac_subkeys",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "KEY",
@@ -2438,6 +2487,7 @@
     },
     {
       "blockType": "comb",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "N",
@@ -2484,6 +2534,7 @@
     },
     {
       "blockType": "controls_flow_statements",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -2512,6 +2563,7 @@
     },
     {
       "blockType": "controls_for",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -2550,6 +2602,7 @@
     },
     {
       "blockType": "controls_forEach",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -2584,6 +2637,7 @@
     },
     {
       "blockType": "controls_if",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -2608,6 +2662,7 @@
     },
     {
       "blockType": "controls_if_else",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -2630,6 +2685,7 @@
     },
     {
       "blockType": "controls_if_elseif",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -2652,6 +2708,7 @@
     },
     {
       "blockType": "controls_if_if",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -2674,6 +2731,7 @@
     },
     {
       "blockType": "controls_ifelse",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -2700,6 +2758,7 @@
     },
     {
       "blockType": "controls_repeat",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -2728,6 +2787,7 @@
     },
     {
       "blockType": "controls_repeat_ext",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -2754,6 +2814,7 @@
     },
     {
       "blockType": "controls_whileUntil",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -2784,6 +2845,7 @@
     },
     {
       "blockType": "crypto_decrypt_func",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "NAME_INPUT",
@@ -2854,6 +2916,7 @@
     },
     {
       "blockType": "crypto_encrypt_func",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "NAME_INPUT",
@@ -2923,6 +2986,7 @@
     },
     {
       "blockType": "crypto_hash_func",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "NAME_INPUT",
@@ -2983,6 +3047,7 @@
     },
     {
       "blockType": "crypto_return",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "VALUE",
@@ -3011,6 +3076,7 @@
     },
     {
       "blockType": "ctrl_abort",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "",
@@ -3041,6 +3107,7 @@
     },
     {
       "blockType": "ctrl_assign",
+      "objectType": "compat",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -3059,6 +3126,7 @@
     },
     {
       "blockType": "ctrl_iterate",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "",
@@ -3105,6 +3173,7 @@
     },
     {
       "blockType": "ctrl_range",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "FROM",
@@ -3155,6 +3224,7 @@
     },
     {
       "blockType": "data_bit_length",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "",
@@ -3195,6 +3265,7 @@
     },
     {
       "blockType": "data_block_count",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "X",
@@ -3241,6 +3312,7 @@
     },
     {
       "blockType": "data_byte_length",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "",
@@ -3281,6 +3353,7 @@
     },
     {
       "blockType": "data_bytes_concat",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "A",
@@ -3325,6 +3398,7 @@
     },
     {
       "blockType": "data_bytes_equal",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "A",
@@ -3369,6 +3443,7 @@
     },
     {
       "blockType": "data_bytes_increment",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "X",
@@ -3406,6 +3481,7 @@
     },
     {
       "blockType": "data_bytes_pad",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "X",
@@ -3452,6 +3528,7 @@
     },
     {
       "blockType": "data_bytes_slice",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "X",
@@ -3507,6 +3584,7 @@
     },
     {
       "blockType": "data_bytes_to_int_list",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "BYTES",
@@ -3546,6 +3624,7 @@
     },
     {
       "blockType": "data_bytes_xor",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "A",
@@ -3592,6 +3671,7 @@
     },
     {
       "blockType": "data_convert_bits_to_bytes",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "BYTES",
@@ -3634,6 +3714,7 @@
     },
     {
       "blockType": "data_convert_bytes_to_bits",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "BITS",
@@ -3676,6 +3757,7 @@
     },
     {
       "blockType": "data_convert_to_int",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "",
@@ -3713,6 +3795,7 @@
     },
     {
       "blockType": "data_int_list",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "",
@@ -3751,6 +3834,7 @@
     },
     {
       "blockType": "data_int_list_to_bytes",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "INT_LIST",
@@ -3790,6 +3874,7 @@
     },
     {
       "blockType": "data_int_list_to_words32",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "INT_LIST",
@@ -3827,6 +3912,7 @@
     },
     {
       "blockType": "data_value",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "",
@@ -3857,6 +3943,7 @@
     },
     {
       "blockType": "drbg_generate",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "ENTROPY",
@@ -3927,6 +4014,7 @@
     },
     {
       "blockType": "drbg_update",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "STATE",
@@ -3975,6 +4063,7 @@
     },
     {
       "blockType": "ecc_add",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "value3",
@@ -4015,6 +4104,7 @@
     },
     {
       "blockType": "ecc_load_curve_params",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "",
@@ -4043,6 +4133,7 @@
     },
     {
       "blockType": "ecc_load_point",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "point",
@@ -4076,6 +4167,7 @@
     },
     {
       "blockType": "ecc_multiply",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "value2",
@@ -4109,6 +4201,7 @@
     },
     {
       "blockType": "ecc_point_double",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "value2",
@@ -4144,6 +4237,7 @@
     },
     {
       "blockType": "ecdh_shared_secret",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "D",
@@ -4203,6 +4297,7 @@
     },
     {
       "blockType": "ecdsa_k_rfc6979",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "PRIV",
@@ -4251,6 +4346,7 @@
     },
     {
       "blockType": "ecdsa_sign",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "PRIV",
@@ -4302,6 +4398,7 @@
     },
     {
       "blockType": "ecdsa_verify",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "MSG",
@@ -4359,6 +4456,7 @@
     },
     {
       "blockType": "eddsa_sign",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "SECRET",
@@ -4417,6 +4515,7 @@
     },
     {
       "blockType": "eddsa_verify",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "PUBLIC",
@@ -4474,6 +4573,7 @@
     },
     {
       "blockType": "endian_swap",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "INPUT",
@@ -4511,6 +4611,7 @@
     },
     {
       "blockType": "falcon_approx_exp",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "X",
@@ -4557,6 +4658,7 @@
     },
     {
       "blockType": "falcon_base_sampler",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "RANDOMBYTES",
@@ -4594,6 +4696,7 @@
     },
     {
       "blockType": "falcon_ber_exp",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "X",
@@ -4649,6 +4752,7 @@
     },
     {
       "blockType": "falcon_bigpoly_from_intlist",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "VALUES",
@@ -4686,6 +4790,7 @@
     },
     {
       "blockType": "falcon_bigpoly_to_intlist",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "POLY",
@@ -4723,6 +4828,7 @@
     },
     {
       "blockType": "falcon_compress",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "COEFFS",
@@ -4778,6 +4884,7 @@
     },
     {
       "blockType": "falcon_decompress",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "STR",
@@ -4833,6 +4940,7 @@
     },
     {
       "blockType": "falcon_ffldl",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "G00",
@@ -4888,6 +4996,7 @@
     },
     {
       "blockType": "falcon_ffsampling",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "TREE",
@@ -4961,6 +5070,7 @@
     },
     {
       "blockType": "falcon_fft",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "COEFFS",
@@ -4998,6 +5108,7 @@
     },
     {
       "blockType": "falcon_gram",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "SK",
@@ -5044,6 +5155,7 @@
     },
     {
       "blockType": "falcon_hash_to_point",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "STR",
@@ -5100,6 +5212,7 @@
     },
     {
       "blockType": "falcon_invfft",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "FFT",
@@ -5137,6 +5250,7 @@
     },
     {
       "blockType": "falcon_keygen",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "N",
@@ -5192,6 +5306,7 @@
     },
     {
       "blockType": "falcon_ldl",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "G00",
@@ -5247,6 +5362,7 @@
     },
     {
       "blockType": "falcon_mergefft",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "PARTS",
@@ -5284,6 +5400,7 @@
     },
     {
       "blockType": "falcon_ntrugen",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "N",
@@ -5339,6 +5456,7 @@
     },
     {
       "blockType": "falcon_ntrusolve",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "f",
@@ -5394,6 +5512,7 @@
     },
     {
       "blockType": "falcon_reduce",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "F",
@@ -5463,6 +5582,7 @@
     },
     {
       "blockType": "falcon_samplerz",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "MU",
@@ -5518,6 +5638,7 @@
     },
     {
       "blockType": "falcon_samplerz_stream",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "MU",
@@ -5573,6 +5694,7 @@
     },
     {
       "blockType": "falcon_sign",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "MSG",
@@ -5683,6 +5805,7 @@
     },
     {
       "blockType": "falcon_splitfft",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "FFT",
@@ -5720,6 +5843,7 @@
     },
     {
       "blockType": "falcon_stream_new",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "DATA",
@@ -5757,6 +5881,7 @@
     },
     {
       "blockType": "falcon_stream_position",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "STREAM",
@@ -5794,6 +5919,7 @@
     },
     {
       "blockType": "falcon_verify",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "MSG",
@@ -5877,6 +6003,7 @@
     },
     {
       "blockType": "fors_leaf_index",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "M",
@@ -5925,6 +6052,7 @@
     },
     {
       "blockType": "fors_pk_from_sk",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "SK_SEED",
@@ -5964,6 +6092,7 @@
     },
     {
       "blockType": "fors_root",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "ROOTS",
@@ -6010,6 +6139,7 @@
     },
     {
       "blockType": "fors_sign",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "SK_SEED",
@@ -6056,6 +6186,7 @@
     },
     {
       "blockType": "fors_verify",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "PUBLIC_KEY",
@@ -6111,6 +6242,7 @@
     },
     {
       "blockType": "gauss_elim",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "AUG",
@@ -6157,6 +6289,7 @@
     },
     {
       "blockType": "gauss_pmf",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "X",
@@ -6203,6 +6336,7 @@
     },
     {
       "blockType": "gcm_encrypt",
+      "objectType": "compat",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -6238,6 +6372,7 @@
     },
     {
       "blockType": "gcm_gctr",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "KEY",
@@ -6293,6 +6428,7 @@
     },
     {
       "blockType": "gcm_gf128_mul",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "X",
@@ -6334,6 +6470,7 @@
     },
     {
       "blockType": "gcm_ghash",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "H",
@@ -6382,6 +6519,7 @@
     },
     {
       "blockType": "gcm_inc32",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "X",
@@ -6419,6 +6557,7 @@
     },
     {
       "blockType": "gcm_j0",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "H",
@@ -6465,6 +6604,7 @@
     },
     {
       "blockType": "gf2_poly_div",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "A",
@@ -6509,6 +6649,7 @@
     },
     {
       "blockType": "gf2_poly_gcd",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "A",
@@ -6553,6 +6694,7 @@
     },
     {
       "blockType": "gf2_poly_mod",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "A",
@@ -6599,6 +6741,7 @@
     },
     {
       "blockType": "gf2_poly_mul",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "A",
@@ -6643,6 +6786,7 @@
     },
     {
       "blockType": "gf2m_add",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "A",
@@ -6697,6 +6841,7 @@
     },
     {
       "blockType": "gf2m_inv",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "A",
@@ -6748,6 +6893,7 @@
     },
     {
       "blockType": "gf2m_mul",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "A",
@@ -6804,6 +6950,7 @@
     },
     {
       "blockType": "gf2m_poly_add",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "A",
@@ -6850,6 +6997,7 @@
     },
     {
       "blockType": "gf2m_poly_eval",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "P",
@@ -6896,6 +7044,7 @@
     },
     {
       "blockType": "gf2m_poly_mod",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "A",
@@ -6942,6 +7091,7 @@
     },
     {
       "blockType": "gf2m_poly_mul",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "A",
@@ -6986,6 +7136,7 @@
     },
     {
       "blockType": "gf2m_poly_xgcd",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "A",
@@ -7030,6 +7181,7 @@
     },
     {
       "blockType": "gm_rng",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "ENTROPY",
@@ -7097,6 +7249,7 @@
     },
     {
       "blockType": "goppa_decode",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "Y",
@@ -7154,6 +7307,7 @@
     },
     {
       "blockType": "goppa_gen_poly",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "ALPHA",
@@ -7191,6 +7345,7 @@
     },
     {
       "blockType": "ham_dist",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "X",
@@ -7235,6 +7390,7 @@
     },
     {
       "blockType": "ham_weight",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "X",
@@ -7272,6 +7428,7 @@
     },
     {
       "blockType": "hash_chain",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "INPUT",
@@ -7318,6 +7475,7 @@
     },
     {
       "blockType": "hash_hmac",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "KEY",
@@ -7371,6 +7529,7 @@
     },
     {
       "blockType": "hash_sha1_compress_w",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "",
@@ -7424,6 +7583,7 @@
     },
     {
       "blockType": "hash_sha1_hash",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "MSG",
@@ -7459,6 +7619,7 @@
     },
     {
       "blockType": "hash_sha1_schedule",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "BLOCK",
@@ -7494,6 +7655,7 @@
     },
     {
       "blockType": "hash_sha224_hash",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "MSG",
@@ -7533,6 +7695,7 @@
     },
     {
       "blockType": "hash_sha256_compress",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "",
@@ -7579,6 +7742,7 @@
     },
     {
       "blockType": "hash_sha256_compress_w",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "",
@@ -7634,6 +7798,7 @@
     },
     {
       "blockType": "hash_sha256_pad",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "INPUT",
@@ -7664,6 +7829,7 @@
     },
     {
       "blockType": "hash_sha256_pad_hex",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "INPUT",
@@ -7696,6 +7862,7 @@
     },
     {
       "blockType": "hash_sha256_pad_text",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "INPUT",
@@ -7728,6 +7895,7 @@
     },
     {
       "blockType": "hash_sha256_schedule",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "BLOCK",
@@ -7765,6 +7933,7 @@
     },
     {
       "blockType": "hash_sha3_pad_hex",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "INPUT",
@@ -7797,6 +7966,7 @@
     },
     {
       "blockType": "hash_sha3_pad_text",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "INPUT",
@@ -7829,6 +7999,7 @@
     },
     {
       "blockType": "hash_sha512_compress",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "V",
@@ -7875,6 +8046,7 @@
     },
     {
       "blockType": "hash_sha512_compress_w",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "",
@@ -7926,6 +8098,7 @@
     },
     {
       "blockType": "hash_sha512_hash",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "MSG",
@@ -7979,6 +8152,7 @@
     },
     {
       "blockType": "hash_sha512_pad",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "INPUT",
@@ -8016,6 +8190,7 @@
     },
     {
       "blockType": "hash_sha512_schedule",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "BLOCK",
@@ -8051,6 +8226,7 @@
     },
     {
       "blockType": "hash_sm3_compress",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "",
@@ -8104,6 +8280,7 @@
     },
     {
       "blockType": "hash_sm3_pad",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "INPUT",
@@ -8137,6 +8314,7 @@
     },
     {
       "blockType": "hash_sm3_pad_hex",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "INPUT",
@@ -8167,6 +8345,7 @@
     },
     {
       "blockType": "hash_sm3_pad_text",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "INPUT",
@@ -8199,6 +8378,7 @@
     },
     {
       "blockType": "hash_state_to_bytes",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "STATE",
@@ -8250,6 +8430,7 @@
     },
     {
       "blockType": "hash_truncate",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "DIGEST",
@@ -8303,6 +8484,7 @@
     },
     {
       "blockType": "hex_to_bytes",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "INPUT",
@@ -8342,6 +8524,7 @@
     },
     {
       "blockType": "hkdf",
+      "objectType": "compat",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -8374,6 +8557,7 @@
     },
     {
       "blockType": "hkdf_expand",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "PRK",
@@ -8429,6 +8613,7 @@
     },
     {
       "blockType": "hkdf_extract",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "SALT",
@@ -8475,6 +8660,7 @@
     },
     {
       "blockType": "i32_from_i64",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "",
@@ -8519,6 +8705,7 @@
     },
     {
       "blockType": "i64_compare",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "A",
@@ -8563,6 +8750,7 @@
     },
     {
       "blockType": "i64_from_i32",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "",
@@ -8605,6 +8793,7 @@
     },
     {
       "blockType": "i64_from_u64",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "",
@@ -8647,6 +8836,7 @@
     },
     {
       "blockType": "i64_not",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "",
@@ -8689,6 +8879,7 @@
     },
     {
       "blockType": "i64_number",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "",
@@ -8721,6 +8912,7 @@
     },
     {
       "blockType": "i64_operation",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "A",
@@ -8767,6 +8959,7 @@
     },
     {
       "blockType": "keccak_f",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "",
@@ -8811,6 +9004,7 @@
     },
     {
       "blockType": "keccak_state_init",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "",
@@ -8841,6 +9035,7 @@
     },
     {
       "blockType": "lgc_compound",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "",
@@ -8903,6 +9098,7 @@
     },
     {
       "blockType": "lgc_not",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "",
@@ -8948,6 +9144,7 @@
     },
     {
       "blockType": "lgc_operation",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "",
@@ -8998,6 +9195,7 @@
     },
     {
       "blockType": "lists_create_empty",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -9020,6 +9218,7 @@
     },
     {
       "blockType": "lists_create_with",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -9042,6 +9241,7 @@
     },
     {
       "blockType": "lists_create_with_container",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -9064,6 +9264,7 @@
     },
     {
       "blockType": "lists_create_with_item",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -9086,6 +9287,7 @@
     },
     {
       "blockType": "lists_getIndex",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -9125,6 +9327,7 @@
     },
     {
       "blockType": "lists_getSublist",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -9161,6 +9364,7 @@
     },
     {
       "blockType": "lists_indexOf",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -9192,6 +9396,7 @@
     },
     {
       "blockType": "lists_isEmpty",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -9214,6 +9419,7 @@
     },
     {
       "blockType": "lists_length",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -9236,6 +9442,7 @@
     },
     {
       "blockType": "lists_repeat",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -9262,6 +9469,7 @@
     },
     {
       "blockType": "lists_reverse",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -9284,6 +9492,7 @@
     },
     {
       "blockType": "lists_setIndex",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -9323,6 +9532,7 @@
     },
     {
       "blockType": "lists_sort",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -9360,6 +9570,7 @@
     },
     {
       "blockType": "lists_split",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -9390,6 +9601,7 @@
     },
     {
       "blockType": "lll_reduce",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "BASIS",
@@ -9445,6 +9657,7 @@
     },
     {
       "blockType": "logic_boolean",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -9470,6 +9683,7 @@
     },
     {
       "blockType": "logic_compare",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -9488,6 +9702,7 @@
     },
     {
       "blockType": "logic_negate",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -9510,6 +9725,7 @@
     },
     {
       "blockType": "logic_null",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -9532,6 +9748,7 @@
     },
     {
       "blockType": "logic_operation",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -9559,6 +9776,7 @@
     },
     {
       "blockType": "logic_ternary",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -9585,6 +9803,7 @@
     },
     {
       "blockType": "math_arithmetic",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -9603,6 +9822,7 @@
     },
     {
       "blockType": "math_atan2",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -9628,6 +9848,7 @@
     },
     {
       "blockType": "math_change",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -9661,6 +9882,7 @@
     },
     {
       "blockType": "math_constant",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -9689,6 +9911,7 @@
     },
     {
       "blockType": "math_constrain",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -9716,6 +9939,7 @@
     },
     {
       "blockType": "math_modulo",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -9738,6 +9962,7 @@
     },
     {
       "blockType": "math_number",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -9760,6 +9985,7 @@
     },
     {
       "blockType": "math_number_property",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -9798,6 +10024,7 @@
     },
     {
       "blockType": "math_on_list",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -9838,6 +10065,7 @@
     },
     {
       "blockType": "math_random_float",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -9860,6 +10088,7 @@
     },
     {
       "blockType": "math_random_int",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -9885,6 +10114,7 @@
     },
     {
       "blockType": "math_round",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -9914,6 +10144,7 @@
     },
     {
       "blockType": "math_single",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -9945,6 +10176,7 @@
     },
     {
       "blockType": "math_trig",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -9980,6 +10212,7 @@
     },
     {
       "blockType": "merkle_auth_path",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "LEAVES",
@@ -10044,6 +10277,7 @@
     },
     {
       "blockType": "merkle_leaf",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "MSG",
@@ -10090,6 +10324,7 @@
     },
     {
       "blockType": "merkle_node",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "LEFT",
@@ -10145,6 +10380,7 @@
     },
     {
       "blockType": "merkle_root",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "LEAVES",
@@ -10200,6 +10436,7 @@
     },
     {
       "blockType": "miller_rabin",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "N",
@@ -10248,6 +10485,7 @@
     },
     {
       "blockType": "mldsa_sign",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "SECRET_KEY",
@@ -10300,6 +10538,7 @@
     },
     {
       "blockType": "mldsa_verify",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "PUBLIC_KEY",
@@ -10357,6 +10596,7 @@
     },
     {
       "blockType": "mode_cbc_encrypt",
+      "objectType": "compat",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -10385,6 +10625,7 @@
     },
     {
       "blockType": "mode_ctr_encrypt",
+      "objectType": "compat",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -10413,6 +10654,7 @@
     },
     {
       "blockType": "mode_ecb_decrypt",
+      "objectType": "compat",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -10440,6 +10682,7 @@
     },
     {
       "blockType": "mode_ecb_encrypt",
+      "objectType": "compat",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -10464,6 +10707,7 @@
     },
     {
       "blockType": "mv_quad_eval",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "COEFFS",
@@ -10510,6 +10754,7 @@
     },
     {
       "blockType": "nt_div_rem",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "A",
@@ -10556,6 +10801,7 @@
     },
     {
       "blockType": "nt_field_add",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "A",
@@ -10608,6 +10854,7 @@
     },
     {
       "blockType": "nt_mod",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "A",
@@ -10654,6 +10901,7 @@
     },
     {
       "blockType": "nt_mod_inverse",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "D",
@@ -10709,6 +10957,7 @@
     },
     {
       "blockType": "nt_mod_pow",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "A",
@@ -10770,6 +11019,7 @@
     },
     {
       "blockType": "pad_pkcs7",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "DATA",
@@ -10818,6 +11068,7 @@
     },
     {
       "blockType": "pad_zero",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "DATA",
@@ -10866,6 +11117,7 @@
     },
     {
       "blockType": "pbkdf2",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "PASSWORD",
@@ -10938,6 +11190,7 @@
     },
     {
       "blockType": "pbkdf2_f",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "PASSWORD",
@@ -11009,6 +11262,7 @@
     },
     {
       "blockType": "poly_scale",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "P",
@@ -11053,6 +11307,7 @@
     },
     {
       "blockType": "pq_bits_to_bytes",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "INPUT",
@@ -11092,6 +11347,7 @@
     },
     {
       "blockType": "pq_byte_concat",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "A",
@@ -11138,6 +11394,7 @@
     },
     {
       "blockType": "pq_byte_decode",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "INPUT",
@@ -11193,6 +11450,7 @@
     },
     {
       "blockType": "pq_byte_encode",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "INPUT",
@@ -11248,6 +11506,7 @@
     },
     {
       "blockType": "pq_bytes_slice",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "INPUT",
@@ -11297,6 +11556,7 @@
     },
     {
       "blockType": "pq_bytes_to_bits",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "INPUT",
@@ -11336,6 +11596,7 @@
     },
     {
       "blockType": "pq_compress",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "INPUT",
@@ -11403,6 +11664,7 @@
     },
     {
       "blockType": "pq_decompose",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "INPUT",
@@ -11454,6 +11716,7 @@
     },
     {
       "blockType": "pq_decompress",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "INPUT",
@@ -11521,6 +11784,7 @@
     },
     {
       "blockType": "pq_intt",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "INPUT",
@@ -11584,6 +11848,7 @@
     },
     {
       "blockType": "pq_make_hint",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "Z",
@@ -11630,6 +11895,7 @@
     },
     {
       "blockType": "pq_mat_vec_mul",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "MATRIX",
@@ -11688,6 +11954,7 @@
     },
     {
       "blockType": "pq_ntt",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "INPUT",
@@ -11750,6 +12017,7 @@
     },
     {
       "blockType": "pq_ntt_butterfly",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "A",
@@ -11823,6 +12091,7 @@
     },
     {
       "blockType": "pq_ntt_mul",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "A",
@@ -11881,6 +12150,7 @@
     },
     {
       "blockType": "pq_poly_add",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "A",
@@ -11939,6 +12209,7 @@
     },
     {
       "blockType": "pq_poly_mul",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "A",
@@ -11999,6 +12270,7 @@
     },
     {
       "blockType": "pq_poly_sub",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "A",
@@ -12057,6 +12329,7 @@
     },
     {
       "blockType": "pq_power2round",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "INPUT",
@@ -12106,6 +12379,7 @@
     },
     {
       "blockType": "pq_prf",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "",
@@ -12171,6 +12445,7 @@
     },
     {
       "blockType": "pq_rej_sample",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "X",
@@ -12211,6 +12486,7 @@
     },
     {
       "blockType": "pq_sample_in_ball",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "SEED",
@@ -12248,6 +12524,7 @@
     },
     {
       "blockType": "pq_sample_ntt",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "SEED",
@@ -12299,6 +12576,7 @@
     },
     {
       "blockType": "pq_sample_poly_cbd",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "SEED",
@@ -12361,6 +12639,7 @@
     },
     {
       "blockType": "pq_seed_with_nonce",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "SEED",
@@ -12405,6 +12684,7 @@
     },
     {
       "blockType": "pq_use_hint",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "H",
@@ -12451,6 +12731,7 @@
     },
     {
       "blockType": "pq_xof",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "",
@@ -12506,6 +12787,7 @@
     },
     {
       "blockType": "primitive_def",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "",
@@ -12568,6 +12850,7 @@
     },
     {
       "blockType": "proc_aes_key_schedule",
+      "objectType": "template",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -12623,6 +12906,7 @@
     },
     {
       "blockType": "proc_aes_last_round",
+      "objectType": "template",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -12678,6 +12962,7 @@
     },
     {
       "blockType": "proc_aes_round",
+      "objectType": "template",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -12733,6 +13018,7 @@
     },
     {
       "blockType": "proc_hkdf",
+      "objectType": "template",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -12788,6 +13074,7 @@
     },
     {
       "blockType": "proc_hmac_sha256",
+      "objectType": "template",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -12843,6 +13130,7 @@
     },
     {
       "blockType": "proc_md_iterate",
+      "objectType": "template",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -12898,6 +13186,7 @@
     },
     {
       "blockType": "proc_mlkem_encaps",
+      "objectType": "template",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -12961,6 +13250,7 @@
     },
     {
       "blockType": "proc_mlkem_keygen",
+      "objectType": "template",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -13001,6 +13291,7 @@
     },
     {
       "blockType": "proc_mode_cbc",
+      "objectType": "template",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -13072,6 +13363,7 @@
     },
     {
       "blockType": "proc_mode_ctr",
+      "objectType": "template",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -13143,6 +13435,7 @@
     },
     {
       "blockType": "proc_mode_ecb",
+      "objectType": "template",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -13206,6 +13499,7 @@
     },
     {
       "blockType": "proc_mode_gcm",
+      "objectType": "template",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -13287,6 +13581,7 @@
     },
     {
       "blockType": "proc_ntt_vec",
+      "objectType": "template",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -13342,6 +13637,7 @@
     },
     {
       "blockType": "proc_pbkdf2",
+      "objectType": "template",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -13397,6 +13693,7 @@
     },
     {
       "blockType": "proc_pq_cbd",
+      "objectType": "template",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -13437,6 +13734,7 @@
     },
     {
       "blockType": "proc_pq_mat_mul",
+      "objectType": "template",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -13492,6 +13790,7 @@
     },
     {
       "blockType": "proc_pq_sample",
+      "objectType": "template",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -13532,6 +13831,7 @@
     },
     {
       "blockType": "proc_pq_vec_add",
+      "objectType": "template",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -13587,6 +13887,7 @@
     },
     {
       "blockType": "proc_pq_vec_sub",
+      "objectType": "template",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -13642,6 +13943,7 @@
     },
     {
       "blockType": "proc_sha256_hash",
+      "objectType": "template",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -13683,6 +13985,7 @@
     },
     {
       "blockType": "proc_sm3_hash",
+      "objectType": "template",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -13724,6 +14027,7 @@
     },
     {
       "blockType": "proc_sm3_hmac",
+      "objectType": "template",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -13779,6 +14083,7 @@
     },
     {
       "blockType": "proc_sm4_key_schedule",
+      "objectType": "template",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -13834,6 +14139,7 @@
     },
     {
       "blockType": "proc_sm4_round",
+      "objectType": "template",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -13889,6 +14195,7 @@
     },
     {
       "blockType": "proc_sponge_duplex",
+      "objectType": "template",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -13944,6 +14251,7 @@
     },
     {
       "blockType": "proc_zuc_keystream",
+      "objectType": "template",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -13999,6 +14307,7 @@
     },
     {
       "blockType": "procedures_callnoreturn",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -14025,6 +14334,7 @@
     },
     {
       "blockType": "procedures_callreturn",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -14051,6 +14361,7 @@
     },
     {
       "blockType": "procedures_defnoreturn",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -14077,6 +14388,7 @@
     },
     {
       "blockType": "procedures_defreturn",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -14105,6 +14417,7 @@
     },
     {
       "blockType": "procedures_ifreturn",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -14129,6 +14442,7 @@
     },
     {
       "blockType": "procedures_mutatorarg",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -14168,6 +14482,7 @@
     },
     {
       "blockType": "procedures_mutatorcontainer",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -14190,6 +14505,7 @@
     },
     {
       "blockType": "rsa_decrypt",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "KEY",
@@ -14239,6 +14555,7 @@
     },
     {
       "blockType": "rsa_emsa_pkcs1_v15_encode",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "MSG",
@@ -14287,6 +14604,7 @@
     },
     {
       "blockType": "rsa_encrypt",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "KEY",
@@ -14335,6 +14653,7 @@
     },
     {
       "blockType": "rsa_keygen",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "",
@@ -14379,6 +14698,7 @@
     },
     {
       "blockType": "rsa_mgf1",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "SEED",
@@ -14427,6 +14747,7 @@
     },
     {
       "blockType": "rsa_sign",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "KEY",
@@ -14475,6 +14796,7 @@
     },
     {
       "blockType": "rsa_verify",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "KEY",
@@ -14532,6 +14854,7 @@
     },
     {
       "blockType": "sbox",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "",
@@ -14594,6 +14917,7 @@
     },
     {
       "blockType": "sbox_sub",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "INPUT_VAR",
@@ -14638,6 +14962,7 @@
     },
     {
       "blockType": "sbox_variables_get",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "",
@@ -14675,6 +15000,7 @@
     },
     {
       "blockType": "sbox_variables_set",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "VALUE",
@@ -14716,6 +15042,7 @@
     },
     {
       "blockType": "seed_bytes",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "",
@@ -14746,6 +15073,7 @@
     },
     {
       "blockType": "seed_hex",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "",
@@ -14774,6 +15102,7 @@
     },
     {
       "blockType": "sha3_hash",
+      "objectType": "compat",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -14811,6 +15140,7 @@
     },
     {
       "blockType": "slh_addr",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "",
@@ -14890,6 +15220,7 @@
     },
     {
       "blockType": "slh_adrs_full",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "LAYER",
@@ -14972,6 +15303,7 @@
     },
     {
       "blockType": "slh_msg_randomness",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "SK_PRF",
@@ -15038,6 +15370,7 @@
     },
     {
       "blockType": "slh_sign",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "SK",
@@ -15106,6 +15439,7 @@
     },
     {
       "blockType": "slh_xmss_root",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "SK_SEED",
@@ -15181,6 +15515,7 @@
     },
     {
       "blockType": "sm2_decrypt",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "CT",
@@ -15229,6 +15564,7 @@
     },
     {
       "blockType": "sm2_encrypt",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "MSG",
@@ -15293,6 +15629,7 @@
     },
     {
       "blockType": "sm2_kdf",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "Z",
@@ -15342,6 +15679,7 @@
     },
     {
       "blockType": "sm2_key_exchange",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "DB",
@@ -15451,6 +15789,7 @@
     },
     {
       "blockType": "sm2_sign",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "DA",
@@ -15517,6 +15856,7 @@
     },
     {
       "blockType": "sm2_verify",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "PAX",
@@ -15599,6 +15939,7 @@
     },
     {
       "blockType": "sm4_encrypt_block",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "STATE",
@@ -15645,6 +15986,7 @@
     },
     {
       "blockType": "sm4_key_expand",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "KEY",
@@ -15682,6 +16024,7 @@
     },
     {
       "blockType": "sm4_linear_transform",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "B",
@@ -15721,6 +16064,7 @@
     },
     {
       "blockType": "sm4_round_func",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "X0",
@@ -15797,6 +16141,7 @@
     },
     {
       "blockType": "sm4_sbox",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "INPUT",
@@ -15836,6 +16181,7 @@
     },
     {
       "blockType": "sm9_master_key",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "KS",
@@ -15882,6 +16228,7 @@
     },
     {
       "blockType": "sm9_sign",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "MSG",
@@ -15946,6 +16293,7 @@
     },
     {
       "blockType": "sm9_user_key",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "KS",
@@ -16003,6 +16351,7 @@
     },
     {
       "blockType": "sm9_verify",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "MSG",
@@ -16087,6 +16436,7 @@
     },
     {
       "blockType": "sponge_absorb",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "",
@@ -16148,6 +16498,7 @@
     },
     {
       "blockType": "sponge_pad",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "INPUT",
@@ -16204,6 +16555,7 @@
     },
     {
       "blockType": "sponge_squeeze",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "",
@@ -16265,6 +16617,7 @@
     },
     {
       "blockType": "syndrome_calc",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "H",
@@ -16329,6 +16682,7 @@
     },
     {
       "blockType": "text",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -16347,6 +16701,7 @@
     },
     {
       "blockType": "text_append",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -16380,6 +16735,7 @@
     },
     {
       "blockType": "text_changeCase",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -16410,6 +16766,7 @@
     },
     {
       "blockType": "text_charAt",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -16447,6 +16804,7 @@
     },
     {
       "blockType": "text_count",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -16472,6 +16830,7 @@
     },
     {
       "blockType": "text_create_join_container",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -16494,6 +16853,7 @@
     },
     {
       "blockType": "text_create_join_item",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -16516,6 +16876,7 @@
     },
     {
       "blockType": "text_getSubstring",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -16554,6 +16915,7 @@
     },
     {
       "blockType": "text_indexOf",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -16586,6 +16948,7 @@
     },
     {
       "blockType": "text_isEmpty",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -16608,6 +16971,7 @@
     },
     {
       "blockType": "text_join",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -16630,6 +16994,7 @@
     },
     {
       "blockType": "text_length",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -16652,6 +17017,7 @@
     },
     {
       "blockType": "text_print",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -16674,6 +17040,7 @@
     },
     {
       "blockType": "text_prompt",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -16703,6 +17070,7 @@
     },
     {
       "blockType": "text_prompt_ext",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -16732,6 +17100,7 @@
     },
     {
       "blockType": "text_replace",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -16758,6 +17127,7 @@
     },
     {
       "blockType": "text_reverse",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -16780,6 +17150,7 @@
     },
     {
       "blockType": "text_trim",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -16811,6 +17182,7 @@
     },
     {
       "blockType": "u16_load",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "",
@@ -16866,6 +17238,7 @@
     },
     {
       "blockType": "u16_store",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "",
@@ -16928,6 +17301,7 @@
     },
     {
       "blockType": "u32_from_u64",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "",
@@ -16970,6 +17344,7 @@
     },
     {
       "blockType": "u32_load",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "",
@@ -17025,6 +17400,7 @@
     },
     {
       "blockType": "u32_store",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "",
@@ -17087,6 +17463,7 @@
     },
     {
       "blockType": "u64_compare",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "A",
@@ -17131,6 +17508,7 @@
     },
     {
       "blockType": "u64_from_i64",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "",
@@ -17173,6 +17551,7 @@
     },
     {
       "blockType": "u64_from_u32",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "",
@@ -17215,6 +17594,7 @@
     },
     {
       "blockType": "u64_load",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "",
@@ -17270,6 +17650,7 @@
     },
     {
       "blockType": "u64_not",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "",
@@ -17312,6 +17693,7 @@
     },
     {
       "blockType": "u64_number",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "",
@@ -17344,6 +17726,7 @@
     },
     {
       "blockType": "u64_operation",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "A",
@@ -17388,6 +17771,7 @@
     },
     {
       "blockType": "u64_store",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "",
@@ -17450,6 +17834,7 @@
     },
     {
       "blockType": "variables_get",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -17479,6 +17864,7 @@
     },
     {
       "blockType": "variables_get_dynamic",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -17508,6 +17894,7 @@
     },
     {
       "blockType": "variables_set",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -17541,6 +17928,7 @@
     },
     {
       "blockType": "variables_set_dynamic",
+      "objectType": "native",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -17574,6 +17962,7 @@
     },
     {
       "blockType": "vec_dot",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "A",
@@ -17618,6 +18007,7 @@
     },
     {
       "blockType": "wots_checksum",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "M",
@@ -17657,6 +18047,7 @@
     },
     {
       "blockType": "x25519",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "SCALAR",
@@ -17705,6 +18096,7 @@
     },
     {
       "blockType": "xts_encrypt",
+      "objectType": "compat",
       "inputs": [],
       "outputCheck": null,
       "previousStatement": null,
@@ -17734,6 +18126,7 @@
     },
     {
       "blockType": "xts_tweak_mul",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "TWEAK",
@@ -17766,6 +18159,7 @@
     },
     {
       "blockType": "zuc_eia3",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "KEY",
@@ -17857,6 +18251,7 @@
     },
     {
       "blockType": "zuc_f",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "X0",
@@ -17932,6 +18327,7 @@
     },
     {
       "blockType": "zuc_keystream",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "KEY",
@@ -17987,6 +18383,7 @@
     },
     {
       "blockType": "zuc_l1",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "INPUT",
@@ -18026,6 +18423,7 @@
     },
     {
       "blockType": "zuc_l2",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "INPUT",
@@ -18065,6 +18463,7 @@
     },
     {
       "blockType": "zuc_s0",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "INPUT",
@@ -18102,6 +18501,7 @@
     },
     {
       "blockType": "zuc_s1",
+      "objectType": "contract",
       "inputs": [
         {
           "name": "INPUT",

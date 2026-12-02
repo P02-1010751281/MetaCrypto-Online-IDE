@@ -98,6 +98,18 @@ describe('索引新鲜度', () => {
     expect(index.stats.creationErrors).toHaveLength(0);
   });
 
+  it('对象层级分桶：契约 288 / 模板 26 / 兼容身份 12 / 原生 74', () => {
+    // 分层的用处：期望值校验要判「答案单位与对象层级一致」，而 `compat` 必须与 `native` 分开——
+    // `cmac_mac` 是退役复合块，`text` 是 Blockly 原生块，两者都不是契约原子块但原因不同。
+    const count = (objectType: string): number =>
+      index.blocks.filter((block) => block.objectType === objectType).length;
+    expect(count('contract')).toBe(288);
+    expect(count('template')).toBe(26);
+    expect(count('compat')).toBe(12);
+    expect(count('native')).toBe(74);
+    expect(index.blocks.filter((block) => block.objectType === undefined)).toEqual([]);
+  });
+
   it('契约键是索引块集合的子集（口径变更后仍守住契约面）', () => {
     // 「索引覆盖更宽」不等于「契约被绕过」：契约登记的每一个原子块都必须在索引里，
     // 且契约键数仍由 BLOCK-IO-CONTRACT.json 决定，不跟索引规模共用同一个字面量。

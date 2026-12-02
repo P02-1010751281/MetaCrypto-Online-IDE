@@ -33,8 +33,21 @@ export interface IndexSignature {
   outputCheck: string[];
 }
 
+/**
+ * 块在对象模型里的层级：
+ *   - `contract`：契约登记的原子块（288 个，块层唯一合法身份）；
+ *   - `template`：procedure 模板（能由基元搭出的组合，本不该是块，见 `deprecated.ts` 文件头原则）；
+ *   - `compat`：已降格/兼容身份的块（仍注册、仍能加载旧工作区，但不在契约里，如 `gcm_encrypt`、
+ *     `cmac_mac`、`ctrl_assign`）。把退役身份与 Blockly 原生块分开，否则「不在契约里」这一条
+ *     会同时命中两种完全不同的原因；
+ *   - `native`：Blockly 原生块（`text`、`controls_if` 等，不是密码原语）。
+ * 期望值校验按这个字段判「答案单位是否与意图层级一致」。
+ */
+export type IndexObjectType = 'contract' | 'template' | 'compat' | 'native';
+
 export interface IndexEntry {
   blockType: string;
+  objectType?: IndexObjectType;
   inputs: IndexInput[];
   outputCheck: string[] | null;
   /** 仅当块没有真实插槽端口时出现；见 `IndexSignature`。 */
