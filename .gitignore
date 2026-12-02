@@ -108,3 +108,12 @@ experiments/ai-helper-2026-11-14/cdp-profile-*/
 # 跨会话交接与工作草稿：按归属会话约定只留在本机，不随仓库分发。
 # 已跟踪的 .codestable/work/*.md 不受影响（git 只对未跟踪文件套用 ignore）。
 .codestable/work/
+
+# 本地产物：组会报告与进度图只在会议现场使用，仓库从不跟踪（2026-12-02 核对：drawio 0 个已跟踪）
+/组会报告-*.md
+/*-分层与进度-*.drawio
+/*-分层与进度-*.png
+/.drawio-tmp/
+
+# ai-helper-variants 的单块调试副本：按块名生成，不是发布产物（发布产物是同目录 field-templates.json）
+/experiments/ai-helper-2026-11-14/out/field-templates.debug.json
