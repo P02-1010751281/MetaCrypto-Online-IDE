@@ -18,6 +18,12 @@ export default [
       '**/spec-runs/**',
       // Pyodide 运行时（scripts/copy-pyodide.mjs 从 node_modules 复制，已在 .gitignore）：是第三方产物
       '**/public/pyodide/**',
+      // 本仓库脚本的临时产物目录（.tmp-build/ 已 gitignore）：如缺块回流验收脚本现场 vite build
+      // 出的 ai-helper-inbox.js。与 dist-verify/ 同类——是产物不是源码，不纳入 lint
+      '**/.tmp-build/**',
+      // 门禁日志与一次性验收脚本（.gate-logs/，未纳入版本库）：同样是运行期产物，
+      // 由当轮现场驱动浏览器验证，不是产品源码
+      '**/.gate-logs/**',
       'src/blocks/procedure/encaps-prefill.ts',
     ],
   },

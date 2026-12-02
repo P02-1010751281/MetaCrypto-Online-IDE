@@ -97,3 +97,14 @@ __pycache__/
 # 一次性浏览器复核（c2w-combo-fixed-e2e.mjs）的临时 profile
 experiments/ai-helper-2026-11-14/cdp-profile-*/
 .shot/
+
+# 门禁日志与浏览器验收证据（截图、编译出的 ELF、临时 profile）：本机可重跑，不入库；
+# 切片样本本身在 tests/fixtures/ai-helper-reverse-c/ 里受版本控制。
+.gate-logs/
+
+# 构建/验证临时目录（Vite 缓存、生成的 harness 产物）：本机可重跑。
+.tmp-vite/
+
+# 跨会话交接与工作草稿：按归属会话约定只留在本机，不随仓库分发。
+# 已跟踪的 .codestable/work/*.md 不受影响（git 只对未跟踪文件套用 ignore）。
+.codestable/work/
