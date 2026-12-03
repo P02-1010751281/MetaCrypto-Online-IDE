@@ -4,6 +4,7 @@
 import { pythonGenerator, Order } from 'blockly/python';
 import type { Block } from 'blockly/core';
 import { registerHmacInputBytes, registerSm3Hmac } from './hash/sm3';
+import { registerHmacSha256 } from './hash/hmac';
 
 // ═══ M3 数学 ═══════════════════════════════════════════
 
@@ -112,14 +113,7 @@ pythonGenerator.forBlock['hash_hmac'] = function(b: Block): [string, number] {
     const fn = registerSm3Hmac();
     return [fn+'('+key+','+msg+')', Order.ATOMIC];
   }
-  const h = '\'sha256\'';
-  const fn = pythonGenerator.provideFunction_('hmac_sha256', [
-    'def '+pythonGenerator.FUNCTION_NAME_PLACEHOLDER_+'(key,msg):',
-    '    import hmac,hashlib',
-    '    key = ' + inputBytes + '(key)',
-    '    msg = ' + inputBytes + '(msg)',
-    '    return hmac.new(key,msg,'+h+').digest()',
-  ]);
+  const fn = registerHmacSha256();
   return [fn+'('+key+','+msg+')', Order.ATOMIC];
 };
 

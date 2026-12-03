@@ -6,20 +6,12 @@
  * - P-256 参数 + Weierstrass 点加/点乘（pow(x, -1, m) 模逆）
  *   点运算抽到 ../ecc/weierstrass.ts 共享（与 ECDH 共用一份，入口校验曲线必须为 P-256）
  * - RFC 6979 §3.2 确定性 k；z = bits2int(SHA-256(msg))；bits2octets = (z mod n)
- * - hmac_sha256 与 remaining.ts 同体注册（provideFunction_ 按名去重）
+ * - hmac_sha256 走 ../hash/hmac.ts 的唯一实现（此前两处同名不同体，谁先生成谁生效）
  */
 import { pythonGenerator, Order } from 'blockly/python';
 import { registerEccP256PointOps } from '../ecc/weierstrass';
+import { registerHmacSha256 } from '../hash/hmac';
 import type { Block } from 'blockly/core';
-
-/** HMAC-SHA256（与 remaining.ts hash_hmac SHA-256 分支同体，按名去重） */
-function registerHmacSha256(): string {
-  return pythonGenerator.provideFunction_('hmac_sha256', [
-    'def ' + pythonGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(key, msg):',
-    '    import hmac, hashlib',
-    "    return hmac.new(key, msg, 'sha256').digest()",
-  ]);
-}
 
 /** ECDSA 确定性签名：返回 r‖s 64 字节列表 */
 function registerEcdsaSign(): string {

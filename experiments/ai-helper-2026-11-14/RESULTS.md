@@ -15504,3 +15504,37 @@ PY/JS 双语言跑。
 
 `verify:all` **RC=0**（模板 30/30 PASS，含新 CCM 用例）；五套检索读数未变；
 全量单测 265 文件 / 2685 例 / 1 跳过。
+
+## §221 去重收尾：Python 侧 `hmac_sha256` 合并（2026-12-03 午）
+
+### 221.1 问题：同名不同体，谁先生成谁生效
+
+`provideFunction_` 按名字去重，但 Python 生成器里 `hmac_sha256` 有两份**不同**实现：
+`remaining.ts` 的 `hash_hmac` SHA-256 分支（先过 `hmac_input_bytes` 规约）与
+`ecdsa/blocks.ts`（直接 `hmac.new`，不规约）。两条路径在同一个工作区时，先生成的那份生效，
+另一条拿到的是别人的实现——扫描报告第 13 组点名的正是这一类。
+
+### 221.2 做法
+
+新增 `src/generators/python/hash/hmac.ts` 的 `registerHmacSha256()`（唯一实现，复用
+`registerHmacInputBytes`），`remaining.ts` 与 `ecdsa/blocks.ts` 都改为调用它；`ecdsa` 里那份
+同名函数删除，文件头注释改成「走 ../hash/hmac.ts 的唯一实现」。
+
+行为差异只有一处：ECDSA 的 HMAC 输入现在也会过规约。合法输入（bytes）结果逐字节不变
+（`bytes(bytes)` 恒等）；非法输入（如元素 >255 的列表）从 `TypeError` 变为
+`ValueError: HMAC input must be UTF-8 text or byte values from 0 to 255`。
+
+### 221.3 验证
+
+- 受影响的 demo 单跑 exit 0：`ECDSA.json`、`HMAC-SHA256.json`（`verify-demo.js --exec`）。
+- 相关单测：`hmac-block-contract` 14、`ecdsa-k-rfc6979-contract` 2、`ecdsa-input-contract` 4、
+  `hmac-cavp-official-vectors` 1、`kdf-parameter-contract` 9、`demo-vector-crosscheck` 3，全过。
+- 全量单测：265 文件 / 2685 例 / 1 跳过，RC=0。
+
+### 221.4 一条环境失败，与本次改动无关
+
+`verify:all` 的 `DEMO_SUMMARY` 出现 1 例失败：`procedures/Falcon-FullChain.json` 的 Python 与 JS
+两腿都报 `spawnSync … ETIMEDOUT`（driver 预算 25s），不是结果不符。当时系统 load average 43，
+另一个外部研究任务（`scripts/research/l29_253_posthoc_depth_sweep.py`）占满 CPU。
+把本次三个文件 `git stash` 回 HEAD 树重跑，**同一失败复现**——不是本批改动引入，属机器负载导致
+的超时；待外部任务结束后需重跑一次 `npm run verify:all` 确认。
