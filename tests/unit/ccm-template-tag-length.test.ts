@@ -40,6 +40,43 @@ const C1_AAD = hex('0001020304050607');
 const C1_MSG = hex('20212223');
 
 /**
+ * 附录 C.1–C.3 三条官方向量的「密文 ‖ 标签」，逐字节抄自 NIST.SP.800-38C.pdf。
+ *
+ * 抄写要点：原文每个示例既有 `T`（CBC-MAC 的**未加密**结果，长度等于 Tlen）又有 `C`
+ * （密文行，最后一段就是最终标签）。只有 C 行的尾部才是标签；把 T 当标签会得到错误期望值
+ * （R13 GLM 席就踩了这个坑，把 C.3 的 `T = 67c99240c7d51048` 拼在密文后面报成 mismatch）。
+ */
+const PUBLISHED_VECTORS = [
+  {
+    name: 'C.1',
+    key: C1_KEY,
+    nonce: C1_NONCE,
+    aad: C1_AAD,
+    msg: C1_MSG,
+    tagLength: 4,
+    cOrT: '7162015b4dac255d',
+  },
+  {
+    name: 'C.2',
+    key: C1_KEY,
+    nonce: hex('1011121314151617'),
+    aad: hex('000102030405060708090a0b0c0d0e0f'),
+    msg: hex('202122232425262728292a2b2c2d2e2f'),
+    tagLength: 6,
+    cOrT: 'd2a1f0e051ea5f62081a7792073d593d1fc64fbfaccd',
+  },
+  {
+    name: 'C.3',
+    key: C1_KEY,
+    nonce: hex('101112131415161718191a1b'),
+    aad: hex('000102030405060708090a0b0c0d0e0f10111213'),
+    msg: hex('202122232425262728292a2b2c2d2e2f3031323334353637'),
+    tagLength: 8,
+    cOrT: 'e3b201a9f5b71a7a9b1ceaeccd97e70b6176aad9a4428aa5484392fbc1b09951',
+  },
+] as const;
+
+/**
  * 模板其余用例使用的输入。**这不是自拟参数**：KEY/NONCE/AAD/MSG 与 SP 800-38C 附录 C.2 的
  * K/N/A/P 完全相同（Nlen=64、Alen=128、Plen=128）。选它是因为 C.2 的 N 只有 8 字节（L=7），
  * 明文长度上限足够大；同时它给了一条可对账的官方锚点——Tlen=48bit 时本文件的 oracle 应复现
@@ -230,9 +267,14 @@ function buildB0(nonce: number[], msgLen: number, tagLen: number): { javascript:
 }
 
 describe('proc_mode_ccm tagLen wiring (SP 800-38C §5.1)', () => {
-  it('the node:crypto CCM oracle reproduces the published C.1 vector', () => {
-    expect(oracleCcm(C1_KEY, C1_NONCE, C1_AAD, C1_MSG, 4)).toBe('7162015b4dac255d');
-  });
+  // 三条官方向量全部过一遍：C.1 原来就有，C.2（本文件第二组参数正是它）与 C.3 是 R13 补的。
+  // 这一步只校准 oracle（node:crypto），不碰生成器；生成器比对在下面的用例里。
+  it.each(PUBLISHED_VECTORS)(
+    'the node:crypto CCM oracle reproduces the published $name vector',
+    ({ key, nonce, aad, msg, tagLength, cOrT }) => {
+      expect(oracleCcm(key, nonce, aad, msg, tagLength)).toBe(cOrT);
+    },
+  );
 
   it.each([10, 12, 14, 16])(
     'both languages match an independent AES-CCM for Tlen = %i',
