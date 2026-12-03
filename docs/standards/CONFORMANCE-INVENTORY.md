@@ -12,13 +12,13 @@
 |---|---:|---|---|
 | 唯一自定义 Blockly 块（活动清单） | 288 | [`ALL_BLOCK_TYPES`](../../src/blocks/index.ts) 及各块族导出 | `npm run verify:demos`、`npm run verify:templates`、Vitest |
 | 已废弃/兼容注册身份 | 12 | [`COMPAT_BLOCK_TYPES`](../../src/blocks/index.ts) | `npm run verify:templates`（登记一致性）；详见下方兼容身份章节 |
-| Procedure 模板注册身份 | 29 | [`TEMPLATE_REGISTRY`](../../src/blocks/procedure/blocks/shared.ts) | `scripts/verify-templates.ts` |
+| Procedure 模板注册身份 | 30 | [`TEMPLATE_REGISTRY`](../../src/blocks/procedure/blocks/shared.ts) | `scripts/verify-templates.ts` |
 | 与基础块同名的模板身份 | 3 | `crypto_encrypt_func`、`crypto_decrypt_func`、`crypto_hash_func` | 模板注入与生成测试；计数时不重复加入唯一块数 |
 | Demo 工作区 | 68 | [`demos/tests.json`](../../demos/tests.json) 的键与 `demos/**/*.json` 文件 | `scripts/verify-demos.mjs`；每项登记 Python、JavaScript 用例 |
 
-因此当前对象总数为 **288 个活动块 + 12 个已登记的兼容身份 + 29 个模板身份 + 68 个 Demo**。兼容身份里 `ctrl_assign` 是左值兼容块，`hkdf`、`sha3_hash`、`cmac_mac`、`gcm_encrypt`、`ccm_encrypt`、`ccm_decrypt`、`xts_encrypt` 与四个 `mode_*` 是已降格为过程的复合块；这些身份都仍注册、仍能加载旧工作区，但不计活动块。模板身份是单独的产品对象，即使其中 3 项与基础块同名，也要分别核对其模板参数/预填行为。`verify:demos` 检查工作区文件与测试登记一致并执行双语言用例；它本身不判定测试期望值是否来自完整官方测试集。
+因此当前对象总数为 **288 个活动块 + 12 个已登记的兼容身份 + 30 个模板身份 + 68 个 Demo**。兼容身份里 `ctrl_assign` 是左值兼容块，`hkdf`、`sha3_hash`、`cmac_mac`、`gcm_encrypt`、`ccm_encrypt`、`ccm_decrypt`、`xts_encrypt` 与四个 `mode_*` 是已降格为过程的复合块；这些身份都仍注册、仍能加载旧工作区，但不计活动块。模板身份是单独的产品对象，即使其中 3 项与基础块同名，也要分别核对其模板参数/预填行为。`verify:demos` 检查工作区文件与测试登记一致并执行双语言用例；它本身不判定测试期望值是否来自完整官方测试集。
 
-按身份去重的口径：288 个活动块与 29 个模板身份有 3 项重合（`crypto_encrypt_func`、`crypto_decrypt_func`、`crypto_hash_func`），合并去重后共 **314 个** 类型；`npm run verify:templates` 会重算该数字并核对本行说明。
+按身份去重的口径：288 个活动块与 30 个模板身份有 3 项重合（`crypto_encrypt_func`、`crypto_decrypt_func`、`crypto_hash_func`），合并去重后共 **315 个** 类型；`npm run verify:templates` 会重算该数字并核对本行说明。
 
 ## 工具箱类目口径
 
@@ -161,7 +161,7 @@ Blockly 输出检查为 `Bytes` 的运行结果约定为 JavaScript `Uint8Array`
 
 ## Procedure 模板身份
 
-模板注册和 `ALL_BLOCK_TYPES` 是两套身份：模板含函数名、参数类型、分类及拖出预填行为。下表 29 项必须逐项核验。参数/类别的权威值来自 `TEMPLATE_REGISTRY`，预填定义来自同文件的 `TEMPLATE_PREFILL`；验证用例目前另列于 `scripts/verify-templates.ts`。
+模板注册和 `ALL_BLOCK_TYPES` 是两套身份：模板含函数名、参数类型、分类及拖出预填行为。下表 30 项必须逐项核验。参数/类别的权威值来自 `TEMPLATE_REGISTRY`，预填定义来自同文件的 `TEMPLATE_PREFILL`；验证用例目前另列于 `scripts/verify-templates.ts`。
 
 | 模板身份 | 关系/适用范围 |
 |---|---|
@@ -188,13 +188,14 @@ Blockly 输出检查为 `Bytes` 的运行结果约定为 JavaScript `Uint8Array`
 | `proc_mode_cbc` | SP 800-38A §6.2 原子组合模板（参数 `data`、`key`、`iv`）：`C_i = CIPH_K(P_i ⊕ C_{i-1})`，链初值取 IV；输入约束与填充口径同 ECB（不填充、非整块中止）。IV 须不可预测（§6.2），模板不校验随机性。填充口径同 ECB（不填充、非整块失败；零填充属项目扩展）。断言为 F.2.1 四块向量的差分回归，不证明 IV 使用策略 |
 | `proc_mode_ctr` | SP 800-38A §6.5 原子组合模板（参数 `data`、`key`、`nonce`）：`O_j = CIPH_K(T_j)`，计数器按输入宽度整宽递增（16 B nonce 即 Appendix B.1 的 m=128），末块按剩余字节截断。整宽递增是本模板选择的一种计数器方案（Appendix B.1 允许只递增 m≤b 位）。模板不校验 nonce 唯一性——同 key 下计数器块唯一、不回绕是调用方责任，模板不声称自动满足。断言为选定向量（F.5.1 四块 + 5 字节末块）的双生成器差分回归，不是标准符合性证明 |
 | `proc_mode_gcm` | SP 800-38D §7.1 Algorithm 4 原子组合模板（参数 `key`、`iv`、`aad`、`msg`）：`H → J0 → GCTR → GHASH → C‖T`。`gcm_ghash` 块内部完成分组补零与 64-bit 长度编码；`gcm_j0` 对 96-bit IV 直拼 `0^31‖1`、其它字节长度走 GHASH 派生（§7.1 规则，非可选）。tag 固定 128 bit——标准允许 t∈{128,120,112,104,96,64,32}，本项目只实现了 128。IV/计数器块唯一性（§8.2）由调用方负责。断言覆盖 GCM 规范 Test Case 4（96-bit IV）与 Test Case 5（8 B IV，走 J0 的 GHASH 派生分支），均含 20 B AAD、60 B 非整块明文；两者仍是选定向量的双生成器差分回归，不证明任意 IV 长度或 tag 族的全路径 |
+| `proc_mode_ccm` | SP 800-38C §6.1 原子组合模板（参数 `key`、`nonce`、`aad`、`msg`、`tagLen`）：`ccm_cbc_mac`（B0 在块内按 nonce/msgLen/aadLen/tagLen 构造）→ 掩码 `S0 = CIPH_K(A_0)` → `ccm_ctr` → `C‖T`，与 `procedures/CCM-Encrypt.json` 的 `CCM_Encrypt` 主过程同构（B0/AAD 前缀等辅助过程不预填）。`tagLen` 是参数而不是常量：附录 C 的 Example 1/2/3 标签分别是 4/6/8 字节。nonce 长度（7–13 字节）与 `tagLen∈{4,6,…,16}` 的合法范围由调用方保证，模板不做校验；断言为附录 C Example 1/2/3 的 Py/JS 双语言差分回归，期望值先经 pycryptodome 独立复算（[`ccm-sp800-38c-vectors.py`](../../scripts/ccm-sp800-38c-vectors.py)）再与附录对齐，不证明其它 nonce/tagLen 组合 |
 | `proc_ntt_vec` | ML-KEM/ML-DSA 数学内部步骤教学模板 |
 | `proc_pq_cbd` | 后量子采样教学模板；按父标准参数核验 |
 | `proc_pq_sample` | 后量子采样教学模板；按父标准参数核验 |
 | `proc_pq_vec_add` | 格密码向量运算教学模板；按父标准参数核验 |
 | `proc_pq_vec_sub` | 格密码向量运算教学模板；按父标准参数核验 |
 | `proc_pq_mat_mul` | 通用标量矩阵向量教学模板；不是 ML-KEM/ML-DSA 多项式环运算，不映射为标准模板 |
-| **模板合计：29** | 其中 3 个与基础块同名，26 个模板专有身份。此清单数目与测试用例身份必须由后续门禁保持一致。 |
+| **模板合计：30** | 其中 3 个与基础块同名，27 个模板专有身份。此清单数目与测试用例身份必须由后续门禁保持一致。 |
 
 ## Demo 身份与关系
 
@@ -354,7 +355,7 @@ procedures/Blake2b.json
 - 68 个 Demo 的证据类别与依据登记在 [`demos/evidence.json`](../../demos/evidence.json)：`official-vector`（35，期望值来自标准附录/示例/TC/官方 ACVP 用例，且必须给出条款或用例定位）、`property`（12，正文断言代数或结构性质）、`fixed-regression`（15，项目固定输入输出，明确非官方向量；ML-KEM Encaps 的 Demo 属于此类，其官方 ACVP 核对在单测中单独进行）、`cross-implementation`（6，与独立实现交叉：PBKDF2 的 SHA-256 变体、SHA3-256、BLAKE2b（CPython `hashlib`）、XTS 的 64 字节整块与 16/17/31/47 字节数据单元（`cryptography` 的 XTS 模式），以及 Falcon-1024 验签对照 `algorand/falcon` 参考实现）。`npm run verify:all` 会核对台账与登记 Demo 完全一致、类别受控、类别计数与本文一致，并要求 `official-vector` 条目同时标注标准来源、条款/示例定位与参数集/变体。台账记录的是“声明的证据基础”：散列族、HMAC、HKDF、PBKDF2、AES 模式与 P-256 ECDH 的期望值已用独立实现复算确认；参数集写明到实际覆盖范围（如 CCM 为 AES-128 的 Example 1-3 参数、GCM 为 96-bit IV 的 TC2/TC13、RSA 为项目教学用的 512-bit 模数而**不是**可用密钥长度）。XTS 因 IEEE 1619-2007 为付费且未随仓库分发、无离线可核来源，登记为 `cross-implementation` 而非 `official-vector`（期望值仍来自项目固定回归，但已由 `cryptography` 的 XTS 模式逐条复算一致）；SHA3-256 的 `abc` 示例值改记为 `cross-implementation`（FIPS 202 正文不含附录向量）。
 - **独立复算证据（2026-10-08 新增）**：[`demo-vector-crosscheck.test.ts`](../../tests/unit/demo-vector-crosscheck.test.ts) 用 Python 标准库与 `cryptography` 独立实现重算 14 组**已登记期望值**（含 `official-vector` 与 `cross-implementation` 两类，不等同于“官方向量”）并与 `demos/tests.json` 逐字节比较——SP 800-38C Example 1/2/3、SP 800-38D TC2 与 TC13、SHA-256/384/512、SHA3-256、HMAC-SHA256（RFC 4231 TC1）、HKDF-SHA256（RFC 5869 A.1）、PBKDF2-HMAC-SHA-256、RFC 5903 §8.1 P-256 ECDH 两方向——当前全部一致；环境缺少 `cryptography` 时整组跳过，不记为通过。
 - **本轮纠正的过度声称**：GCM 相关文档与**用户可见工具提示**原称“官方向量 SP 800-38D TC2/TC3/TC16 + pycryptodome 交叉验证通过”。逐组复算后确认：当时 Demo 只覆盖 **TC2 与 TC13**（空 AAD、64 字节明文），**TC3 未覆盖**；2026-12-01 已修正用例编号并在同一 Demo 补上 TC3 行（零 key/IV、16 字节零明文、16 字节 AAD），「项目自选变体、非标准 TC」的说法一并删除，且仓库任何位置都不存在 pycryptodome 依赖或调用。同一轮还清掉了同类残留：CMAC、CCM 的 README 也写了不存在的 pycryptodome 交叉（分别改为 SP 800-38B 向量测试与独立复算）；ECDH 原先无证据的“cryptography 交叉”已由上述独立复算真正兑现；XTS 与 RSA 没有可兑现的证据，当时分别改为“向量来源 + Demo 回归”和 `fixed-regression`（并写明仓库内无第三方交叉复算）；XTS 部分已在后续轮次兑现——`cryptography` 的 XTS 模式复算 5 条登记向量并在 16–1024 字节 18 种长度上做生成代码差分，台账类别因此升为 `cross-implementation`，RSA 仍在 `fixed-regression`。涉及文件：`demos/README.md`（中英）、`COVERAGE.md`（中英）、`docs/blocks/symmetric.md`、`docs/blocks/ecc-sbox.md`（中英）、`docs/standards/rfc5903-ecdh/*`、`docs/standards/sp800-38b-cmac/README.md`、`docs/standards/sp800-38c-ccm/README.md`、`docs/standards/rfc8017-pkcs1/README.md`，以及 GCM/ECDH 块与生成器注释和两者的工具提示。
-- `verify-templates.ts` 将 29 个测试身份与模板注册表作集合核对，并对每个模板调用实际 `onchange` 预填处理器，核对实际 RETURN 表达式链、BODY/RETURN 块集合、循环次数；对同一 handler 二次调用后比较完整 Blockly 序列化状态，确保工作区状态不变。ML-KEM 封装模板另用独立于生产状态配置的期望值，核对 28 条 BODY 赋值的顺序、变量名、每条语句的表达式根块类型及 `return ret`。检查在真实 Blockly 块/连接上运行，仅将 SVG 初始化/绘制方法替换为空操作；它没有逐一断言 ML-KEM 每个表达式内部的所有嵌套连接，也不等于鼠标拖放 UI 验收或完整算法符合性证明。
+- `verify-templates.ts` 将 30 个测试身份与模板注册表作集合核对，并对每个模板调用实际 `onchange` 预填处理器，核对实际 RETURN 表达式链、BODY/RETURN 块集合、循环次数；对同一 handler 二次调用后比较完整 Blockly 序列化状态，确保工作区状态不变。ML-KEM 封装模板另用独立于生产状态配置的期望值，核对 28 条 BODY 赋值的顺序、变量名、每条语句的表达式根块类型及 `return ret`。检查在真实 Blockly 块/连接上运行，仅将 SVG 初始化/绘制方法替换为空操作；它没有逐一断言 ML-KEM 每个表达式内部的所有嵌套连接，也不等于鼠标拖放 UI 验收或完整算法符合性证明。
 - **同类问题全仓排查（2026-10-08）**：按“声明了却无仓库证据”的口径，对 `src/`、`docs/`、`demos/` 中所有“官方向量 / 交叉验证 / 全 PASS / 已验证”类表述逐条核对证据。结论：绝大多数声明有对应 Demo 或单测背书（CMAC 的 SP 800-38B 向量、CCM 附录 C、X25519 RFC 7748、HKDF RFC 5869、ECDSA RFC 6979、EdDSA RFC 8032、SM2/SM9 国标附录、ZUC 表 A.1 等）。另修掉四处不一致：`procedure/blocks.ts` 与 `encaps-prefill.ts` 仍把 ML-KEM Encaps 链称为“FIPS 203 官方向量”（该 Demo 实际已登记为项目固定回归、来源 ID 未登记）；`generators/javascript/sm2sig/blocks.ts` 引用了已失效的 `/tmp/vectors/sm2_sig.json`；FIPS 204 双语言搭建指南把 ML-DSA 样例称为“ACVP 官方向量”并声称“OpenSSL 独立验签核对”，而仓库既无向量 ID 也无 OpenSSL 脚本。以上均按实际证据改写。同时把“记录来源”升级为“可重复验证”：PBKDF2-HMAC-SM3 参考值现由 `kdf-parameter-contract.test.ts` 现场用 Python hashlib/OpenSSL SM3 复算；GM-RNG 的 SM3-HMAC 参考值明确标注为开发期由 OpenSSL 派生、仓库内不重新推导（DRBG 多步构造，不能简化为单次 HMAC）。
 - `demos/tests.json` 对两种语言登记回归输出，但不是标准来源台账。标准向量必须补标准版本/条款、官方数据来源、测试子集或全集状态；性质/固定输入用例必须按自身类别标记。
 - 通用控制、数据、数组、逻辑和研究数学构件不应被强行归入密码算法认证；它们仍需明确 I/O 契约、边界测试及被父算法使用时的语义。

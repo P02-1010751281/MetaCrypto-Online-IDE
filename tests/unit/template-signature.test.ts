@@ -126,8 +126,8 @@ describe('索引里的签名', () => {
     for (const block of withSignature) {
       expect(contract[block.blockType]).toBeUndefined();
     }
-    // 26 个 `proc_*` 里 5 个参数含未映射域类型（3 个 `seed` + 2 个 `message`），21 个有签名。
-    expect(withSignature).toHaveLength(21);
+    // 27 个 `proc_*` 里 5 个参数含未映射域类型（3 个 `seed` + 2 个 `message`），22 个有签名。
+    expect(withSignature).toHaveLength(22);
   });
 
   it('签名不进打分：同一块去掉签名后分数不变', () => {

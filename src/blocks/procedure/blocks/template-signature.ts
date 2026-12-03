@@ -63,6 +63,8 @@ export const TEMPLATE_RETURNS: Record<string, string[]> = {
   proc_mode_cbc: ['Bytes'],
   proc_mode_ctr: ['Bytes'],
   proc_mode_gcm: ['Bytes'],
+  // CCM 的 RETURN 是 `data_bytes_concat(out, tag)`（Demo 同一链条），返回 Bytes。
+  proc_mode_ccm: ['Bytes'],
   // 其余 NTT / 采样 / 向量模板：根块都是 pq_* 多项式算子，契约 outputCheck 为 IntList
   proc_ntt_vec: ['IntList'],
   proc_pq_cbd: ['IntList'],

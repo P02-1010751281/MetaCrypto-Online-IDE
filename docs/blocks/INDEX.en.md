@@ -1,7 +1,7 @@
 # Block Overview and Evidence Entry Points
 
 
-**Total**: 288 unique custom block types (29 template registrations; 3 overlap; 314 types after deduplication)
+**Total**: 288 unique custom block types (30 template registrations; 3 overlap; 315 types after deduplication)
 
 This page is the block-document overview. Its length does not represent capability weight. Every category detail page uses the same evidence path: normative source and structured entries describe the standard, the editor toolbox and code generators describe the blocks actually available, demo workspaces describe executable scope, and the coverage matrix records limits and missing evidence.
 
@@ -89,7 +89,7 @@ The GB/T and GM/T entries are distinct standard records. The national standards 
 | Public-key and elliptic-curve cryptography | RSA, ECDH, ECDSA, EdDSA, SM2 and SM9 | [ecc-sbox.md](ecc-sbox.en.md), [numtheory.md](numtheory.en.md) |
 | Stream ciphers | ZUC state transformations, keystream, EEA3/EIA3 | [zuc.md](zuc.en.md) |
 | Post-quantum cryptography | ML-KEM/ML-DSA, SLH-DSA and code-based teaching components | [post-quantum.md](post-quantum.en.md) |
-| Math, encoding and function templates | NTT, finite fields, polynomials, common encodings and 29 template registrations | [numtheory.md](numtheory.en.md), [data-encoding.md](data-encoding.en.md) |
+| Math, encoding and function templates | NTT, finite fields, polynomials, common encodings and 30 template registrations | [numtheory.md](numtheory.en.md), [data-encoding.md](data-encoding.en.md) |
 
 > This table groups capabilities and does not map one-to-one to toolbox categories or provide additive subtotals. Shared components such as NTT serve multiple algorithm families. The authoritative total is the recursively deduplicated `ALL_BLOCK_TYPES` list.
 

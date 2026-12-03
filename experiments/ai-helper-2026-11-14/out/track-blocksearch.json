@@ -2,18 +2,18 @@
   "schemaVersion": 2,
   "index": {
     "path": "experiments/ai-helper-2026-11-14/out/block-index.json",
-    "blockTypes": 400,
+    "blockTypes": 401,
     "labelCoverage": {
       "en": {
-        "labeled": 396,
-        "total": 400
+        "labeled": 397,
+        "total": 401
       },
       "zh": {
-        "labeled": 396,
-        "total": 400
+        "labeled": 397,
+        "total": 401
       }
     },
-    "localizedZh": 138
+    "localizedZh": 139
   },
   "counts": {
     "blocks": 30,
@@ -4191,6 +4191,37 @@
           ]
         },
         {
+          "blockType": "proc_mode_ccm",
+          "score": 7.75,
+          "matched": [
+            {
+              "source": "label.zh",
+              "term": "key",
+              "evidence": "label.zh 含 \"key\"（术语「密钥」⇒ key）"
+            },
+            {
+              "source": "label.en",
+              "term": "key",
+              "evidence": "label.en 含 \"key\"（术语「密钥」⇒ key）"
+            },
+            {
+              "source": "option",
+              "term": "key",
+              "evidence": "option 含 \"key\"（术语「密钥」⇒ key）"
+            },
+            {
+              "source": "signature",
+              "term": "IntList",
+              "evidence": "模板签名参数 nonce/aad 的类型是 IntList（非插槽）"
+            },
+            {
+              "source": "signature",
+              "term": "Bytes",
+              "evidence": "模板返回类型是 Bytes（非插槽）"
+            }
+          ]
+        },
+        {
           "blockType": "proc_mode_gcm",
           "score": 7.75,
           "matched": [
@@ -4285,42 +4316,6 @@
               "source": "input",
               "term": "IntList",
               "evidence": "输入 NONCE 的 check 含 IntList"
-            },
-            {
-              "source": "output",
-              "term": "Bytes",
-              "evidence": "outputCheck 含 Bytes"
-            }
-          ]
-        },
-        {
-          "blockType": "gcm_gctr",
-          "score": 7.449999999999999,
-          "matched": [
-            {
-              "source": "label.zh",
-              "term": "key",
-              "evidence": "label.zh 含 \"key\"（术语「密钥」⇒ key）"
-            },
-            {
-              "source": "label.en",
-              "term": "key",
-              "evidence": "label.en 含 \"key\"（术语「密钥」⇒ key）"
-            },
-            {
-              "source": "input",
-              "term": "key",
-              "evidence": "输入 KEY/ICB/X 含 key（术语「密钥」⇒ key）"
-            },
-            {
-              "source": "python",
-              "term": "key",
-              "evidence": "python 含 \"key\"（术语「密钥」⇒ key）"
-            },
-            {
-              "source": "input",
-              "term": "IntList",
-              "evidence": "输入 ICB 的 check 含 IntList"
             },
             {
               "source": "output",

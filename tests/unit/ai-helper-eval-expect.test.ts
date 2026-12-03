@@ -59,7 +59,7 @@ describe('上下文来自真实索引与登记表', () => {
     // 379 → 380（2026-11-29）：`falcon_ntrusolve`（Falcon v1.2 Algorithm 6）进索引。
     // 380 → 400（2026-12-02）：索引口径回到「契约键 ∪ 已注册块」，补回 26 个 `proc_*` 模板
     // 与 86 个 Blockly 原生块（R3 §2.5 的 owner 授权与验收读数，见 `block-search.test.ts`）。
-    expect(context.currentIndexBlockTypes).toBe(400);
+    expect(context.currentIndexBlockTypes).toBe(401);
     for (const demo of context.registeredDemos) {
       expect(context.demoBlockTypes(demo)).not.toBeNull();
     }
@@ -118,7 +118,7 @@ describe('正例：规格 §2.1–§2.3 的示例', () => {
         components: ['sm4_linear_transform', 'sm4_sbox', 'sm4_round_func'],
         // witness 必须与当前索引一致，否则 normalizeExpect 判「题目过期」。块数随索引增长，
         // 这条夹具跟着走；`commit` 字段只是出处记录，不参与比对。
-        witness: { indexBlockTypes: 400, commit: 'bc66249', evidence: '索引内 sm4 仅 3 块' },
+        witness: { indexBlockTypes: 401, commit: 'bc66249', evidence: '索引内 sm4 仅 3 块' },
         ...sign,
       },
       context,

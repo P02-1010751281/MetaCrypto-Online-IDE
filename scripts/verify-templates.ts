@@ -2,7 +2,7 @@
  * 模板（Crypto Templates / proc_* / crypto_*_func）注入正确性 + 可执行性验证
  *
  * 用法:
- *   node dist-verify/verify-templates.js            # 全部 29 模板
+ *   node dist-verify/verify-templates.js            # 全部 30 模板
  *   node dist-verify/verify-templates.js <name>     # 单个（如 proc_sm4_round）
  *
  * 模板 = _makeTemplateBlock 创建的「单参数教学起点」块：创建时由 onchange 处理器读取
@@ -32,6 +32,7 @@ import {
   MODE_CBC_BODY_STATE, MODE_CBC_RETURN_STATE,
   MODE_CTR_BODY_STATE, MODE_CTR_RETURN_STATE,
   MODE_GCM_BODY_STATE, MODE_GCM_RETURN_STATE,
+  MODE_CCM_BODY_STATE, MODE_CCM_RETURN_STATE,
 } from '@/blocks/procedure/mode-prefill';
 
 const DRIVER_TIMEOUT_MS = 30_000;
@@ -68,7 +69,7 @@ function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-// 与 src/blocks/procedure/blocks/template-prefill.ts TEMPLATE_PREFILL 对齐（29 模板）
+// 与 src/blocks/procedure/blocks/template-prefill.ts TEMPLATE_PREFILL 对齐（30 模板）
 // returnChain 顺序：叶子 → 根（buildReturnChain 语义）
 const TEMPLATES: TemplateCase[] = [
   { name: 'crypto_hash_func', paramName: 'message', paramType: 'message', returnChain: ['variables_get', 'hash_sha256_pad'] },
@@ -211,6 +212,29 @@ const TEMPLATES: TemplateCase[] = [
       "console.log(Buffer.from(Tpl_mode_gcm(hx('feffe9928665731c6d6a8f9467308308'), Array.from(hx('cafebabefacedbad')), Array.from(hx('feedfacedeadbeeffeedfacedeadbeefabaddad2')), hx('d9313225f88406e5a55909c5aff5269a86a7a9531534f7da2e4c303d8a318a721c3c0c95956809532fcf0e2449a6b525b16aedf5aa0de657ba637b39'))).toString('hex'));",
     ].join('\n'),
     jsExpect: '42831ec2217774244b7221b784d0d49ce3aa212f2c02a4e035c17e2329aca12e21d514b25466931c7d8f6a5aac84aa051ba30b396a0aac973d58e0915bc94fbc3221a5db94fae95ae7121a47\n61353b4c2806934a777ff51fa22a4755699b2a714fcdc6f83766e5f97b6c742373806900e49f24b22b097544d4896b424989b5e1ebac0f07c23f45983612d2e79e3b0785561be14aaca2fccb',
+  },
+  // CCM：SP 800-38C 附录 C Example 1（7 B nonce / 8 B AAD / 4 B 明文 / t=4）、
+  // Example 2（8 B nonce / 16 B AAD / 16 B 明文 / t=6）、Example 3（12 B nonce / 20 B AAD / 24 B 明文 / t=8）。
+  // 期望值先用 pycryptodome AES.MODE_CCM 独立复算（scripts/ccm-sp800-38c-vectors.py），再与附录对齐；
+  // 三个例子的标签长度不同，因此 tagLen 必须是模板参数而不是常量。
+  {
+    name: 'proc_mode_ccm', paramName: 'key', paramType: 'bytes',
+    additionalParams: [{ name: 'nonce', type: 'int_list' }, { name: 'aad', type: 'int_list' }, { name: 'msg', type: 'bytes' }, { name: 'tagLen', type: 'int' }],
+    returnChain: [], bodyState: MODE_CCM_BODY_STATE, returnState: MODE_CCM_RETURN_STATE,
+    pyDriver: [
+      "key = bytes.fromhex('404142434445464748494a4b4c4d4e4f')",
+      "print(Tpl_mode_ccm(key, list(bytes.fromhex('10111213141516')), list(bytes.fromhex('0001020304050607')), bytes.fromhex('20212223'), 4).hex())",
+      "print(Tpl_mode_ccm(key, list(bytes.fromhex('1011121314151617')), list(bytes.fromhex('000102030405060708090a0b0c0d0e0f')), bytes.fromhex('202122232425262728292a2b2c2d2e2f'), 6).hex())",
+      "print(Tpl_mode_ccm(key, list(bytes.fromhex('101112131415161718191a1b')), list(bytes.fromhex('000102030405060708090a0b0c0d0e0f10111213')), bytes.fromhex('202122232425262728292a2b2c2d2e2f3031323334353637'), 8).hex())",
+    ].join('\n'),
+    pyExpect: '7162015b4dac255d\nd2a1f0e051ea5f62081a7792073d593d1fc64fbfaccd\ne3b201a9f5b71a7a9b1ceaeccd97e70b6176aad9a4428aa5484392fbc1b09951',
+    jsDriver: [
+      'function hx(s){return Uint8Array.from(s.match(/../g).map(function(x){return parseInt(x,16);}));}',
+      "console.log(Buffer.from(Tpl_mode_ccm(hx('404142434445464748494a4b4c4d4e4f'), Array.from(hx('10111213141516')), Array.from(hx('0001020304050607')), hx('20212223'), 4)).toString('hex'));",
+      "console.log(Buffer.from(Tpl_mode_ccm(hx('404142434445464748494a4b4c4d4e4f'), Array.from(hx('1011121314151617')), Array.from(hx('000102030405060708090a0b0c0d0e0f')), hx('202122232425262728292a2b2c2d2e2f'), 6)).toString('hex'));",
+      "console.log(Buffer.from(Tpl_mode_ccm(hx('404142434445464748494a4b4c4d4e4f'), Array.from(hx('101112131415161718191a1b')), Array.from(hx('000102030405060708090a0b0c0d0e0f10111213')), hx('202122232425262728292a2b2c2d2e2f3031323334353637'), 8)).toString('hex'));",
+    ].join('\n'),
+    jsExpect: '7162015b4dac255d\nd2a1f0e051ea5f62081a7792073d593d1fc64fbfaccd\ne3b201a9f5b71a7a9b1ceaeccd97e70b6176aad9a4428aa5484392fbc1b09951',
   },
   { name: 'proc_sponge_duplex', paramName: 'state', paramType: 'int_list', returnChain: ['variables_get', 'sponge_squeeze'] },
   { name: 'proc_sm4_round', paramName: 'state', paramType: 'int_list', returnChain: ['variables_get', 'sm4_round_func'],
@@ -930,6 +954,35 @@ async function main() {
           expectStatements(['h:aes_encrypt_block', 'j0:gcm_j0', 'c:gcm_gctr', 's:gcm_ghash'], 'body');
           if (returnRoot?.type !== 'data_bytes_concat') {
             throw new Error(`${tc.name}: RETURN 不是 C‖T 的拼接`);
+          }
+        }
+        // CCM：SP 800-38C §6.1 的原子组合独立书写（B0/CBC-MAC → 掩码 S0 → CTR → C‖T），
+        // 并核对 tagLen 真的接到 CBC-MAC 的 TAGLEN 与标签截断长度上（否则只能跑固定标签长度）。
+        if (tc.name === 'proc_mode_ccm') {
+          expectStatements([
+            'x:ccm_cbc_mac', 'a0:ccm_counter_block', 's0:aes_encrypt_block',
+            'masked:data_bytes_xor', 'tag:data_bytes_slice', 'out:ccm_ctr', 'out:data_bytes_concat',
+          ], 'body');
+          if (returnRoot?.type !== 'variables_get' || returnRoot.getField('VAR')?.getText() !== 'out') {
+            throw new Error(`${tc.name}: RETURN 未接 out`);
+          }
+          const valueOf = (name: string): BlocklyCore.Block | null => {
+            let cursor: BlocklyCore.Block | null = bodyRoot;
+            while (cursor) {
+              if (cursor.type === 'variables_set' && cursor.getField('VAR')?.getText() === name) {
+                return cursor.getInputTargetBlock('VALUE');
+              }
+              cursor = cursor.getNextBlock();
+            }
+            return null;
+          };
+          const mac = valueOf('x');
+          if (mac?.type !== 'ccm_cbc_mac' || mac.getInputTargetBlock('TAGLEN')?.getField('VAR')?.getText() !== 'tagLen') {
+            throw new Error(`${tc.name}: CBC-MAC 的 TAGLEN 未接 tagLen 参数`);
+          }
+          const tagSlice = valueOf('tag');
+          if (tagSlice?.type !== 'data_bytes_slice' || tagSlice.getInputTargetBlock('LENGTH')?.getField('VAR')?.getText() !== 'tagLen') {
+            throw new Error(`${tc.name}: 标签截断长度未接 tagLen 参数`);
           }
         }
         // SM3 模板：compress(V=IV, W=pad(msg))——压缩块吃 IV 与填充后的消息，WP 留空。

@@ -15421,3 +15421,86 @@ GM-RNG / PBKDF2 / hash_hmac / SM2（加密与签名的 KDF）/ SM9（回落路�
 ### 218.6 未做
 
 SM2 核心 7 函数、SHAKE XOF、Falcon SamplerZ、CMAC-SM4、AES S 盒五组未动（分批，见扫描报告 §7）。
+
+## §219 生成器去重第二批：五组并行，净 −648 行（2026-12-03 上午）
+
+### 219.1 范围与做法
+
+按扫描报告 §2 剩余组并行做（文件互不重叠），每组都是「先证等价、再换调用」，新实现抽成共享模块：
+
+| 组 | 覆盖 | 生成器源行数变化 | 等价性依据 |
+| --- | --- | --- | --- |
+| SHAKE XOF | 15 块（FORS/Merkle/SLH-XMSS/sampling） | shake 145→155，fors −44、hashbased −44、slh-xmss −29、sampling −41 | FIPS 202 向量（长度 0/1/135/136/137/167/168/169/400/1000 × 输出 1/32/64/200/337，100 组对 OpenSSL）；既有 NIST 167/135 硬编码向量 |
+| EdDSA | 2 块 | eddsa 245→172 | RFC 8032 §7.1 TEST 1–3 签名/验签 + `s=L`/`s+L` 边界；SHA-512 族 52 组对 OpenSSL |
+| SHA-256 单块版 | HMAC/DRBG/ECDSA/RSA 等 12 块 | hmac-sha256 70→42、sha256 −31 | NIST CAVP ShortMsg 全量 + LongMsg 前 3 条；0/55/56/63/64/128/1000 字节边界 |
+| Falcon SamplerZ | 2 块 | 四文件 835→811（重复 provide 行 292→196） | Falcon v1.2 Table 3.2 全 16 组 + 多轮拒绝采样 216 组语料（py/js `z`、流游标、异常全文逐字节相同） |
+| Argon2 BLAKE2b | 1 块 | py 298→251、js 255→225 | RFC 9106 d/i/id 三组官方向量 + 4 组边界（tagLen 128/65/4、空 salt/secret/ad） |
+| SM2 核心 7 函数 | 4 块 | 868→830（含新模块 204 行） | GB/T 32918.2/.4/.3 附录 A 向量；7 个 demo 逐语言 stdout 相同 |
+| ECDH/ECDSA 参数化 + modInverse | 6 块 | 634→569 + x25519 80→65 | RFC 5903 §8.1、RFC 6979 A.2.5、RFC 7748 §6.1；点运算 corpus 与「换错曲线」负例 |
+| CMAC-SM4 | 1 块（compat） | cmac py 200→147、js 240→181 | GB/T 32907 A.1 向量 + 独立参考实现 10 种长度 × 2 语言对拍；AES 分支回归 RFC 4493 |
+| AES S 盒表 | 4 块 | 6 文件 857→711（另新增共享 79 行，净 −67） | FIPS 197 附录 A.1/B/C.1；`aes_sub_bytes` 单块生成代码改前改后 `cmp` 完全相同 |
+
+合计：生成器 34 个已跟踪文件 +263/−1516，另 9 个新共享模块 +605 → **净 −648 行**。
+连同 §218 的 SM3 批（−577），两批合计 **−1225 行**。
+
+### 219.2 过程中查出的事实（不是顺手改的）
+
+1. **SHAKE 旧副本非 FIPS 202**：4 份副本在 `|M| ≡ rate−1 (mod rate)` 时多补一整块。SHAKE256 输入
+   135 字节时旧副本得 `3154…041e`，FIPS 参考 `b9d0…8bc`。为不改 4 个教学块的既有输出，
+   共享函数加 `legacyPadBlock` 参数，教学块传 `true`、`pq_xof`/Falcon 不传——**差异被保留并记录**，
+   没有悄悄修正。
+2. **ECDH/ECDSA 换错曲线此前静默算错**：`ecc_point_mul(2, G, secp256k1_p, 0)` 改前会在 secp256k1
+   上算出点；参数化后两入口先过 `ecc_require_p256`，不等 P-256 常量即抛
+   `ECC: curve parameters do not match secp256r1/P-256`。**这是行为变化**，已固化成
+   `tests/unit/ecc-curve-guard.test.ts`（3 例）。
+3. **扫描报告的一处事实要修正**：`demos/procedures/CMAC-AES.json` 里**没有** SM4 分支
+   （`CIPHER`/`cmac_mac` 均 0 处），原计划的「用 demo 的 SM4 分支对拍」没有对象，改用独立参考实现。
+4. 单块程序生成代码变长的取舍仍在（CMAC-SM4 单块 js 83→109、py 77→116；AES 表抽走后单块略降），
+   换来的是同一工作区里共享实现只留一份。
+
+### 219.3 门禁
+
+`verify:all` **RC=0**：模板 30/30、Demo 68/68、contract gate errors=0、`CLOSURE_CHECK ok names=317`、
+`DOC_INDEX_CHECK ok`、面板 chrome 0 错。
+全量单测：263 文件一次通过，另有 2 个 SLH 文件因 worker 启动超时未跑，`--maxWorkers=1` 补跑
+**2/2 文件 8 例通过**；合计 **265 文件 / 2685 例 / 1 跳过**。
+五套检索读数未变（30/30、29/30、14/15、9/10、8/10）。
+
+### 219.4 未做
+
+扫描报告第 13 组的 `hmac_sha256` 合并（会与 ECDSA 目录交叉）、逆向 AES 逆 S 盒（零副本，
+且新增 provide 名会让闭包名单过期）、Python 侧 SHAKE/EdDSA 的同类去重（本轮任务限定 JS）。
+
+## §220 新增 `proc_mode_ccm` 模板：CCM 的 Blocks+Procedure 入口（2026-12-03）
+
+### 220.1 做了什么
+
+CCM 此前只有原子块（`ccm_b0` / `ccm_cbc_mac` / `ccm_ctr` / `ccm_counter_block`）与一张演示，
+没有「一次拖入就得到整条 CCM」的入口。本轮按 `proc_mode_*` 既有做法加 **`proc_mode_ccm`**：
+
+- 参数：`key`(bytes) / `nonce`(int_list) / `aad`(int_list) / `msg`(bytes) / `tagLen`(int)；
+- 预填来自 `demos/procedures/CCM-Encrypt.json` 的 `CCM_Encrypt` 主过程（按过程名取，不按数组下标），
+  由 `scripts/build-mode-template-prefill.py` 生成 `mode-prefill.ts`，**不手写块图**；
+- 模板身份 29 → **30**，索引随之 400 → **401**（contract 288 / template 27 / compat 12 / native 74）。
+
+### 220.2 向量与断言
+
+`scripts/verify-templates.ts` 新增 CCM 用例，覆盖 **NIST SP 800-38C 附录 C Example 1/2/3**
+（tagLen 4/6/8，nonce 7/8/12 字节），期望值先用 pycryptodome `AES.MODE_CCM` 独立复算
+（`scripts/ccm-sp800-38c-vectors.py`，两套解释器各跑一次），再与附录对齐：三例全部一致。
+用例同时有**独立书写**的结构断言（语句链顺序、`out` 返回、`tagLen` 确实接到 `TAGLEN` 与截断长度），
+PY/JS 双语言跑。
+
+### 220.3 连带的计数同步（门禁强制）
+
+模板数 29→30 会让四处派生量同时变：`CONFORMANCE-INVENTORY`（模板身份 29→30、合并去重 314→315）、
+`docs/blocks/INDEX.md`(+en)、`README.md`(+zh)、`DEVELOPMENT.md`(+en)、`COVERAGE.md`(+en，
+其中 `coverage:check` 的「有 proc_* 模板 15」需改 16，否则门禁红）。
+单测里写死的历史计数按实测更新：索引 400→401、标签 396→400→397/401、带下拉 123→124、
+模板桶 26→27、有签名模板 21→22、原语索引 110→111、`localizedZh` 138→139、
+`exp-probe` witness 400→401。
+
+### 220.4 门禁
+
+`verify:all` **RC=0**（模板 30/30 PASS，含新 CCM 用例）；五套检索读数未变；
+全量单测 265 文件 / 2685 例 / 1 跳过。

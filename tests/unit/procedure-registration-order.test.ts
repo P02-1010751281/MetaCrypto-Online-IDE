@@ -70,6 +70,6 @@ describe('procedure 块注册顺序', () => {
 
   it('模板清单与注册表同源同序', () => {
     expect(TEMPLATE_TYPES).toEqual(Object.keys(TEMPLATE_REGISTRY));
-    expect(TEMPLATE_TYPES).toHaveLength(29);
+    expect(TEMPLATE_TYPES).toHaveLength(30);
   });
 });

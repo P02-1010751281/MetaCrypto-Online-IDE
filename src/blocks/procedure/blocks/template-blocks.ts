@@ -147,6 +147,9 @@ _makeTemplateBlock('proc_mode_ecb', [{ name: 'data', type: 'bytes' }, { name: 'k
 _makeTemplateBlock('proc_mode_cbc', [{ name: 'data', type: 'bytes' }, { name: 'key', type: 'bytes' }, { name: 'iv', type: 'bytes' }], 'bytes', MSG.PROC_MODE_CBC_LABEL || '🔧 CBC', 'mode');
 _makeTemplateBlock('proc_mode_ctr', [{ name: 'data', type: 'bytes' }, { name: 'key', type: 'bytes' }, { name: 'nonce', type: 'bytes' }], 'bytes', MSG.PROC_MODE_CTR_LABEL || '🔧 CTR', 'mode');
 _makeTemplateBlock('proc_mode_gcm', [{ name: 'key', type: 'bytes' }, { name: 'iv', type: 'int_list' }, { name: 'aad', type: 'int_list' }, { name: 'msg', type: 'bytes' }], 'bytes', MSG.PROC_MODE_GCM_LABEL || '🔧 AES-128-GCM', 'mode');
+// CCM 按 SP 800-38C §5.1 的参数表签名：nonce/aad 在原子块端口上是 IntList，tagLen 是字节数。
+// tagLen 必须是参数而不是常量：附录 C 的 Example 1/2/3 的标签长度分别是 4/6/8 字节。
+_makeTemplateBlock('proc_mode_ccm', [{ name: 'key', type: 'bytes' }, { name: 'nonce', type: 'int_list' }, { name: 'aad', type: 'int_list' }, { name: 'msg', type: 'bytes' }, { name: 'tagLen', type: 'int' }], 'bytes', MSG.PROC_MODE_CCM_LABEL || '🔧 AES-CCM', 'mode');
 _makeTemplateBlock('proc_ntt_vec', 'vec', 'int_list', MSG.PROC_NTT_VEC_LABEL || '🔧 NTT_Vec', 'pqc');
 _makeTemplateBlock('proc_pq_cbd', 'seed', 'seed', MSG.PROC_PQ_CBD_LABEL || '🔧 CBD_NTT_Vec', 'pqc');
 _makeTemplateBlock('proc_pq_mat_mul', 'mat', 'int_list', MSG.PROC_PQ_MAT_MUL_LABEL || '🔧 Scalar_Mat×Vec', 'pqc');

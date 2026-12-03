@@ -1,7 +1,7 @@
 # 积木块总览与标准依据入口
 
 
-**总块数**: 288 个唯一自定义块类型（29 个模板注册项，其中 3 个重叠；合并去重后 314 个类型）
+**总块数**: 288 个唯一自定义块类型（30 个模板注册项，其中 3 个重叠；合并去重后 315 个类型）
 
 本页是积木块文档的总览，不按篇幅表示能力权重。分类详情页使用统一的证据入口：标准原文与结构化条目说明规范内容，编辑器工具箱和代码生成说明实际可用的块，演示工作区说明可执行范围，覆盖矩阵和边界说明负责区分“已实现”“教学子集”和“尚未覆盖”。
 
@@ -89,7 +89,7 @@ GB/T 与 GM/T 条目是不同标准记录。标准信息公共服务平台将这
 | 公钥与椭圆曲线 | RSA、ECDH、ECDSA、EdDSA、SM2、SM9 | [ecc-sbox.md](ecc-sbox.md)、[numtheory.md](numtheory.md) |
 | 序列密码 | ZUC 状态变换、密钥流、EEA3/EIA3 | [zuc.md](zuc.md) |
 | 后量子密码 | ML-KEM/ML-DSA、SLH-DSA 与纠错码教学构件 | [post-quantum.md](post-quantum.md) |
-| 数学、编码与函数模板 | NTT、有限域、多项式、通用编码及 29 个模板注册项 | [numtheory.md](numtheory.md)、[data-encoding.md](data-encoding.md) |
+| 数学、编码与函数模板 | NTT、有限域、多项式、通用编码及 30 个模板注册项 | [numtheory.md](numtheory.md)、[data-encoding.md](data-encoding.md) |
 
 > 本表归纳能力家族，不逐一对应工具箱类别，也不提供可相加的小计；NTT 等共享原语会在多个算法族中复用。完整类型总数以 `ALL_BLOCK_TYPES` 的递归去重结果为准。
 

@@ -11,17 +11,17 @@
     }
   },
   "stats": {
-    "blockTypes": 400,
-    "localizedZh": 138,
+    "blockTypes": 401,
+    "localizedZh": 139,
     "creationErrors": [],
     "labelCoverage": {
       "en": {
-        "labeled": 396,
-        "total": 400
+        "labeled": 397,
+        "total": 401
       },
       "zh": {
-        "labeled": 396,
-        "total": 400
+        "labeled": 397,
+        "total": 401
       }
     },
     "unlabeled": {
@@ -13353,6 +13353,98 @@
             "name": "iv",
             "check": [
               "Bytes"
+            ]
+          }
+        ],
+        "outputCheck": [
+          "Bytes"
+        ]
+      }
+    },
+    {
+      "blockType": "proc_mode_ccm",
+      "objectType": "template",
+      "inputs": [],
+      "outputCheck": null,
+      "previousStatement": null,
+      "nextStatement": null,
+      "pythonTemplate": "",
+      "pythonDefinitions": [],
+      "labels": {
+        "en": [
+          "🔧 AES-CCM",
+          "proc_mode_ccm",
+          "message",
+          "key",
+          "bytes",
+          "nonce",
+          "int_list",
+          "aad",
+          "msg",
+          "tagLen",
+          "int",
+          "Do",
+          "return"
+        ],
+        "zh": [
+          "🔧 AES-CCM",
+          "proc_mode_ccm",
+          "消息",
+          "key",
+          "bytes",
+          "nonce",
+          "int_list",
+          "aad",
+          "msg",
+          "tagLen",
+          "int",
+          "执行",
+          "返回"
+        ]
+      },
+      "options": [
+        "bytes",
+        "int",
+        "int_list",
+        "key",
+        "message",
+        "poly",
+        "seed"
+      ],
+      "tooltips": {
+        "en": "Create a crypto-typed function wrapper for organizing complex cipher algorithms.",
+        "zh": "创建一个带密码学类型标注的函数封装块，用于组织复杂的密码算法。"
+      },
+      "signature": {
+        "inputs": [
+          {
+            "name": "key",
+            "check": [
+              "Bytes"
+            ]
+          },
+          {
+            "name": "nonce",
+            "check": [
+              "IntList"
+            ]
+          },
+          {
+            "name": "aad",
+            "check": [
+              "IntList"
+            ]
+          },
+          {
+            "name": "msg",
+            "check": [
+              "Bytes"
+            ]
+          },
+          {
+            "name": "tagLen",
+            "check": [
+              "Number"
             ]
           }
         ],

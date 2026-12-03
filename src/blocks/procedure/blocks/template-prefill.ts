@@ -6,6 +6,7 @@ import {
   MODE_CBC_BODY_STATE, MODE_CBC_RETURN_STATE,
   MODE_CTR_BODY_STATE, MODE_CTR_RETURN_STATE,
   MODE_GCM_BODY_STATE, MODE_GCM_RETURN_STATE,
+  MODE_CCM_BODY_STATE, MODE_CCM_RETURN_STATE,
   CRYPTO_ENCRYPT_BODY_STATE, CRYPTO_ENCRYPT_RETURN_STATE,
   CRYPTO_DECRYPT_BODY_STATE, CRYPTO_DECRYPT_RETURN_STATE,
 } from '../mode-prefill';
@@ -99,6 +100,12 @@ export const TEMPLATE_PREFILL: Record<string, TemplatePrefill> = {
   proc_mode_gcm: {
     bodyState: MODE_GCM_BODY_STATE as Blockly.serialization.blocks.State,
     returnState: MODE_GCM_RETURN_STATE as Blockly.serialization.blocks.State,
+    paramVarName: 'key',
+  },
+  // CCM（SP 800-38C §6.1）：CBC-MAC（B0 在块内构造）→ 掩码 S0 → CTR → 截断标签，返回 C‖T（t 由 tagLen 给定）
+  proc_mode_ccm: {
+    bodyState: MODE_CCM_BODY_STATE as Blockly.serialization.blocks.State,
+    returnState: MODE_CCM_RETURN_STATE as Blockly.serialization.blocks.State,
     paramVarName: 'key',
   },
   // PBKDF2：1000 次空循环起始骨架（password 参数）；未实现 PRF/派生计算。

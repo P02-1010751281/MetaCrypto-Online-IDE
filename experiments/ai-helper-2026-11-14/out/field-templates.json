@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T07:07:25.769Z",
+  "generatedAt": "2026-12-03T01:17:52.355Z",
   "stats": {
     "blocks": 288,
     "withTemplate": 288,
@@ -2713,7 +2713,7 @@
     },
     {
       "type": "falcon_samplerz",
-      "template": "falconSamplerZ()[\"sampler_z\"](zzsigv_MU, zzsigv_SIGMA, zzsigv_RANDOMBYTES)",
+      "template": "falcon_sampler_z_bytes(zzsigv_MU, zzsigv_SIGMA, zzsigv_RANDOMBYTES)",
       "error": null,
       "io": {
         "output": true,
@@ -2726,7 +2726,7 @@
       "invisible": [],
       "constant": [],
       "unprobed": [],
-      "fieldized": "falconSamplerZ()[\"sampler_z\"](zzsigv_MU, zzsigv_SIGMA, zzsigv_RANDOMBYTES)"
+      "fieldized": "falcon_sampler_z_bytes(zzsigv_MU, zzsigv_SIGMA, zzsigv_RANDOMBYTES)"
     },
     {
       "type": "falcon_samplerz_stream",

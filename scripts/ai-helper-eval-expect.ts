@@ -56,7 +56,7 @@ export const MIN_DEMO_BLOCKS = 2;
 /**
  * `blocks` 档的答案单位：声明「答案对象属于哪个命名空间」——
  *   `contract`：契约块（288 个，索引里 `objectType: 'contract'`）；
- *   `template`：procedure 模板（能由基元搭出的组合，29 个）。
+ *   `template`：procedure 模板（能由基元搭出的组合，30 个）。
  * 注意它**不表示代数上是否可约**：契约里也有整算法黑盒（`rsa_sign`、`mldsa_sign`），
  * 它们仍是单个契约对象。原语/整算法那一维属于块层审计（状态文档 §8–§11），不在这格里。
  * 裸 `string[]`（旧集）记空串 = 未声明。

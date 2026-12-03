@@ -13,7 +13,7 @@
 
 - 🔮 **后量子密码** — 以格基密码为核心，覆盖 NTT/INTT、编码压缩、SampleNTT 等公共原语与算法阶段
 - 🔐 **密码学教学覆盖** — AES/SM4 轮函数与分组模式、S-Box 与位运算、哈希函数（SM3/SHA/HMAC）和数论运算
-- 🧮 **算法模板** — 29 个预填教学起始模板；拖出后仍需按标注补全参数或算法步骤
+- 🧮 **算法模板** — 30 个预填教学起始模板；拖出后仍需按标注补全参数或算法步骤
 - ✅ **标准向量与回归检查** — 函数模板做结构与可执行性检查，60 个 demo 在 Python 与 JavaScript 下登记输出回归；SM4/SM3/SM2/ML-KEM 等选定用例与标准向量核对；不代表算法认证
 - 🧩 **可视化编程** — 拖拽积木块，像搭乐高一样写密码学代码
 - 🌐 **多语言** — 中英文界面，Blockly 积木块同步切换
@@ -120,9 +120,9 @@ demos/                          # Blockly 工作区示例（含官方向量期�
 | 椭圆曲线与公钥 | EdDSA、ECDSA、ECDH、X25519、SM2、SM9 与曲线/点运算 |
 | 序列密码 | ZUC 状态变换、密钥流及 EEA3 构件 |
 | 后量子密码 | ML-KEM/ML-DSA 格基构件与阶段；另含 SLH-DSA、纠错码教学构件 |
-| 函数与 Blockly 内置类目 | 29 个函数模板；17 个工具箱类目中有 5 个含 Blockly 内置积木 |
+| 函数与 Blockly 内置类目 | 30 个函数模板；17 个工具箱类目中有 5 个含 Blockly 内置积木 |
 
-> 计数：`ALL_BLOCK_TYPES` 去重后 **224** 个活动块类型，29 个函数模板在 224 内的 3 个 `crypto_*` 之外再加 26 个 `proc_*`，合并去重共 **250**；兼容身份 `ctrl_assign` 两边都不计。工具箱 17 个类目：基础变量、基础数学全部是 Blockly 内置积木，控制流编排、数组空间、数据处理与转换由内置积木与项目块混用，其余 12 个全部是项目块。口径与逐条清单见 [CONFORMANCE-INVENTORY.md](docs/standards/CONFORMANCE-INVENTORY.md)，由 `npm run verify:templates` 与 `tests/unit/toolbox-category-taxonomy.test.ts` 守住；数字随主分支变动，`v2.0.0` tag 树为 222 / 248。教学用途，不构成 CAVP/ACVTS、CMVP/FIPS 140-3 认证或形式化验证声明。
+> 计数：`ALL_BLOCK_TYPES` 去重后 **224** 个活动块类型，30 个函数模板在 224 内的 3 个 `crypto_*` 之外再加 27 个 `proc_*`，合并去重共 **251**；兼容身份 `ctrl_assign` 两边都不计。工具箱 17 个类目：基础变量、基础数学全部是 Blockly 内置积木，控制流编排、数组空间、数据处理与转换由内置积木与项目块混用，其余 12 个全部是项目块。口径与逐条清单见 [CONFORMANCE-INVENTORY.md](docs/standards/CONFORMANCE-INVENTORY.md)，由 `npm run verify:templates` 与 `tests/unit/toolbox-category-taxonomy.test.ts` 守住；数字随主分支变动，`v2.0.0` tag 树为 222 / 248。教学用途，不构成 CAVP/ACVTS、CMVP/FIPS 140-3 认证或形式化验证声明。
 
 浏览器内负责 Blockly 编辑、代码生成与用户试用；可信随机性评估、统计检验、隔离执行与最终报告由 `metacrypt_server` 后端承担。
 

@@ -91,7 +91,7 @@ describe('索引新鲜度', () => {
     expect(readFileSync(PRODUCT_INDEX)).toEqual(readFileSync(ARCHIVE_INDEX));
   });
 
-  it('规模与块清单一致（400 块 = 契约 288 ∪ 已注册 112、中英标签各 396、123 个块带下拉选项）', () => {
+  it('规模与块清单一致（401 块 = 契约 288 ∪ 已注册 113、中英标签各 397、124 个块带下拉选项）', () => {
     // 257 → 261（2026-11-28）：索引此前未跟上两次已提交的块登记——`falcon_samplerz`
     // （§197）与 `data_int_list_to_words32`（bf90dc3）都在代码里但没进索引；本次重建补上这 2 块，
     // 再加上新增的 `falcon_compress` / `falcon_decompress`（§199），合计 257 + 4 = 261。
@@ -124,30 +124,30 @@ describe('索引新鲜度', () => {
     // 基元并入；中英标签齐备，`localizedZh` 38 → 46。
     // 2026-12-02：口径回到「契约键 ∪ 已注册块」。2026-12-01 那句「实验性索引器（那会得到 400 型）」
     // 撤掉——`R3-ABSENCE-CONTRACT.md` §2.5 记有 owner 2026-11-26 的授权与验收读数：只按契约建索引，
-    // 26 个 `proc_*` 模板（用户能从「加密模板」勾选后拖进工作区）与 86 个 Blockly 原生块会被答成
+    // 27 个 `proc_*` 模板（用户能从「加密模板」勾选后拖进工作区）与 86 个 Blockly 原生块会被答成
     // 「库里没有」。288 只是契约键数，索引覆盖的是用户真能拖进工作区的块。现在的拆法：
-    // 契约 288 键 ⊆ 索引，另加 112 个已注册但不在契约里的块。其中 26 个 `proc_*` 模板没有插槽端口，
-    // 2026-12-02 起按**函数签名**（`signature`）参与结构化筛选：23 个能映射（3 个 `seed` 参数不映射），
+    // 契约 288 键 ⊆ 索引，另加 113 个已注册但不在契约里的块。其中 27 个 `proc_*` 模板没有插槽端口，
+    // 2026-12-02 起按**函数签名**（`signature`）参与结构化筛选：22 个能映射（5 个参数含未映射域类型），
     // 签名只进过滤、不进打分（见 `template-signature.test.ts`）。
-    // 三席评审（advisory-r5）一致选这一口径；`localizedZh` 46 → 138 是 112 个新块带来的派生量。
-    expect(index.stats.blockTypes).toBe(400);
-    expect(index.blocks).toHaveLength(400);
-    expect(index.stats.labelCoverage.en).toEqual({ labeled: 396, total: 400 });
-    expect(index.stats.labelCoverage.zh).toEqual({ labeled: 396, total: 400 });
+    // 三席评审（advisory-r5）一致选这一口径；`localizedZh` 46 → 139 是 113 个新块带来的派生量。
+    expect(index.stats.blockTypes).toBe(401);
+    expect(index.blocks).toHaveLength(401);
+    expect(index.stats.labelCoverage.en).toEqual({ labeled: 397, total: 401 });
+    expect(index.stats.labelCoverage.zh).toEqual({ labeled: 397, total: 401 });
     // 缺显示文本的 4 个是 Blockly 原生块，不是漏采。
     expect(index.stats.unlabeled.en).toEqual(['ctrl_assign', 'logic_compare', 'math_arithmetic', 'text']);
-    expect(index.stats.localizedZh).toBe(138);
-    expect(index.blocks.filter((block) => block.options.length > 0)).toHaveLength(123);
+    expect(index.stats.localizedZh).toBe(139);
+    expect(index.blocks.filter((block) => block.options.length > 0)).toHaveLength(124);
     expect(index.stats.creationErrors).toHaveLength(0);
   });
 
-  it('对象层级分桶：契约 288 / 模板 26 / 兼容身份 12 / 原生 74', () => {
+  it('对象层级分桶：契约 288 / 模板 27 / 兼容身份 12 / 原生 74', () => {
     // 分层的用处：期望值校验要判「答案单位与对象层级一致」，而 `compat` 必须与 `native` 分开——
     // `cmac_mac` 是退役复合块，`text` 是 Blockly 原生块，两者都不是契约原子块但原因不同。
     const count = (objectType: string): number =>
       index.blocks.filter((block) => block.objectType === objectType).length;
     expect(count('contract')).toBe(288);
-    expect(count('template')).toBe(26);
+    expect(count('template')).toBe(27);
     expect(count('compat')).toBe(12);
     expect(count('native')).toBe(74);
     expect(index.blocks.filter((block) => block.objectType === undefined)).toEqual([]);

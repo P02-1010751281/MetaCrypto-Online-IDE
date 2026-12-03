@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""从 Demo 生成 4 个分组模式模板的预填 state（proc_mode_ecb/cbc/ctr/gcm）。
+"""从 Demo 生成 5 个分组模式模板的预填 state（proc_mode_ecb/cbc/ctr/gcm/ccm）。
 
 与 hash 模板同一条路线：预填不是手写块图，而是 Demo 里的原子组合图。差别在于
 Mode-ECB/CBC/CTR 的 Demo **没有参数**（data/key/iv/nonce 是过程内 data_value 常量），
@@ -12,6 +12,9 @@ Mode-ECB/CBC/CTR 的 Demo **没有参数**（data/key/iv/nonce 是过程内 data
 
 CTR 不做补零也无需整块守卫（§6.5 允许末块部分），只去掉参数常量。
 GCM 的 Demo 本来就有 4 个参数，body/RETURN 原样使用（SP 800-38D §7.1）。
+CCM 的 Demo 有 5 个参数（key/nonce/aad/msg/tagLen，SP 800-38C §5.1/§6.1），主过程
+`CCM_Encrypt` 不含参数常量语句，body/RETURN 原样使用；demo 里的 B0/AAD 前缀等辅助过程
+不被主过程调用，因此不进入模板。
 
 用法：python3 scripts/build-mode-template-prefill.py  # 就地重写 mode-prefill.ts
 """
@@ -32,6 +35,7 @@ HEADER = '''/**
  *   CBC  SP 800-38A §6.2：C_i = CIPH_K(P_i ⊕ C_{i-1})，C_0 = IV
  *   CTR  SP 800-38A §6.5：O_j = CIPH_K(T_j)，C_j = P_j ⊕ O_j
  *   GCM  SP 800-38D §7.1：H → J0 → GCTR → GHASH → T，返回 C‖T（t=128）
+ *   CCM  SP 800-38C §6.1：CBC-MAC（B0 在块内构造）→ 掩码 S0 → CTR → 截断标签，返回 C‖T（t 由参数给定）
  *
  * ECB/CBC 按 §5.2「明文位数须为分组长度 b 的正整数倍」处理：不替调用方补零，
  * 空输入或非整块输入由 `ctrl_abort` 直接中止——填充是调用方的责任（pad_pkcs7 / pad_zero），
@@ -44,6 +48,20 @@ def load_demo(name: str, index: int = 0) -> tuple[dict, dict[str, str]]:
     data = json.loads((ROOT / "demos/procedures" / name).read_text(encoding="utf-8"))
     id2name = {item["id"]: item["name"] for item in (data.get("variables") or [])}
     return data["blocks"]["blocks"][index], id2name
+
+
+def load_proc(name: str, proc_name: str) -> tuple[dict, dict[str, str]]:
+    """按过程名取 Demo 里的某个 procedures_defreturn。
+
+    CCM Demo 有 8 个过程，模板只取主过程 `CCM_Encrypt`；按顶层数组下标取会在 Demo
+    增删辅助过程时静默拿到别的过程，所以按 NAME 字段取。
+    """
+    data = json.loads((ROOT / "demos/procedures" / name).read_text(encoding="utf-8"))
+    id2name = {item["id"]: item["name"] for item in (data.get("variables") or [])}
+    for block in data["blocks"]["blocks"]:
+        if (block.get("fields") or {}).get("NAME") == proc_name:
+            return block, id2name
+    raise SystemExit(f"{name}: 未找到过程 {proc_name}")
 
 
 def var_name(field) -> str | None:
@@ -232,6 +250,16 @@ def main() -> None:
     gcm_body = convert((gcm_proc["inputs"])["STACK"]["block"], gcm_vars, {})
     gcm_return = convert((gcm_proc["inputs"])["RETURN"]["block"], gcm_vars, {})
 
+    # CCM（SP 800-38C §6.1）：主过程 CCM_Encrypt 的原子组合——CBC-MAC（B0 在块内）→ 掩码 S0 → CTR → C‖T。
+    # 参数由模板提供（key/nonce/aad/msg/tagLen），主过程里没有参数常量语句，因此 body/RETURN 原样搬运。
+    ccm_proc, ccm_vars = load_proc("CCM-Encrypt.json", "CCM_Encrypt")
+    ccm_params = {p["name"] for p in (ccm_proc.get("extraState") or {}).get("params") or []}
+    shadowed = ccm_params & {assigned_name(s, ccm_vars) for s in statements(ccm_proc)}
+    if shadowed:
+        raise SystemExit(f"CCM_Encrypt 里出现参数常量赋值，模板参数会被覆盖: {sorted(shadowed)}")
+    ccm_body = convert((ccm_proc["inputs"])["STACK"]["block"], ccm_vars, {})
+    ccm_return = convert((ccm_proc["inputs"])["RETURN"]["block"], ccm_vars, {})
+
     acc_return = var_get("acc")
     states = [
         ("MODE_ECB_BODY_STATE", ecb),
@@ -242,6 +270,8 @@ def main() -> None:
         ("MODE_CTR_RETURN_STATE", acc_return),
         ("MODE_GCM_BODY_STATE", gcm_body),
         ("MODE_GCM_RETURN_STATE", gcm_return),
+        ("MODE_CCM_BODY_STATE", ccm_body),
+        ("MODE_CCM_RETURN_STATE", ccm_return),
         ("CRYPTO_ENCRYPT_BODY_STATE", crypto_encrypt),
         ("CRYPTO_ENCRYPT_RETURN_STATE", acc_return),
         ("CRYPTO_DECRYPT_BODY_STATE", crypto_decrypt),

@@ -2,18 +2,18 @@
   "schemaVersion": 2,
   "index": {
     "path": "experiments/ai-helper-2026-11-14/out/block-index.json",
-    "blockTypes": 400,
+    "blockTypes": 401,
     "labelCoverage": {
       "en": {
-        "labeled": 396,
-        "total": 400
+        "labeled": 397,
+        "total": 401
       },
       "zh": {
-        "labeled": 396,
-        "total": 400
+        "labeled": 397,
+        "total": 401
       }
     },
-    "localizedZh": 138
+    "localizedZh": 139
   },
   "counts": {
     "blocks": 15,
@@ -966,7 +966,7 @@
           ]
         },
         {
-          "blockType": "proc_mode_gcm",
+          "blockType": "proc_mode_ccm",
           "score": 9.3,
           "matched": [
             {
