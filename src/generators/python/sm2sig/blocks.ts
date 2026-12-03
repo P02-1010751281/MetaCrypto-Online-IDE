@@ -2,8 +2,12 @@
  * SM2 数字签名原子块 Python 代码生成器
  * GB/T 32918.2-2016（附录 A 示例 1，Fp-256 测试曲线）
  *
- * 内嵌全套（一次 provideFunction_ 注册去重）：
+ * 内嵌：
  *   sm3_hash  —— 复用 hash/sm3.ts 的 registerSm3Hash()（GB/T 32905）
+ *   sm2_params/sm2_to_big/sm2_big_to_bytes/sm2_mod_inverse/
+ *   sm2_point_double/sm2_point_add/sm2_point_mul
+ *             —— 抽到 ../sm2/core.ts 共享，与加密族按名去重（同一工作区只发射一份）
+ *   sm2_public_key_is_valid —— 检曲线方程 + n·P 是否为无穷远点
  *   sm2_za    —— ZA = SM3(ENTLA ‖ IDA ‖ a ‖ b ‖ Gx ‖ Gy ‖ PAx ‖ PAy)
  *   sm2_sign  —— e = SM3(ZA ‖ M)；r/s 公式；输出 r‖s 各 32 字节大端
  *   sm2_verify —— 校验 PA；t = (r+s) mod n，[s]G + [t]PA，R = (e + x0') mod n == r
@@ -11,69 +15,14 @@
  */
 import { pythonGenerator, Order } from 'blockly/python';
 import { registerSm3Hash } from '../hash/sm3';
+import { registerSm2Core } from '../sm2/core';
 import type { Block } from 'blockly/core';
 
-/** SM2 全套内嵌函数（sm2_za/sm2_sign/sm2_verify 及共享 sm3_hash 均在模块作用域，driver 可直接调用） */
+/** SM2 签名全套内嵌函数（sm2_za/sm2_sign/sm2_verify 及共享 sm3_hash 均在模块作用域，driver 可直接调用） */
 function registerSm2(): string {
   const sm3 = registerSm3Hash();
+  registerSm2Core();
   return pythonGenerator.provideFunction_('sm2_sign', [
-    'def sm2_params():',
-    '    return {',
-    '        "p": 0x8542D69E4C044F18E8B92435BF6FF7DE457283915C45517D722EDB8B08F1DFC3,',
-    '        "a": 0x787968B4FA32C3FD2417842E73BBFEFF2F3C848B6831D7E0EC65228B3937E498,',
-    '        "b": 0x63E4C6D3B23B0C849CF84241484BFE48F61D59A5B16BA06E6E12D1DA27C5249A,',
-    '        "n": 0x8542D69E4C044F18E8B92435BF6FF7DD297720630485628D5AE74EE7C32E79B7,',
-    '        "gx": 0x421DEBD61B62EAB6746434EBC3CC315E32220B3BADD50BDC4C4E6C147FEDD43D,',
-    '        "gy": 0x0680512BCBB42C07D47349D2153B70C4E5D7FDFCBFA36EA1A85841B9E46E09A2,',
-    '    }',
-    '',
-    'def sm2_to_big(v):',
-    '    if isinstance(v, int) and not isinstance(v, bool):',
-    '        return v',
-    '    if isinstance(v, str):',
-    '        return int(v, 16)',
-    '    return int.from_bytes(bytes(v), "big")',
-    '',
-    'def sm2_big_to_bytes(x, length):',
-    '    return [(x >> (8 * (length - 1 - i))) & 0xFF for i in range(length)]',
-    '',
-    'def sm2_mod_inverse(a, m):',
-    '    return pow(a % m, -1, m)',
-    '',
-    'def sm2_point_double(P):',
-    '    C = sm2_params()',
-    '    if P is None or P[1] == 0:',
-    '        return None',
-    '    lam = ((3 * P[0] * P[0] + C["a"]) * sm2_mod_inverse(2 * P[1], C["p"])) % C["p"]',
-    '    x3 = (lam * lam - 2 * P[0]) % C["p"]',
-    '    y3 = (lam * (P[0] - x3) - P[1]) % C["p"]',
-    '    return (x3, y3)',
-    '',
-    'def sm2_point_add(P, Q):',
-    '    C = sm2_params()',
-    '    if P is None:',
-    '        return Q',
-    '    if Q is None:',
-    '        return P',
-    '    if P[0] == Q[0]:',
-    '        if (P[1] + Q[1]) % C["p"] == 0:',
-    '            return None',
-    '        return sm2_point_double(P)',
-    '    lam = ((Q[1] - P[1]) * sm2_mod_inverse((Q[0] - P[0]) % C["p"], C["p"])) % C["p"]',
-    '    x3 = (lam * lam - P[0] - Q[0]) % C["p"]',
-    '    y3 = (lam * (P[0] - x3) - P[1]) % C["p"]',
-    '    return (x3, y3)',
-    '',
-    'def sm2_point_mul(k, P):',
-    '    R = None',
-    '    Q = P',
-    '    while k > 0:',
-    '        if k & 1:',
-    '            R = sm2_point_add(R, Q)',
-    '        Q = sm2_point_double(Q)',
-    '        k >>= 1',
-    '    return R',
-    '',
     'def sm2_public_key_is_valid(P):',
     '    C = sm2_params()',
     '    x, y = P',

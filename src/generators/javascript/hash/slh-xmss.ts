@@ -11,46 +11,17 @@
  */
 import { javascriptGenerator, Order } from 'blockly/javascript';
 import type { Block } from 'blockly/core';
-import { registerKeccakF1600 } from './helpers';
+import { registerShakeXOF } from './shake';
 
-/** 与 hashbased.ts 同 key 同内容的 SHAKE256 XOF（provideFunction_ 幂等去重） */
+/**
+ * SHAKE256 XOF（rate 136）适配器：算法实现只在 hash/shake.ts 一份，
+ * legacyPadBlock = true 保持旧教学块（本文件与 slh-sign.ts）合并前的边界填充输出。
+ */
 export function registerSlhShake(): string {
-  const keccakFName = registerKeccakF1600();
-  return javascriptGenerator.provideFunction_('shakeXOF', [
+  const shake = registerShakeXOF();
+  return javascriptGenerator.provideFunction_('slhShake', [
     'function ' + javascriptGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(inp, outBytes, rate) {',
-    '  if (typeof inp === "string") inp = new TextEncoder().encode(inp);',
-    '  else if (Array.isArray(inp)) inp = Uint8Array.from(inp);',
-    '  let state = new Array(25).fill(0n);',
-    '  let padLen = rate - (inp.length % rate);',
-    '  if (padLen === 1) padLen += rate;',
-    '  let padded = new Uint8Array(inp.length + padLen);',
-    '  padded.set(inp);',
-    '  padded[inp.length] = 0x1F;',
-    '  padded[padded.length - 1] ^= 0x80;',
-    '  let absorb = 0;',
-    '  while (absorb < padded.length) {',
-    '    for (let j = 0; j < rate; j += 8) {',
-    '      let w = 0n;',
-    '      for (let b = 0; b < 8 && (absorb + j + b) < padded.length; b++) {',
-    '        w |= BigInt(padded[absorb + j + b]) << BigInt(8 * b);',
-    '      }',
-    '      state[j / 8] ^= w;',
-    '    }',
-    '    state = ' + keccakFName + '(state);',
-    '    absorb += rate;',
-    '  }',
-    '  let out = new Uint8Array(outBytes);',
-    '  let cursor = 0;',
-    '  while (cursor < outBytes) {',
-    '    for (let j = 0; j < rate && cursor < outBytes; j += 8) {',
-    '      let w = state[j / 8];',
-    '      for (let b = 0; b < 8 && cursor < outBytes; b++) {',
-    '        out[cursor++] = Number((w >> BigInt(8 * b)) & 0xFFn);',
-    '      }',
-    '    }',
-    '    if (cursor < outBytes) state = ' + keccakFName + '(state);',
-    '  }',
-    '  return out;',
+    '  return ' + shake + '(inp, outBytes, rate, true);',
     '}',
   ]);
 }

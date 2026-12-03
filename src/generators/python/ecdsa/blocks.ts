@@ -4,10 +4,12 @@
  *
  * 内嵌（与 JS 生成器同构，官方向量 RFC 6979 A.2.5 sample/test 全 PASS）：
  * - P-256 参数 + Weierstrass 点加/点乘（pow(x, -1, m) 模逆）
+ *   点运算抽到 ../ecc/weierstrass.ts 共享（与 ECDH 共用一份，入口校验曲线必须为 P-256）
  * - RFC 6979 §3.2 确定性 k；z = bits2int(SHA-256(msg))；bits2octets = (z mod n)
  * - hmac_sha256 与 remaining.ts 同体注册（provideFunction_ 按名去重）
  */
 import { pythonGenerator, Order } from 'blockly/python';
+import { registerEccP256PointOps } from '../ecc/weierstrass';
 import type { Block } from 'blockly/core';
 
 /** HMAC-SHA256（与 remaining.ts hash_hmac SHA-256 分支同体，按名去重） */
@@ -16,43 +18,6 @@ function registerHmacSha256(): string {
     'def ' + pythonGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(key, msg):',
     '    import hmac, hashlib',
     "    return hmac.new(key, msg, 'sha256').digest()",
-  ]);
-}
-
-/** Weierstrass 点加（仿射，模逆除法）；无穷远点用 None 表示 */
-function registerEcdsaPointAdd(): string {
-  return pythonGenerator.provideFunction_('ecdsa_point_add', [
-    'def ' + pythonGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(P1, P2, p, a):',
-    '    if P1 is None:',
-    '        return P2',
-    '    if P2 is None:',
-    '        return P1',
-    '    x1, y1 = P1',
-    '    x2, y2 = P2',
-    '    if x1 == x2 and (y1 + y2) % p == 0:',
-    '        return None',
-    '    if x1 == x2 and y1 == y2:',
-    '        lam = (3 * x1 * x1 + a) * pow(2 * y1, -1, p) % p',
-    '    else:',
-    '        lam = (y2 - y1) * pow(x2 - x1, -1, p) % p',
-    '    x3 = (lam * lam - x1 - x2) % p',
-    '    y3 = (lam * (x1 - x3) - y1) % p',
-    '    return (x3, y3)',
-  ]);
-}
-
-/** 标量倍点（double-and-add） */
-function registerEcdsaPointMul(): string {
-  return pythonGenerator.provideFunction_('ecdsa_point_mul', [
-    'def ' + pythonGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(k, G, p, a):',
-    '    R = None',
-    '    Q = G',
-    '    while k > 0:',
-    '        if k & 1:',
-    '            R = ecdsa_point_add(R, Q, p, a)',
-    '        Q = ecdsa_point_add(Q, Q, p, a)',
-    '        k >>= 1',
-    '    return R',
   ]);
 }
 
@@ -93,7 +58,7 @@ function registerEcdsaSign(): string {
     '            break',
     "        K = hmac_sha256(K, V + b'\\x00')",
     '        V = hmac_sha256(K, V)',
-    '    R = ecdsa_point_mul(k, (GX, GY), P, A)',
+    '    R = ecc_point_mul(k, (GX, GY), P, A)',
     '    r = R[0] % N',
     '    s = pow(k, -1, N) * (z + r * x) % N',
     "    if r == 0 or s == 0: raise ValueError('ECDSA deterministic signature generation failed')",
@@ -128,9 +93,9 @@ function registerEcdsaVerify(): string {
     '    w = pow(s, -1, N)',
     '    u1 = z * w % N',
     '    u2 = r * w % N',
-    '    P1 = ecdsa_point_mul(u1, (GX, GY), P, A)',
-    '    P2 = ecdsa_point_mul(u2, Q, P, A)',
-    '    Pt = ecdsa_point_add(P1, P2, P, A)',
+    '    P1 = ecc_point_mul(u1, (GX, GY), P, A)',
+    '    P2 = ecc_point_mul(u2, Q, P, A)',
+    '    Pt = ecc_point_add(P1, P2, P, A)',
     '    if Pt is None:',
     '        return False',
     '    return Pt[0] % N == r',
@@ -141,8 +106,7 @@ pythonGenerator.forBlock['ecdsa_sign'] = function (block: Block): [string, numbe
   const priv = pythonGenerator.valueToCode(block, 'PRIV', Order.ATOMIC) || '[]';
   const msg = pythonGenerator.valueToCode(block, 'MSG', Order.ATOMIC) || '""';
   registerHmacSha256();
-  registerEcdsaPointAdd();
-  registerEcdsaPointMul();
+  registerEccP256PointOps();
   const fn = registerEcdsaSign();
   return ['bytes(' + fn + '(' + priv + ', ' + msg + '))', Order.ATOMIC];
 };
@@ -152,8 +116,7 @@ pythonGenerator.forBlock['ecdsa_verify'] = function (block: Block): [string, num
   const pub = pythonGenerator.valueToCode(block, 'PUB', Order.ATOMIC) || '[]';
   const sig = pythonGenerator.valueToCode(block, 'SIG', Order.ATOMIC) || '[]';
   registerHmacSha256();
-  registerEcdsaPointAdd();
-  registerEcdsaPointMul();
+  registerEccP256PointOps();
   const fn = registerEcdsaVerify();
   return [fn + '(' + msg + ', ' + pub + ', ' + sig + ')', Order.ATOMIC];
 };

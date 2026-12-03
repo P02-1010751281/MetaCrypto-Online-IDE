@@ -2,10 +2,11 @@
  * SM2 公钥加密原子块 JavaScript 代码生成器
  * GB/T 32918.4-2016（附录 A 示例 2，Fp-256 测试曲线）
  *
- * 内嵌全套（一次 provideFunction_ 注册去重）：
+ * 内嵌：
  *   sm3Hash —— 复用 hash/sm3.ts 的 registerSm3Hash()（GB/T 32905）
  *   sm2Params/sm2ToBig/sm2BigToBytes/sm2Mod/sm2ModInverse/
- *   sm2PointDouble/sm2PointAdd/sm2PointMul —— Fp-256 点运算（BigInt）
+ *   sm2PointDouble/sm2PointAdd/sm2PointMul
+ *           —— 抽到 ../sm2/core.ts 共享，与签名族按名去重（同一工作区只发射一份）
  *   sm2Kdf  —— GB/T 32918.3 SM3-KDF（ct 4 字节大端计数，从 1 起）
  *   sm2Encrypt —— C1 = 04‖x1‖y1，C2 = M⊕KDF(x2‖y2,klen)，C3 = SM3(x2‖M‖y2)，
  *                 输出 C1‖C3‖C2 hex 字符串
@@ -14,85 +15,14 @@
  */
 import { javascriptGenerator, Order } from 'blockly/javascript';
 import { registerSm3Hash } from '../hash/sm3';
+import { registerSm2Core } from '../sm2/core';
 import type { Block } from 'blockly/core';
 
 /** SM2 加密全套内嵌函数（sm2Encrypt/sm2Decrypt 均在模块作用域，driver 可直接调用） */
 function registerSm2Enc(): string {
   const sm3 = registerSm3Hash();
+  registerSm2Core();
   return javascriptGenerator.provideFunction_('sm2Encrypt', [
-    '// ── SM2 Fp-256 测试曲线（GB/T 32918.4-2016 附录 A 示例 2）──',
-    'function sm2Params() {',
-    '  return {',
-    '    p: BigInt("0x8542d69e4c044f18e8b92435bf6ff7de457283915c45517d722edb8b08f1dfc3"),',
-    '    a: BigInt("0x787968b4fa32c3fd2417842e73bbfeff2f3c848b6831d7e0ec65228b3937e498"),',
-    '    b: BigInt("0x63e4c6d3b23b0c849cf84241484bfe48f61d59a5b16ba06e6e12d1da27c5249a"),',
-    '    n: BigInt("0x8542d69e4c044f18e8b92435bf6ff7dd297720630485628d5ae74ee7c32e79b7"),',
-    '    gx: BigInt("0x421debd61b62eab6746434ebc3cc315e32220b3badd50bdc4c4e6c147fedd43d"),',
-    '    gy: BigInt("0x0680512bcbb42c07d47349d2153b70c4e5d7fdfcbfa36ea1a85841b9e46e09a2")',
-    '  };',
-    '}',
-    '',
-    'function sm2ToBig(v) {',
-    '  if (typeof v==="bigint") return v;',
-    '  if (typeof v==="string") return BigInt("0x"+v.replace(/^0x/,""));',
-    '  var r=0n;',
-    '  for (var i=0;i<v.length;i++) r=(r<<8n)|BigInt(v[i]);',
-    '  return r;',
-    '}',
-    '',
-    'function sm2BigToBytes(x,len) {',
-    '  var out=new Array(len);',
-    '  for (var i=0;i<len;i++) out[len-1-i]=Number((x>>BigInt(8*i))&0xFFn);',
-    '  return out;',
-    '}',
-    '',
-    'function sm2Mod(a,m) { return ((a%m)+m)%m; }',
-    '',
-    '// BigInt 扩展欧几里得模逆',
-    'function sm2ModInverse(a,m) {',
-    '  a=sm2Mod(a,m);',
-    '  var old_r=a,r=m,old_s=1n,s=0n,q,tmp;',
-    '  while (r!==0n) {',
-    '    q=old_r/r;',
-    '    tmp=r; r=old_r-q*r; old_r=tmp;',
-    '    tmp=s; s=old_s-q*s; old_s=tmp;',
-    '  }',
-    '  return sm2Mod(old_s,m);',
-    '}',
-    '',
-    'function sm2PointDouble(P) {',
-    '  var C=sm2Params();',
-    '  if (P===null||P.y===0n) return null;',
-    '  var lam=sm2Mod((3n*P.x*P.x+C.a)*sm2ModInverse(2n*P.y,C.p),C.p);',
-    '  var x3=sm2Mod(lam*lam-2n*P.x,C.p);',
-    '  var y3=sm2Mod(lam*(P.x-x3)-P.y,C.p);',
-    '  return {x:x3,y:y3};',
-    '}',
-    '',
-    'function sm2PointAdd(P,Q) {',
-    '  var C=sm2Params();',
-    '  if (P===null) return Q;',
-    '  if (Q===null) return P;',
-    '  if (P.x===Q.x) {',
-    '    if (sm2Mod(P.y+Q.y,C.p)===0n) return null;',
-    '    return sm2PointDouble(P);',
-    '  }',
-    '  var lam=sm2Mod((Q.y-P.y)*sm2ModInverse(sm2Mod(Q.x-P.x,C.p),C.p),C.p);',
-    '  var x3=sm2Mod(lam*lam-P.x-Q.x,C.p);',
-    '  var y3=sm2Mod(lam*(P.x-x3)-P.y,C.p);',
-    '  return {x:x3,y:y3};',
-    '}',
-    '',
-    'function sm2PointMul(k,P) {',
-    '  var R=null,Q=P;',
-    '  while (k>0n) {',
-    '    if (k&1n) R=sm2PointAdd(R,Q);',
-    '    Q=sm2PointDouble(Q);',
-    '    k>>=1n;',
-    '  }',
-    '  return R;',
-    '}',
-    '',
     '// GB/T 32918.3 SM3-KDF：t = H(Z‖00000001) ‖ H(Z‖00000002) ‖ ... 截断到 klen 位',
     'function sm2Kdf(z,klen) {',
     '  var out=[],ct=1;',

@@ -5,8 +5,10 @@
  * Montgomery ladder（p = 2^255-19, a24 = 121665）：
  *   k 解码后 clamp（低 3 位 + 最高位清 0、位 254 置 1）；u 坐标清位 255（RFC decodeUCoordinate）。
  *   z2=0 时按 RFC 的 z2^(p-2) 输出 0；非零 z2 用扩展欧几里得求逆。
+ * modInverse 抽到 ../ecc/mod-inverse.ts 共享（与 ECDH/ECDSA 共用一份）。
  */
 import { javascriptGenerator, Order } from 'blockly/javascript';
+import { registerModInverse } from '../ecc/mod-inverse';
 import type { Block } from 'blockly/core';
 
 /** X25519 完整标量乘法（返回 32 字节共享密钥） */
@@ -50,23 +52,6 @@ function registerX25519(): string {
     '  var out = [];',
     '  for (var o = 0; o < 32; o++) { out.push(Number(r & 0xffn)); r >>= 8n; }',
     '  return out;',
-    '}',
-  ]);
-}
-
-/** BigInt 模逆（扩展欧几里得）——与 SM2 ecc 生成器同款 */
-function registerModInverse(): string {
-  return javascriptGenerator.provideFunction_('modInverse', [
-    'function ' + javascriptGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(a, m) {',
-    '  a = ((a % m) + m) % m;',
-    '  var old_r = a, r = m, old_s = 1n, s = 0n;',
-    '  while (r !== 0n) {',
-    '    var q = old_r / r;',
-    '    var tmp = r; r = old_r - q * r; old_r = tmp;',
-    '    tmp = s; s = old_s - q * s; old_s = tmp;',
-    '  }',
-    '  if (old_r !== 1n) return 1n;',
-    '  return ((old_s % m) + m) % m;',
     '}',
   ]);
 }

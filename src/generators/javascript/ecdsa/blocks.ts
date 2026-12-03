@@ -4,7 +4,8 @@
  *
  * 内嵌：
  * - P-256 曲线参数（p/a/n/Gx/Gy，BigInt 字面量；n 即向量 JSON 的 q 字段）
- * - Weierstrass 点加/点乘（BigInt，模逆扩展欧几里得）
+ * - Weierstrass 点加/点乘抽到 ../ecc/weierstrass.ts 共享（与 ECDH 共用一份，
+ *   入口校验曲线参数必须为 P-256）；modInverse 抽到 ../ecc/mod-inverse.ts
  * - RFC 6979 §3.2 确定性 k（HMAC-SHA256 DRBG，bits2octets(h1) = bits2int(h1) mod n）
  * - z = bits2int(SHA-256(msg))（P-256 下 blen == qlen == 256，取全量 hash）
  * SHA-256/HMAC 复用 hash/hmac-sha256 共享模块（provideFunction_ 按名去重）。
@@ -13,61 +14,8 @@
 import { javascriptGenerator, Order } from 'blockly/javascript';
 import type { Block } from 'blockly/core';
 import { registerHmacSha256 } from '../hash/hmac-sha256';
-
-/** BigInt 模逆（扩展欧几里得）——与 x25519/ecc 生成器同款，provideFunction_ 按名去重 */
-function registerModInverse(): string {
-  return javascriptGenerator.provideFunction_('modInverse', [
-    'function ' + javascriptGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(a, m) {',
-    '  a = ((a % m) + m) % m;',
-    '  var old_r = a, r = m, old_s = 1n, s = 0n;',
-    '  while (r !== 0n) {',
-    '    var q = old_r / r;',
-    '    var tmp = r; r = old_r - q * r; old_r = tmp;',
-    '    tmp = s; s = old_s - q * s; old_s = tmp;',
-    '  }',
-    '  if (old_r !== 1n) return 1n;',
-    '  return ((old_s % m) + m) % m;',
-    '}',
-  ]);
-}
-
-/** Weierstrass 点加（仿射，模逆除法）；无穷远点用 null 表示 */
-function registerEcdsaPointAdd(): string {
-  return javascriptGenerator.provideFunction_('ecdsaPointAdd', [
-    'function ' + javascriptGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(P1, P2, p, a) {',
-    '  if (P1 === null) return P2;',
-    '  if (P2 === null) return P1;',
-    '  var x1 = P1.x, y1 = P1.y, x2 = P2.x, y2 = P2.y;',
-    '  if (x1 === x2 && (y1 + y2) % p === 0n) return null;',
-    '  var lam;',
-    '  if (x1 === x2 && y1 === y2) {',
-    '    lam = (3n * x1 * x1 + a) * modInverse(2n * y1, p) % p;',
-    '  } else {',
-    '    lam = (y2 - y1) * modInverse(x2 - x1, p) % p;',
-    '  }',
-    '  var x3 = (lam * lam - x1 - x2) % p;',
-    '  var y3 = (lam * (x1 - x3) - y1) % p;',
-    '  if (x3 < 0n) x3 += p;',
-    '  if (y3 < 0n) y3 += p;',
-    '  return {x: x3, y: y3};',
-    '}',
-  ]);
-}
-
-/** 标量倍点（double-and-add） */
-function registerEcdsaPointMul(): string {
-  return javascriptGenerator.provideFunction_('ecdsaPointMul', [
-    'function ' + javascriptGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(k, G, p, a) {',
-    '  var R = null, Q = G;',
-    '  while (k > 0n) {',
-    '    if (k & 1n) R = ecdsaPointAdd(R, Q, p, a);',
-    '    Q = ecdsaPointAdd(Q, Q, p, a);',
-    '    k >>= 1n;',
-    '  }',
-    '  return R;',
-    '}',
-  ]);
-}
+import { registerModInverse } from '../ecc/mod-inverse';
+import { registerEccP256PointOps } from '../ecc/weierstrass';
 
 /** 字节数组 → 大端 BigInt */
 function registerEcdsaBeInt(): string {
@@ -120,7 +68,7 @@ function registerEcdsaSign(): string {
     '    K = hmacSha256(K, V.concat([0]));',
     '    V = hmacSha256(K, V);',
     '  }',
-    '  var R = ecdsaPointMul(k, {x: GX, y: GY}, P, A);',
+    '  var R = eccPointMul(k, {x: GX, y: GY}, P, A);',
     '  var r = R.x % N;',
     '  var s = modInverse(k, N) * ((z + r * x) % N) % N;',
     '  if (r === 0n || s === 0n) throw new Error("ECDSA deterministic signature generation failed");',
@@ -156,9 +104,9 @@ function registerEcdsaVerify(): string {
     '  var w = modInverse(s, N);',
     '  var u1 = z * w % N;',
     '  var u2 = r * w % N;',
-    '  var P1 = ecdsaPointMul(u1, {x: GX, y: GY}, P, A);',
-    '  var P2 = ecdsaPointMul(u2, Q, P, A);',
-    '  var Pt = ecdsaPointAdd(P1, P2, P, A);',
+    '  var P1 = eccPointMul(u1, {x: GX, y: GY}, P, A);',
+    '  var P2 = eccPointMul(u2, Q, P, A);',
+    '  var Pt = eccPointAdd(P1, P2, P, A);',
     '  if (Pt === null) return false;',
     '  return Pt.x % N === r;',
     '}',
@@ -170,8 +118,7 @@ javascriptGenerator.forBlock['ecdsa_sign'] = function (block: Block): [string, n
   const msg = javascriptGenerator.valueToCode(block, 'MSG', Order.ATOMIC) || '""';
   registerHmacSha256();
   registerModInverse();
-  registerEcdsaPointAdd();
-  registerEcdsaPointMul();
+  registerEccP256PointOps();
   const fn = registerEcdsaSign();
   return ['Uint8Array.from(' + fn + '(' + priv + ', ' + msg + '))', Order.ATOMIC];
 };
@@ -182,8 +129,7 @@ javascriptGenerator.forBlock['ecdsa_verify'] = function (block: Block): [string,
   const sig = javascriptGenerator.valueToCode(block, 'SIG', Order.ATOMIC) || '[]';
   registerHmacSha256();
   registerModInverse();
-  registerEcdsaPointAdd();
-  registerEcdsaPointMul();
+  registerEccP256PointOps();
   registerEcdsaBeInt();
   const fn = registerEcdsaVerify();
   return [fn + '(' + msg + ', ' + pub + ', ' + sig + ')', Order.ATOMIC];

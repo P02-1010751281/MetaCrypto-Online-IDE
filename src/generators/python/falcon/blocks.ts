@@ -10,53 +10,21 @@
  */
 import { pythonGenerator, Order } from 'blockly/python';
 import { registerXofSha } from '../hash/shake';
+import { registerFalconSamplerZCorePy } from './sampler-core';
 import type { Block } from 'blockly/core';
 
+/**
+ * 随机字节版 SamplerZ：`falcon_sampler_z_bytes(mu, sigma, rb)`。
+ *
+ * 只保留与字节入参有关的取字节逻辑；RCDT/COEF、ApproxExp、BerExp 与拒绝采样
+ * 循环都在 `sampler-core.ts` 的共享核心里（与流版同一份）。`source()` 在核心
+ * 完成 μ/σ′ 校验后才被调用，保持原实现「先校验、后取字节」的报错次序。
+ */
 function registerFalcon(): string {
-  return pythonGenerator.provideFunction_('falconSamplerZ', [
-    'def ' + pythonGenerator.FUNCTION_NAME_PLACEHOLDER_ + '():',
-    '    RCDT = [3024686241123004913666, 1564742784480091954050, 636254429462080897535,',
-    '        199560484645026482916, 47667343854657281903, 8595902006365044063,',
-    '        1163297957344668388, 117656387352093658, 8867391802663976,',
-    '        496969357462633, 20680885154299, 638331848991, 14602316184,',
-    '        247426747, 3104126, 28824, 198, 1]',
-    '    COEF = [0x00000004741183A3, 0x00000036548CFC06, 0x0000024FDCBF140A,',
-    '        0x0000171D939DE045, 0x0000D00CF58F6F84, 0x000680681CF796E3,',
-    '        0x002D82D8305B0FEA, 0x011111110E066FD0, 0x0555555555070F00,',
-    '        0x155555555581FF00, 0x400000000002B400, 0x7FFFFFFFFFFF4800,',
-    '        0x8000000000000000]',
-    '    LN2 = 0.6931471805599453',
-    '    SIGMA_MIN = 1.277833697',
-    '    SIGMA_MAX = 1.8205',
-    '    INV_2SIGMA2 = 1 / (2 * SIGMA_MAX * SIGMA_MAX)',
-    '',
-    '    def approx_exp(x, ccs):',
-    '        y = COEF[0]',
-    '        z = int(x * 9223372036854775808)',
-    '        for c in COEF[1:]:',
-    '            y = c - ((z * y) >> 63)',
-    '        zc = int(ccs * 9223372036854775808) << 1',
-    '        return (zc * y) >> 63',
-    '',
-    '    def ber_exp(x, ccs, nxt):',
-    '        s = int(x / LN2)',
-    '        r = x - s * LN2',
-    '        if s > 63:',
-    '            s = 63',
-    '        z = (approx_exp(r, ccs) - 1) >> s',
-    '        for i in range(56, -8, -8):',
-    '            w = nxt() - ((z >> i) & 0xFF)',
-    '            if w != 0:',
-    '                return w < 0',
-    '        return False',
-    '',
-    '    def sampler_z(mu, sigma, rb):',
-    '        if isinstance(mu, bool) or not isinstance(mu, (int, float)):',
-    '            raise TypeError("SamplerZ: mu must be a number")',
-    '        if mu != mu or mu in (float("inf"), float("-inf")):',
-    '            raise ValueError("SamplerZ: mu must be finite")',
-    '        if not (SIGMA_MIN <= sigma <= SIGMA_MAX):',
-    '            raise ValueError("SamplerZ: sigma must lie in [1.277833697, 1.8205]")',
+  const core = registerFalconSamplerZCorePy();
+  return pythonGenerator.provideFunction_('falcon_sampler_z_bytes', [
+    'def ' + pythonGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(mu, sigma, rb):',
+    '    def source():',
     '        data = bytes(rb)',
     '        pos = 0',
     '',
@@ -68,28 +36,10 @@ function registerFalcon(): string {
     '            pos += 1',
     '            return v',
     '',
-    '        base = int(mu // 1)',
-    '        frac = mu - base',
-    '        dss = 1 / (2 * sigma * sigma)',
-    '        ccs = SIGMA_MIN / sigma',
-    '        for _ in range(1000):',
-    '            u = 0',
-    '            for _k in range(9):',
-    '                u = (u << 8) | nxt()',
-    '            z0 = 0',
-    '            for e in RCDT:',
-    '                if u < e:',
-    '                    z0 += 1',
-    '            b = nxt() & 1',
-    '            z = b + (2 * b - 1) * z0',
-    '            x = (z - frac) * (z - frac) * dss - (z0 * z0) * INV_2SIGMA2',
-    '            if x < 0:',
-    '                x = 0.0',
-    '            if ber_exp(x, ccs, nxt):',
-    '                return z + base',
-    '        raise ValueError("SamplerZ: no acceptance within 1000 iterations")',
+    '        return nxt',
     '',
-    '    return {"sampler_z": sampler_z}',
+    '    return ' + core + '(mu, sigma, source)',
+    '',
   ]);
 }
 
@@ -104,7 +54,7 @@ pythonGenerator.forBlock['falcon_samplerz'] = function (
     'bytes()';
   const fn = registerFalcon();
   return [
-    fn + '()["sampler_z"](' + mu + ', ' + sigma + ', ' + rb + ')',
+    fn + '(' + mu + ', ' + sigma + ', ' + rb + ')',
     Order.ATOMIC,
   ];
 };

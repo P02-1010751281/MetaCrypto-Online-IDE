@@ -8,10 +8,12 @@
  * 与 JavaScript 侧的 whole.ts 逐位一致：同一份 S-box / FK / CK 常量、同一位序、
  * 同一套异或与循环移位，输出必须逐字节相同。
  *
- * 内嵌函数名一律带 whole_ 前缀：Blockly 的 provideFunction_ 只按 desiredName 去重、
- * 不比较函数体，先注册者胜出。`src/generators/python/cmac/blocks.ts` 已注册过一个
- * 同名 `sm4_encrypt_block`（CMAC 用的完整分组加密），不换名就会有实现被静默吞掉。
- * 唯一例外是 `sm4_sbox`：它与 ./blocks.ts 的函数体逐字相同，同名去重后共用一份表。
+ * 内嵌函数名一律带 whole_ 前缀。这些名字是生成代码里的内部符号：provideFunction_ 只按
+ * desiredName 去重、不比较函数体，改名不会报错但会让老工作区重新生成出无谓差异，故保持稳定。
+ * 例外是 `sm4_sbox`：它与 ./blocks.ts 的函数体逐字相同，同名去重后共用一份表。
+ *
+ * CMAC 的 SM4 分支（`src/generators/python/cmac/blocks.ts`）原先自带一份完整 SM4，
+ * 现已改为调用本文件的整块入口（2026-12 去重），两份实现不再并存。
  */
 import { pythonGenerator, Order } from 'blockly/python';
 import type { Block } from 'blockly/core';
@@ -86,7 +88,7 @@ function registerSm4BlockBytes(): string {
 }
 
 /** 密钥扩展：16 字节主密钥 → 128 字节（rk[0..31] 依次大端拼接）。 */
-function registerSm4KeyExpand(): string {
+export function registerSm4KeyExpand(): string {
   const sbox = registerSm4Sbox();
   const bytes = registerSm4BlockBytes();
   return pythonGenerator.provideFunction_('sm4_whole_key_expand', [
@@ -121,7 +123,7 @@ function registerSm4KeyExpand(): string {
 }
 
 /** 单分组加密：16 字节分组 + 16 字节主密钥 → 16 字节密文（内部密钥扩展 + 32 轮）。 */
-function registerSm4EncryptBlock(): string {
+export function registerSm4EncryptBlock(): string {
   const sbox = registerSm4Sbox();
   const bytes = registerSm4BlockBytes();
   const keyExpand = registerSm4KeyExpand();
