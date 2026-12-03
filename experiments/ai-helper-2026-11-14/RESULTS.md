@@ -15538,3 +15538,58 @@ PY/JS 双语言跑。
 另一个外部研究任务（`scripts/research/l29_253_posthoc_depth_sweep.py`）占满 CPU。
 把本次三个文件 `git stash` 回 HEAD 树重跑，**同一失败复现**——不是本批改动引入，属机器负载导致
 的超时；待外部任务结束后需重跑一次 `npm run verify:all` 确认。
+
+## §222 R11 强模型审查：四条阻塞，两条是静默错值（2026-12-03 午）
+
+### 222.1 席位与结论
+
+派三席对抗审查（不同模型家族）：GPT-6.2-Astra（已交）、Gemini-4-Argon（未回）、
+Kimi-K3.1-Pro（首轮通道失败、重派未回）。GPT 席给出四条阻塞项与两条非阻塞观察，
+逐条复验后**全部成立**，已按下面的改法处理（报告存 `experiments/ai-helper-2026-11-14/advisory-r11/`）。
+
+### 222.2 阻塞一：容器校验放宽，非字节视图被静默截断
+
+`sha256Pad` 与 `hmacInputBytes` 为兼容跨 realm 的 `Uint8Array` 放宽成 `ArrayBuffer.isView(value)`，
+副作用是 `Uint16Array([256])` 被 `Uint8Array.from` 截成首字节 0、`DataView` 当成长度 0 的输入——
+静默错值，而不是报错。
+
+改法：只接受字节视图（`instanceof Uint8Array` 或 `toString === '[object Uint8Array]'`），
+其它视图抛 `TypeError`。回归测试加进 `tests/unit/sha256-padding-contract.test.ts`：
+实测 `u16/dv/bigi` 现在都抛 `TypeError`，跨 realm `Uint8Array` 仍接受。
+
+### 222.3 阻塞二：XOF 的「legacy 填充」是错的取向
+
+去重时为「保持旧输出」加了 `legacyPadBlock` 开关：`|M| ≡ rate−1` 时多补一整块。
+但那一行本来就不是 FIPS 202（135 字节输入即可复现），而 Python 侧走 hashlib 一直是 FIPS，
+于是同一块图 JS/Python 出不同摘要。
+
+改法：**删掉这个开关**，四个教学块（FORS / MERKLE / SLH-XMSS / pq_sample_ntt）一律走 FIPS 202
+pad10*1。135 字节边界回到与 node crypto / Python 一致的值。非标准行为不应作为选项留在生成器里。
+
+### 222.4 阻塞三：ECC 参数改成必填，打断旧工作区
+
+「换错曲线抛错」的守卫改成 p/a 必填形参后，旧图里若有自定义 `ecc_point_mul()`（2 参调用），
+合法 P-256 的 ECDH 从返回 Gx 变成 `TypeError`。
+
+改法：两个点运算入口的 p/a 恢复 P-256 常量默认值，守卫照旧——显式传 secp256k1 参数仍抛错。
+（`provideFunction_` 与用户 procedure 同名的隐患是既有问题，本轮只修arity，未根治，已记。）
+
+### 222.5 阻塞四：CCM 明文长度越界，JS 静默截断
+
+13 字节 nonce（L=2）配 65536 字节明文：JS 返回 65540 字节（长度字段溢出），Python 抛
+`OverflowError`——同一工作区两种语言两种结果。
+
+改法：`ccm_b0`（py/js）加守卫 `msg_len < 2^(8L)`，越界两语言都抛
+`CCM message is too long for the nonce length (SP 800-38C A.1)`。
+
+### 222.6 非阻塞观察（记录，不改）
+
+- CMAC-SM4 单块程序变长（JS +31%、Python +51%），同图再放 `sm4_encrypt_block` 时反向变短；
+  这是「实现只留一份」的代价，已在 §218.4 记过。
+- 模板只转调单个端点时确实只省接线；CCM 模板的价值在于画布上能换接 MAC / CTR / 标签截断
+  （GPT 席 Q5 给了这一条），我的「端点模板无价值」判断需要限定为「单端点转调式模板」。
+
+### 222.7 门禁
+
+`vue-tsc` 0 错；`verify:all` **RC=0**（模板 30/30、Demo 68/68、contract 0、闭包 317、
+doc-index ok、chrome 0）；全量单测 **265 文件 / 2685 例 / 1 跳过**。

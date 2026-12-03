@@ -15,13 +15,13 @@ import { registerShakeXOF } from './shake';
 
 /**
  * SHAKE256 XOF（rate 136）适配器：算法实现只在 hash/shake.ts 一份，
- * legacyPadBlock = true 保持旧教学块（本文件与 slh-sign.ts）合并前的边界填充输出。
+ * 填充走共享实现的 FIPS 202 pad10*1（不再有 legacy 开关；旧副本多补一块的分支已删）。
  */
 export function registerSlhShake(): string {
   const shake = registerShakeXOF();
   return javascriptGenerator.provideFunction_('slhShake', [
     'function ' + javascriptGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(inp, outBytes, rate) {',
-    '  return ' + shake + '(inp, outBytes, rate, true);',
+    '  return ' + shake + '(inp, outBytes, rate);',
     '}',
   ]);
 }

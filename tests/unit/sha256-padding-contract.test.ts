@@ -282,3 +282,35 @@ describe('hash padding Blockly contract', () => {
     },
   );
 });
+
+describe('哈希输入容器：只接受字节视图（2026-12-03 回归）', () => {
+  it('Uint8Array 与跨 realm Uint8Array 接受；Uint16Array / DataView / BigInt64Array 拒绝', () => {
+    // 背景：R11 审查实测「只放宽到 ArrayBuffer.isView」会把 Uint16Array([256]) 静默截成
+    // 首字节 0、DataView 当成 0 字节输入——那是按字节容器误用了非字节视图，属静默错值。
+    const program = generate('javascript', 'hash_sha256_pad', '[1]');
+    const lines = program.trim().split('\n');
+    lines.pop(); // 去掉末尾表达式，只留函数定义
+    const probe = [
+      'import vm from "node:vm";',
+      'for (const [label, m] of Object.entries({',
+      '  array: [1], u8: new Uint8Array([1]),',
+      '  foreign: vm.runInNewContext("new Uint8Array([1])"),',
+      '  u16: new Uint16Array([256]), dv: new DataView(new ArrayBuffer(1)),',
+      '  bigi: new BigInt64Array([0n]),',
+      '})) {',
+      '  try { console.log(label + "=" + sha256Pad(m).length); }',
+      '  catch (e) { console.log(label + "=" + e.name); }',
+      '}',
+    ].join('\n');
+    const out = execFileSync(process.execPath, ['--input-type=module', '-'], {
+      input: [...lines, probe].join('\n'),
+      encoding: 'utf8',
+    }).trim();
+    expect(out).toContain('array=64');
+    expect(out).toContain('u8=64');
+    expect(out).toContain('foreign=64');
+    expect(out).toContain('u16=TypeError');
+    expect(out).toContain('dv=TypeError');
+    expect(out).toContain('bigi=TypeError');
+  });
+});

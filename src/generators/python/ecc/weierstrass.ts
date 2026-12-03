@@ -5,10 +5,10 @@
  * （ecdh_point_add/ecdh_point_mul 与 ecdsa_point_add/ecdsa_point_mul），
  * 抽到本模块后由两条通路共用，provideFunction_ 按名去重。
  *
- * 防误用曲线：曲线参数 p、a 是必填形参（没有默认值），且两个点运算入口都先调用
- * ecc_require_p256(p, a) 校验它们等于 secp256r1/P-256 常量。任何别的曲线参数
- * （例如 secp256k1 的 p/a）会在第一次点运算处抛 ValueError，而不是静默按错误曲线
- * 算出结果。
+ * 防误用曲线：曲线参数 p、a 默认取 secp256r1/P-256 常量（2026-12-03 起，为兼容旧工作区里
+ * 以 2 个实参调用同名实现的情形），且两个点运算入口都先调用
+ * ecc_require_p256(p, a) 校验它们等于 secp256r1/P-256 常量：显式传入其它曲线参数
+ * （例如 secp256k1 的 p/a）会在第一次点运算处抛 ValueError，而不是静默按错误曲线算出结果。
  */
 import { pythonGenerator } from 'blockly/python';
 
@@ -23,7 +23,7 @@ export function registerEccP256PointOps(): void {
   ]);
 
   pythonGenerator.provideFunction_('ecc_point_add', [
-    'def ecc_point_add(P1, P2, p, a):',
+    'def ecc_point_add(P1, P2, p=0xffffffff00000001000000000000000000000000ffffffffffffffffffffffff, a=0xffffffff00000001000000000000000000000000fffffffffffffffffffffffc):',
     '    ecc_require_p256(p, a)',
     '    if P1 is None:',
     '        return P2',
@@ -43,7 +43,7 @@ export function registerEccP256PointOps(): void {
   ]);
 
   pythonGenerator.provideFunction_('ecc_point_mul', [
-    'def ecc_point_mul(k, G, p, a):',
+    'def ecc_point_mul(k, G, p=0xffffffff00000001000000000000000000000000ffffffffffffffffffffffff, a=0xffffffff00000001000000000000000000000000fffffffffffffffffffffffc):',
     '    ecc_require_p256(p, a)',
     '    R = None',
     '    Q = G',

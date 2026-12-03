@@ -34,7 +34,7 @@ function registerForsCore(): string {
     '    let len = 0; for (let p of parts) len += toBytes(p).length;',
     '    let data = new Uint8Array(len); let o = 0;',
     '    for (let p of parts) { let b = toBytes(p); data.set(b, o); o += b.length; }',
-    '    return ' + shakeName + '(data, 32, 136, true);',
+    '    return ' + shakeName + '(data, 32, 136);',
     '  }',
     '  function adrs(kp, typ, height, idx) {',
     '    let a = new Uint8Array(32);',

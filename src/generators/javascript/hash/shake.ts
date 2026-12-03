@@ -21,9 +21,10 @@ function registerShakeInputBytes(): string {
  * 注册 SHAKE XOF（rate 由调用方传入）：`pq_xof`、Falcon `HashToPoint` 与哈希基教学块共用同一实现，
  * 避免各处各写一份 Keccak 海绵而出现分歧。
  *
- * `legacyPadBlock` 只为保持既有教学块（FORS / MERKLE / SLH-XMSS / pq_sample_ntt）合并前的字节级输出：
- * 旧副本在 |M| ≡ rate−1 (mod rate) 时多补一整块，与 FIPS 202 的 pad10*1 不同。默认 false 走
- * FIPS 202，NIST 向量可对；传 true 的调用方逐字节复现旧语义。
+ * 填充只有一种：FIPS 202 pad10*1（后缀 0x1F 与末位 0x80；|M| ≡ rate−1 时二者落在同一字节 0x9F）。
+ * 2026-12-03 修正：合并前四份副本里有一行 `if (padLen === 1) padLen += rate;` 会多补一整块，
+ * 与 FIPS 202 和 Python 侧 hashlib 都不一致（135 字节输入即可复现）；该分支已删除，
+ * 不再提供 `legacyPadBlock` 开关——非标准行为不应作为选项留在生成器里。
  */
 export function registerShakeXOF(): string {
   const inputBytesName = registerShakeInputBytes();
@@ -31,18 +32,12 @@ export function registerShakeXOF(): string {
   return javascriptGenerator.provideFunction_('shakeXOF', [
     'function ' +
       javascriptGenerator.FUNCTION_NAME_PLACEHOLDER_ +
-      '(inp, outBytes, rate, legacyPadBlock) {',
+      '(inp, outBytes, rate) {',
     '  if (!Number.isSafeInteger(outBytes) || outBytes < 0) throw new RangeError("SHAKE output length must be a non-negative safe integer number of bytes");',
-    '  if (legacyPadBlock) {',
-    '    if (typeof inp === "string") inp = new TextEncoder().encode(inp);',
-    '    else if (Array.isArray(inp)) inp = Uint8Array.from(inp);',
-    '  } else {',
-    '    inp = ' + inputBytesName + '(inp);',
-    '  }',
+    '  inp = ' + inputBytesName + '(inp);',
     '  let state = new Array(25).fill(0n);',
     // Suffix and final padding bit share one byte at the rate-minus-one boundary.
     '  let padLen = rate - (inp.length % rate);',
-    '  if (legacyPadBlock && padLen === 1) padLen += rate;',
     '  let padded = new Uint8Array(inp.length + padLen);',
     '  padded.set(inp);',
     '  padded[inp.length] = 0x1F;',

@@ -22,6 +22,8 @@ function registerCcmB0(): string {
     '    tag_len = int(tag_len)',
     '    if tag_len % 2 or not 4 <= tag_len <= 16:',
     '        raise ValueError("CCM tagLen must be an even integer from 4 to 16 (SP 800-38C 5.1)")',
+    '    if msg_len < 0 or msg_len >= (1 << (8 * L)):',
+    '        raise ValueError("CCM message is too long for the nonce length (SP 800-38C A.1)")',
     '    flags = (0x40 if aad_len else 0) | (((tag_len - 2) // 2) << 3) | (L - 1)',
     '    return [flags] + list(nonce) + list(int(msg_len).to_bytes(L, "big"))',
   ]);

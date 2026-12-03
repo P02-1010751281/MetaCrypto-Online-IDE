@@ -28,6 +28,7 @@ function registerCcmB0(): string {
     '  var L = 15 - nonce.length;',
     '  if (L < 2 || L > 8) throw new Error("CCM nonce must be 7-13 bytes");',
     '  if (typeof tagLen !== "number" || tagLen % 2 !== 0 || tagLen < 4 || tagLen > 16) throw new RangeError("CCM tagLen must be an even integer from 4 to 16 (SP 800-38C 5.1)");',
+    '  if (!Number.isSafeInteger(msgLen) || msgLen < 0 || msgLen >= Math.pow(2, 8 * L)) throw new RangeError("CCM message is too long for the nonce length (SP 800-38C A.1)");',
     '  var flags = (aadLen > 0 ? 0x40 : 0) | (((tagLen - 2) / 2) << 3) | (L - 1);',
     '  var B = [flags].concat(nonce);',
     '  // 注意：q >>> (8*bi) 在 bi>=4 时位移回绕，必须用 Math.floor 除法',

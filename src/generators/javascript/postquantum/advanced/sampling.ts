@@ -23,7 +23,7 @@ javascriptGenerator.forBlock['pq_sample_ntt'] = function (
     '  q = q || 3329;',
     '  if (typeof seed === "string") seed = new TextEncoder().encode(seed);',
     '  else if (Array.isArray(seed)) seed = Uint8Array.from(seed);',
-    '  let buf = ' + shakeName + '(seed, 768, 168, true);',
+    '  let buf = ' + shakeName + '(seed, 768, 168);',
     '  let coeffs = [];',
     '  if (q === 8380417) {',
     '    // ML-DSA (FIPS 204 Alg 30): 3 bytes → 23-bit value < q accepted',

@@ -146,8 +146,8 @@ export function registerHmacInputBytes(): string {
   return javascriptGenerator.provideFunction_('hmacInputBytes', [
     'function ' + javascriptGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(value) {',
     '  if (typeof value === "string") return ' + utf8ToBytes + '(value);',
-    '  // ArrayBuffer.isView 跨 realm 有效（jsdom/Pyodide 的 Uint8Array 与生成代码不同 realm）',
-    '  if (ArrayBuffer.isView(value)) return Uint8Array.from(value);',
+    '  // 只接受字节视图：跨 realm 的 Uint8Array 用 toString 判定（jsdom/Pyodide），其它视图必须拒绝',
+    '  if (ArrayBuffer.isView(value)) { if (Object.prototype.toString.call(value) !== "[object Uint8Array]") throw new TypeError("HMAC input must be UTF-8 text or a byte view (Uint8Array)"); return Uint8Array.from(value); }',
     '  if (!Array.isArray(value)) throw new TypeError("HMAC input must be UTF-8 text or byte values from 0 to 255");',
     '  for (let i = 0; i < value.length; i++) { const byte = value[i]; if (typeof byte !== "number" || !Number.isInteger(byte) || byte < 0 || byte > 255) throw new TypeError("HMAC input must be UTF-8 text or byte values from 0 to 255"); }',
     '  return Uint8Array.from(value);',

@@ -5,10 +5,9 @@
  * （ecdhPointAdd/ecdhPointMul 与 ecdsaPointAdd/ecdsaPointMul），
  * 抽到本模块后由两条通路共用，provideFunction_ 按名去重。
  *
- * 防误用曲线：曲线参数 p、a 是必填形参（没有默认值），且两个点运算入口都先调用
- * eccRequireP256(p, a) 校验它们等于 secp256r1/P-256 常量。任何别的曲线参数
- * （例如 secp256k1 的 p/a）会在第一次点运算处抛 Error，而不是静默按错误曲线
- * 算出结果。
+ * 防误用曲线：曲线参数 p、a 默认取 secp256r1/P-256 常量（2026-12-03 起，为兼容旧工作区里
+ * 以 2 个实参调用同名实现的情形），两个点运算入口都先调用 eccRequireP256(p, a)：显式传入
+ * 其它曲线参数（例如 secp256k1 的 p/a）会抛 Error，而不是静默按错误曲线算出结果。
  */
 import { javascriptGenerator } from 'blockly/javascript';
 
@@ -23,7 +22,7 @@ export function registerEccP256PointOps(): void {
   ]);
 
   javascriptGenerator.provideFunction_('eccPointAdd', [
-    'function eccPointAdd(P1, P2, p, a) {',
+    'function eccPointAdd(P1, P2, p = 0xffffffff00000001000000000000000000000000ffffffffffffffffffffffffn, a = 0xffffffff00000001000000000000000000000000fffffffffffffffffffffffcn) {',
     '  eccRequireP256(p, a);',
     '  if (P1 === null) return P2;',
     '  if (P2 === null) return P1;',
@@ -44,7 +43,7 @@ export function registerEccP256PointOps(): void {
   ]);
 
   javascriptGenerator.provideFunction_('eccPointMul', [
-    'function eccPointMul(k, G, p, a) {',
+    'function eccPointMul(k, G, p = 0xffffffff00000001000000000000000000000000ffffffffffffffffffffffffn, a = 0xffffffff00000001000000000000000000000000fffffffffffffffffffffffcn) {',
     '  eccRequireP256(p, a);',
     '  var R = null, Q = G;',
     '  while (k > 0n) {',
