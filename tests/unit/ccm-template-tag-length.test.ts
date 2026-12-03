@@ -39,7 +39,13 @@ const C1_NONCE = hex('10111213141516');
 const C1_AAD = hex('0001020304050607');
 const C1_MSG = hex('20212223');
 
-/** 模板其余用例使用的输入：8 字节 nonce（L = 7）留足明文长度上限 */
+/**
+ * 模板其余用例使用的输入。**这不是自拟参数**：KEY/NONCE/AAD/MSG 与 SP 800-38C 附录 C.2 的
+ * K/N/A/P 完全相同（Nlen=64、Alen=128、Plen=128）。选它是因为 C.2 的 N 只有 8 字节（L=7），
+ * 明文长度上限足够大；同时它给了一条可对账的官方锚点——Tlen=48bit 时本文件的 oracle 应复现
+ * 原文的 `C‖T = d2a1f0e051ea5f62081a7792073d593d` ‖ `1fc64fbfaccd`（已实测一致）。
+ * 注意 C.2 原文把 T（未加密 CBC-MAC）与 C 分列，最终标签是 C 行的后 6 字节。
+ */
 const KEY = C1_KEY;
 const NONCE = hex('1011121314151617');
 const AAD = hex('000102030405060708090a0b0c0d0e0f');
