@@ -120,17 +120,18 @@ describe('CMAC Blockly block contract', () => {
  * CMAC 的 SM4 分支：构造与上面的 AES 分支同构（SP 800-38B §6.2 子密钥 + 末块掩码 + CBC-MAC），
  * 只把分组密码换成 SM4。之前这里只有「空消息返回类型」的契约断言，没有任何向量。
  *
- * **这些是交叉实现复算出的参考值，不是官方 CMAC-SM4 向量**：GB/T 32907-2016 只为 SM4
- * 分组密码定义测试例，RFC 4493 只规范 AES-CMAC；目前没有取得 GB/T 15852.1 附录里的
- * CMAC-SM4 专项输入输出（R12 GPT 席核过标准状态，正文不可公开获取）。
+ * **本 describe 里有两组不同性质的期望值，不要混为一谈**：
  *
- * 参数来源：密钥取 GB/T 32907-2016 附录 A.1 的 0123456789abcdeffedcba9876543210（该分组密码示例由
- * sm4-whole-block-contract.test.ts 校验），消息取 RFC 4493 的 64 字节序列；标签由三条路径
- * 复算并一致：（1）OpenSSL 4.1.0 的 `openssl mac -cipher SM4-CBC ... CMAC`，
- * （2）python-cryptography 的 CMAC(SM4)，（3）纯 Python 实现
- * `experiments/ai-helper-2026-11-14/sm4-cmac-independent-check.py`。前两条共用 OpenSSL 的
- * CMAC 实现，只有第三条独立于 OpenSSL。CMAC 构造的正确性由上面的 RFC 4493 AES 向量锁定，
- * 这里锁的是「换用 SM4 后子密钥、末块掩码与 CBC-MAC 不串味」。
+ * 1. 下面 `it.each` 的 0/16/32/64 字节四条 = **交叉实现复算的参考值**。密钥取 GB/T 32907-2016
+ *    附录 A.1，消息取 RFC 4493 的 64 字节序列，标签由三条路径复算并一致：（1）OpenSSL 4.1.0
+ *    的 `openssl mac -cipher SM4-CBC ... CMAC`，（2）python-cryptography 的 CMAC(SM4)，
+ *    （3）纯 Python 实现 `experiments/ai-helper-2026-11-14/sm4-cmac-independent-check.py`。
+ *    前两条共用 OpenSSL 的 CMAC 实现，只有第三条独立于 OpenSSL。
+ *
+ * 2. 最后一组 `GB/T 15852.1-2020 B 组` = **国标附录 B 的算法 5（CMAC）示例值**，见那里的注释。
+ *
+ * CMAC 构造的正确性由上面的 RFC 4493 AES 向量锁定；这里锁的是「换用 SM4 后子密钥、
+ * 末块掩码与 CBC-MAC 不串味」以及「与国标示例一致」。
  */
 describe('CMAC-SM4 block option (GB/T 32907-2016 A.1 key)', () => {
   const sm4Key = [
@@ -162,6 +163,35 @@ describe('CMAC-SM4 block option (GB/T 32907-2016 A.1 key)', () => {
     const invalidKey = sm4Key.slice(0, 15);
     expect(() => evaluateJavaScript(generate('javascript', invalidKey, [], undefined, 'sm4'))).toThrow();
     expect(() => evaluatePython(generate('python', invalidKey, [], undefined, 'sm4'))).toThrow();
+  });
+
+  /**
+   * GB/T 15852.1-2020 附录 B 的算法 5（CMAC）示例值 —— **这是国标示例，不是交叉复算参考值**。
+   *
+   * 来源约束（必须如实记录）：GB/T 15852.1-2020 采用 ISO/IEC 9797-1:2011，国家标准全文公开系统
+   * 因版权不提供正文（README 已记）。本轮取得附录 B 表格的途径是第三方仓库
+   * `yaoyuanyylyy/CMacTest`（其 `YMacTest.java` 的 `test_GBT15852_2020` 自称逐条对照附录 B），
+   * **不是标准原件**。因此这组值的效力是「与一份第三方转录的国标示例一致」，不是「已核对原件」。
+   *
+   * 之所以敢用它，是因为两条独立路径各自算出了相同的 128 位结果，且前 8 字节正好等于附录值：
+   *   （1）OpenSSL 4.1.0 `openssl mac -cipher SM4-CBC ... CMAC`
+   *   （2）仓库内纯 Python 实现（不经 OpenSSL）
+   * 附录给的是 Tlen=64 的截断值；块本身输出 16 字节，所以断言「前 8 字节相等」。
+   *
+   * 两条消息分别覆盖两个分支：消息 1 为 32 字节（整块，走 K1 路径），消息 2 为 25 字节
+   * （非整块，走 10^j 填充 + K2 路径）。密钥与 GB/T 32907-2016 附录 A.1 相同。
+   */
+  it.each([
+    { label: '32-byte message (whole block, K1 path)', text: 'This is the test message for mac', mac: '692c437100f3b5ee' },
+    { label: '25-byte message (padded, K2 path)', text: 'This is the test message ', mac: '4738a6c760b280fc' },
+  ])('matches GB/T 15852.1-2020 Annex B algorithm 5 for a $label', ({ text, mac }) => {
+    const bytes = [...Buffer.from(text, 'utf8')];
+    const fromJs = evaluateJavaScript(generate('javascript', sm4Key, bytes, undefined, 'sm4'));
+    const fromPy = evaluatePython(generate('python', sm4Key, bytes, undefined, 'sm4'));
+    expect(fromJs.slice(0, 16), 'JS 前 8 字节应等于附录 B 的 Tlen=64 值').toBe(mac);
+    expect(fromPy.slice(0, 16), 'Python 前 8 字节应等于附录 B 的 Tlen=64 值').toBe(mac);
+    // 两条实现必须给出同一个 128 位标签，而不是只在截断处巧合一致
+    expect(fromJs).toBe(fromPy);
   });
 });
 
