@@ -15593,3 +15593,43 @@ pad10*1。135 字节边界回到与 node crypto / Python 一致的值。非标�
 
 `vue-tsc` 0 错；`verify:all` **RC=0**（模板 30/30、Demo 68/68、contract 0、闭包 317、
 doc-index ok、chrome 0）；全量单测 **265 文件 / 2685 例 / 1 跳过**。
+
+## §223 R11 另两席回执：Gemini 四条、Kimi 两条的复验与分流（2026-12-03 午）
+
+### 223.1 本轮回执的席位
+
+Gemini-4-Argon（`advisory-r11/seat-gemini.md`）与 Kimi-K3.1-Pro（`seat-kimi.md`）已交；
+GPT 席四条见 §222。逐条复验后分流如下（「成立」不等于「本轮必改」，按严重度排序）。
+
+### 223.2 已改
+
+| 发现 | 处理 |
+| --- | --- |
+| JS `eddsaSign/Verify` 用 `Array.concat(msg)` 接 `Uint8Array` 时把整个视图当单个元素，`Uint8Array.from` 后静默变 0（旧版抛 SyntaxError，反而看得见） | 两个入口先把 msg 规约成字节数组（`Array.isArray(msg) ? msg : Array.from(msg)`）再拼接 |
+| JS `sha256Pad` / `hmacInputBytes` 放行任意 `ArrayBuffer.isView` | §222 已收紧为只接受字节视图；本轮补跨 realm 与非法视图的回归断言 |
+| JS `hmacSha256` 未做输入规约，字符串被拆成字符后与 0x36 异或成 NaN，与 Python `hmac_input_bytes` 分裂 | 改为复用 `hmacInputBytes`（UTF-8 文本 / Uint8Array / 字节数组），两语言行为对齐 |
+| Python `hash/sha256.ts` 有两份 `provideFunction_('sha256_compress')`（`hash_sha256_compress` 与 `hash_sha224_hash` 各一份） | 抽 `registerSha256Compress()`，两处调用；重复注册消除 |
+| 文档陈旧计数：`COVERAGE`(258 块 + 1 兼容、61 Demo)、`README`(61/60 demos)、`DEVELOPMENT`(60 Demo) | 全部改为实测值：288 活动块 + 12 兼容身份、68 Demo（中英各一处，README 两处） |
+
+### 223.3 判为不改（附理由）
+
+- **SHA-512 长度字段只写 64 位**（FIPS 180-4 要求 128 位）：消息长度 < 2^61 字节时高 64 位恒 0，
+  填充后字节与原 128 位写法相同；属已记录边界，不为此改生成器。
+- **Python 侧校验变严**（`sm2_*` 拒 bool、`cmac_mac` SM4 拒越界元素）：与 §219 记录的
+  「输入规约对齐」同源，合法输入输出不变。
+- **`ccm tagLen=5` 无需再加守卫**：`ccm_b0` 已有 4–16 偶数的校验并抛错（Gemini 复核与本机复验一致），
+  缺的是 `tagLen ∈ {10,12,14,16}` 与非法值的**测试覆盖**，不是守卫。
+- **超时归因**：低负载下 `verify:all` 已 RC=0（Demo 68/68、模板 30/30），
+  Falcon-FullChain 的失败确为负载所致；但「慢退化」仍未排除，需一次低负载计时基线。
+
+### 223.4 未做（明确列为待办）
+
+1. `cmac_mac` 的 `CIPHER='sm4'` 缺向量单测（现有只测空消息返回类型）。
+2. `proc_mode_ccm` 缺 `tagLen ∈ {10,12,14,16}` 与非法 `tagLen` 的负例。
+3. JS `powMod` 在 `remaining.ts` 与 `postquantum/helpers.ts` 同名异体（与 §221 的 hmac 同类）。
+4. Kimi 席建议：先用 `f5c0a2a` 之前的 ECDH/ECDSA/Falcon 真实输出做反翻译回归，再扩围。
+
+### 223.5 门禁
+
+`vue-tsc` 0 错；`verify:all` **RC=0**（模板 30/30、Demo 68/68、contract 0、闭包 317、doc-index ok、chrome 0）；
+全量单测 **265 文件 / 2686 例 / 1 跳过**（新增容器校验回归 1 例）。

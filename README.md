@@ -14,7 +14,7 @@
 - 🔮 **Post-quantum cryptography** — lattice-focused components and algorithm stages such as NTT/INTT, encode/compress, and SampleNTT
 - 🔐 **Crypto teaching coverage** — AES/SM4 rounds and block modes, S-Box and bitwise operations, hash functions (SM3/SHA/HMAC) and number-theoretic operations
 - 🧮 **Algorithm templates** — 30 pre-filled teaching starter templates; parameters or algorithm steps still have to be completed as annotated after dragging them out
-- ✅ **Vector and regression checks** — function templates receive structural/executability checks and 61 demos have registered output regressions in both JavaScript and Python; selected cases such as SM4/SM3/SM2/ML-KEM are checked against standard vectors, which is not an algorithm certification
+- ✅ **Vector and regression checks** — function templates receive structural/executability checks and 68 demos have registered output regressions in both JavaScript and Python; selected cases such as SM4/SM3/SM2/ML-KEM are checked against standard vectors, which is not an algorithm certification
 - 🧩 **Visual programming** — drag and drop blocks to write crypto code like building with LEGO
 - 🌐 **Multilingual** — Chinese/English UI, Blockly blocks switch in sync
 - 💻 **Code generation** — generate executable JavaScript / Python code in one click

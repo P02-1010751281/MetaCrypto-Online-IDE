@@ -9,6 +9,7 @@
  */
 import { javascriptGenerator } from 'blockly/javascript';
 import { registerSha256Compress, registerSha256Pad } from './sha256';
+import { registerHmacInputBytes } from './sm3';
 
 /** 完整同步 SHA-256（输入 bytes/数组/字符串 → 32 字节数组） */
 export function registerSha256Hash(): string {
@@ -29,8 +30,13 @@ export function registerSha256Hash(): string {
 /** 同步 HMAC-SHA256（key/msg 为字节数组，返回 32 字节数组） */
 export function registerHmacSha256(): string {
   registerSha256Hash();
+  // 输入规约与 Python 侧 hmac_input_bytes 对齐：UTF-8 文本 / Uint8Array / 字节数组；
+  // 此前 JS 直接 Array.from(key)，字符串会被拆成字符后与 0x36 异或成 NaN。
+  const inputBytes = registerHmacInputBytes();
   return javascriptGenerator.provideFunction_('hmacSha256', [
     'function ' + javascriptGenerator.FUNCTION_NAME_PLACEHOLDER_ + '(key, msg) {',
+    '  key = ' + inputBytes + '(key);',
+    '  msg = ' + inputBytes + '(msg);',
     '  var kk = Array.from(key);',
     '  if (kk.length > 64) kk = sha256Hash(kk);',
     '  while (kk.length < 64) kk.push(0);',
