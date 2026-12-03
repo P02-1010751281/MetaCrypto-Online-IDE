@@ -11,7 +11,7 @@
  *   2. 60 个 demo 的生成代码里，所有「无题头 def」也并进来兜底——有些闭包要子块串起来才注册，
  *      只跑单块会漏。
  * 名单里不含 procedure 名：demo 的 procedure 靠题头识别，没有题头的 def 才算闭包（两者交集为 0，
- * 采集时会核对并报错）。
+ * 采集时会核对并报错）。另有 5 个**历史闭包别名**（LEGACY_CLOSURES），用于旧代码分流，见该常量注释。
  *
  * 产物（同一份内容写两处）：
  *   - 运行时：src/services/ai-helper/reverse/closure-names.json（浏览器按需 ?raw 载入）
@@ -49,6 +49,25 @@ interface Payload {
 
 const RUNTIME = 'src/services/ai-helper/reverse/closure-names.json';
 const ARCHIVE = 'experiments/ai-helper-2026-11-14/out/closure-names.json';
+
+/**
+ * 历史闭包别名：去重改名后已不存在于生成器、但旧版本生成的 Python 代码里仍会出现的闭包名。
+ *
+ * 它们只用于反解析分流（名单内 = 内嵌实现，不当作 procedure），不参与代码生成，也不改变
+ * 现行生成结果。加入依据见 RESULTS §227：旧闭包名缺失时，用户删掉生成器题头并重排函数顺序，
+ * 反解析会把旧闭包当 procedure（0 诊断静默多块）或整份误拒为 foreign-code。
+ *
+ * 别名只收「同一份内嵌实现」的旧名；不要往这里加入用户可能自定义的函数名。
+ * 映射：ecdh_point_add/ecdsa_point_add → ecc_point_add；ecdh_point_mul/ecdsa_point_mul → ecc_point_mul；
+ * falconSamplerZ → falcon_sampler_z_core + falcon_sampler_z_bytes（拆分，旧名整体按闭包处理）。
+ */
+const LEGACY_CLOSURES = [
+  'ecdh_point_add',
+  'ecdh_point_mul',
+  'ecdsa_point_add',
+  'ecdsa_point_mul',
+  'falconSamplerZ',
+];
 
 async function collect(): Promise<Payload> {
   const dom = new JSDOM('<!DOCTYPE html><body></body>', { url: 'http://localhost/' });
@@ -170,7 +189,10 @@ async function collect(): Promise<Payload> {
   }
 
   for (const name of fromDemos) if (procedures.has(name)) throw new Error(`闭包名与 procedure 名冲突：${name}`);
-  const closures = [...new Set([...fromBlocks, ...fromRaw, ...fromDemos])].sort();
+  for (const name of LEGACY_CLOSURES) {
+    if (procedures.has(name)) throw new Error(`历史闭包别名与 procedure 名冲突：${name}`);
+  }
+  const closures = [...new Set([...fromBlocks, ...fromRaw, ...fromDemos, ...LEGACY_CLOSURES])].sort();
   return {
     generatedBy: 'scripts/ai-helper-closures.ts',
     closures,

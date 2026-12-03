@@ -39,11 +39,12 @@ function generate(
   inputKey: number[],
   inputMessage: number[],
   rawMessage?: string,
+  cipher: 'aes' | 'sm4' = 'aes',
 ): string {
   const workspace = new Blockly.Workspace();
   try {
     const cmac = workspace.newBlock('cmac_mac');
-    cmac.setFieldValue('aes', 'CIPHER');
+    cmac.setFieldValue(cipher, 'CIPHER');
 
     const keyBlock = workspace.newBlock('data_value');
     keyBlock.setFieldValue(`[${inputKey.join(', ')}]`, 'NUM');
@@ -112,6 +113,55 @@ describe('CMAC Blockly block contract', () => {
     const invalidKey = Array(length).fill(0x2b);
     expect(() => evaluateJavaScript(generate('javascript', invalidKey, []))).toThrow();
     expect(() => evaluatePython(generate('python', invalidKey, []))).toThrow();
+  });
+});
+
+/**
+ * CMAC 的 SM4 分支：构造与上面的 AES 分支同构（SP 800-38B §6.2 子密钥 + 末块掩码 + CBC-MAC），
+ * 只把分组密码换成 SM4。之前这里只有「空消息返回类型」的契约断言，没有任何向量。
+ *
+ * **这些是交叉实现复算出的参考值，不是官方 CMAC-SM4 向量**：GB/T 32907-2016 只为 SM4
+ * 分组密码定义测试例，RFC 4493 只规范 AES-CMAC；目前没有取得 GB/T 15852.1 附录里的
+ * CMAC-SM4 专项输入输出（R12 GPT 席核过标准状态，正文不可公开获取）。
+ *
+ * 参数来源：密钥取 GB/T 32907-2016 附录 A.1 的 0123456789abcdeffedcba9876543210（该分组密码示例由
+ * sm4-whole-block-contract.test.ts 校验），消息取 RFC 4493 的 64 字节序列；标签由三条路径
+ * 复算并一致：（1）OpenSSL 4.1.0 的 `openssl mac -cipher SM4-CBC ... CMAC`，
+ * （2）python-cryptography 的 CMAC(SM4)，（3）纯 Python 实现
+ * `experiments/ai-helper-2026-11-14/sm4-cmac-independent-check.py`。前两条共用 OpenSSL 的
+ * CMAC 实现，只有第三条独立于 OpenSSL。CMAC 构造的正确性由上面的 RFC 4493 AES 向量锁定，
+ * 这里锁的是「换用 SM4 后子密钥、末块掩码与 CBC-MAC 不串味」。
+ */
+describe('CMAC-SM4 block option (GB/T 32907-2016 A.1 key)', () => {
+  const sm4Key = [
+    0x01, 0x23, 0x45, 0x67, 0x89, 0xab, 0xcd, 0xef,
+    0xfe, 0xdc, 0xba, 0x98, 0x76, 0x54, 0x32, 0x10,
+  ];
+
+  it.each([
+    { length: 0, expected: '29e154322e5c7bd8ee6a25ba549b24bc' },
+    { length: 16, expected: '07a0861ededd5cfcead8489011600b9c' },
+    { length: 32, expected: '371c30f8106f8ff8750384e92e3e60ae' },
+    { length: 64, expected: 'cc8eda3eeed4cd37b55fa09b06c6f630' },
+  ])('matches the external SM4-CMAC recomputation for a $length-byte message in both languages', ({ length, expected }) => {
+    const inputMessage = message.slice(0, length);
+    expect(evaluateJavaScript(generate('javascript', sm4Key, inputMessage, undefined, 'sm4'))).toBe(expected);
+    expect(evaluatePython(generate('python', sm4Key, inputMessage, undefined, 'sm4'))).toBe(expected);
+  });
+
+  it('matches the external recomputation for a 40-byte Bytes carrier (padding path)', () => {
+    const msg40 = message.slice(0, 40);
+    const jsRaw = `Uint8Array.from([${msg40.join(', ')}])`;
+    const pyRaw = `bytes([${msg40.join(', ')}])`;
+    const expected = '67a8e59526f59125b5d91e626d23a37a';
+    expect(evaluateJavaScript(generate('javascript', sm4Key, msg40, jsRaw, 'sm4'))).toBe(expected);
+    expect(evaluatePython(generate('python', sm4Key, msg40, pyRaw, 'sm4'))).toBe(expected);
+  });
+
+  it('rejects a 15-byte SM4 key in both languages', () => {
+    const invalidKey = sm4Key.slice(0, 15);
+    expect(() => evaluateJavaScript(generate('javascript', invalidKey, [], undefined, 'sm4'))).toThrow();
+    expect(() => evaluatePython(generate('python', invalidKey, [], undefined, 'sm4'))).toThrow();
   });
 });
 

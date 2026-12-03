@@ -22,7 +22,9 @@ javascriptGenerator.forBlock['nt_mod_pow'] = function(b: Block): [string, number
   const a = javascriptGenerator.valueToCode(b,'A',Order.ATOMIC)||'0';
   const e = javascriptGenerator.valueToCode(b,'B',Order.ATOMIC)||'0';
   const m = b.getFieldValue('MODULUS')||'1';
-  const fn = javascriptGenerator.provideFunction_('powMod', [
+  // 名字必须与 postquantum/helpers 的 32 位 powMod 区分：provideFunction_ 按名去重，
+  // 同名时先生成谁谁生效，nt_mod_pow 的校验会随工作区生成顺序静默消失（2026-12-03 审查）。
+  const fn = javascriptGenerator.provideFunction_('ntPowMod', [
     'function '+javascriptGenerator.FUNCTION_NAME_PLACEHOLDER_+'(base,exponent,modulus){',
     '  if(!Number.isSafeInteger(base)||!Number.isSafeInteger(exponent)||!Number.isSafeInteger(modulus)||exponent<0||modulus<=0)throw new RangeError("expected safe integers, a non-negative exponent, and a positive modulus");',
     '  var b=BigInt(base),e=BigInt(exponent),m=BigInt(modulus),r=1n;b=((b%m)+m)%m;',
