@@ -185,7 +185,7 @@ describe('答案层（真实索引与文档树）', () => {
     expect(hits[0].path.startsWith('docs/standards/fips203-ML-KEM/')).toBe(true);
   });
 
-  it('留出集2（未参与调参）：top1 7/12，作答 7 条里 5 条出处正确', async () => {
+  it('留出集2（未参与调参）：top1 8/12，作答 9 条里 6 条出处正确', async () => {
     const holdout = JSON.parse(
       readFileSync(resolve(ROOT, 'experiments/ai-helper-2026-11-14/docsearch-holdout2.json'), 'utf8'),
     ) as Array<{ q: string; expect: string[] }>;
@@ -212,7 +212,11 @@ describe('答案层（真实索引与文档树）', () => {
     // 「RSA 的 PSS 签名填充怎么算」的覆盖度刚好压到 0.60 阈值、多答一条（出处
     // docs/build/rsa.md 仍不在期望集），作答 6→7、正确 5 不变；top1 不变。
     // 2026-11-24 第二轮：闸门收窄后作答 6→8、正确 5 不变（多答的两条出处不在期望集）。
-    expect({ top1, answered, correct }).toEqual({ top1: 8, answered: 8, correct: 5 });
+    // 2026-12-03：GB/T 15852.1 页补入附录 B 的算法 5（CMAC）示例值与取数边界后，该页从
+    // 「只有官方记录链接」变成有实现细节可答：「GB/T 15852 的 MAC 怎么计算」由拒答转为
+    // 作答且**出处正确**（docs/standards/gbt15852-mac/README.md），作答 8→9、正确 5→6。
+    // 逐题对照已做：其余 11 题的作答/拒答与出处逐条不变，top1 不变。这是检索改善，不是放松闸门。
+    expect({ top1, answered, correct }).toEqual({ top1: 8, answered: 9, correct: 6 });
   });
 
   it('六套留出集的错答率：答对数不低于、错答数不高于钉定值', async () => {
