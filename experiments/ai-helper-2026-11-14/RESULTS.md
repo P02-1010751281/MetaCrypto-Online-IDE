@@ -15622,12 +15622,12 @@ GPT 席四条见 §222。逐条复验后分流如下（「成立」不等于「�
 - **超时归因**：低负载下 `verify:all` 已 RC=0（Demo 68/68、模板 30/30），
   Falcon-FullChain 的失败确为负载所致；但「慢退化」仍未排除，需一次低负载计时基线。
 
-### 223.4 未做（明确列为待办）
+### 223.4 未做（明确列为待办；1–3 已在 §225 关闭）
 
-1. `cmac_mac` 的 `CIPHER='sm4'` 缺向量单测（现有只测空消息返回类型）。
-2. `proc_mode_ccm` 缺 `tagLen ∈ {10,12,14,16}` 与非法 `tagLen` 的负例。
-3. JS `powMod` 在 `remaining.ts` 与 `postquantum/helpers.ts` 同名异体（与 §221 的 hmac 同类）。
-4. Kimi 席建议：先用 `f5c0a2a` 之前的 ECDH/ECDSA/Falcon 真实输出做反翻译回归，再扩围。
+1. ~~`cmac_mac` 的 `CIPHER='sm4'` 缺向量单测（现有只测空消息返回类型）~~ → §225.1。
+2. ~~`proc_mode_ccm` 缺 `tagLen ∈ {10,12,14,16}` 与非法 `tagLen` 的负例~~ → §225.2。
+3. ~~JS `powMod` 在 `remaining.ts` 与 `postquantum/helpers.ts` 同名异体（与 §221 的 hmac 同类）~~ → §225.3。
+4. ~~Kimi 席建议：先用 `f5c0a2a` 之前的 ECDH/ECDSA/Falcon 真实输出做反翻译回归，再扩围。~~ → §226（已做，结论：不可复现，不改代码）。
 
 ### 223.5 门禁
 
@@ -15663,9 +15663,283 @@ AI Helper 的反解析「名单外即 procedure」，于是旧参考代码里的
 `sm4_whole_encrypt_block`），猜一个别名会生成**看起来对但语义错**的工作区，比明确失败更坏。
 列为迁移项：需要一份经人核对的 old→new 映射表（含参数形状）后再让反解析认旧名。
 
+> **2026-12-03 复核（§226）**：上面这串例子把 JS 闭包名混进了 Python-only 的名单——
+> `cmacSm4Mac`（JS CMAC）、`shake128once`（JS 采样）、`powMod`、`aesEncryptBlock` 从未进过
+> `closure-names.json`，反解析本身也不支持 JS。真正消失的 Python 闭包名只有 5 个
+> （`ecdh_point_add/mul`、`ecdsa_point_add/mul`、`falconSamplerZ`），且在真实输出上
+> **不可复现**「静默变 procedure」。迁移项据此取消，见 §226。
+
 ### 224.3 Kimi 席其余结论的处置
 
 - Q1/Q2（模板与复合块的分工、全拆会失控）：与本轮判断一致，已并入 §222.6 的口径修正。
 - Q5（`f5c0a2a` 只改模板块定义、未动契约与工具箱配置）：核对成立；函数面板与动态工具箱
   的可见项确有变化，属新增模板的预期效果。
 - Q6（先用 `f5c0a2a` 前的真实输出做反翻译回归）：与 §223.4 第 4 条同一件事，保留为待办。
+
+## §225 补齐 §223.4 前三条：SM4-CMAC 向量、CCM 其余合法标签长度、`powMod` 同名异体（2026-12-03 午）
+
+### 225.1 `cmac_mac` 的 SM4 分支补参考值回归（非官方向量）
+
+`tests/unit/cmac-block-contract.test.ts` 新增 `describe('CMAC-SM4 block option')`：
+
+- 4 条参考值（消息 0/16/32/64 字节），密钥取 GB/T 32907-2016 附录 A.1 的
+  `0123456789abcdeffedcba9876543210`（该分组密码示例由 `sm4-whole-block-contract.test.ts` 校验），
+  消息取 RFC 4493 的 64 字节序列。**这不是官方 CMAC-SM4 向量**：GB/T 32907 只定义 SM4
+  分组密码示例，RFC 4493 只规范 AES-CMAC（R12 GPT 席核对）。
+- 期望值由**三条**路径复算且一致：OpenSSL 4.1.0 `openssl mac -cipher SM4-CBC ... CMAC`、
+  python-cryptography `CMAC(SM4)`，以及纯 Python 的独立实现（不经 OpenSSL，见下条）。前两条
+  共用 OpenSSL 的 CMAC 实现，光靠它们**不覆盖 OpenSSL 自身缺陷**；第三条补上了这一点。
+  CMAC 构造由上面的 RFC 4493 AES 向量锁定，SM4 分组密码由 GB/T 32907 A.1 锁定，
+  本条锁的是「换用 SM4 后子密钥、末块掩码、CBC-MAC 不串味」。
+- 第三条路径固化为 `experiments/ai-helper-2026-11-14/sm4-cmac-independent-check.py`：纯 Python
+  SM4 + CMAC，先断言 A.1 单块 `681edf34d206965e86b3e94f536e4246` 校准，再复算 0/16/32/40/64
+  五档；实测 `SM4_CMAC_INDEPENDENT OK`。**该脚本第一次跑全红，原因是本席把 SM4 输出字序写成
+  X32..X35**（标准是 X35,X34,X33,X32），被 A.1 校准值当场抓住——这条记录保留，因为它说明校准
+  断言确实在工作，而不是摆设。
+- 另加 15 字节 SM4 密钥的负例。
+- 变异验证：把 SM4 分支的 `K1 = double(L0)` 改成 `K1 = L0`，4 条向量全红（16 passed / 4 failed）。
+
+### 225.2 `proc_mode_ccm` 补其余合法标签长度与非法值负例
+
+新增 `tests/unit/ccm-template-tag-length.test.ts`（8 例）：
+
+- 按模板块真实路径造工作区（创建 `proc_mode_ccm` → `FUNC_NAME` → 手工触发 `onchange`
+  预填，与 `scripts/verify-templates.ts` 同一构造法；无渲染工作区按该脚本的做法把
+  `initSvg`/`render` 临时替换成空实现）。
+- 期望值用 node:crypto 的 `aes-128-ccm` 现算在测试内，不写死；先断言该 oracle 复现
+  SP 800-38C C.1 的 `7162015b4dac255d`（Tlen=4），再对 Tlen=10/12/14/16 做 JS/Python 双向比对。
+  四个 Tlen 的期望值另用 pycryptodome 3.20 的 `AES.MODE_CCM`（独立 C 实现）复算过一遍，与
+  node:crypto 逐字节一致（这条只在本次记录，未写进单测，避免测试依赖额外 Python 包）。
+  复算已固化为脚本：`python3 experiments/ai-helper-2026-11-14/ccm-taglen-oracle-crosscheck.py`
+  （先断言 C.1 的 `7162015b4dac255d` 校准 oracle，再对 Tlen=4/6/8/10/12/14/16 与 node:crypto
+  逐字节比对；实测 `CROSSCHECK OK`）。
+- 负例 Tlen=2/5/18：两侧都必须抛出含 `CCM tagLen` 的错（不是任意运行期错误）。
+- 已有覆盖：`verify-templates` 的 CCM 用例是 C.1–C.3 官方示例（Tlen=4/6/8）；本条补 10–16 与负例。
+- 变异验证：把 `MODE_CCM_BODY_STATE` 里 CBC-MAC 的 `TAGLEN` 从 `tagLen` 变量换成常量 4，
+  7 条红（4 条值不符 + 3 条负例不再抛错）。
+
+### 225.3 JS `powMod` 同名异体：`nt_mod_pow` 的校验会随生成顺序消失
+
+- 现状：JS 侧两处 `provideFunction_('powMod')`——`nt_mod_pow` 块的校验版
+  （safe integer / 指数非负 / 模数为正，BigInt 实现）与后量子辅助闭包的 32 位版
+  （无校验，`result * base % mod` + `exp >>= 1`）。`provideFunction_` 按名去重且不覆盖，
+  谁先生成谁生效。
+- 实测（修复前）：链式工作区里让 `pq_ntt` 先生成，`nt_mod_pow(-2, 3.5, 1000000007)`
+  **不再抛错**；`2^32` 指数被 `exp >>= 1` 截断成 0（结果为 1）。生成顺序反过来则一切正常。
+- 修复：`nt_mod_pow` 注册名改为 `ntPowMod`；后量子路径保留 `powMod`（NTT 模数 ≤ 8380417，
+  32 位实现的乘积 < 2^53，本就没有精度问题，不为此改内嵌闭包）。
+- 新增 `tests/unit/powmod-name-collision.test.ts`（3 例）：「NTT 语句在前、`nt_mod_pow` 在后」
+  的链上断言 (a) 生成代码里 `ntPowMod` 与 `powMod` 各一份且后量子体不含 safe-integer 校验、
+  (b) 指数 3.5 抛 `RangeError`、(c) `2^32` 指数结果等于 Python `pow()`。
+- 变异验证：把注册名改回 `powMod`，3 条全红。
+
+### 225.4 顺带修的 lint 遗留
+
+`src/generators/python/remaining.ts` 的 `hash_hmac` 在 `c7d5dd5` 之后仍调
+`registerHmacInputBytes()` 并把返回值存进 `inputBytes`，但该变量已无人使用
+（`hmac_sha256` 内部自己注册 `hmac_input_bytes`）——删变量与 import。
+
+### 225.5 门禁
+
+- `vue-tsc` 0 错（`TC=0`）。
+- `verify:all` **RC=0**：CLOSURE_CHECK names=317、doc-index ok、模板 30/30、Demo 68/68、chrome 0。
+- 全量单测 **267 文件 / 2702 例 / 1 跳过**（上轮 265/2686，本轮 +2 文件 +16 例：SM4-CMAC 5、
+  CCM tagLen 8、powMod 3）。
+- `npx eslint src tests` = 0。全仓 `npm run lint:check` 仍 RC=1，但**不是本轮引入**：
+  134 errors/137 warnings 全部落在 `.gitignore` 的实验/临时目录
+  （`.codestable/work/narrow-check/`、`.tmp/*`、`experiments/*/proto/`）；
+  只算被跟踪文件是 2 errors（同为 experiments 下两个 `.mjs` 原型）+ 85 warnings（console 等）。
+  §6f7 记的「前端 lint 0/0」在本树按 `eslint src tests` 成立，按 `eslint .` 不成立——口径需统一。
+
+## §226 复核「闭包名兼容缺口」：例子不成立，真实输出上不可复现（2026-12-03 午，续 §224）
+
+> **已被 §227 推翻，本节 226.2–226.5 的结论作废。** 保留原文以便追溯：§226.3 的机制归因是
+> 因果倒置（`locateBlockCode` 依赖闭包名单），并且「不可复现」只在 fixture 的原始函数顺序下成立；
+> 删题头 + 重排函数顺序或只保留旧闭包与用户函数即可稳定复现。§227 给出反例、修复与回归判据。
+
+§224.2 记了一条兼容缺口（旧闭包名从 `closure-names.json` 消失 → 旧参考代码反解析会静默当作
+procedure），并留了「人核映射表」的迁移项。按 §223.4 第 4 条实测后要分开看：**例子错了两处，
+缺口在真实输出上复现不出来**。
+
+### 226.1 名单是 Python-only，两个 JS 名字从未在里面
+
+- 采集脚本只跑 Python 生成器（`scripts/ai-helper-closures.ts`：`pythonGenerator` + 逐个块 emit），
+  demo 兜底也只生成 Python。
+- 反解析只支持 Python：`code-to-workspace.ts` 判成 JavaScript 直接返回「形态不支持」，C 走另一条线。
+- 实测当前 317 条名单：只有 3 条驼峰（`decodeHexBytes`、`sm9_H1`、`sm9_H2`），其余全蛇形。
+  `cmacSm4Mac`（JS CMAC）与 `shake128once`（JS 采样）不在名单里，`git log -S` 显示
+  两者从未进入过该文件；`powMod`、`aesEncryptBlock` 这类 JS-only 闭包同理——它们根本不参与采集。
+- 所以 §224.2 例子里的 `cmacSm4Mac`、`shake128once` 与名单无关。真正进过名单的只有
+  `ecdh_point_add/mul`、`ecdsa_point_add/mul` 与 `falconSamplerZ`（这三个名字在 JS 与 Python 两侧
+  都有同名实现，但名单只收 Python 侧那一份）。
+
+### 226.2 真正被删掉的 Python 闭包名是 5 个
+
+`git show b0d691c~1:…/closure-names.json` 与当前名单求差：
+
+```text
+removed: ecdh_point_add, ecdh_point_mul, ecdsa_point_add, ecdsa_point_mul, falconSamplerZ
+added:   ecc_point_add, ecc_point_mul, ecc_require_p256, falcon_sampler_z_bytes, falcon_sampler_z_core
+```
+
+4 个 ECC 名字是同一函数体的重命名/合并（`ecdh_point_add` 与 `ecdsa_point_add` 都并到
+`ecc_point_add`），`falconSamplerZ` 是真拆成 core + bytes 两个。
+
+### 226.3 真实输出 A/B：五例里没有一例翻转
+
+方法：在 `b0d691c~1`（预去重树）的 worktree 里跑旧生成器，得到 ECDH、ECDSA、Falcon-FullChain、
+Falcon-1024-Verify、Falcon-SamplerZ 的真实 Python 输出；回到当前树，用三套闭包名单
+（当前 A / `b0d691c~1` 旧名单 B / 现名单 + 5 个旧名 A2）分别反解析，各跑「保留题头」与
+「删掉生成器题头」两档；结果 state 载回 Blockly 重生成，按 sha256 比较。
+
+| 样例 | 保留题头 | 删掉题头 |
+| --- | --- | --- |
+| ECDH | A≡B | A≡B（blockStart=43，旧闭包 def 在块代码区之前） |
+| ECDSA | A≡B | A≡B（blockStart=96） |
+| Falcon-FullChain | A≡B | A≡B（blockStart=1280） |
+| Falcon-1024-Verify | A≡B | A≡B（blockStart=87） |
+| Falcon-SamplerZ | A≡B，16 条 unresolved | A≡B≡A2，整份按 foreign-code 拒绝 |
+
+机制：生成器总是把闭包 def 排在块代码之前，`locateBlockCode` 把块代码区起点定在这些 def 之后；
+闭包名单只影响**块代码区内**的 def 分类。名单缺旧名时，旧闭包 def 落在区域外，既不会变成
+procedure，也不参与 procedure 解析——「静默当作 procedure」在这批真实输出上不成立。
+
+SamplerZ 的差异是另一件事：预去重代码里 `falconSamplerZ()["sampler_z"](…)` 这种「闭包工厂调用」
+不在当前模板里——保留题头时是 16 条 `unresolved` 诊断（显式），删题头时整份按外来代码拒绝
+（也显式）。旧树解析同一份代码是 0 诊断，差异来自闭包调用形态随去重改动消失，属已知代价；
+**会报错，不会静默生成错工作区**。
+
+### 226.4 处置
+
+- **不做旧名别名**：A2 与 A/B 逐字节一致，往名单里补 5 个旧名没有任何可观测收益；迁移项取消。
+- §224.2 的例子就地加了纠正指针（JS 名字不属于该名单）。
+- 残余如实记账：`b0d691c` 之前的 SamplerZ 代码不再可完整反解析（16 unresolved / foreign-code）。
+  若要兼容，方向是把该闭包工厂调用形态认成 primitive，而不是往名单里补名字。
+
+### 226.5 固化为可复现证据（本轮自查补做）
+
+初版 §226 的证据只存在于 /tmp 的 worktree 与会话里，不满足「实验要可复现」的要求。补齐：
+
+- `tests/fixtures/legacy-closure-names/`：5 个旧 demo 的真实 Python 输出，附 `MANIFEST.md`
+  （来源提交 `26c3a08…`、字节数、sha256）。
+- `experiments/ai-helper-2026-11-14/legacy-closure-audit/regenerate.sh`：从固定 rev 重新生成 fixture
+  （临时 worktree + 该树自己的生成器）；`LEGACY_OUT_DIR=/tmp/cc-regen` 可只校验不覆盖。
+  实测：重生成后 5 个文件 sha256 与 MANIFEST 逐一相同。
+- `tests/unit/ai-helper-reverse-legacy-closures.test.ts`（11 例）：对 4 个 demo 断言「两套名单
+  重生成逐字节相同且诊断 0」，对 SamplerZ 断言「保留题头 16 条 unresolved / 删题头 foreign-code」，
+  并断言 5 个旧名确实不在现行名单里。这是**回归判据**，不是一次性实验。
+  （该测试在 §227 被重写为 7 例：断言反过来——5 个旧名**在**名单里，并加了「去掉别名即复现故障」
+  的阴性对照；本条的「11 例 / 断言不在名单里」只是当时的形态。）
+- 边界写进 README：只覆盖 5 个 demo 与「闭包 def 在块代码区之前」的生成器布局，不证明任意旧代码可用。
+
+## §227 推翻 §226：旧闭包名别名必须补（R12 两席审查，2026-12-03 午）
+
+§226 的结论「缺口不可复现、不做旧名别名」在审查席构造的反例下不成立。本节记录反例、修复与判据。
+
+### 227.1 席位与交付
+
+| 席 | 模型/通道 | 状态 |
+| --- | --- | --- |
+| GPT | GPT-6 Luna（magpie/commandcode-plan） | 已交：`advisory-r12/seat-gpt.md` |
+| Gemini（Neon） | Gemini 4 Neon（magpie-gemini/auto） | 已交：`advisory-r12/seat-gemini-neon.md` |
+| Gemini（Argon） | Gemini 4 Argon | 通道失败（无报告） |
+| Kimi ×3 | k3.1-pro 三条路由 | 均通道失败（无报告） |
+| GLM ×3 | glm-5.4 三条路由 | 均通道失败（无报告） |
+| Gemini（Carbon，集成后复审） | Gemini 4 Carbon | 被 provider 以 PUP 拦截（无报告） |
+| Gemini（Neon，集成后复审） | Gemini 4 Neon | 已交：`advisory-r12/seat-gemini-neon-2.md` |
+
+两席交付、两个模型家族；按 §434 的口径，这仍是弱结论。集成后补的一次复审（Neon 第二席）只做了
+一致性与测试跑通复核，未提出新缺陷；同批 Gemini-Carbon 被 PUP 拦截，第三家族覆盖仍未达成。
+
+### 227.2 反例（已由主线程独立复现）
+
+Gemini-Neon 席指出 §226.3 的机制归因是**因果倒置**：`locateBlockCode(lines, matchers, names)` 收到的
+`names` 就是「defs \ closures」，它直接决定哪个 `def` 被当作前缀剥离。ECDH/ECDSA 的原始 fixture
+之所以没翻转，是因为旧闭包后面恰好还排着仍在名单里的闭包（`ecdh_shared_secret`、`ecdsa_sign/verify`）。
+
+主线程用同一份 fixture 独立复现：
+
+| 输入 | 现状名单 A | 名单 + 5 旧名 A2 |
+| --- | --- | --- |
+| ECDH 删题头 + 把 `ecdh_shared_secret` 提到最前 | `foreign-code` 拒绝（procedures=0, diagnostics=1） | 正常解析（procedures=1, diagnostics=0） |
+| 最小例：`ecdh_point_add` + 用户函数 `my_add` | **0 诊断静默得到 2 个 procedure** | 1 个 procedure（旧闭包被剥离） |
+
+即 §226 的两处错误：机制描述错；「不可复现」只在未改动函数顺序时成立。
+
+### 227.3 修复
+
+- `scripts/ai-helper-closures.ts` 增加 `LEGACY_CLOSURES`（5 个旧名 + 映射注释 + 与 procedure 名冲突守卫），
+  名单由 317 → **322**；重新生成 `closure-names.json`（运行时 + 存档两份）。
+- 依据：反解析只用名单分流「内嵌实现 / procedure」，别名不参与代码生成；5 个旧名各自对应同一份
+  内嵌实现（4 个 ECC 名字合并到 `ecc_point_add/mul`，`falconSamplerZ` 拆成 core+bytes）。
+  用户自定义函数若叫这些名字会被当闭包跳过——与旧版本行为一致，记入边界。
+- `tests/unit/ai-helper-reverse-legacy-closures.test.ts` 重写（7 例）：名单含 5 个别名；ECDH/ECDSA
+  原样与删题头都能读出；**重排反例**能读出；最小例在含别名时 1 个 procedure、去掉别名即可复现 2 个
+  （阴性对照证明别名是唯一差异）；SamplerZ 仍显式诊断/拒绝；Falcon 两例空转对照保留但标注。
+
+### 227.4 GPT 席发现的采纳
+
+- **SM4-CMAC 不能称官方向量**：测试注释/标题与 §225.1 已改为「交叉实现复算参考值」，并写明
+  GB/T 15852.1 的 CMAC-SM4 附录值本轮未取得。这项只阻塞「官方」措辞，不阻塞回归。
+- **补 CCM 明文长度上限**：`ccm_b0` 在 nonce 13 字节（L=2）下，65535 编码为
+  `09‖nonce‖ffff`；65536 被拒（JS `RangeError` / Python `ValueError`，错误串含
+  “CCM message is too long”）。
+- **按语言锁定异常类型**：tagLen 负例现在同时断言 JS `RangeError` / Python `ValueError`，
+  不再只匹配文本。
+- **补 SM4-CMAC 非整块 Bytes 载体**：40 字节 `Uint8Array`/`bytes` 输入，期望值
+  `67a8e59526f59125b5d91e626d23a37a`（同一 oracle 复算）。
+
+### 227.5 门禁（本轮实跑）
+
+- `reverse:closures:check` → **CLOSURE_CHECK ok names=322**。
+- `vue-tsc` → **0 错**（`TC=0`）。
+- `verify:all` → **RC=0**：模板 30/30、Demo 68/68、闭包 322、doc-index ok、chrome 0。
+- 全量单测 → **268 文件 / 2712 例 / 1 跳过**（上轮 267/2702；+1 文件 +10 例：遗留别名测试重写
+  7 例、CCM 长度上限 2 例、SM4-CMAC Bytes 1 例）。
+- `npx eslint src tests` → 0。
+- 目标测试 41 例（cmac 21 + ccm 10 + powmod 3 + legacy 7）全过。
+
+### 227.6 集成后复审与报告核对
+
+Neon 第二席（`seat-gemini-neon-2.md`）在集成后的树上复跑：结论「无阻塞、无新缺陷」，与实测一致。
+两处报告与事实的偏差按「报告不是最终验证」处理：
+
+- 报告写「12 条断言全部通过」，实测该文件是 **7 个用例**（断言条数多于用例数，报数口径不同）；
+  以 `vitest` 输出的 7 passed 为准。
+- 报告称「别名与旧版本行为一致」，方向正确，但别名会让**用户自定义的同名函数**也被当闭包跳过；
+  这一点已写进 `LEGACY_CLOSURES` 注释与审计 README 的边界，不在复审报告中。
+
+采纳其非阻塞建议：在审计 README 补「别名移除条件」（确认旧版本代码彻底废弃后再删，并同步删
+fixture 与回归例），避免后续维护者把它当无用名单清掉。
+
+### 227.7 提交前审查补强：两条交叉复算脚本 + 口径修正（2026-12-03 傍晚）
+
+提交前逐份复核改动时，发现两处「证据只在正文里、无法复跑」，以及三处口径/格式问题。处置：
+
+**补两条可复跑的交叉复算脚本**（都不改生成器、不进单测，避免测试依赖额外 Python 包）：
+
+| 脚本 | 作用 | 实测 |
+| --- | --- | --- |
+| `experiments/ai-helper-2026-11-14/ccm-taglen-oracle-crosscheck.py` | 用 pycryptodome（独立 C 实现）对 Tlen=4/6/8/10/12/14/16 复算，与 node:crypto 逐字节比对；自带 C.1 校准 | `CROSSCHECK OK` |
+| `experiments/ai-helper-2026-11-14/sm4-cmac-independent-check.py` | 纯 Python 的 SM4 + CMAC（不经 OpenSSL），校 A.1 单块后复算 0/16/32/40/64 五档 | `SM4_CMAC_INDEPENDENT OK` |
+
+第二条补的是一个**实质缺口**：§225.1 原先声明「两条外部路径共用 OpenSSL 的 CMAC 实现，因此不覆盖
+OpenSSL 自身缺陷」——这句话正确但没有补救。现在有第三条独立于 OpenSSL 的链路，测试注释与 §225.1
+的措辞同步改为「三条路径」。该脚本第一次运行 5 条全红，根因是本席把 SM4 输出字序写成 X32..X35
+（标准为 X35,X34,X33,X32），被 A.1 校准断言当场抓住；校准断言有效这一事实本身也记入 §225.1。
+
+**三处口径/格式修正**：
+
+- `legacy-closure-audit/README.md`：关联链接从「§226」改为「§226（已作废）/ §227（现行）」；
+  「新树＝名单已去掉 5 个旧名」标注为审计时状态，避免读者按当前树理解。
+- `RESULTS §226.5`：原文「断言 5 个旧名不在现行名单里」与 §227 之后的事实相反，补一句说明该测试
+  在 §227 被重写为 7 例、断言方向反转。
+- 6 个新增文件缺末尾换行（`.editorconfig` 要求 `insert_final_newline = true`），已补齐。
+
+**门禁（本轮重跑，非引用）**：`reverse:closures:check` names=322、`vue-tsc` 0、`verify:all` RC=0
+（模板 30/30、Demo 68/68、chrome 0）、全量 **268 文件 / 2712 例 / 1 跳过**、`eslint src tests` 0、
+两条交叉复算脚本各自 `OK`。
+
+**一次假失败如实记账**：全量首跑出现 1 失败（`doc-answer.test.ts` 超时 30s）+ 10 个 worker 启动超时
+（少跑 10 个文件）。当时 `load average = 43.7`（16 核，多个无关 python 进程各占 ~40% CPU）。单独复跑该
+文件 20/20 通过，低负载下全量 268/2712 全绿。与本次改动无关，不记为回归。
