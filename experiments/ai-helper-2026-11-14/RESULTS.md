@@ -15633,3 +15633,39 @@ GPT 席四条见 §222。逐条复验后分流如下（「成立」不等于「�
 
 `vue-tsc` 0 错；`verify:all` **RC=0**（模板 30/30、Demo 68/68、contract 0、闭包 317、doc-index ok、chrome 0）；
 全量单测 **265 文件 / 2686 例 / 1 跳过**（新增容器校验回归 1 例）。
+
+## §224 Kimi 席回执：两处判断与一处兼容缺口（2026-12-03 午，续 §223）
+
+### 224.1 旧 XOF 输出本来就是「顺序决定」的（驳「legacy 是对旧行为的兼容」）
+
+Kimi 席认为 `legacyPadBlock` 应收作兼容层、教学变体保留到 v2.x 末尾再删。我用 GPT 席的
+双树复现脚本核对（`b0d691c^` 旧树 vs `c7d5dd5` 新树，135 个零字节的 Merkle 叶）：
+
+```text
+xofLeaf（先 pq_xof 后 merkle_leaf）  旧: 4a6c… 4a6c…   新: 4a6c… e690…
+leafXof（先 merkle_leaf 后 pq_xof）  旧: e690… e690…   新: 4a6c… e690…
+FIPS 参考（node crypto SHAKE）       4a6c…
+```
+
+旧树四个文件各注册一份同名 `shakeXOF`，`provideFunction_` 按名去重 → **先生成谁的定义谁生效**，
+同一个 135 字节输入能出两个值；Python 侧走 hashlib 恒为 `4a6c…`。所以「旧行为」没有唯一指称，
+`legacyPadBlock` 保住的是**顺序依赖**而不是某个已发布语义。删除它、统一 FIPS 202 是修正，
+不是破坏——这条判断以本次实测为准，Kimi 席的「保留到 v3」不采纳。
+
+### 224.2 兼容缺口：重命名后的闭包名，旧代码会「静默变 procedure」
+
+Kimi 席实测（成立）：`f5c0a2a` 之前存在的闭包名在重生成 `closure-names.json` 后消失
+（`falconSamplerZ`、`ecdh_point_add`、`ecdsa_point_mul`、`sha128once` 一类），
+AI Helper 的反解析「名单外即 procedure」，于是旧参考代码里的调用会被当成用户函数。
+
+处理决定：**不做静默别名**。旧名到新名不是一一对应（`falconSamplerZ` 的职责拆到
+`falcon_sampler_z_core` 与 `falcon_sampler_z_bytes`、`cmacSm4Mac` 并进
+`sm4_whole_encrypt_block`），猜一个别名会生成**看起来对但语义错**的工作区，比明确失败更坏。
+列为迁移项：需要一份经人核对的 old→new 映射表（含参数形状）后再让反解析认旧名。
+
+### 224.3 Kimi 席其余结论的处置
+
+- Q1/Q2（模板与复合块的分工、全拆会失控）：与本轮判断一致，已并入 §222.6 的口径修正。
+- Q5（`f5c0a2a` 只改模板块定义、未动契约与工具箱配置）：核对成立；函数面板与动态工具箱
+  的可见项确有变化，属新增模板的预期效果。
+- Q6（先用 `f5c0a2a` 前的真实输出做反翻译回归）：与 §223.4 第 4 条同一件事，保留为待办。
